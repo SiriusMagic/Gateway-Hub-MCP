@@ -71,10 +71,10 @@ internal class ChatMenus {
     )
 
 /** «Ver origen / regla», shown briefly inside the same popover. */
-@Composable internal fun OriginPanel(turn: Turn, name: String, savedIn: String?) =
+@Composable internal fun OriginPanel(turn: Turn, name: String, savedIn: String?, datasetIn: String?) =
     Column(Modifier.widthIn(max = 280.dp).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Text(stringResource(R.string.origin_title), color = HubColors.Gold, fontSize = 13.sp)
-        Text(originText(turn, name, savedIn), color = HubColors.Text, fontSize = 15.sp)
+        Text(originText(turn, name, savedIn, datasetIn), color = HubColors.Text, fontSize = 15.sp)
         if (turn.asked != null && turn.asked != turn.heard) {
             Text(stringResource(R.string.origin_translated, turn.asked, turn.heard), color = HubColors.Muted, fontSize = 13.sp)
         }
@@ -83,8 +83,10 @@ internal class ChatMenus {
             .distinct().joinToString(" · "), color = HubColors.Muted, fontSize = 12.sp)
     }
 
-@Composable private fun originText(turn: Turn, name: String, savedIn: String?) = when (turn.source) {
+@Composable private fun originText(turn: Turn, name: String, savedIn: String?, datasetIn: String?) = when (turn.source) {
     TurnSource.RULE -> stringResource(R.string.origin_rule, name)
+    TurnSource.DATASET -> datasetIn?.let { stringResource(R.string.origin_dataset_shared, it + IntentDataset.FILE) }
+        ?: stringResource(R.string.origin_dataset_private, IntentDataset.FILE)
     TurnSource.LEARNED -> savedIn?.let { stringResource(R.string.origin_learned_shared, it + LearnedIntents.FILE) }
         ?: stringResource(R.string.origin_learned_private)
     TurnSource.LOCAL_MODEL -> turn.model?.let { stringResource(R.string.origin_model, it) } ?: stringResource(R.string.origin_model_unknown)

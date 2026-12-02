@@ -2,7 +2,6 @@ package com.zirakusa.gatewayhub.assistant.local
 
 import android.content.Context
 import android.net.Uri
-import android.provider.DocumentsContract
 import androidx.compose.runtime.snapshotFlow
 import com.zirakusa.gatewayhub.assistant.IntentMemory
 import com.zirakusa.gatewayhub.assistant.LearnedIntents
@@ -20,7 +19,7 @@ import kotlinx.coroutines.sync.withLock
  * merges what the other app taught.
  */
 internal class IntentStore(context: Context, private val folder: ModelFolderAccess, private val scope: CoroutineScope) : IntentMemory {
-    private val resolver = context.contentResolver
+    private val document = SharedDocument(context.contentResolver, LearnedIntents.FILE, "application/json")
     private val internal = File(context.filesDir, LearnedIntents.FILE)
     private val lock = Mutex()
     @Volatile private var intents = LearnedIntents.fromJson(runCatching { internal.readText() }.getOrNull())
@@ -57,30 +56,12 @@ internal class IntentStore(context: Context, private val folder: ModelFolderAcce
     }
 
     private fun readShared(tree: Uri) {
-        val document = find(tree) ?: return
-        val text = runCatching { resolver.openInputStream(document)?.use { it.reader().readText().take(MAX_BYTES) } }.getOrNull()
-        val shared = LearnedIntents.fromJson(text)
+        val shared = LearnedIntents.fromJson(document.read(tree, MAX_BYTES))
         if (shared.size == 0) return
         intents = LearnedIntents.fromJson(intents.toJson()).also { it.merge(shared) }
     }
 
-    private fun writeShared(tree: Uri, json: String) {
-        val document = find(tree) ?: DocumentsContract.createDocument(resolver,
-            DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)), "application/json",
-            LearnedIntents.FILE) ?: return
-        resolver.openOutputStream(document, "wt")?.use { it.write(json.toByteArray()) }
-    }
-
-    private fun find(tree: Uri): Uri? {
-        val root = DocumentsContract.getTreeDocumentId(tree)
-        val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-        return runCatching {
-            resolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, root), columns, null, null, null)?.use { c ->
-                while (c.moveToNext()) if (c.getString(1) == LearnedIntents.FILE) return@use DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0))
-                null
-            }
-        }.getOrNull()
-    }
+    private fun writeShared(tree: Uri, json: String) { document.write(tree, json) }
 
     private companion object { const val MAX_BYTES = 512 * 1024 }
 }

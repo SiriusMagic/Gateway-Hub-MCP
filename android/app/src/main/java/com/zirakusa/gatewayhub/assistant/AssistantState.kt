@@ -40,6 +40,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     private val localTurns = LocalTurns({ message(it) }) { t -> complete(t.copy(model = local?.models?.currentName)) }
     /** Sentences the model taught the rules (saved in the shared folder or inside Arka). */
     internal var memory: IntentMemory? = null
+    /** Lucía's phrase dataset (`intents_dataset.lucia`): other words, idioms and languages for the same orders. */
+    internal var dataset: DatasetControls? = null
     /** Reads one answer aloud, even with spoken answers off («Leer en voz alta»). */
     internal var readAloud: (Reply) -> Unit = {}
     var turns by mutableStateOf(emptyList<Turn>()); private set
@@ -116,8 +118,11 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             brain.cancelOutgoingCall()
             return
         }
-        // A sentence the model already taught: the saved rule answers at once, without the model.
+        // A sentence the model already taught, or one of the dataset's phrases: answered at once, offline, without the model.
         if (!brain.asking && after.isEmpty() && !knows(heard)) {
+            dataset?.dataset?.match(heard)?.takeIf(::knows)?.let { order ->
+                return runAll(listOf(order), byVoice, source = TurnSource.DATASET, asked = heard)
+            }
             memory?.recall(heard)?.takeIf { it.all(::knows) }?.let { orders ->
                 return runAll(orders, byVoice, source = TurnSource.LEARNED, asked = heard)
             }

@@ -80,7 +80,7 @@ data class Reply(val say: Say, val args: List<String> = emptyList(), val lines: 
  * Who resolved a turn, shown by «Ver origen / regla»: Lucía's rules, a rule the model taught her (saved in the shared
  * folder or inside Arka), the local model, or the remote Gateway Hub chosen by the local model.
  */
-enum class TurnSource { RULE, LEARNED, LOCAL_MODEL, HUB }
+enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, HUB }
 
 /**
  * One order and its answer. [asked] is what the person said when the model or a learned rule turned it into Lucía's own
