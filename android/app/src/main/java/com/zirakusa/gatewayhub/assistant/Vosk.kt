@@ -10,6 +10,7 @@ import android.media.MediaRecorder
 import android.provider.ContactsContract
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
@@ -31,7 +32,31 @@ object Vosk {
     fun model(context: Context, ready: (Model?) -> Unit) {
         model?.let { return ready(it) }
         synchronized(waiting) { waiting += ready; if (loading) return; loading = true }
-        StorageService.unpack(context.applicationContext, "model-es", "model", { m -> done(m) }, { _ -> done(null) })
+        val app = context.applicationContext
+        val chosen = chosen(app)
+        if (chosen == null) return unpack(app)
+        Thread({ runCatching { Model(chosen.absolutePath) }.getOrNull()?.let(::done) ?: unpack(app) }, "lucia-vosk").start()
+    }
+
+    private fun unpack(context: Context) =
+        StorageService.unpack(context, "model-es", "model", { m -> done(m) }, { _ -> done(null) })
+
+    /** Where Vosk models brought from the shared folder live (Vosk needs real files, so they are copied once). */
+    fun folder(context: Context) = java.io.File(context.filesDir, "vosk-models")
+
+    /** The Vosk model chosen from the shared folder, or null for the one inside the app. */
+    fun chosen(context: Context): java.io.File? = context.getSharedPreferences("assistant", Context.MODE_PRIVATE)
+        .getString("vosk_model", null)?.let { java.io.File(folder(context), it) }?.takeIf { it.isDirectory }
+
+    /**
+     * Switches to [directory] (null: the model inside the app) from the next recording on. The old model is not closed:
+     * the «Oye Lucía» listener may still be using it; it goes when the process does.
+     */
+    fun use(context: Context, directory: java.io.File?) {
+        context.getSharedPreferences("assistant", Context.MODE_PRIVATE).edit {
+            if (directory == null) remove("vosk_model") else putString("vosk_model", directory.name)
+        }
+        synchronized(waiting) { if (!loading) model = null }
     }
 
     private fun done(m: Model?) {

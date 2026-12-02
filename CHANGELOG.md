@@ -1,3 +1,23 @@
+# Sin versión todavía (código; el APK sale con la próxima versión)
+
+- **Voz de la rama `codex/mcp-diagnostico`**: Whisper Base, Small y Small Q6, «Comparar ambos», importar un Whisper
+  (.bin) o añadirlo desde Hugging Face, diagnóstico del MCP, órdenes a Stone por MCP y copiar o guardar chats.
+- **Carpeta compartida de modelos** (Ajustes › Reconocimiento de voz): un campo con la ruta (p. ej. «Descargas/model/») y
+  «Elegir carpeta» (selector de carpetas de Android, permiso que se conserva). Arka busca ahí cada vez que abres Ajustes:
+  los Whisper con su nombre y tamaño exactos, otros .bin y los Vosk descomprimidos (am/, conf/, graph/) quedan listos
+  sin descargar, aunque los hayas movido a mano. Las descargas e importaciones nuevas van a esa carpeta (como «.part»
+  hasta comprobarlas), así Arka y Arka Prueba no descargan dos veces. Sin carpeta o sin permiso, todo sigue en la
+  carpeta interna y un aviso lo dice. Es la misma carpeta que la de los GGUF en Modelos.
+- **Vosk de la carpeta**: «Gestionar modelos › Usar Vosk «…» de la carpeta» lo copia una vez dentro de Arka (Vosk
+  necesita archivos reales; no descarga nada) y «Oye …» se reinicia con él. «Volver al Vosk incluido» deshace.
+- **Ajustes más ordenados**: tarjetas con descripciones de dos líneas como máximo; chips del mismo ancho en filas
+  (nombre, modo, intérprete con «Intenciones · MCP · Automático» en una fila, y los modelos de voz); importar, Hugging
+  Face, descargar y eliminar en un solo menú desplegable «Gestionar modelos», y eliminar pide confirmación (avisa si
+  Arka Prueba también lo pierde).
+- **El nombre manda**: el título («Ajustes de Luna»), el mapa, el interruptor «Escuchar «Oye …»» y el aviso de pantalla
+  bloqueada usan el nombre elegido en los chips (Lucía, Luna, Nova, Kira). «Icono de Arka en el lanzador» deja claro
+  que «Anillos» y «Órbitas» cambian el icono de la pantalla de inicio.
+
 # Arka 0.3.0: Lucía en tres capas (reflejos, significado y plan)
 
 - **Capa 2, entiende por el significado (al instante, sin modelo ni internet)**: si las reglas no conocen la frase, Lucía

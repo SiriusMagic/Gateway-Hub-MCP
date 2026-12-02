@@ -71,7 +71,13 @@ class AssistantActivity : ComponentActivity() {
         hands = AndroidHands(this)
         state = AssistantState(Brain(hands), { if (it.say != Say.COUNTING) speakReplies(listOf(it)) }, ::speakReplies)
         state.local = local
-        state.speechModels = SpeechModels(this, lifecycleScope)
+        state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory).also { models ->
+            models.voskChanged = {
+                state.modelReady = false
+                Vosk.model(this) { m -> runOnUiThread { state.modelReady = m != null } }
+                restartWake()
+            }
+        }
         state.diagnostics = McpDiagnostics(this, lifecycleScope, hands)
         state.runStone = { work, done -> lifecycleScope.launch { done(withContext(Dispatchers.IO) { work() }) } }
         state.message = { getString(it) }

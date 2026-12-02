@@ -4,17 +4,38 @@
     <string name="dictation_whisper">Whisper Base</string>
     <string name="dictation_small">Whisper Small</string>
     <string name="dictation_small_q6">Whisper Small Q6</string>
-    <string name="dictation_import">Importar Whisper (.bin)</string>
+    <string name="dictation_import">Importar modelo (.bin)</string>
     <string name="dictation_invalid_file">El archivo debe ser un modelo Whisper multilingüe en formato GGML (.bin) compatible.</string>
     <string name="dictation_hf_empty">El repositorio no contiene archivos de voz .bin disponibles.</string>
     <string name="dictation_delete">Eliminar %1$s</string>
 
     <string name="dictation_compare">Comparar ambos</string>
-    <string name="dictation_compare_hint">Compara el mismo audio con Whisper Base y Small Q3 instalados. Luna ejecuta una vez usando Base, con respaldo de Vosk.</string>
-    <string name="dictation_download">Descargar %1$s (%2$d MB)</string>
-    <string name="dictation_processing">Transcribiendo con Whisper…</string>
+    <string name="dictation_compare_hint">El mismo audio con Whisper Base y Small; ejecuta con Base y Vosk de respaldo.</string>
+    <string name="dictation_download">Descargar %1$s</string>
     <string name="dictation_empty">Sin texto</string>
     <string name="dictation_vosk_result">Vosk · %1$s</string>
     <string name="dictation_whisper_result">%1$s (%3$d ms desde fin de voz) · %2$s</string>
     <string name="dictation_compare_result">%1$s (%3$d ms estimados desde fin de voz) · %2$s</string>
+
+    <!-- Ajustes › Reconocimiento de voz › carpeta compartida (Arka y Arka Prueba leen los mismos modelos). -->
+    <string name="shared_folder_label">Carpeta compartida de modelos</string>
+    <string name="shared_folder_none">Sin vincular</string>
+    <string name="shared_folder_choose">Elegir carpeta</string>
+    <string name="shared_folder_refresh">Buscar modelos otra vez</string>
+    <string name="shared_folder_internal">Usando la carpeta interna de Arka. Vincula la compartida para no descargar dos veces.</string>
+    <string name="shared_folder_lost">Arka perdió el permiso de la carpeta compartida. Vuelve a elegirla.</string>
+    <string name="shared_folder_read_only">Solo lectura: las descargas nuevas irán a la carpeta interna.</string>
+    <plurals name="shared_folder_found">
+        <item quantity="one">%1$d modelo de voz listo en la carpeta, sin descargar.</item>
+        <item quantity="other">%1$d modelos de voz listos en la carpeta, sin descargar.</item>
+    </plurals>
+    <string name="shared_folder_empty">Aún no hay modelos de voz en la carpeta.</string>
+    <string name="voice_ready_folder">Listo, sin internet: Vosk «%1$s» de la carpeta compartida.</string>
+    <string name="dictation_manage">Gestionar modelos</string>
+    <string name="dictation_hf_find">Ver archivos .bin</string>
+    <string name="dictation_delete_ask">¿Eliminar %1$s?</string>
+    <string name="dictation_delete_shared">Se borra de la carpeta compartida: Arka Prueba también lo pierde.</string>
+    <string name="dictation_delete_private">Se borra de Arka. Puedes descargarlo otra vez cuando quieras.</string>
+    <string name="dictation_vosk_use">Usar Vosk «%1$s» de la carpeta</string>
+    <string name="dictation_vosk_builtin">Volver al Vosk incluido</string>
 </resources>

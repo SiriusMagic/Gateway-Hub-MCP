@@ -116,7 +116,7 @@
     <string name="say_next">Siguiente canción.</string>
     <string name="say_previous">Canción anterior.</string>
     <string name="say_restart">Desde el principio.</string>
-    <string name="brain_title">Mapa de Lucía</string>
+    <string name="brain_title">Mapa de %1$s</string>
     <string name="brain_hint">Cada app con lo que sabe hacer. La última orden se enciende.</string>
     <string name="brain_done">Hecho</string>
     <string name="brain_failed">Falló</string>
@@ -227,19 +227,19 @@
     <string name="lucia">Lucía</string>
     <string name="lucia_open">Abrir Lucía</string>
     <string name="lucia_open_offline">Abrir Lucía (funciona sin conectar el hub)</string>
-    <string name="lucia_settings">Ajustes de Lucía</string>
+    <string name="lucia_settings">Ajustes de %1$s</string>
     <string name="back">Atrás</string>
     <string name="wake_title">Escuchar «Oye %1$s»</string>
-    <string name="wake_hint">Dices «Oye» u «Hola» y su nombre, y se abre lista para escucharte. Todo en el teléfono; en silencio casi no gasta.</string>
+    <string name="wake_hint">Di «Oye %1$s» u «Hola %1$s» y se abre lista para escucharte. Sin internet.</string>
     <string name="wake_name">Nombre</string>
     <string name="only_charging">Solo mientras carga</string>
-    <string name="only_charging_hint">Con batería no escucha su nombre (el botón y los gestos siguen).</string>
+    <string name="only_charging_hint">Con batería no escucha su nombre; el botón y los gestos siguen.</string>
     <string name="default_title">Asistente del teléfono</string>
-    <string name="default_hint">Elígela en «Asistente digital» para abrirla deslizando desde una esquina inferior o con el botón de encendido, y para que se abra sola al oír su nombre.</string>
-    <string name="default_yes">Es el asistente del teléfono: deslizar desde una esquina inferior la abre.</string>
+    <string name="default_hint">Elígela en «Asistente digital» para abrirla desde una esquina o el botón.</string>
+    <string name="default_yes">Es el asistente del teléfono: se abre desde una esquina inferior.</string>
     <string name="default_go">Elegir asistente</string>
     <string name="appear_title">Aparecer encima</string>
-    <string name="appear_hint">Si no es el asistente del teléfono, necesita este permiso para abrirse al oír su nombre. Sin él, te avisa con una notificación.</string>
+    <string name="appear_hint">Sin ser el asistente, necesita este permiso para abrirse al oír su nombre.</string>
     <string name="appear_yes">Puede abrirse sola al oír su nombre.</string>
     <string name="appear_go">Permitir</string>
     <string name="voice_title">Reconocimiento de voz</string>
@@ -268,8 +268,8 @@
     <color name="arka_icon_rings">#103131</color>
     <color name="arka_icon_orbits">#142E2F</color>
     <!-- Ajustes de Lucía › Icono de Arka. -->
-    <string name="arka_icon_title">Icono de Arka</string>
+    <string name="arka_icon_title">Icono de Arka en el lanzador</string>
     <string name="arka_icon_rings">Anillos</string>
     <string name="arka_icon_orbits">Órbitas</string>
-    <string name="arka_icon_hint">Cambia el icono de la pantalla de inicio. Algunos lanzadores tardan unos segundos en mostrarlo.</string>
+    <string name="arka_icon_hint">Cambia el icono de Arka en la pantalla de inicio. Puede tardar unos segundos.</string>
 </resources>

@@ -6,8 +6,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -57,6 +60,44 @@ class AssistantScreenshotsTest {
         compose.waitForIdle()
         compose.onNodeWithText("Hecho").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/assistant-map.png")
+    }
+
+    /**
+     * Ajustes follow the chosen name (title, «Oye …» switch), the icon card says it changes the launcher icon, the voice card
+     * shows the shared folder (private folder warning until one is chosen) and keeps model actions in one dropdown menu.
+     */
+    @Test fun settingsFollowTheNameAndKeepModelActionsInOneMenu() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        org.robolectric.shadows.ShadowBuild.setSupported64BitAbis(arrayOf("arm64-v8a"))
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main)
+        val prefs = context.getSharedPreferences("settings-test", Context.MODE_PRIVATE)
+        val folder = com.zirakusa.gatewayhub.assistant.local.ModelFolderAccess(context, prefs, scope, { true }) { _, _ -> }
+        val models = com.zirakusa.gatewayhub.assistant.SpeechModels(context, scope, folder)
+        val state = AssistantState(Brain(FakeHands()))
+        state.speechModels = models
+        state.name = com.zirakusa.gatewayhub.assistant.WakeName.LUNA
+        state.modelReady = true
+        state.page = AssistantPage.SETTINGS
+        compose.setContent { HubTheme { AssistantScreen(state) } }
+        compose.onAllNodesWithText("Ajustes de Luna").onFirst().assertExists()   // the top bar (and the drawer item)
+        compose.onNodeWithText("Escuchar «Oye Luna»").assertExists()
+        compose.onNodeWithText("Icono de Arka en el lanzador").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-top.png")
+        compose.onNodeWithText(context.getString(R.string.shared_folder_internal)).performScrollTo().assertExists()
+        compose.onNodeWithText(context.getString(R.string.shared_folder_label)).assertExists()
+        compose.onNodeWithText("Elegir carpeta").assertExists()
+        compose.onNodeWithText("Whisper Small Q6").assertExists()
+        compose.onNodeWithText("Eliminar Whisper Base").assertDoesNotExist()      // no loose actions under the chips
+        compose.onNodeWithText("Gestionar modelos").performScrollTo()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-voice.png")
+        compose.onNodeWithText("Gestionar modelos").performClick()
+        if (models.supported) {
+            compose.onNodeWithText("Importar modelo (.bin)").assertExists()
+            compose.onNodeWithText("Añadir desde Hugging Face").assertExists()
+            compose.onNodeWithText("Descargar Whisper Base").assertExists()
+            compose.onNodeWithText("60 MB").assertExists()
+        }
+        compose.onRoot().captureRoboImage("build/screenshots/settings-voice-menu.png")
     }
 
     @Test fun copyAnOrderByHoldingItAndCopyAReplyWithTheButton() {
