@@ -64,7 +64,7 @@ enum class ArkaIcon(val alias: String, val label: Int, val preview: Int, val bac
     }
 }
 
-/** Ajustes de Lucía › «Icono de Arka»: a tap changes the icon on the home screen. */
+/** Ajustes › «Icono de Arka en el lanzador»: a tap on «Anillos» or «Órbitas» changes the launcher icon. */
 @Composable fun ArkaIconCard() {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(HubColors.Card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -83,6 +83,6 @@ enum class ArkaIcon(val alias: String, val label: Int, val preview: Int, val bac
                 }
             }
         }
-        Text(stringResource(R.string.arka_icon_hint), color = HubColors.Muted, fontSize = 13.sp)
+        com.zirakusa.gatewayhub.assistant.Hint(stringResource(R.string.arka_icon_hint))
     }
 }

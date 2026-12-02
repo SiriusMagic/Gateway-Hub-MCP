@@ -25,6 +25,9 @@ gateway-hub-mcp/
 │   └── app/src/main/java/com/zirakusa/gatewayhub/
 │       ├── data/           # HubApi (HTTPS), modelos, SessionStore cifrado con el Keystore
 │       ├── ui/             # HubViewModel (único dueño del estado) y pantallas
+│       ├── assistant/local/ModelFolder.kt · ModelFolderAccess.kt · FolderModels.kt  # Carpeta compartida de modelos
+│       │                   # (GGUF, Whisper .bin, Vosk): se lee donde está; las descargas de voz van ahí verificadas
+│       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado (Vosk/Whisper) y piezas de Ajustes
 │       ├── assistant/local/PhoneMcp.kt  # El Modo MCP de la familia: canal con firma de cada app (link, connect, disconnect, status, tool)
 │       │                   # y PhoneMcpControls (Activar MCP, Permitir MCP local, Crear token)
 │       ├── assistant/Meaning.kt  # Capa 2: la frase dicha de otra manera → palabras de Lucía; ejemplos por parecido

@@ -9,6 +9,7 @@ import com.zirakusa.gatewayhub.assistant.compatibleWhisper
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -77,18 +78,10 @@ class ModelStore(private val context: Context) {
     }
 
     internal suspend fun importVoice(uri: Uri, onProgress: suspend (Float) -> Unit): File = withContext(Dispatchers.IO) {
-        downloads.withLock {
+        modelTransfers.withLock {
             require(uri.scheme == "content")
             val resolver = context.contentResolver
-            val (name, size) = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
-                ?.use { cursor ->
-                    if (!cursor.moveToFirst()) return@use null
-                    val nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    val sizeColumn = cursor.getColumnIndex(OpenableColumns.SIZE)
-                    if (nameColumn < 0) return@use null
-                    val bytes = if (sizeColumn < 0 || cursor.isNull(sizeColumn)) null else cursor.getLong(sizeColumn).takeIf { it > 0 }
-                    (cursor.getString(nameColumn) ?: return@use null) to bytes
-                } ?: throw ModelDownloadError.Format()
+            val (name, size) = documentInfo(resolver, uri) ?: throw ModelDownloadError.Format()
             if (!acceptsVoiceModel(name, size ?: VoiceModelFile.MIN_BYTES)) throw ModelDownloadError.Format()
             val target = voiceTarget(UUID.randomUUID().toString(), name)
             prepare(target, size ?: VoiceModelFile.MIN_BYTES)
@@ -125,27 +118,45 @@ class ModelStore(private val context: Context) {
         validate: (File) -> Boolean = { true }
     ) =
         withContext(Dispatchers.IO) {
-            downloads.withLock {
+            modelTransfers.withLock {
                 if (file.isFile && file.length() == size) return@withLock
                 prepare(file, size)
-                val connection = (url.openConnection() as HttpsURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 15_000
-                    setRequestProperty("Accept-Encoding", "identity")
-                }
-                try {
-                    if (connection.responseCode != 200) throw IOException("Model download unavailable")
-                    connection.inputStream.use { installVerified(it, file, size, sha, validate, onProgress = onProgress) }
-                } finally {
-                    connection.disconnect()
-                }
+                fetch(url) { installVerified(it, file, size, sha, validate, onProgress = onProgress) }
             }
         }
 
     fun delete(model: LocalModel): Boolean = target(model).let { !it.exists() || it.delete() }
 
-    private companion object { val downloads = Mutex() }
 }
+
+/** One model transfer at a time, whether it lands in the private folder or in the shared one. */
+internal val modelTransfers = Mutex()
+
+/** Opens a pinned https download and hands its bytes to [use]. */
+internal suspend fun <T> fetch(url: java.net.URL, use: suspend (InputStream) -> T): T {
+    val connection = (url.openConnection() as HttpsURLConnection).apply {
+        connectTimeout = 15_000
+        readTimeout = 15_000
+        setRequestProperty("Accept-Encoding", "identity")
+    }
+    try {
+        if (connection.responseCode != 200) throw IOException("Model download unavailable")
+        return connection.inputStream.use { use(it) }
+    } finally {
+        connection.disconnect()
+    }
+}
+
+/** A picked document's name and size (null when the provider does not say). */
+internal fun documentInfo(resolver: android.content.ContentResolver, uri: Uri): Pair<String, Long?>? =
+    resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+        if (!cursor.moveToFirst()) return@use null
+        val nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        val sizeColumn = cursor.getColumnIndex(OpenableColumns.SIZE)
+        if (nameColumn < 0) return@use null
+        val bytes = if (sizeColumn < 0 || cursor.isNull(sizeColumn)) null else cursor.getLong(sizeColumn).takeIf { it > 0 }
+        (cursor.getString(nameColumn) ?: return@use null) to bytes
+    }
 
 /** Publish a model only after receiving all bytes and verifying the pinned digest. */
 internal suspend fun installVerified(
@@ -154,28 +165,8 @@ internal suspend fun installVerified(
 ) = withContext(Dispatchers.IO) {
     val partial = File.createTempFile("model-", ".part", target.parentFile)
     try {
-        val digest = sha256?.let { MessageDigest.getInstance("SHA-256") }
-        var total = 0L
-        var checkpoint = 0L
-        partial.outputStream().buffered().use { output ->
-            val buffer = ByteArray(128 * 1024)
-            while (true) {
-                ensureActive()
-                val read = input.read(buffer)
-                if (read == -1) break
-                total += read
-                if (total > maxBytes) throw ModelDownloadError.Integrity()
-                output.write(buffer, 0, read)
-                digest?.update(buffer, 0, read)
-                if (size != null && total - checkpoint >= 4 * 1024 * 1024) {
-                    onProgress(total.toFloat() / size)
-                    checkpoint = total
-                }
-            }
-        }
+        partial.outputStream().buffered().use { output -> copyVerified(input, output, size, sha256, maxBytes, onProgress) }
         ensureActive()
-        val hash = digest?.digest()?.joinToString("") { "%02x".format(it) }
-        if ((size != null && total != size) || hash != sha256) throw ModelDownloadError.Integrity()
         if (!validate(partial)) throw ModelDownloadError.Format()
         ensureActive()
         Files.move(partial.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
@@ -183,6 +174,33 @@ internal suspend fun installVerified(
     } finally {
         partial.delete()
     }
+}
+
+/** Copies every byte, reporting progress, and fails unless the size and the pinned digest (when given) match. */
+internal suspend fun copyVerified(
+    input: InputStream, output: OutputStream, size: Long?, sha256: String?, maxBytes: Long, onProgress: suspend (Float) -> Unit
+) = withContext(Dispatchers.IO) {
+    val digest = sha256?.let { MessageDigest.getInstance("SHA-256") }
+    var total = 0L
+    var checkpoint = 0L
+    val buffer = ByteArray(128 * 1024)
+    while (true) {
+        ensureActive()
+        val read = input.read(buffer)
+        if (read == -1) break
+        total += read
+        if (total > maxBytes) throw ModelDownloadError.Integrity()
+        output.write(buffer, 0, read)
+        digest?.update(buffer, 0, read)
+        if (size != null && total - checkpoint >= 4 * 1024 * 1024) {
+            onProgress(total.toFloat() / size)
+            checkpoint = total
+        }
+    }
+    output.flush()
+    ensureActive()
+    val hash = digest?.digest()?.joinToString("") { "%02x".format(it) }
+    if ((size != null && total != size) || hash != sha256) throw ModelDownloadError.Integrity()
 }
 
 internal fun acceptsVoiceModel(name: String, bytes: Long) =

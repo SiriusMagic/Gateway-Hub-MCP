@@ -71,7 +71,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
             Text(state.name.shown, Modifier.padding(20.dp), color = HubColors.Gold, fontSize = 24.sp)
             AssistantPage.entries.filter { it != AssistantPage.ADVANCED }.forEach { page ->
                 NavigationDrawerItem(
-                    label = { Text(stringResource(page.label)) },
+                    label = { Text(pageTitle(page, state.name)) },
                     selected = state.page == page || page == AssistantPage.SETTINGS && state.page == AssistantPage.ADVANCED,
                     icon = { Icon(page.icon, null) },
                     onClick = {
@@ -87,7 +87,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
         else Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(openMenu) { Icon(Icons.Default.Menu, stringResource(R.string.assistant_menu), tint = HubColors.Text) }
-                Text(stringResource(state.page.label), color = HubColors.Text, fontSize = 22.sp)
+                Text(pageTitle(state.page, state.name), color = HubColors.Text, fontSize = 22.sp)
             }
             when (state.page) {
                 AssistantPage.MODELS -> ModelPage(state)
@@ -102,6 +102,10 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
         }
     }
 }
+
+/** «Ajustes de Luna» when she is called Luna: the title follows the name chosen in her settings. */
+@Composable private fun pageTitle(page: AssistantPage, name: WakeName) =
+    if (page == AssistantPage.SETTINGS) stringResource(page.label, name.shown) else stringResource(page.label)
 
 @Composable private fun ModelPage(state: AssistantState) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {

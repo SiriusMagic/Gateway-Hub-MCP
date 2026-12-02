@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
@@ -29,7 +30,7 @@ internal class McpDiagnostics(context: Context, scope: CoroutineScope, private v
     }
     var sending by mutableStateOf(prefs.getBoolean(McpReportQueue.CONSENT, false))
         private set
-    var pending by mutableStateOf(McpReportQueue.size(prefs))
+    var pending by mutableIntStateOf(McpReportQueue.size(prefs))
         private set
     var recent by mutableStateOf<List<McpOrder>>(emptyList())
         private set

@@ -41,7 +41,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
     Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton({ state.brainOpen = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = HubColors.Text) }
-            Text(stringResource(R.string.brain_title), Modifier.weight(1f), color = HubColors.Text, fontSize = 22.sp)
+            Text(stringResource(R.string.brain_title, state.name.shown), Modifier.weight(1f), color = HubColors.Text, fontSize = 22.sp)
             ResultMark(state.last)
         }
         Text(state.last?.heard ?: stringResource(R.string.brain_hint), Modifier.padding(horizontal = 20.dp), color = HubColors.Muted, fontSize = 13.sp)

@@ -31,10 +31,13 @@ internal class LinkedModelFiles(context: Context) {
         runCatching { resolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
-    fun path(model: LinkedModel): File? {
+    fun path(model: LinkedModel): File? = path(model.uri)
+
+    /** A path native code can open for the document at [uri], kept open until [close] or [closeAll]. */
+    fun path(uri: String): File? {
         val descriptor = synchronized(open) {
-            open[model.uri] ?: runCatching { resolver.openFileDescriptor(model.uri.toUri(), "r") }
-                .getOrNull()?.also { open[model.uri] = it }
+            open[uri] ?: runCatching { resolver.openFileDescriptor(uri.toUri(), "r") }
+                .getOrNull()?.also { open[uri] = it }
         } ?: return null
         return File("/proc/self/fd/${descriptor.fd}")
     }
