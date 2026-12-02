@@ -14,6 +14,16 @@
   (nombre, modo, intérprete con «Intenciones · MCP · Automático» en una fila, y los modelos de voz); importar, Hugging
   Face, descargar y eliminar en un solo menú desplegable «Gestionar modelos», y eliminar pide confirmación (avisa si
   Arka Prueba también lo pierde).
+- **Chat con popovers**: mantener pulsado un mensaje o tocar su «⋯» abre un menú flotante (fondo oscuro elevado, borde
+  sutil). En lo que dijiste: Copiar, Reenviar / Reintentar y Editar (vuelve a la caja de texto). En la respuesta: Copiar,
+  Regenerar, Leer en voz alta y Ver origen / regla (regla de Lucía, regla aprendida, modelo local con su nombre o Gateway
+  Hub, y en cuánto tiempo). Se cierran al elegir, al tocar fuera o al desplazar el chat.
+- **Barra superior despejada**: menú hamburguesa, nombre y solo dos botones: «Acciones rápidas» (Nuevo chat, que limpia
+  la conversación y la memoria del modelo; Regenerar último turno) y «Más opciones» (Guardar chat, Respuestas en voz).
+- **Lucía aprende**: cuando el modelo traduce una frase que las reglas no conocían a órdenes suyas, se guarda en
+  `lucia-intenciones.json` (en la carpeta compartida si está vinculada, para Arka y Arka Prueba, y siempre dentro de Arka
+  como respaldo). La próxima vez responde esa regla guardada al instante, sin modelo y también en modo «Asistente».
+  «Regenerar» olvida la regla de esa frase y vuelve a preguntar al modelo.
 - **El nombre manda**: el título («Ajustes de Luna»), el mapa, el interruptor «Escuchar «Oye …»» y el aviso de pantalla
   bloqueada usan el nombre elegido en los chips (Lucía, Luna, Nova, Kira). «Icono de Arka en el lanzador» deja claro
   que «Anillos» y «Órbitas» cambian el icono de la pantalla de inicio.

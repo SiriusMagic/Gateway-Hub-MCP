@@ -27,6 +27,8 @@ gateway-hub-mcp/
 │       ├── ui/             # HubViewModel (único dueño del estado) y pantallas
 │       ├── assistant/local/ModelFolder.kt · ModelFolderAccess.kt · FolderModels.kt  # Carpeta compartida de modelos
 │       │                   # (GGUF, Whisper .bin, Vosk): se lee donde está; las descargas de voz van ahí verificadas
+│       ├── assistant/ChatMessages.kt · ChatActions.kt  # Burbujas con popovers (copiar, reintentar, regenerar, origen) y barra superior
+│       ├── assistant/LearnedIntents.kt · local/IntentStore.kt  # Frases que el modelo enseñó a las reglas (lucia-intenciones.json)
 │       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado (Vosk/Whisper) y piezas de Ajustes
 │       ├── assistant/local/PhoneMcp.kt  # El Modo MCP de la familia: canal con firma de cada app (link, connect, disconnect, status, tool)
 │       │                   # y PhoneMcpControls (Activar MCP, Permitir MCP local, Crear token)

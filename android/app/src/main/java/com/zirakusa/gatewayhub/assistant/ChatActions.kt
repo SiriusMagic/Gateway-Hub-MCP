@@ -5,40 +5,94 @@ import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.HubColors
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
-@Composable
-private fun copyMessage(text: String): () -> Unit {
+/** The popover surface: a step above the cards, with a subtle border, so it never blends into the history behind it. */
+internal val PopoverColor = Color(0xFF292633)
+
+/**
+ * Which popover is open on the chat screen (one at a time). It closes when an option is chosen, on a tap outside
+ * (the popup's own dismiss) and as soon as the conversation scrolls.
+ */
+internal class ChatMenus {
+    var open by mutableStateOf<String?>(null)
+    fun close() { open = null }
+}
+
+/** A floating contextual menu: dark elevated surface, rounded, subtle border. */
+@Composable internal fun ChatPopover(expanded: Boolean, onDismiss: () -> Unit, offset: DpOffset = DpOffset(0.dp, 4.dp),
+    content: @Composable ColumnScope.() -> Unit) =
+    DropdownMenu(expanded, onDismiss, offset = offset, shape = RoundedCornerShape(16.dp), containerColor = PopoverColor,
+        tonalElevation = 0.dp, shadowElevation = 12.dp, border = BorderStroke(1.dp, HubColors.Line), content = content)
+
+/** One action in a popover; choosing it closes the popover first. */
+@Composable internal fun PopoverItem(text: String, icon: ImageVector, menus: ChatMenus, enabled: Boolean = true, hint: String? = null,
+    onClick: () -> Unit) =
+    DropdownMenuItem(
+        text = {
+            Column {
+                Text(text, color = if (enabled) HubColors.Text else HubColors.Muted, fontSize = 15.sp)
+                hint?.let { Text(it, color = HubColors.Muted, fontSize = 12.sp) }
+            }
+        },
+        onClick = { menus.close(); onClick() },
+        enabled = enabled,
+        leadingIcon = { Icon(icon, null, tint = if (enabled) HubColors.Gold else HubColors.Muted) },
+    )
+
+/** «Ver origen / regla», shown briefly inside the same popover. */
+@Composable internal fun OriginPanel(turn: Turn, name: String, savedIn: String?) =
+    Column(Modifier.widthIn(max = 280.dp).padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Text(stringResource(R.string.origin_title), color = HubColors.Gold, fontSize = 13.sp)
+        Text(originText(turn, name, savedIn), color = HubColors.Text, fontSize = 15.sp)
+        if (turn.asked != null && turn.asked != turn.heard) {
+            Text(stringResource(R.string.origin_translated, turn.asked, turn.heard), color = HubColors.Muted, fontSize = 13.sp)
+        }
+        val res = LocalResources.current
+        Text(listOfNotNull(Talk.label(turn.command.action, res), turn.app?.name, stringResource(R.string.origin_time, turn.millis))
+            .distinct().joinToString(" · "), color = HubColors.Muted, fontSize = 12.sp)
+    }
+
+@Composable private fun originText(turn: Turn, name: String, savedIn: String?) = when (turn.source) {
+    TurnSource.RULE -> stringResource(R.string.origin_rule, name)
+    TurnSource.LEARNED -> savedIn?.let { stringResource(R.string.origin_learned_shared, it + LearnedIntents.FILE) }
+        ?: stringResource(R.string.origin_learned_private)
+    TurnSource.LOCAL_MODEL -> turn.model?.let { stringResource(R.string.origin_model, it) } ?: stringResource(R.string.origin_model_unknown)
+    TurnSource.HUB -> stringResource(R.string.origin_hub)
+}
+
+/** Copies [text] (marked as chat text); Android 13+ shows its own confirmation. */
+@Composable internal fun copyMessage(text: String): () -> Unit {
     val context = LocalContext.current
     val label = stringResource(R.string.chat_copy)
     return {
@@ -48,34 +102,8 @@ private fun copyMessage(text: String): () -> Unit {
     }
 }
 
-@Composable
-internal fun CopyableMessage(text: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    var menu by remember(text) { mutableStateOf(false) }
-    val copy = copyMessage(text)
-    val label = stringResource(R.string.chat_copy)
-    Box(modifier.pointerInput(text) { detectTapGestures(onLongPress = { menu = true }) }.semantics {
-        customActions = listOf(CustomAccessibilityAction(label) { copy(); true })
-    }) {
-        content()
-        DropdownMenu(menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(
-                text = { Text(label) },
-                onClick = { menu = false; copy() },
-                leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) }
-            )
-        }
-    }
-}
-
-@Composable
-internal fun CopyReplyButton(text: String) {
-    IconButton(copyMessage(text)) {
-        Icon(Icons.Default.ContentCopy, stringResource(R.string.chat_copy_reply), tint = HubColors.Muted)
-    }
-}
-
-@Composable
-internal fun SaveChatButton(state: AssistantState) {
+/** «Guardar chat» as a text file the person places; null while there is nothing to save or a save is under way. */
+@Composable internal fun rememberSaveChat(state: AssistantState): (() -> Unit)? {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -100,12 +128,11 @@ internal fun SaveChatButton(state: AssistantState) {
     }
     val speaker = state.name.shown
     val user = stringResource(R.string.chat_you)
-    IconButton({
+    if (state.turns.isEmpty() || snapshot != null) return null
+    return {
         snapshot = state.turns.joinToString("\n\n") { turn ->
             "$user\n" + turn.heard + "\n\n$speaker\n" + Talk.text(turn.reply, resources)
         }
         save.launch("Chat-" + speaker + "-" + java.time.LocalDate.now() + ".txt")
-    }, enabled = state.turns.isNotEmpty() && snapshot == null) {
-        Icon(Icons.Default.Save, stringResource(R.string.chat_save), tint = HubColors.Muted)
     }
 }

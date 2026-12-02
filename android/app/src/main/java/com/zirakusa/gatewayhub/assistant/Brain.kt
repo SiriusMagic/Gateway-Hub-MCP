@@ -76,7 +76,21 @@ data class Reply(val say: Say, val args: List<String> = emptyList(), val lines: 
 }
 
 /** One exchange: what was heard, how it was understood, the app that did it, the answer, if it worked and how long it took. */
-data class Turn(val heard: String, val byVoice: Boolean, val command: Command, val app: FamilyApp?, val reply: Reply, val ok: Boolean, val millis: Long, internal val mcp: McpOrder? = null) {
+/**
+ * Who resolved a turn, shown by «Ver origen / regla»: Lucía's rules, a rule the model taught her (saved in the shared
+ * folder or inside Arka), the local model, or the remote Gateway Hub chosen by the local model.
+ */
+enum class TurnSource { RULE, LEARNED, LOCAL_MODEL, HUB }
+
+/**
+ * One order and its answer. [asked] is what the person said when the model or a learned rule turned it into Lucía's own
+ * order ([heard]); [model] the local model that answered.
+ */
+data class Turn(val heard: String, val byVoice: Boolean, val command: Command, val app: FamilyApp?, val reply: Reply, val ok: Boolean, val millis: Long,
+    internal val mcp: McpOrder? = null, val source: TurnSource = TurnSource.RULE, val asked: String? = null, val model: String? = null) {
+    /** What to retry, edit or regenerate: the person's own words. */
+    val said get() = asked ?: heard
+
     /** The lit path of the graph: input → app → action. Whether it worked ([ok]) is marked apart, not as a node. */
     val path get() = Graph.path(byVoice, command, app, reply.volume != null)
 }

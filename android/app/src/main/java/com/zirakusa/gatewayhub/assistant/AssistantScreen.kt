@@ -15,9 +15,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,10 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -39,12 +35,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,22 +80,11 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
 
 @Composable private fun Talking(state: AssistantState, actions: AssistantActions, showMenu: () -> Unit) =
     Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(showMenu) { Icon(Icons.Default.Menu, stringResource(R.string.assistant_menu), tint = HubColors.Text) }
-            Column(Modifier.weight(1f)) {
-                Text(state.name.shown, color = HubColors.Text, fontSize = 24.sp)
-                val h = state.health
-                Text(if (h.total == 0) stringResource(R.string.assistant_hint) else pluralStringResource(R.plurals.assistant_health, h.total, h.total, h.understood, h.done, h.averageMs),
-                    color = HubColors.Muted, fontSize = 12.sp)
-            }
-            SaveChatButton(state)
-            IconButton({ actions.setVoice(!state.voiceAnswers) }) {
-                Icon(if (state.voiceAnswers) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                    stringResource(if (state.voiceAnswers) R.string.voice_on else R.string.voice_off), tint = HubColors.Muted)
-            }
-        }
+        val menus = remember { ChatMenus() }
         val local = state.local
         val busy = local?.busy == true || state.executingStone
+        val idle = !busy && local?.pending == null && !state.listening
+        ChatTopBar(state, actions, menus, showMenu, idle)
         val showModelSetup = local?.models?.supported == true && !local.models.hasModel
         val showIntro = state.turns.isEmpty() || showModelSetup
         val introCount = if (showIntro) 1 else 0
@@ -108,6 +93,8 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
             if (busy) list.scrollToItem(state.turns.size + introCount)
             else if (state.turns.isNotEmpty()) list.animateScrollToItem(state.turns.lastIndex + introCount)
         }
+        // A popover never floats over a history that moves under it: scrolling closes it.
+        LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (it) menus.close() } }
         LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showIntro) item {
                 if (showModelSetup) {
@@ -115,7 +102,12 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
                 }
                 if (state.turns.isEmpty()) Examples(state, actions.makeDefault)
             }
-            items(state.turns) { t -> TurnBubbles(t) }
+            itemsIndexed(state.turns) { i, t ->
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    UserMessage(t, "u$i", state, menus, idle)
+                    ReplyMessage(t, "r$i", state, menus, idle)
+                }
+            }
             if (busy) item {
                 Text(local?.draft.orEmpty().ifBlank { stringResource(R.string.local_working) }, color = HubColors.Text,
                     modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(HubColors.Card).padding(14.dp))
@@ -137,25 +129,6 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
             }
         }
     }
-
-@Composable private fun TurnBubbles(t: Turn) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-        CopyableMessage(t.heard, Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(18.dp)).background(HubColors.Gold)) {
-            Text((if (t.byVoice) "🎙 " else "") + t.heard, Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                color = HubColors.Background, fontSize = 15.sp)
-        }
-    }
-    val res = LocalResources.current
-    val reply = Talk.text(t.reply, res)
-    CopyableMessage(reply, Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(18.dp)).background(HubColors.Card)) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-            Text(reply, color = if (t.ok) HubColors.Text else HubColors.Bad, fontSize = 15.sp)
-            Text(listOfNotNull(Talk.label(t.command.action, res), t.app?.name, "${t.millis} ms").distinct().joinToString(" · "),
-                color = HubColors.Muted, fontSize = 11.sp)
-        }
-    }
-    CopyReplyButton(reply)
-}
 
 /** Before the first order: a few things to try (tap one to send it). */
 @Composable private fun Examples(state: AssistantState, makeDefault: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
