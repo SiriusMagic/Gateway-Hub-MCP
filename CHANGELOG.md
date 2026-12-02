@@ -24,6 +24,23 @@
   `lucia-intenciones.json` (en la carpeta compartida si está vinculada, para Arka y Arka Prueba, y siempre dentro de Arka
   como respaldo). La próxima vez responde esa regla guardada al instante, sin modelo y también en modo «Asistente».
   «Regenerar» olvida la regla de esa frase y vuelve a preguntar al modelo.
+- **Dataset de frases de Lucía (`intents_dataset.lucia`)**: cada acción de Lucía y cada herramienta de la familia
+  (intención canónica) con su lista de frases e idioma. Se usa sin internet y al instante, después de las reglas y antes
+  del modelo: la frase exacta o la misma con otros números («set a timer for 12 minutes» → «pon un temporizador de 12
+  minutos»). «Ver origen» dice «Frase ampliada del dataset».
+- **Ampliar con IA (DeepSeek)**: en Reconocimiento de intenciones, cada grupo (Lucía, Stone y cada app) tiene «Ampliar
+  con IA», que pide a DeepSeek sinónimos, formas coloquiales, modismos y frases en inglés para sus reglas, solo cuando
+  lo tocas. La clave se escribe en «Clave de DeepSeek», se guarda cifrada con el Keystore y solo va a
+  `api.deepseek.com` (dirección fija). Lo que responde no se cree: pasa por la misma validación que un archivo.
+- **Guardado seguro**: el dataset se guarda en «Descargas/model/intents_dataset.lucia» (compartido por Arka y Arka
+  Prueba, y sobrevive a reinstalar; se escribe como «.part» y luego se renombra) y siempre dentro de Arka como respaldo.
+  Al leerlo o con «Importar .lucia» se valida estrictamente: esquema y versión exactos, solo los campos esperados con
+  su tipo, intenciones de la lista permitida, idioma conocido, texto limpio y corto, los mismos números que la frase
+  canónica y que las reglas no la entiendan como otra orden. Lo inválido se descarta y se cuenta, sin romper la carga.
+- **Vista de reglas**: cada frase con su acción como etiqueta compacta a la derecha y, debajo, sus frases ampliadas
+  (insignia de idioma, ✦ si la escribió la IA y «Quitar frase»). Filtros rápidos: Todas · Español · English y «Solo
+  las generadas por IA». Los botones de cada tarjeta («Abrir», «Ver reglas»/«Ocultar», «Ampliar con IA») van en su
+  propia fila, que se parte en dos si no cabe, y la lista deja espacio al final para que nada los tape.
 - **El nombre manda**: el título («Ajustes de Luna»), el mapa, el interruptor «Escuchar «Oye …»» y el aviso de pantalla
   bloqueada usan el nombre elegido en los chips (Lucía, Luna, Nova, Kira). «Icono de Arka en el lanzador» deja claro
   que «Anillos» y «Órbitas» cambian el icono de la pantalla de inicio.

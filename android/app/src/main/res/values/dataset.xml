@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lucía's dataset of phrases (intents_dataset.lucia) and «Ampliar con IA» (DeepSeek) in RS. -->
+<resources>
+    <string name="dataset_title">Ampliar reglas con IA</string>
+    <string name="dataset_hint">Otras palabras, modismos e idiomas para las mismas acciones. Se usan sin internet.</string>
+    <string name="dataset_where">Guardado en %1$s</string>
+    <string name="dataset_private">Solo dentro de Arka. Vincula «Descargas/model/» en Ajustes para compartirlo y no perderlo.</string>
+    <plurals name="dataset_total">
+        <item quantity="one">%1$d frase ampliada</item>
+        <item quantity="many">%1$d frases ampliadas</item>
+        <item quantity="other">%1$d frases ampliadas</item>
+    </plurals>
+    <string name="dataset_key_ready">DeepSeek: clave guardada y cifrada en este teléfono</string>
+    <string name="dataset_key_missing">DeepSeek: sin clave todavía</string>
+    <string name="dataset_key">Clave de DeepSeek</string>
+    <string name="dataset_import">Importar .lucia</string>
+    <string name="dataset_expand">Ampliar con IA</string>
+    <string name="dataset_expanding">Ampliando…</string>
+    <string name="dataset_remove">Quitar frase</string>
+    <string name="dataset_generated">Solo las generadas por IA</string>
+    <string name="dataset_all">Todas</string>
+    <string name="dataset_lang_es">Español</string>
+    <string name="dataset_lang_en">English</string>
+    <string name="dataset_generated_badge">Generada por IA</string>
+    <plurals name="dataset_group_extra">
+        <item quantity="one">%1$d ampliada</item>
+        <item quantity="many">%1$d ampliadas</item>
+        <item quantity="other">%1$d ampliadas</item>
+    </plurals>
+    <!-- Results -->
+    <plurals name="dataset_added">
+        <item quantity="one">Añadida %1$d frase (descartadas o repetidas: %2$d).</item>
+        <item quantity="many">Añadidas %1$d frases (descartadas o repetidas: %2$d).</item>
+        <item quantity="other">Añadidas %1$d frases (descartadas o repetidas: %2$d).</item>
+    </plurals>
+    <plurals name="dataset_imported">
+        <item quantity="one">Importada %1$d frase (descartadas o repetidas: %2$d).</item>
+        <item quantity="many">Importadas %1$d frases (descartadas o repetidas: %2$d).</item>
+        <item quantity="other">Importadas %1$d frases (descartadas o repetidas: %2$d).</item>
+    </plurals>
+    <string name="dataset_fail_no_key">Primero guarda tu clave de DeepSeek.</string>
+    <string name="dataset_fail_key">DeepSeek no aceptó la clave. Revísala.</string>
+    <string name="dataset_fail_balance">Tu cuenta de DeepSeek no tiene saldo.</string>
+    <string name="dataset_fail_busy">DeepSeek está ocupado. Prueba otra vez en unos minutos.</string>
+    <string name="dataset_fail_network">Sin conexión con DeepSeek.</string>
+    <string name="dataset_fail_format">La respuesta no tenía el formato esperado. No se guardó nada de ella.</string>
+    <string name="dataset_fail_file">Ese archivo no es un dataset de Lucía válido.</string>
+    <string name="dataset_fail_storage">No se pudo guardar el dataset en la carpeta.</string>
+    <!-- Key dialog -->
+    <string name="dataset_key_title">Clave de la API de DeepSeek</string>
+    <string name="dataset_key_body">Se guarda cifrada en este teléfono y solo se envía a api.deepseek.com cuando tocas «Ampliar con IA».</string>
+    <string name="dataset_key_field">Clave (sk-…)</string>
+    <string name="dataset_key_save">Guardar</string>
+    <string name="dataset_key_forget">Borrar clave</string>
+    <string name="dataset_key_invalid">Eso no parece una clave de API.</string>
+    <string name="dataset_cancel">Cancelar</string>
+    <!-- Ver origen -->
+    <string name="origin_dataset_shared">Frase ampliada del dataset, en %1$s</string>
+    <string name="origin_dataset_private">Frase ampliada del dataset (%1$s, dentro de Arka)</string>
+</resources>

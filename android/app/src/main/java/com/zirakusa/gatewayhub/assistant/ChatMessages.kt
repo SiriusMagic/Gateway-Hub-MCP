@@ -94,7 +94,7 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
                     color = HubColors.Muted, fontSize = 11.sp)
             }
             ChatPopover(open, menus::close) {
-                if (origin) OriginPanel(turn, state.name.shown, state.memory?.where)
+                if (origin) OriginPanel(turn, state.name.shown, state.memory?.where, state.dataset?.where)
                 else {
                     PopoverItem(stringResource(R.string.chat_copy), Icons.Default.ContentCopy, menus, onClick = copyMessage(reply))
                     PopoverItem(stringResource(R.string.chat_regenerate), Icons.Default.Refresh, menus, idle) { state.regenerate(turn) }

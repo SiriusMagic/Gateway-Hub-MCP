@@ -55,7 +55,7 @@
     <!-- «RS» (Regla de Sentimiento): its own page in the side menu. -->
     <string name="rs_menu">Reconocimiento de intenciones</string>
     <string name="rs_title">Reconocimiento de intenciones</string>
-    <string name="rs_intro">Todo lo que las reglas de Lucía entienden: la frase, lo que hace y si pregunta antes. Con el intérprete «Reconocimiento de intenciones», el modelo convierte lo que dices en una de estas reglas.</string>
+    <string name="rs_intro">Cada frase que las reglas de Lucía entienden y la acción que hace. Sin internet y al instante.</string>
     <string name="rs_interpreter">Intérprete del modelo ahora: %1$s</string>
     <string name="rs_search">Buscar una frase o lo que hace</string>
     <string name="rs_none">Ninguna regla coincide.</string>
