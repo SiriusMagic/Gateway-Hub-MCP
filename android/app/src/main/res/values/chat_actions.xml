@@ -5,4 +5,27 @@
     <string name="chat_saved">Chat guardado</string>
     <string name="chat_save_failed">No se pudo guardar el chat</string>
     <string name="chat_you">Tú</string>
+    <!-- Popovers del chat: acciones de cada mensaje y de la barra superior. -->
+    <string name="chat_message_actions">Acciones del mensaje</string>
+    <string name="chat_reply_actions">Acciones de la respuesta</string>
+    <string name="chat_retry">Reenviar / Reintentar</string>
+    <string name="chat_edit">Editar</string>
+    <string name="chat_regenerate">Regenerar</string>
+    <string name="chat_read">Leer en voz alta</string>
+    <string name="chat_origin">Ver origen / regla</string>
+    <string name="chat_quick">Acciones rápidas</string>
+    <string name="chat_more">Más opciones</string>
+    <string name="chat_new">Nuevo chat</string>
+    <string name="chat_new_hint">Limpia la conversación</string>
+    <string name="chat_regenerate_last">Regenerar último turno</string>
+    <string name="chat_voice">Respuestas en voz</string>
+    <string name="origin_title">Origen</string>
+    <string name="origin_rule">Regla de %1$s</string>
+    <string name="origin_learned_shared">Regla aprendida, guardada en %1$s</string>
+    <string name="origin_learned_private">Regla aprendida, guardada dentro de Arka</string>
+    <string name="origin_model">Modelo local (%1$s)</string>
+    <string name="origin_model_unknown">Modelo local</string>
+    <string name="origin_hub">Gateway Hub remoto, herramienta elegida por el modelo local</string>
+    <string name="origin_translated">«%1$s» → «%2$s»</string>
+    <string name="origin_time">%1$d ms</string>
 </resources>

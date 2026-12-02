@@ -100,7 +100,7 @@ class AssistantScreenshotsTest {
         compose.onRoot().captureRoboImage("build/screenshots/settings-voice-menu.png")
     }
 
-    @Test fun copyAnOrderByHoldingItAndCopyAReplyWithTheButton() {
+    @Test fun copyAnOrderByHoldingItAndCopyAReplyFromItsActions() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val state = AssistantState(Brain(FakeHands()))
         state.send("calcula dos más dos", byVoice = false)
@@ -109,10 +109,52 @@ class AssistantScreenshotsTest {
         compose.onNodeWithText("Copiar").performClick()
         val clipboard = context.getSystemService(ClipboardManager::class.java)
         assertEquals("calcula dos más dos", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
-        compose.onNodeWithContentDescription("Copiar respuesta").performClick()
+        compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
+        compose.onNodeWithText("Copiar").performClick()
         val expected = com.zirakusa.gatewayhub.assistant.Talk.text(requireNotNull(state.last).reply, context.resources)
         assertEquals(expected, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
-        compose.onNodeWithContentDescription("Guardar chat").assertExists()
+        compose.onNodeWithContentDescription("Más opciones").performClick()
+        compose.onNodeWithText("Guardar chat").assertExists()
+    }
+
+    /**
+     * Each message has its popover (holding it or its «⋯»): the person's words offer Copiar, Reenviar / Reintentar and
+     * Editar; her answer offers Copiar, Regenerar, Leer en voz alta and Ver origen / regla. The top bar keeps just
+     * «Acciones rápidas» (Nuevo chat, Regenerar último turno) and «Más opciones». Choosing closes the popover.
+     */
+    @Test fun messagePopoversAndTheQuickActionsInTheTopBar() {
+        val state = AssistantState(Brain(FakeHands()))
+        val read = mutableListOf<com.zirakusa.gatewayhub.assistant.Reply>()
+        state.readAloud = { read += it }
+        state.send("qué hora es", byVoice = false)
+        compose.setContent { HubTheme { AssistantScreen(state) } }
+        compose.onNodeWithContentDescription("Acciones del mensaje").performClick()
+        listOf("Copiar", "Reenviar / Reintentar", "Editar").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onRoot().captureRoboImage("build/screenshots/chat-user-popover.png")
+        compose.onNodeWithText("Editar").performClick()
+        compose.onNodeWithText("Reenviar / Reintentar").assertDoesNotExist()           // chosen: closed
+        assertEquals("qué hora es", state.typed)
+
+        compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
+        listOf("Copiar", "Regenerar", "Leer en voz alta", "Ver origen / regla").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onRoot().captureRoboImage("build/screenshots/chat-reply-popover.png")
+        compose.onNodeWithText("Leer en voz alta").performClick()
+        assertEquals(listOf(requireNotNull(state.last).reply), read)
+        compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
+        compose.onNodeWithText("Ver origen / regla").performClick()
+        compose.onNodeWithText("Regla de Lucía").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/chat-origin.png")
+        compose.onNodeWithText("Regla de Lucía").performTouchInput { longClick() }   // still open until a tap outside
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithText("Regla de Lucía").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Acciones rápidas").performClick()
+        compose.onNodeWithText("Regenerar último turno").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/chat-quick-popover.png")
+        compose.onNodeWithText("Nuevo chat").performClick()
+        compose.waitForIdle()
+        assertEquals(0, state.turns.size)
+        compose.onNodeWithText("Reproduce música").assertExists()                     // «Prueba con:» chips again
     }
 
     @Test fun mcpOpensFromTheDrawerWithoutConnectingAndKeepsTheConversation() {

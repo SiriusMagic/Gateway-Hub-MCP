@@ -32,6 +32,8 @@ class LocalModels(
     var selectedLinked by mutableStateOf(linked.firstOrNull { it.id == prefs.getString("local_model", null) })
         private set
     val hasModel get() = selected != null || selectedLinked != null
+    /** The chosen model's name, for «Ver origen». */
+    val currentName get() = selected?.title ?: selectedLinked?.name
     internal val directory = ModelFolderAccess(app, prefs, scope, canChange, ::updateFolder)
     internal val downloads = ModelDownloads(scope, supported)
     var linkMessage by mutableStateOf<Int?>(null)

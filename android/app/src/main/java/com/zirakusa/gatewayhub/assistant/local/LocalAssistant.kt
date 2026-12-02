@@ -65,6 +65,9 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    /** «Nuevo chat»: the model starts without the previous conversation. */
+    internal fun forgetConversation() { history = emptyList() }
+
     internal suspend fun chat(query: String): String {
         val messages = listOf(ChatMessage("system", "Eres Lucía, una asistente en Android. Responde brevemente en español. " +
             "No afirmes que has ejecutado acciones ni que tienes sentimientos propios. ${tone.instruction}")) +

@@ -37,7 +37,11 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     private var callNameUntil = 0L
     internal var local: LocalAssistant? = null
     internal var message: (Int) -> String = { "" }
-    private val localTurns = LocalTurns({ message(it) }, ::complete)
+    private val localTurns = LocalTurns({ message(it) }) { t -> complete(t.copy(model = local?.models?.currentName)) }
+    /** Sentences the model taught the rules (saved in the shared folder or inside Arka). */
+    internal var memory: IntentMemory? = null
+    /** Reads one answer aloud, even with spoken answers off («Leer en voz alta»). */
+    internal var readAloud: (Reply) -> Unit = {}
     var turns by mutableStateOf(emptyList<Turn>()); private set
     var typed by mutableStateOf("")
     var listening by mutableStateOf(false)
@@ -112,11 +116,14 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             brain.cancelOutgoingCall()
             return
         }
-        // Only the model: it understands everything; the rules only carry out its orders (and still ask «¿…?»).
-        if (mode == AnswerMode.MODEL && assistant != null && !brain.asking) {
-            localTurns.interpret(assistant, heard, byVoice, interpreter, ::knows) { orders -> runAll(orders, byVoice) }
-            return
+        // A sentence the model already taught: the saved rule answers at once, without the model.
+        if (!brain.asking && after.isEmpty() && !knows(heard)) {
+            memory?.recall(heard)?.takeIf { it.all(::knows) }?.let { orders ->
+                return runAll(orders, byVoice, source = TurnSource.LEARNED, asked = heard)
+            }
         }
+        // Only the model: it understands everything; the rules only carry out its orders (and still ask «¿…?»).
+        if (mode == AnswerMode.MODEL && assistant != null && !brain.asking) return askModel(assistant, heard, byVoice)
         // «Llama a Luis y dime la hora»: each order in turn.
         if (plan.size > 1) return runAll(plan, byVoice)
         val command = brain.commandFor(plan[0]).takeIf { it.action != Action.UNKNOWN } ?: brain.commandFor(heard)
@@ -131,12 +138,58 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             complete(turn)
         } else if (turn.reply.say == Say.NOT_UNDERSTOOD && mode == AnswerMode.BOTH && assistant != null) {
             // The model says it in Lucía's own orders; only when there are none, it talks.
-            localTurns.interpret(assistant, heard, byVoice, interpreter, ::knows) { orders -> runAll(orders, byVoice) }
+            askModel(assistant, heard, byVoice)
         } else if (after.isNotEmpty()) {
             runAll(after, byVoice, first = turn)
         } else {
             complete(turn)
         }
+    }
+
+    /** The model turns [heard] into Lucía's orders; those it found for a sentence the rules didn't know are learned. */
+    private fun askModel(assistant: LocalAssistant, heard: String, byVoice: Boolean) =
+        localTurns.interpret(assistant, heard, byVoice, interpreter, ::knows) { orders ->
+            if (!knows(heard)) memory?.learn(heard, orders)
+            runAll(orders, byVoice, source = TurnSource.LOCAL_MODEL, asked = heard)
+        }
+
+    private val idle get() = !executingStone && local?.busy != true && local?.pending == null && !listening
+
+    /** «Reenviar / Reintentar»: the same words through the rules again (a learned rule or the model if they miss). */
+    fun retry(turn: Turn) { if (idle) send(turn.said, byVoice = false) }
+
+    /** «Editar»: the person's words back in the box, to change and send. */
+    fun edit(turn: Turn) { typed = turn.said.take(200) }
+
+    /** «Leer en voz alta». */
+    fun read(turn: Turn) = readAloud(turn.reply)
+
+    /**
+     * «Regenerar»: the saved rule for these words is forgotten and the model is asked again (what it finds is learned
+     * again). Without a model, the rules try once more.
+     */
+    fun regenerate(turn: Turn) {
+        if (!idle) return
+        val said = turn.said
+        memory?.forget(said)
+        val assistant = local
+        if (assistant != null && assistant.models.supported && assistant.models.hasModel) askModel(assistant, said, byVoice = false)
+        else send(said, byVoice = false)
+    }
+
+    fun regenerateLast() { last?.let(::regenerate) }
+
+    /** «Nuevo chat»: an empty conversation; the model forgets the previous one too. */
+    fun newChat() {
+        if (executingStone || local?.busy == true) return
+        local?.pending?.let { confirmHub(false) }
+        turns = emptyList()
+        waiting = emptyList()
+        callNameUntil = 0L
+        typed = ""
+        local?.forgetConversation()
+        brain.cancelOutgoingCall()
+        pulse++
     }
 
     /** Whether the rules know [text] as an order. */
@@ -146,7 +199,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
      * Several orders, one after another, answered together. One that asks first («¿Borro la lista?») stops there: the
      * rest waits for the «sí».
      */
-    private fun runAll(orders: List<String>, byVoice: Boolean, first: Turn? = null) {
+    private fun runAll(orders: List<String>, byVoice: Boolean, first: Turn? = null, source: TurnSource = TurnSource.RULE,
+        asked: String? = null) {
         val replies = mutableListOf<Reply>()
         first?.let { complete(it, speakIt = false); replies += it.reply }
         fun speakResults() {
@@ -155,8 +209,10 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         fun next(index: Int) {
             val order = orders.getOrNull(index) ?: return speakResults()
             val command = brain.commandFor(order)
-            val done: (Turn) -> Unit = { turn ->
+            val done: (Turn) -> Unit = { handled ->
                 executingStone = false
+                val turn = if (source == TurnSource.RULE) handled
+                    else handled.copy(source = source, asked = asked, model = local?.models?.currentName?.takeIf { source == TurnSource.LOCAL_MODEL })
                 complete(turn, speakIt = false)
                 replies += turn.reply
                 when {

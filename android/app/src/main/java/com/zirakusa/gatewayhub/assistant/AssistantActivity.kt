@@ -71,6 +71,8 @@ class AssistantActivity : ComponentActivity() {
         hands = AndroidHands(this)
         state = AssistantState(Brain(hands), { if (it.say != Say.COUNTING) speakReplies(listOf(it)) }, ::speakReplies)
         state.local = local
+        state.memory = com.zirakusa.gatewayhub.assistant.local.IntentStore(this, local.models.directory, lifecycleScope)
+        state.readAloud = { reply -> voice.say(Talk.text(reply, resources)) }
         state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory).also { models ->
             models.voskChanged = {
                 state.modelReady = false
