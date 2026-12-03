@@ -47,6 +47,11 @@ gateway-hub-mcp/
 │       ├── assistant/MissedIntents.kt · MissedViews.kt · local/MissedStore.kt  # «No reconocidas» (lucia-no-reconocidas.json,
 │       │                   # solo dentro de Arka, sin duplicados) con «Enviar a DeepSeek» y «Analizar todo»
 │       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado (Vosk/Whisper) y piezas de Ajustes
+│       ├── text/           # Texto para la familia (FAMILIA.md §12, Notas «Generar»): TextProvider (<id>.text, ACT + firma
+│       │                   # en cada call), TextService (rules → modelo local → API; regenerar: reglas al final; tiempo
+│       │                   # límite y cancel), TextRequest (lectura estricta), TextRules/TextUnits (listas de cantidades,
+│       │                   # suma solo lo mismo en la misma unidad), TextIntegrity (sin números nuevos ni unidades o
+│       │                   # marcadores perdidos), TextPrompt (texto como datos) y TextLog (sin texto, últimas 50)
 │       ├── assistant/local/PhoneMcp.kt  # El Modo MCP de la familia: canal con firma de cada app (link, connect, disconnect, status, tool)
 │       │                   # y PhoneMcpControls (Activar MCP, Permitir MCP local, Crear token)
 │       ├── assistant/Meaning.kt  # Capa 2: la frase dicha de otra manera → palabras de Lucía; ejemplos por parecido

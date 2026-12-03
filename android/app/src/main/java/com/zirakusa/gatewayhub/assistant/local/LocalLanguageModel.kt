@@ -41,6 +41,8 @@ class LocalLanguageModel {
         messages: List<ChatMessage>,
         deterministic: Boolean = false,
         grammar: String? = null,
+        /** Most tokens to write (null: 512 when [deterministic], else 320); the prompt gets the rest of the context. */
+        limit: Int? = null,
         onText: suspend (String) -> Unit = {}
     ): String = withContext(Dispatchers.IO) {
         mutex.withLock {
@@ -53,7 +55,8 @@ class LocalLanguageModel {
             }
             ensureActive()
             val session = NativeLlama.begin(weights, prompt(template, messages).toByteArray(),
-                Runtime.getRuntime().availableProcessors().coerceIn(1, 4), if (deterministic) 512 else 320, deterministic, grammar)
+                Runtime.getRuntime().availableProcessors().coerceIn(1, 4), limit?.coerceIn(64, MAX_LIMIT) ?: if (deterministic) 512 else 320,
+                deterministic, grammar)
             check(session != 0L)
             try {
                 do { ensureActive() } while (NativeLlama.prefill(session))
@@ -91,6 +94,15 @@ class LocalLanguageModel {
     }
 
     companion object {
+        /** The native context is 4096 tokens: at most this many go to the answer. */
+        const val MAX_LIMIT = 1536
+
+        /**
+         * The one engine of the process: Lucía's conversation and other apps' text requests (Notas) share the loaded
+         * weights, one at a time ([mutex]), instead of loading a model twice.
+         */
+        val shared by lazy { LocalLanguageModel() }
+
         val supported: Boolean get() = Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a") && android.os.Process.is64Bit()
 
         internal fun prompt(model: LocalModel, messages: List<ChatMessage>) = prompt(model.template, messages)

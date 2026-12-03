@@ -83,6 +83,22 @@ internal object DeepSeek {
         }
     }
 
+    /** A plain chat request (Notas' «Generar»): the answer is text, not JSON. */
+    fun chatRequest(system: String, user: String, temperature: Double, maxTokens: Int): String = JSONObject()
+        .put("model", MODEL)
+        .put("messages", JSONArray()
+            .put(JSONObject().put("role", "system").put("content", system))
+            .put(JSONObject().put("role", "user").put("content", user)))
+        .put("temperature", temperature)
+        .put("max_tokens", maxTokens)
+        .put("stream", false)
+        .toString()
+
+    /** The text of the first choice in a chat answer. */
+    fun content(answer: String): String = runCatching {
+        JSONObject(answer).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
+    }.getOrNull() ?: throw Failed(Failure.FORMAT)
+
     /** Sends [body] to DeepSeek with [key]; blocking (call it off the main thread). */
     fun send(key: String, body: String): String {
         val connection = URL(ENDPOINT).openConnection() as HttpsURLConnection

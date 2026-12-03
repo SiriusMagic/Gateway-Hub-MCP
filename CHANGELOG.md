@@ -1,3 +1,17 @@
+# Sin publicar
+
+- **Nuevo: texto para las apps de la familia** (`content://…gatewayhub.text`, `transform_text` y `cancel`; contrato en
+  `FAMILIA.md` §12). Notas lo usa en ✦ «Generar / Regenerar». Solo apps con la firma de Arka y el permiso `ACT`, y cada
+  una con su propio `source`.
+- **Arka elige el motor:** sus reglas (listas de cantidades: suma solo lo mismo en la misma unidad, «3 Papas» + «1 papa
+  más» = «4 unidades de papa»), luego el modelo local descargado (el mismo motor que Lucía, un solo modelo en memoria) y
+  por último DeepSeek si su clave está guardada. Las apps no saben qué proveedores hay.
+- **Integridad antes de responder:** se descarta toda respuesta que añada números o pierda cantidades, unidades o
+  marcadores `{…}`. Estados: `SUCCESS`, `NO_MODEL_AVAILABLE`, `MODEL_ERROR`, `QUOTA_EXCEEDED`, `TIMEOUT` (120 s),
+  `CANCELLED`, `INVALID_REQUEST`, `INVALID_JSON`, `PERMISSION_DENIED`, con `tracking_id` y motor usado.
+- **Diagnóstico:** cada petición queda en un registro privado (últimas 50) con ids, operación, estilo, tamaños, motor,
+  estado y tiempo; nunca el texto.
+
 # Arka 0.5.0: «Abrir asistente», una sola ventana, reglas por categorías y DeepSeek para lo que Lucía no entiende
 
 - **Accesos directos del icono**: «Abrir Lucía» pasa a **«Abrir asistente»** (corto: «Asistente»), sin nombre fijo;
