@@ -59,17 +59,29 @@
     <string name="rs_interpreter">Intérprete del modelo ahora: %1$s</string>
     <string name="rs_search">Buscar una frase o lo que hace</string>
     <string name="rs_none">Ninguna regla coincide.</string>
-    <plurals name="rs_own">
-        <item quantity="one">%1$d regla que Lucía hace sin ninguna app</item>
-        <item quantity="many">%1$d reglas que Lucía hace sin ninguna app</item>
-        <item quantity="other">%1$d reglas que Lucía hace sin ninguna app</item>
-    </plurals>
     <plurals name="rs_count">
         <item quantity="one">%1$d regla</item>
         <item quantity="many">%1$d reglas</item>
         <item quantity="other">%1$d reglas</item>
     </plurals>
     <string name="rs_show">Ver reglas</string>
+    <!-- Categories in RS: Sistema (the phone), Cámara, Música (Stone), Vídeo (Stone Video), then each other app. -->
+    <string name="rs_cat_sistema">Sistema</string>
+    <string name="rs_cat_camara">Cámara</string>
+    <string name="rs_cat_musica">Música</string>
+    <string name="rs_cat_video">Vídeo</string>
+    <string name="rs_cat_all">Todas (%1$d)</string>
+    <string name="rs_cat_count">%1$s (%2$d)</string>
+    <string name="rs_cat_title">%1$s · %2$s</string>
+    <string name="rs_cat_choose">Cambiar categoría</string>
+    <string name="rs_cat_moved">cambiada</string>
+    <string name="rs_cat_reset">Restablecer (%1$s)</string>
+    <string name="rs_cat_saved">Categoría guardada en %1$s</string>
+    <string name="rs_cat_saved_private">Categoría guardada solo dentro de Arka: vincula «Descargas/model/» en Ajustes.</string>
+    <string name="rs_cat_failed">No se pudo guardar la categoría.</string>
+    <string name="rs_expand_rule">Ampliar esta regla con IA</string>
+    <string name="rs_saved_badge">Guardada en reglas</string>
+    <string name="rs_volume_hint">Con Stone o Stone Video sonando, el volumen va a ese reproductor; si no, al del Sistema.</string>
     <!-- «Reconocimiento de intenciones» as an app in MCP › Apps de este teléfono. -->
     <string name="sentimientos_by">Reglas de Lucía · dentro de Arka</string>
     <plurals name="sentimientos_status">

@@ -23,6 +23,9 @@ ws ::= [ \t\n]*
             "name ::= " + safe.joinToString(" | ") { "\"\\\"$it\\\"\"" } + "\n" + JSON
     }
 
+    /** Any one JSON object (the local stand-in for DeepSeek: its shape is then checked like DeepSeek's). */
+    val json: String = "root ::= object\n" + JSON
+
     /** {"ordenes":["…", …]}: Lucía's own orders, short strings only. */
     val orders: String = "root ::= \"{\" ws \"\\\"ordenes\\\"\" ws \":\" ws \"[\" ws ( string ( ws \",\" ws string )* )? ws \"]\" ws \"}\"\n" + JSON
 }

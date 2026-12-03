@@ -43,6 +43,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     internal var memory: IntentMemory? = null
     /** Lucía's phrase dataset (`intents_dataset.lucia`): other words, idioms and languages for the same orders. */
     internal var dataset: DatasetControls? = null
+    /** The rules kept from DeepSeek or the local model, and the category changes (`learned_intents.lucia`). */
+    internal var learned: LearnedControls? = null
     /** «No reconocidas»: what her rules and the model did not understand (inside Arka only). */
     internal var missed: MissedLog? = null
     /** «Regenerar con DeepSeek» and «Guardar en reglas». */
@@ -128,6 +130,9 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         }
         // A sentence the model already taught, or one of the dataset's phrases: answered at once, offline, without the model.
         if (!brain.asking && after.isEmpty() && !knows(heard)) {
+            learned?.learned?.phrases?.match(heard)?.takeIf(::knows)?.let { order ->
+                return runAll(listOf(order), byVoice, source = TurnSource.SAVED, asked = heard)
+            }
             dataset?.dataset?.match(heard)?.takeIf(::knows)?.let { order ->
                 return runAll(listOf(order), byVoice, source = TurnSource.DATASET, asked = heard)
             }

@@ -6,12 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import com.zirakusa.gatewayhub.assistant.ALL
 import com.zirakusa.gatewayhub.assistant.DatasetAsk
 import com.zirakusa.gatewayhub.assistant.DatasetControls
 import com.zirakusa.gatewayhub.assistant.DatasetNote
 import com.zirakusa.gatewayhub.assistant.DatasetNote.Reason
 import com.zirakusa.gatewayhub.assistant.DatasetPhrase
 import com.zirakusa.gatewayhub.assistant.IntentDataset
+import com.zirakusa.gatewayhub.assistant.LocalFallback
 import com.zirakusa.gatewayhub.data.KeystoreSecret
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +30,8 @@ import kotlinx.coroutines.withContext
  * own file, the shared one, an imported one) goes through [IntentDataset.read]'s strict validation. «Ampliar con IA»
  * asks DeepSeek, with the key sealed in the Keystore, and keeps only the phrases that pass the same validation.
  */
-internal class DatasetStore(private val context: Context, private val folder: ModelFolderAccess, private val scope: CoroutineScope) : DatasetControls {
+internal class DatasetStore(private val context: Context, private val folder: ModelFolderAccess, private val scope: CoroutineScope,
+    private val local: () -> LocalFallback? = { null }) : DatasetControls {
     private val internal = File(context.filesDir, IntentDataset.FILE)
     private val shared = SharedDocument(context.contentResolver, IntentDataset.FILE, "application/octet-stream")
     private val secret = KeystoreSecret(context, "deepseek")
@@ -77,43 +80,77 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         }
     }
 
-    override fun expand(group: String, asks: List<DatasetAsk>) {
+    override fun expand(group: String, asks: List<DatasetAsk>) = widen(group, asks)
+
+    override fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>) = widen(ALL, groups.flatMap { it.second }.distinctBy { it.intent })
+
+    /**
+     * Asks DeepSeek for more ways of saying [asks], in batches. When DeepSeek can't (no tokens or balance, busy, no
+     * network, no key), the rest goes to the local model, smaller batches; the note says which and why. Every phrase,
+     * from either, passes the dataset's validation before it is kept and saved.
+     */
+    private fun widen(label: String, asks: List<DatasetAsk>) {
         if (expanding != null || asks.isEmpty()) return
-        val key = secret.load()
-        if (key == null) { hasKey = false; note = DatasetNote.Failed(Reason.NO_KEY); return }
-        expanding = group
+        expanding = label
         note = null
         scope.launch {
             var added = 0
             var dropped = 0
+            var notice: Reason? = null
+            var pending = asks
+            fun count(result: Pair<Int, Int>) { added += result.first; dropped += result.second }
             try {
-                for (batch in asks.chunked(DeepSeek.BATCH)) {
-                    val found = withContext(Dispatchers.IO) {
-                        val answer = DeepSeek.send(key, DeepSeek.request(batch))
-                        val canonical = batch.map { IntentDataset.key(it.phrase) }.toSet()
-                        val candidates = DeepSeek.variants(answer, batch.map { it.intent }.toSet())
-                            .filter { IntentDataset.key(it.text) !in canonical }
-                        candidates to IntentDataset.of(candidates).dataset
+                val key = secret.load()
+                if (key == null) { hasKey = false; notice = Reason.NO_KEY }
+                else try {
+                    for (batch in asks.chunked(DeepSeek.BATCH)) {
+                        val found = withContext(Dispatchers.IO) { DeepSeek.variants(DeepSeek.send(key, DeepSeek.request(batch)), ids(batch)) }
+                        count(keep(batch, found))
+                        pending = pending.drop(batch.size)
                     }
-                    val before = dataset.size
-                    dataset = dataset.plus(found.second.phrases)
-                    added += dataset.size - before
-                    dropped += found.first.size - (dataset.size - before)
-                    if (dataset.size != before) save()
+                } catch (e: DeepSeek.Failed) {
+                    if (e.failure == DeepSeek.Failure.FORMAT) throw e
+                    notice = reason(e.failure)
                 }
-                note = DatasetNote.Added(added, dropped)
+                val why = notice
+                if (why != null && pending.isNotEmpty()) {
+                    val model = local()?.takeIf { it.name != null }
+                    if (model == null) { note = DatasetNote.Failed(why, noLocal = true); return@launch }
+                    for (batch in pending.chunked(LOCAL_BATCH)) {
+                        val (system, user) = DeepSeek.prompt(batch, es = 2, en = 1)
+                        val found = try { DeepSeek.variantsIn(model.json(system, user), ids(batch)) }
+                            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+                        count(keep(batch, found))
+                    }
+                    note = DatasetNote.Added(added, dropped, model.name, why)
+                } else note = DatasetNote.Added(added, dropped)
             } catch (e: DeepSeek.Failed) {
-                note = DatasetNote.Failed(when (e.failure) {
-                    DeepSeek.Failure.KEY -> Reason.KEY
-                    DeepSeek.Failure.BALANCE -> Reason.BALANCE
-                    DeepSeek.Failure.BUSY -> Reason.BUSY
-                    DeepSeek.Failure.NETWORK -> Reason.NETWORK
-                    DeepSeek.Failure.FORMAT -> Reason.FORMAT
-                })
+                note = DatasetNote.Failed(reason(e.failure))
             } finally {
                 expanding = null
             }
         }
+    }
+
+    private fun ids(batch: List<DatasetAsk>) = batch.map { it.intent }.toSet()
+
+    /** Keeps the valid phrases of [found] (not the canonical ones); how many were kept and dropped. */
+    private fun keep(batch: List<DatasetAsk>, found: List<DatasetPhrase>): Pair<Int, Int> {
+        val canonical = batch.map { IntentDataset.key(it.phrase) }.toSet()
+        val candidates = found.filter { IntentDataset.key(it.text) !in canonical }
+        val before = dataset.size
+        dataset = dataset.plus(IntentDataset.of(candidates).dataset.phrases)
+        val added = dataset.size - before
+        if (added > 0) save()
+        return added to (candidates.size - added)
+    }
+
+    private fun reason(f: DeepSeek.Failure) = when (f) {
+        DeepSeek.Failure.KEY -> Reason.KEY
+        DeepSeek.Failure.BALANCE -> Reason.BALANCE
+        DeepSeek.Failure.BUSY -> Reason.BUSY
+        DeepSeek.Failure.NETWORK -> Reason.NETWORK
+        DeepSeek.Failure.FORMAT -> Reason.FORMAT
     }
 
     override fun import(uri: Uri) {
@@ -139,19 +176,6 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         }
     }
 
-    /**
-     * «Guardar en reglas»: [phrases] (a DeepSeek result) pass the dataset's validation; the ones that do are kept and
-     * saved in «Descargas/model/» (and inside Arka). How many valid phrases the dataset now holds (new or already there).
-     */
-    fun learn(phrases: List<DatasetPhrase>): Int {
-        val good = IntentDataset.of(phrases).dataset.phrases
-        val before = dataset
-        dataset = dataset.plus(good)
-        if (dataset !== before) save()
-        val held = dataset.phrases.map { IntentDataset.key(it.text) to it.intent }.toSet()
-        return good.count { (IntentDataset.key(it.text) to it.intent) in held }
-    }
-
     /** The DeepSeek key, unsealed only for the call that needs it; never kept or logged. */
     fun apiKey(): String? = secret.load().also { if (it == null) hasKey = false }
 
@@ -173,5 +197,10 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
     override fun forgetKey() {
         secret.clear()
         hasKey = false
+    }
+
+    private companion object {
+        /** The local model writes less at a time (it is slower and its answers shorter). */
+        const val LOCAL_BATCH = 2
     }
 }

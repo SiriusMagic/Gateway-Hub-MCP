@@ -4,6 +4,21 @@
     <string name="chat_deepseek">Regenerar con DeepSeek</string>
     <string name="chat_deepseek_hint">Busca la intención que querías decir</string>
     <string name="recovery_title">DeepSeek · intención encontrada</string>
+    <string name="recovery_title_local">Modelo local %1$s · intención encontrada</string>
+    <string name="recovery_reason">Motivo: %1$s</string>
+    <string name="recovery_local_notice">%1$s: respondió el modelo local «%2$s». Las reglas se guardan igual en Descargas/model/.</string>
+    <string name="recovery_use_local">Usar modelo local</string>
+    <string name="recovery_no_local">Descarga un modelo local en «Modelos» para seguir sin DeepSeek.</string>
+    <string name="recovery_fail_no_key_no_local">Falta la clave de DeepSeek y no hay un modelo local. Añade la clave en Ajustes › Modelos y API o descarga un modelo.</string>
+    <string name="recovery_fail_variants">El clasificador no dio variantes válidas (de 1 a 3, de 2 a 80 caracteres). No se guardó nada.</string>
+    <string name="recovery_fail_variant">La variante «%1$s» no es válida (de 2 a 80 caracteres). No se guardó nada.</string>
+    <string name="recovery_fail_collision">«%1$s» ya pertenece a otra acción. No se guardó nada.</string>
+    <string name="recovery_fail_rejected_one">«%1$s» no pasó la validación de las reglas (se leería como otra orden). No se guardó nada.</string>
+    <string name="cause_no_key">Sin clave de DeepSeek</string>
+    <string name="cause_key">La clave de DeepSeek no vale</string>
+    <string name="cause_balance">DeepSeek sin saldo o sin tokens</string>
+    <string name="cause_busy">DeepSeek está saturado</string>
+    <string name="cause_network">Sin conexión con DeepSeek</string>
     <string name="recovery_working">Preguntando a DeepSeek…</string>
     <string name="recovery_intent">%1$s · %2$s</string>
     <string name="recovery_canonical">Equivale a «%1$s»</string>
@@ -20,7 +35,7 @@
     <string name="recovery_retry">Preguntar otra vez</string>
     <string name="recovery_fail_no_key">Falta la clave de DeepSeek. Añádela en Ajustes › Modelos y API.</string>
     <string name="recovery_fail_no_match">DeepSeek dice que esa frase no corresponde a ninguna acción de Lucía ni de tus apps.</string>
-    <string name="recovery_fail_low">DeepSeek no está seguro (%1$s, %2$d %%). No se guarda nada.</string>
+    <string name="recovery_fail_low">Confianza baja (%1$s, %2$d %%, hace falta 75 %%). No se guarda nada.</string>
     <string name="recovery_fail_not_allowed">DeepSeek propuso una acción que no está en la lista permitida. No se guardó nada.</string>
     <string name="recovery_fail_rejected">Ninguna frase pasó la validación de las reglas. No se guardó nada.</string>
 

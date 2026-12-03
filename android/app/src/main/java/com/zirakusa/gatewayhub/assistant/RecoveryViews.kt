@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +30,9 @@ import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.HubColors
 import kotlin.math.roundToInt
 
+/** Opens «Modelos» (to download or choose a local model) where a notice offers it; null in screenshots without one. */
+internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
+
 /** DeepSeek's result for one phrase, in the chat under her answer: a dark card with a gold border. */
 @Composable internal fun DeepSeekChatCard(said: String, recovery: RecoveryControls) =
     Column(Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(18.dp)).background(HubColors.Card)
@@ -36,7 +40,14 @@ import kotlin.math.roundToInt
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp), tint = HubColors.Gold)
-            Text(stringResource(R.string.recovery_title), Modifier.padding(start = 6.dp), color = HubColors.Gold, fontSize = 13.sp)
+            val local = when (val r = recovery.of(said)) {
+                is Recovery.Found -> r.intent.by.local
+                is Recovery.Saved -> r.intent.by.local
+                is Recovery.Failed -> r.intent?.by?.local
+                else -> null
+            }
+            Text(local?.let { stringResource(R.string.recovery_title_local, it) } ?: stringResource(R.string.recovery_title),
+                Modifier.padding(start = 6.dp), color = HubColors.Gold, fontSize = 13.sp)
         }
         RecoveryResult(said, recovery, retry = true)
     }
@@ -53,23 +64,45 @@ import kotlin.math.roundToInt
             Text(stringResource(R.string.recovery_working), Modifier.padding(start = 8.dp), color = HubColors.Muted, fontSize = 14.sp)
         }
         is Recovery.Found -> {
+            LocalNotice(r.intent.by)
             IntentLines(r.intent)
             GoldButton(stringResource(R.string.recovery_save)) { recovery.save(said) }
         }
         is Recovery.Saved -> {
             IntentLines(r.intent)
-            Text(r.where?.let { pluralStringResource(R.plurals.recovery_saved, r.added, r.added, it + IntentDataset.FILE) }
+            Text(r.where?.let { pluralStringResource(R.plurals.recovery_saved, r.added, r.added, it + LearnedRules.FILE) }
                 ?: pluralStringResource(R.plurals.recovery_saved_private, r.added, r.added),
                 color = if (r.where != null) HubColors.Good else HubColors.Gold, fontSize = 13.sp)
         }
         is Recovery.Failed -> {
+            r.intent?.let { LocalNotice(it.by); IntentLines(it) }
             Text(failureText(r), color = HubColors.Bad, fontSize = 14.sp)
+            r.reason?.let { Text(stringResource(R.string.recovery_reason, it), color = HubColors.Muted, fontSize = 13.sp) }
+            val openModels = LocalOpenModels.current
+            if (r.noLocal && openModels != null) {
+                TextButton(openModels) { Text(stringResource(R.string.recovery_use_local), color = HubColors.Gold) }
+            }
             if (retry && r.failure in setOf(RecoveryFailure.BUSY, RecoveryFailure.NETWORK, RecoveryFailure.FORMAT, RecoveryFailure.NO_KEY)) {
                 TextButton({ recovery.recover(listOf(said)) }) { Text(stringResource(R.string.recovery_retry), color = HubColors.Gold) }
             }
         }
     }
 }
+
+/** «DeepSeek sin saldo: respondió el modelo local», when it did. */
+@Composable private fun LocalNotice(by: Classifier) {
+    val notice = by.notice ?: return
+    Text(stringResource(R.string.recovery_local_notice, causeText(notice), by.local ?: ""), color = HubColors.Gold, fontSize = 13.sp)
+}
+
+/** Why DeepSeek was not used, in a few words. */
+@Composable internal fun causeText(f: RecoveryFailure) = stringResource(when (f) {
+    RecoveryFailure.NO_KEY -> R.string.cause_no_key
+    RecoveryFailure.KEY -> R.string.cause_key
+    RecoveryFailure.BALANCE -> R.string.cause_balance
+    RecoveryFailure.BUSY -> R.string.cause_busy
+    else -> R.string.cause_network
+})
 
 /** The intent, its app, the canonical phrase, the variants as small chips and the confidence. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -87,15 +120,20 @@ import kotlin.math.roundToInt
 }
 
 @Composable internal fun failureText(f: Recovery.Failed): String = when (f.failure) {
-    RecoveryFailure.NO_KEY -> stringResource(R.string.recovery_fail_no_key)
+    RecoveryFailure.NO_KEY -> stringResource(if (f.noLocal) R.string.recovery_fail_no_key_no_local else R.string.recovery_fail_no_key)
     RecoveryFailure.KEY -> stringResource(R.string.dataset_fail_key)
-    RecoveryFailure.BALANCE -> stringResource(R.string.dataset_fail_balance)
-    RecoveryFailure.BUSY -> stringResource(R.string.dataset_fail_busy)
-    RecoveryFailure.NETWORK -> stringResource(R.string.dataset_fail_network)
+    RecoveryFailure.BALANCE -> stringResource(R.string.dataset_fail_balance) + noLocal(f)
+    RecoveryFailure.BUSY -> stringResource(R.string.dataset_fail_busy) + noLocal(f)
+    RecoveryFailure.NETWORK -> stringResource(R.string.dataset_fail_network) + noLocal(f)
     RecoveryFailure.FORMAT -> stringResource(R.string.dataset_fail_format)
-    RecoveryFailure.NO_MATCH -> f.intent?.let { stringResource(R.string.recovery_fail_low, it.intentId, (it.confidence * 100).roundToInt()) }
+    RecoveryFailure.NO_MATCH -> stringResource(R.string.recovery_fail_no_match)
+    RecoveryFailure.LOW_CONFIDENCE -> f.intent?.let { stringResource(R.string.recovery_fail_low, it.intentId, (it.confidence * 100).roundToInt()) }
         ?: stringResource(R.string.recovery_fail_no_match)
+    RecoveryFailure.VARIANTS -> f.detail?.let { stringResource(R.string.recovery_fail_variant, it) } ?: stringResource(R.string.recovery_fail_variants)
+    RecoveryFailure.COLLISION -> stringResource(R.string.recovery_fail_collision, f.detail ?: "")
     RecoveryFailure.NOT_ALLOWED -> stringResource(R.string.recovery_fail_not_allowed)
-    RecoveryFailure.REJECTED -> stringResource(R.string.recovery_fail_rejected)
+    RecoveryFailure.REJECTED -> f.detail?.let { stringResource(R.string.recovery_fail_rejected_one, it) } ?: stringResource(R.string.recovery_fail_rejected)
     RecoveryFailure.STORAGE -> stringResource(R.string.dataset_fail_storage)
 }
+
+@Composable private fun noLocal(f: Recovery.Failed) = if (f.noLocal) " " + stringResource(R.string.recovery_no_local) else ""

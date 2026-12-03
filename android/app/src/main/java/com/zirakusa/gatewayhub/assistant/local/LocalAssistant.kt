@@ -35,6 +35,15 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
         private set
     val models = LocalModels(app, scope, canChange = { !busy && pending == null }, onUnselected = { engine.close() })
 
+    /** The local stand-in for DeepSeek: a JSON object only, from the downloaded model. */
+    internal val fallback = object : com.zirakusa.gatewayhub.assistant.LocalFallback {
+        override val name: String? get() = if (models.supported) models.currentName ?: models.fallbackName() else null
+        override suspend fun json(system: String, user: String): String {
+            models.fallback() ?: throw UnsupportedOperationException()
+            return generate(listOf(ChatMessage("system", system), ChatMessage("user", user)), deterministic = true, grammar = ToolGrammar.json)
+        }
+    }
+
     fun updateTone(value: ConversationTone) {
         tone = value
         prefs.edit { putString("local_tone", value.name) }

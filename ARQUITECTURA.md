@@ -32,8 +32,15 @@ gateway-hub-mcp/
 │       ├── assistant/IntentDataset.kt · local/DatasetStore.kt  # Dataset de frases (intents_dataset.lucia): intención
 │       │                   # permitida → frases e idioma; lectura estricta, coincidencia sin red; carpeta compartida y respaldo interno
 │       ├── assistant/local/DeepSeek.kt · data/KeystoreSecret.kt  # «Ampliar con IA»: solo api.deepseek.com, clave cifrada
-│       ├── assistant/IntentRecovery.kt · RecoveryStore.kt · RecoveryViews.kt  # «Regenerar con DeepSeek»: catálogo permitido,
-│       │                   # JSON estricto validado y «Guardar en reglas» (al dataset); ApiSettings.kt: la clave en Ajustes
+│       ├── assistant/IntentRecovery.kt · RecoveryStore.kt · RecoveryViews.kt  # «Regenerar con DeepSeek»: deepseek-chat a 0.1,
+│       │                   # JSON object, catálogo en el prompt; esquema estricto, matched y ≥ 0,75, intención permitida de su app,
+│       │                   # 1–3 variantes de 2–80; sin saldo/red/clave responde el modelo local (LocalFallback) con el mismo filtro
+│       ├── assistant/LearnedRules.kt · local/LearnedStore.kt  # learned_intents.lucia (Descargas/model/ y respaldo, .part y
+│       │                   # renombrar): reglas guardadas (sin choques con otra intención) y cambios de categoría trazables
+│       ├── assistant/Categories.kt · Templates.kt · VolumeContext.kt  # Sistema/Cámara/Música/Vídeo; {contacto}/{cuerpo};
+│       │                   # a quién va el volumen (música dicha → Stone; sonando Stone/Stone Video → ese; si no, Sistema)
+│       ├── assistant/RsScreen.kt  # Reconocimiento de intenciones: grupos por categoría, filtros, selector por regla, ampliar
+│       │                   # por regla, por grupo y «Ampliar todas las categorías»; ApiSettings.kt: la clave en Ajustes
 │       ├── assistant/MissedIntents.kt · MissedViews.kt · local/MissedStore.kt  # «No reconocidas» (lucia-no-reconocidas.json,
 │       │                   # solo dentro de Arka, sin duplicados) con «Enviar a DeepSeek» y «Analizar todo»
 │       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado (Vosk/Whisper) y piezas de Ajustes

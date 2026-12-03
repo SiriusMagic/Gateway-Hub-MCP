@@ -27,6 +27,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,38 +67,41 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
             else -> state.page = AssistantPage.CHAT
         }
     }
-    ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = drawer.isOpen, drawerContent = {
-        ModalDrawerSheet(drawerContainerColor = HubColors.Card) {
-            Text(state.name.shown, Modifier.padding(20.dp), color = HubColors.Gold, fontSize = 24.sp)
-            AssistantPage.entries.filter { it != AssistantPage.ADVANCED }.forEach { page ->
-                NavigationDrawerItem(
-                    label = { Text(pageTitle(page, state.name)) },
-                    selected = state.page == page || page == AssistantPage.SETTINGS && state.page == AssistantPage.ADVANCED,
-                    icon = { Icon(page.icon, null) },
-                    onClick = {
-                        state.page = page
-                        scope.launch { drawer.close() }
-                    },
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
-            }
-        }
-    }) {
-        if (state.page == AssistantPage.CHAT) chat(openMenu)
-        else Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(openMenu) { Icon(Icons.Default.Menu, stringResource(R.string.assistant_menu), tint = HubColors.Text) }
-                Text(pageTitle(state.page, state.name), color = HubColors.Text, fontSize = 22.sp)
-            }
-            when (state.page) {
-                AssistantPage.MODELS -> ModelPage(state)
-                AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.page = AssistantPage.RS }
-                AssistantPage.RS -> RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery)
-                AssistantPage.SETTINGS -> LuciaSettings(state, actions)
-                AssistantPage.ADVANCED -> Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-                    state.local?.let { HubCard { HubConnectionSettings(it) } }
+    CompositionLocalProvider(LocalOpenModels provides { state.page = AssistantPage.MODELS }) {
+        ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = drawer.isOpen, drawerContent = {
+            ModalDrawerSheet(drawerContainerColor = HubColors.Card) {
+                Text(state.name.shown, Modifier.padding(20.dp), color = HubColors.Gold, fontSize = 24.sp)
+                AssistantPage.entries.filter { it != AssistantPage.ADVANCED }.forEach { page ->
+                    NavigationDrawerItem(
+                        label = { Text(pageTitle(page, state.name)) },
+                        selected = state.page == page || page == AssistantPage.SETTINGS && state.page == AssistantPage.ADVANCED,
+                        icon = { Icon(page.icon, null) },
+                        onClick = {
+                            state.page = page
+                            scope.launch { drawer.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
                 }
-                AssistantPage.CHAT -> Unit
+            }
+        }) {
+            if (state.page == AssistantPage.CHAT) chat(openMenu)
+            else Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(openMenu) { Icon(Icons.Default.Menu, stringResource(R.string.assistant_menu), tint = HubColors.Text) }
+                    Text(pageTitle(state.page, state.name), color = HubColors.Text, fontSize = 22.sp)
+                }
+                when (state.page) {
+                    AssistantPage.MODELS -> ModelPage(state)
+                    AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.page = AssistantPage.RS }
+                    AssistantPage.RS -> RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery,
+                        learned = state.learned)
+                    AssistantPage.SETTINGS -> LuciaSettings(state, actions)
+                    AssistantPage.ADVANCED -> Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+                        state.local?.let { HubCard { HubConnectionSettings(it) } }
+                    }
+                    AssistantPage.CHAT -> Unit
+                }
             }
         }
     }

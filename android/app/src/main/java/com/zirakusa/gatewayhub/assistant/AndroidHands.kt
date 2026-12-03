@@ -289,6 +289,21 @@ class AndroidHands(context: Context) : Hands {
     }.getOrDefault(false)
 
     private val audio get() = app.getSystemService(AudioManager::class.java)
+
+    /**
+     * Which family player sounds now: only when the phone is playing media at all, then Stone and Stone Video are each
+     * asked their state (through Arka's local MCP; nothing when it is off).
+     */
+    override fun activePlayer(): String? {
+        if (audio?.isMusicActive != true) return null
+        for (id in listOf("stone", "video")) {
+            val player = Catalog.byId(id)
+            if (!installed(player)) continue
+            val state = runCatching { tool(player, "player_state", org.json.JSONObject()) }.getOrNull() ?: continue
+            if (state.optBoolean("playing")) return id
+        }
+        return null
+    }
     override fun volume(): Int = audio?.let { a -> 100 * a.getStreamVolume(AudioManager.STREAM_MUSIC) / maxOf(1, a.getStreamMaxVolume(AudioManager.STREAM_MUSIC)) } ?: 0
     /** The media volume, shown on screen like the phone's buttons do; false when the phone doesn't allow it (Do not disturb). */
     override fun setVolume(percent: Int): Boolean = runCatching {

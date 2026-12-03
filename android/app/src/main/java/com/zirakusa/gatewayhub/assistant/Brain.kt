@@ -52,6 +52,8 @@ interface Hands {
     /** The phone's media volume, 0–100. */
     fun volume(): Int
     fun setVolume(percent: Int): Boolean
+    /** The family player sounding right now: «stone», «video», or null (nothing, or another app). */
+    fun activePlayer(): String? = null
     fun now(): LocalDateTime = LocalDateTime.now()
     class NoCallPermission : Exception()
     class NoContacts : Exception()
@@ -80,7 +82,8 @@ data class Reply(val say: Say, val args: List<String> = emptyList(), val lines: 
  * Who resolved a turn, shown by «Ver origen / regla»: Lucía's rules, a rule the model taught her (saved in the shared
  * folder or inside Arka), the local model, or the remote Gateway Hub chosen by the local model.
  */
-enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, HUB }
+/** [SAVED]: a rule kept with «Guardar en reglas» (`learned_intents.lucia`); [LEARNED]: one the local model taught. */
+enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, HUB, SAVED }
 
 /**
  * One order and its answer. [asked] is what the person said when the model or a learned rule turned it into Lucía's own
@@ -117,7 +120,15 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         if (c.action == Action.CALL && (c["who"].isNullOrBlank() || byVoice && PhoneSpeech.missingName(c["who"].orEmpty()))) {
             return Turn(heard, byVoice, c, Catalog.byId("telefono"), Reply(Say.ASK_CALL_CONTACT), false, clock() - start)
         }
-        val app = when (c.action) { Action.OPEN, Action.TOOL -> c["app"]?.let(Catalog::byId); else -> Catalog.appFor(c.action) }
+        // «Volumen al 50 %»: the player sounding now (Stone, Stone Video) before the phone's own (Sistema).
+        if (VolumeContext.needsPlayer(c) && c["target"] == null) {
+            return handle(heard, byVoice, c.copy(slots = c.slots + ("target" to VolumeContext.target(c, hands.activePlayer())!!)))
+        }
+        val app = when (c.action) {
+            Action.OPEN, Action.TOOL -> c["app"]?.let(Catalog::byId)
+            Action.VOLUME -> c["target"]?.let(Categories::app)
+            else -> Catalog.appFor(c.action)
+        }
         if (StoneOrder.matches(c)) return StoneOrder.execute(hands, heard, byVoice, c, clock)
         // The volume first, so music never starts too loud; then the order.
         val volume = if (c.action != Action.VOLUME) change(c)?.let { v -> v.takeIf { hands.setVolume(it) } } else null
@@ -170,7 +181,9 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             }
             // The screen turns into the count; Notas only matters when it is saved.
             Action.COUNT -> Reply(Say.COUNTING, listOfNotNull(c["title"])) to true
-            Action.VOLUME -> change(c)?.let { v -> if (hands.setVolume(v)) Reply(Say.VOLUME_SET, listOf("$v")) to true else null }
+            Action.VOLUME -> change(c)?.let { v ->
+                if (hands.setVolume(v)) Reply(Say.VOLUME_SET, listOfNotNull("$v", c["target"])) to true else null
+            }
                 ?: (Reply(Say.FAILED, listOf("Volumen")) to false)
             // Android's own call handling: works whatever the phone app is.
             Action.ANSWER, Action.HANG_UP -> try {

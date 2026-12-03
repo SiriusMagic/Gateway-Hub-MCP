@@ -30,19 +30,26 @@ internal object DeepSeek {
         exactamente lo mismo: sinónimos, formas coloquiales y modismos (Ecuador, Latinoamérica y España) y también en inglés.
         Reglas: la misma acción y los mismos datos (nombres, lugares y números escritos en cifras, iguales a la frase
         canónica); frases cortas (máximo 12 palabras), sin emojis ni comillas; nada de acciones nuevas.
+        Si la frase canónica tiene marcadores como {contacto} o {cuerpo}, escríbelos tal cual en cada variante (también en
+        inglés), una vez cada uno, en vez de un nombre o un mensaje concreto.
         Responde solo con JSON: {"variants":[{"intent":"<id>","text":"<frase>","lang":"es"|"en"}]}
     """.trimIndent()
 
-    /** The chat request: [es] Spanish and [en] English phrases per intent, as JSON. */
-    fun request(asks: List<DatasetAsk>, es: Int = 4, en: Int = 2): String {
+    /** The system and user messages: [es] Spanish and [en] English phrases per intent (also for the local model). */
+    fun prompt(asks: List<DatasetAsk>, es: Int = 4, en: Int = 2): Pair<String, String> {
         val intents = JSONArray(asks.map { a ->
             JSONObject().put("intent", a.intent).put("phrase", a.phrase).apply { a.what?.let { put("what", it) } }
         })
-        val user = "Escribe $es variantes en español y $en en inglés para cada intención:\n$intents"
+        return SYSTEM to "Escribe $es variantes en español y $en en inglés para cada intención:\n$intents"
+    }
+
+    /** The chat request: [es] Spanish and [en] English phrases per intent, as JSON. */
+    fun request(asks: List<DatasetAsk>, es: Int = 4, en: Int = 2): String {
+        val (system, user) = prompt(asks, es, en)
         return JSONObject()
             .put("model", MODEL)
             .put("messages", JSONArray()
-                .put(JSONObject().put("role", "system").put("content", SYSTEM))
+                .put(JSONObject().put("role", "system").put("content", system))
                 .put(JSONObject().put("role", "user").put("content", user)))
             .put("response_format", JSONObject().put("type", "json_object"))
             .put("temperature", 1.0)
@@ -59,6 +66,11 @@ internal object DeepSeek {
         val content = runCatching {
             JSONObject(answer).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
         }.getOrNull() ?: throw Failed(Failure.FORMAT)
+        return variantsIn(content, allowed)
+    }
+
+    /** The phrases in one answer's content (DeepSeek's, or the local model's own JSON). */
+    fun variantsIn(content: String, allowed: Set<String>): List<DatasetPhrase> {
         val list = runCatching { JSONObject(content.trim().removePrefix("```json").removeSuffix("```").trim()).getJSONArray("variants") }
             .getOrNull() ?: throw Failed(Failure.FORMAT)
         return (0 until minOf(list.length(), 400)).mapNotNull { i ->

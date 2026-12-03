@@ -50,7 +50,11 @@ object Talk {
             Say.UNKNOWN_APP -> res.getString(R.string.say_unknown_app, a[0])
             Say.FAILED -> res.getString(R.string.say_failed, a[0])
             Say.COUNTING -> res.getString(R.string.say_counting)
-            Say.VOLUME_SET -> res.getString(R.string.say_volume, a[0].toInt())
+            Say.VOLUME_SET -> when (a.getOrNull(1)) {
+                Categories.MUSICA -> res.getString(R.string.say_volume_music, a[0].toInt())
+                Categories.VIDEO -> res.getString(R.string.say_volume_video, a[0].toInt())
+                else -> res.getString(R.string.say_volume, a[0].toInt())
+            }
             Say.ANSWERED -> res.getString(R.string.say_answered)
             Say.HUNG_UP -> res.getString(R.string.say_hung_up)
             Say.NO_CALL -> res.getString(R.string.say_no_call)
