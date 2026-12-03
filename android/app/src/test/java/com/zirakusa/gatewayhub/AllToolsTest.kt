@@ -110,12 +110,17 @@ class AllToolsTest {
             "qué unidades puedo convertir" to "calc_units", "qué resistencia necesito para un led azul a 5 voltios" to "calc_led_resistor",
             "caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12" to "calc_voltage_drop",
             "dame el resumen de hoy" to "launcher_today", "qué tarjetas tiene inicio" to "launcher_cards", "oculta la tarjeta de notas" to "launcher_card_set",
+            "qué lugares tengo guardados en la brújula" to "compass_points", "mapa de nodos" to "compass_points",
+            "la ruta de mis lugares" to "compass_route", "qué distancia hay de casa al coche" to "compass_route_between", "a qué distancia está el coche" to "compass_route_to",
             "crea un qr con el texto feliz cumpleaños Ana" to "qr_create", "cuál es el mejor canal para mi router" to "network_channel_health", "salud del canal" to "network_channel_health",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
         args("qué resistencia necesito para un led azul a 5 voltios").let { assertEquals(5.0, it.getDouble("supply_v"), 0.0); assertEquals("blue", it.getString("led_color")) }
         args("caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12").let {
             assertEquals(1500.0, it.getDouble("power_w"), 0.0); assertEquals(30.0, it.getDouble("distance_m"), 0.0); assertEquals(12, it.getInt("gauge_awg"))
         }
+        args("qué distancia hay de casa al coche").let { assertEquals("casa", it.getString("from")); assertEquals("coche", it.getString("to")) }
+        args("a qué distancia está el coche").let { assertEquals("coche", it.getString("to")); assertFalse(it.has("from")) }
+        args("cuánto me falta para el mirador").let { assertEquals("mirador", it.getString("to")) }
         args("oculta la tarjeta de notas").let { assertEquals("notes", it.getString("id")); assertFalse(it.getBoolean("visible")) }
         args("crea un qr con el texto feliz cumpleaños Ana").let { assertEquals("text", it.getString("type")); assertEquals("feliz cumpleaños ana", it.getString("text").lowercase()) }
         args("haz un qr de zirakusa punto com barra tienda").let { assertEquals("link", it.getString("type")); assertEquals("zirakusa.com/tienda", it.getString("url")) }

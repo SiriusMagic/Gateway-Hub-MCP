@@ -120,6 +120,19 @@ object MoreSkills {
         },
         // Redes
         Skill("network_channel_health", "redes", "Salud del canal", read = whole("(?:la )?salud del canal(?: del wifi)?", "(?:cual es el |que )?mejor canal (?:del wifi|para mi router)")),
+        // Brújula: the saved points (a map of nodes) and the distance and direction between them or from here.
+        Skill("compass_points", "brujula", "Mis puntos", read = whole("(?:que |mis )?(?:lugares|puntos) (?:guardados|tengo guardados|de la brujula)(?: en la brujula)?",
+            "(?:el |mi )?mapa de nodos")),
+        Skill("compass_route", "brujula", "Ruta de mis puntos", read = whole("(?:la |mi )?ruta (?:de|entre) (?:mis |los )?(?:lugares|puntos)(?: guardados)?",
+            "distancia total de (?:la ruta|mis lugares|mis puntos)")),
+        Skill("compass_route_between", "brujula", "Distancia entre puntos", "compass_route") { s, _ ->
+            r("(?:que |cual es la )?distancia (?:hay )?(?:de|desde|entre) (?:el |la |mi )?(.+?) (?:a|al|hasta|y) (?:el |la |mi )?(.+?)(?: en la brujula)?").find(s.t)
+                ?.let { m -> Args().put("from", s.group(m, 1)).put("to", s.group(m, 2)) }
+        },
+        Skill("compass_route_to", "brujula", "Distancia a un punto", "compass_route") { s, _ ->
+            r("(?:a que distancia (?:esta|queda)|cuanto falta para llegar a|cuanto me falta para) (?:el |la |mi |al )?(.+?)(?: en la brujula)?").find(s.t)
+                ?.let { m -> Args().put("to", s.group(m, 1)) }
+        },
         // Grabadora: details and a new name (recording and deleting stay on the phone).
         Skill("rec_get", "grabadora", "Detalles de grabación", lookup = RECORDING) { s, _ ->
             r("(?:detalles|cuanto dura|informacion) de la grabacion (.+)").find(s.t)?.let { m -> Args().put("recording", s.group(m, 1)) }

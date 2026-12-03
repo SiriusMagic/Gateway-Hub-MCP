@@ -1,5 +1,7 @@
 # Sin publicar
 
+- **Brújula de viva voz**: «qué lugares tengo guardados en la brújula» o «mapa de nodos» (`compass_points`), «la ruta de
+  mis lugares», «a qué distancia está el coche» y «qué distancia hay de casa al coche» (`compass_route`).
 - **Cada herramienta de la familia tiene su intención** (`FAMILIA.md` §13, `laucher-mcp/MCP-MAPA.md`): Lucía entiende
   ahora «qué monedas puedo convertir», «qué unidades puedo convertir», «qué resistencia necesito para un led azul a
   5 voltios», «caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12», «dame el resumen de hoy», «qué
