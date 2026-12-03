@@ -66,6 +66,7 @@ gateway-hub-mcp/
 │                           # Volume (el volumen dicho dentro de cualquier orden), Brightness (brillo dicho, curva
 │                           # % ↔ valor de Android), SystemActions (accesibilidad: solo bloquear pantalla y captura),
 │                           # Conversation («mejor no» deshace el último cambio; «en vez de X, Y» corrige la orden)
+│                           # FollowUp (la lista recién leída: «colócalas en una sola», «la primera»)
 ├── MODULES.md              # Cómo crear un módulo
 └── .github/workflows/      # CI: npm ci, pruebas y npm audit
 ```

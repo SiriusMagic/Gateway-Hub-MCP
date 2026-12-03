@@ -125,6 +125,11 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             complete(brain.handle(heard, byVoice, Command(Action.UNDO)))
             return
         }
+        // «Colócalas en una sola», «la primera»: about the list Lucía just read, not a question for the model.
+        if (brain.commandFor(heard)["follow"] != null) {
+            complete(brain.handle(heard, byVoice))
+            return
+        }
         val plan = Intents.split(heard, brain::commandFor)
         if (plan.any { StoneOrder.matches(brain.commandFor(it)) }) {
             return runAll(plan, byVoice)
