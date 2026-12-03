@@ -1,5 +1,40 @@
-# Arka (sin publicar; el APK sale con la próxima versión): clasificador estricto, categorías y reglas con variables
+# Arka 0.5.0: «Abrir asistente», una sola ventana, reglas por categorías y DeepSeek para lo que Lucía no entiende
 
+- **Accesos directos del icono**: «Abrir Lucía» pasa a **«Abrir asistente»** (corto: «Asistente»), sin nombre fijo;
+  «Administrar el hub» sigue igual. Los dos ids se mantienen, así los accesos fijados en la pantalla siguen valiendo.
+- **Una sola ventana en recientes**: Lucía ya no tiene afinidad de tarea propia; Arka es una sola tarea con el asistente
+  (`singleTask`) y la administración del hub encima. Los accesos directos pasan por `ShortcutActivity`, sin ventana, sin
+  entrada en recientes y con afinidad vacía, para que el `NEW_TASK | CLEAR_TASK` con el que Android lanza los accesos
+  directos no borre la instancia en marcha. «Abrir asistente» trae la misma instancia con su chat; «Administrar el hub»
+  abre la gestión encima, en la misma tarea (si ya estaba abierta, la trae al frente: `REORDER_TO_FRONT`).
+- **Categorías en Reconocimiento de intenciones**: el bloque de Lucía pasa a llamarse **Sistema**, nace **Cámara** (cámara,
+  foto, QR; «abre la cámara» se mueve ahí), y siguen **Música** (Stone) y **Vídeo** (Stone Video), luego cada app.
+  Filtros por categoría (Todas, Sistema, Cámara, Música, Vídeo, con contadores) y por idioma (Todas, ES, EN). Cada regla
+  lleva su categoría como chip dorado: tocándolo se cambia (o «Restablecer»). El cambio se guarda al momento en
+  `learned_intents.lucia` como un cambio trazable (`category`, `original`, `changed_at`) sin tocar lo que hace la regla, los
+  contadores se actualizan y un aviso dice dónde se guardó.
+- **«Regenerar con DeepSeek»** en el popover de cada mensaje del chat (lo que dijiste y su respuesta): manda tu frase y el
+  catálogo de intenciones permitidas (las acciones de Lucía y las herramientas de Stone, Stone Video, Notas y el resto de
+  la familia) a DeepSeek, que contesta en JSON estricto (ver «Clasificador de DeepSeek estricto»). El resultado aparece en
+  el chat bajo la respuesta, con «Guardar en reglas». No ejecuta nada.
+- **No reconocidas**: cada frase que las reglas no entienden (o una app desconocida, un error del modelo o un modelo que
+  no encuentra ninguna orden) se guarda con fecha y motivo en `lucia-no-reconocidas.json`, solo dentro de Arka y sin
+  duplicados (la misma frase sube arriba y cuenta las veces). En Reconocimiento de intenciones, el chip «No reconocidas
+  (X)» muestra una tarjeta por frase con «Enviar a DeepSeek» y «Eliminar», y arriba «Analizar todo con DeepSeek» (una
+  petición por frase). Lo guardado en las reglas sale de la lista.
+- **Volumen con contexto**: «pon música al 30 %» es de Música; «volumen al 40» va al reproductor que suena (Stone o Stone
+  Video, preguntado por su `player_state`) y, si no suena ninguno, al Sistema. Lucía lo dice («Volumen de Stone Video al
+  40 %»).
+- **Plantillas {contacto} y {cuerpo}**: «llama a {contacto}» y «manda un mensaje a {contacto} que {cuerpo}» valen para
+  cualquier nombre («llama a Kuri», «Llama a José»), sacan el valor y buscan el contacto como siempre. Lo que propone la
+  IA (en cualquier idioma) mantiene los marcadores; tu frase se guarda con el nombre cambiado por la variable.
+- **Modelo local como respaldo**: si DeepSeek falla por clave, saldo o tokens, saturación o red (o no hay clave), responde
+  el modelo local de «Descargas/model/» (el elegido o, si no hay, el primero de la carpeta) con una gramática JSON y las
+  mismas validaciones; un aviso dice por qué y las reglas se siguen guardando en Descargas/model/. Sin modelo local, el
+  aviso ofrece «Usar modelo local», que abre Modelos.
+- **«Ampliar todas las categorías»** en la tarjeta de Ampliar reglas con IA, además de cada grupo y cada regla.
+- **Controles alineados**: bajo cada regla, en su propia línea, el chip de categoría y «Ampliar esta regla con IA»; cada
+  variante con su idioma, ✦ (IA) o 🔖 (guardada) y «Quitar». Nada tapa la cabecera ni los botones de las tarjetas.
 - **Clasificador de DeepSeek estricto**: `deepseek-chat`, temperatura 0.1 y `response_format` JSON. Va tu system prompt
   con el catálogo de acciones permitidas inyectado (id, app, frase canónica o plantilla y qué hace); el mensaje es solo la
   frase. La respuesta debe traer exactamente `matched`, `intent_id`, `app_target`, `canonical_phrase`, `variants`,
@@ -12,55 +47,9 @@
   y renombrar) `intent_id`, `app_target`, `canonical_phrase`, `variants`, `language` y `created_at`. Lucía la usa al
   instante, sin reiniciar y antes del dataset; «Ver origen» dice «Regla guardada desde DeepSeek». Lectura estricta: lo que
   no cuadra se descarta.
-- **Categorías en Reconocimiento de intenciones**: el bloque de Lucía pasa a llamarse **Sistema**, nace **Cámara** (cámara,
-  foto, QR; «abre la cámara» se mueve ahí), y siguen **Música** (Stone) y **Vídeo** (Stone Video), luego cada app.
-  Filtros por categoría (Todas, Sistema, Cámara, Música, Vídeo, con contadores) y por idioma (Todas, ES, EN). Cada regla
-  lleva su categoría como chip dorado: tocándolo se cambia (o «Restablecer»). El cambio se guarda al momento en
-  `learned_intents.lucia` como un cambio trazable (`category`, `original`, `changed_at`) sin tocar lo que hace la regla, los
-  contadores se actualizan y un aviso dice dónde se guardó.
-- **Controles alineados**: bajo cada regla, en su propia línea, el chip de categoría y «Ampliar esta regla con IA»; cada
-  variante con su idioma, ✦ (IA) o 🔖 (guardada) y «Quitar». Nada tapa la cabecera ni los botones de las tarjetas.
-- **Volumen con contexto**: «pon música al 30 %» es de Música; «volumen al 40» va al reproductor que suena (Stone o Stone
-  Video, preguntado por su `player_state`) y, si no suena ninguno, al Sistema. Lucía lo dice («Volumen de Stone Video al
-  40 %»).
-- **Plantillas {contacto} y {cuerpo}**: «llama a {contacto}» y «manda un mensaje a {contacto} que {cuerpo}» valen para
-  cualquier nombre («llama a Kuri», «Llama a José»), sacan el valor y buscan el contacto como siempre. Lo que propone la
-  IA (en cualquier idioma) mantiene los marcadores; tu frase se guarda con el nombre cambiado por la variable.
-- **«Ampliar todas las categorías»** en la tarjeta de Ampliar reglas con IA, además de cada grupo y cada regla.
-- **Modelo local como respaldo**: si DeepSeek falla por clave, saldo o tokens, saturación o red (o no hay clave), responde
-  el modelo local de «Descargas/model/» (el elegido o, si no hay, el primero de la carpeta) con una gramática JSON y las
-  mismas validaciones; un aviso dice por qué y las reglas se siguen guardando en Descargas/model/. Sin modelo local, el
-  aviso ofrece «Usar modelo local», que abre Modelos.
-- **Accesos directos del icono**: «Abrir Lucía» pasa a **«Abrir asistente»** (corto: «Asistente»), sin nombre fijo;
-  «Administrar el hub» sigue igual. Los dos ids se mantienen, así los accesos fijados en la pantalla siguen valiendo.
-- **Una sola ventana en recientes**: Lucía ya no tiene afinidad de tarea propia; Arka es una sola tarea con el asistente
-  (`singleTask`) y la administración del hub encima. Los accesos directos pasan por `ShortcutActivity`, sin ventana, sin
-  entrada en recientes y con afinidad vacía, para que el `NEW_TASK | CLEAR_TASK` con el que Android lanza los accesos
-  directos no borre la instancia en marcha. «Abrir asistente» trae la misma instancia con su chat; «Administrar el hub»
-  abre la gestión encima, en la misma tarea (si ya estaba abierta, la trae al frente: `REORDER_TO_FRONT`).
-- 170 pruebas Android (1 necesita un hub real), lint sin avisos y 34 del hub.
-
-# Arka (sin publicar): recuperar órdenes no entendidas con DeepSeek
-
-- **«Regenerar con DeepSeek»** en el popover de cada mensaje del chat (lo que dijiste y su respuesta): manda tu frase y el
-  catálogo de intenciones permitidas (las acciones de Lucía y las herramientas de Stone, Stone Video, Notas y el resto de
-  la familia) a DeepSeek, que debe contestar en JSON estricto con `intent_id`, `app_target`, `canonical_phrase`,
-  `variants` (2 o 3) y `confidence`. El resultado aparece en el chat bajo la respuesta, con «Guardar en reglas». No ejecuta
-  nada.
-- **Guardar en reglas** (ahora en `learned_intents.lucia`, ver arriba): tu frase y sus variantes iban a «Descargas/model/intents_dataset.lucia» (y dentro de Arka como
-  respaldo), con los números de la frase canónica, así «… tras 12 minutos» sirve luego para cualquier número. Antes se
-  valida todo: el esquema exacto (ni un campo de más ni de menos, tipos, 2–3 variantes, confianza de 0 a 1), que
-  `intent_id` esté en la lista permitida, que la app y la frase canónica sean las de esa intención y la confianza mínima
-  (50 %); después cada frase pasa la validación del dataset (que las reglas no la lean como otra orden). Si DeepSeek dice
-  que no corresponde a nada, falta la clave, no hay red o la respuesta no vale, sale un aviso claro y no se toca nada.
-- **No reconocidas**: cada frase que las reglas no entienden (o una app desconocida, un error del modelo o un modelo que
-  no encuentra ninguna orden) se guarda con fecha y motivo en `lucia-no-reconocidas.json`, solo dentro de Arka y sin
-  duplicados (la misma frase sube arriba y cuenta las veces). En Reconocimiento de intenciones, el chip «No reconocidas
-  (X)» muestra una tarjeta por frase con «Enviar a DeepSeek» y «Eliminar», y arriba «Analizar todo con DeepSeek» (de 10
-  en 10). Lo guardado en las reglas sale de la lista.
 - **Ajustes › Modelos y API**: campo enmascarado para la clave de API de DeepSeek, cifrada con el Keystore, nunca escrita
   en el código ni mostrada otra vez; «Borrar clave».
-- 158 pruebas Android (1 necesita un hub real) y 34 del hub.
+- 170 pruebas Android (1 necesita un hub real), lint sin avisos y 34 del hub.
 
 # Arka 0.4.0: Ajustes rediseñados, chat con popovers y frases ampliadas con IA
 
