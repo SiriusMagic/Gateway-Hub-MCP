@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arka › MCP › «Puertos y accesos». -->
+<resources>
+    <string name="mcp_tab_security">Puertos</string>
+    <string name="security_ports">Puertos abiertos</string>
+    <string name="security_ports_hint">Arka toca los puertos de este teléfono (solo los suyos): los abiertos en 127.0.0.1 los usan apps del teléfono; si también responden en tu Wi‑Fi, cualquiera de esa red puede llegar.</string>
+    <string name="security_scan_quick">Rápido</string>
+    <string name="security_scan_full">Completo (65 535)</string>
+    <string name="security_ports_none">Ningún puerto abierto. Las apps de la familia hablan con el hub por el relay (conexión saliente).</string>
+    <string name="security_ports_summary">Abiertos: %1$d · abiertos a la red: %2$d</string>
+    <string name="security_port_unknown">Desconocido (otra app del teléfono)</string>
+    <string name="security_exposure_phone">Solo dentro del teléfono (127.0.0.1)</string>
+    <string name="security_exposure_network">Abierto a tu red Wi‑Fi</string>
+    <string name="security_risk_ok">Bien</string>
+    <string name="security_risk_watch">Revisar</string>
+    <string name="security_risk_high">Peligro</string>
+    <string name="security_family_open">Un puerto de la familia nunca debe estar abierto a la red: actualiza la app.</string>
+    <string name="security_close_it">Ciérralo: apaga la depuración por Wi‑Fi o la app que lo abrió.</string>
+    <string name="security_access">Historial de accesos</string>
+    <string name="security_calm">Sin intentos sospechosos.</string>
+    <string name="security_alarm">Alguien intenta entrar sin permiso.</string>
+    <string name="security_access_summary">Peticiones: %1$d · rechazadas: %2$d · rechazadas hoy: %3$d</string>
+    <string name="security_suspect">%1$s · rechazos: %2$d</string>
+    <string name="security_access_empty">Aún no hay accesos guardados (las apps los anotan desde esta versión).</string>
+    <string name="security_access_line">%1$s · %2$d · %3$s</string>
+    <string name="security_via_relay">Internet (%1$s)</string>
+    <string name="security_via_phone">Este teléfono</string>
+</resources>
