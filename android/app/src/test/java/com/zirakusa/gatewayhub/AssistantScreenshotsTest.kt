@@ -187,7 +187,7 @@ class AssistantScreenshotsTest {
         compose.onNodeWithText(context.getString(R.string.phone_mcp_connect_external)).performClick()
         assertEquals(1, externalRequests)
         compose.onNodeWithContentDescription(context.getString(R.string.assistant_menu)).performClick()
-        compose.onNodeWithText(context.getString(R.string.assistant_chat_tab)).performClick()
+        compose.onNodeWithText(context.getString(R.string.chat_assistant)).performClick()     // back to the chat, same conversation
         compose.onNodeWithText("Reproduce música").assertExists()
         assertEquals(1, state.turns.size)
     }

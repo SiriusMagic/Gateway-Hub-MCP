@@ -72,11 +72,12 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
     Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding().imePadding()) {
         val menus = remember { ChatMenus() }
         val local = state.local
-        val busy = local?.busy == true || state.executingStone
+        val apiBusy = state.api?.busy == true
+        val busy = local?.busy == true || state.executingStone || apiBusy
         val idle = !busy && local?.pending == null && !state.listening
         ChatTopBar(state, actions, menus, showMenu, idle)
         ChatTabs(state, actions, idle)
-        val showModelSetup = local?.models?.supported == true && !local.models.hasModel && state.chat != ChatKind.ASSISTANT
+        val showModelSetup = local?.models?.supported == true && !local.models.hasModel && state.chat == ChatKind.MODEL
         val showIntro = state.turns.isEmpty() || showModelSetup
         val introCount = if (showIntro) 1 else 0
         val list = rememberLazyListState()
@@ -107,9 +108,10 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
                 }
             }
             if (busy) item {
-                Text(local?.draft.orEmpty().ifBlank { stringResource(R.string.local_working) }, color = HubColors.Text,
+                Text((if (apiBusy) null else local?.draft).orEmpty().ifBlank { stringResource(R.string.local_working) }, color = HubColors.Text,
                     modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(HubColors.Card).padding(14.dp))
-                if (local?.canStop == true) TextButton(local::stop) { Text(stringResource(R.string.local_stop)) }
+                if (apiBusy) TextButton({ state.api?.stop() }) { Text(stringResource(R.string.local_stop)) }
+                else if (local?.canStop == true) TextButton(local::stop) { Text(stringResource(R.string.local_stop)) }
             }
         }
         if (state.partial.isNotBlank()) Text(state.partial, Modifier.padding(horizontal = 20.dp), color = HubColors.Gold, fontSize = 15.sp)

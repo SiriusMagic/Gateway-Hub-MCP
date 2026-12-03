@@ -122,6 +122,8 @@ class AssistantActivity : ComponentActivity() {
             failed = { runOnUiThread { countOff(); failed(it) } }, ended = { runOnUiThread { countOff() } })
         state.voiceAnswers = prefs.voiceAnswers; state.wake = prefs.wake; state.name = prefs.name; state.onlyCharging = prefs.onlyCharging
         state.floating = prefs.floating
+        state.api = ApiChat(this, lifecycleScope)
+        state.pauseModel(prefs.modelPaused); state.onPause = { prefs.modelPaused = it }
         state.mode = prefs.mode; state.openChat(prefs.chat); state.rulesWhenLocked = prefs.rulesWhenLocked; state.interpreter = prefs.interpreter
         state.locked = {
             !getSystemService(android.os.PowerManager::class.java).isInteractive ||

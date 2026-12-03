@@ -32,9 +32,9 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     /** Opens the other chat: this one's conversation is kept for when it comes back. */
     fun openChat(kind: ChatKind) {
-        if (kind == chat || executingStone || local?.busy == true) return
-        chat?.let { otherChats[it] = turns }
-        turns = otherChats.remove(kind).orEmpty()
+        if (kind == chat || executingStone || local?.busy == true || api?.busy == true) return
+        // With no chat yet, the conversation so far becomes this chat's.
+        if (chat != null) { otherChats[chat!!] = turns; turns = otherChats.remove(kind).orEmpty() }
         deepSeekTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
         brain.cancelOutgoingCall()
         chat = kind
@@ -43,13 +43,34 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     /** A model is chosen and this phone can run it. */
     val chatModelReady get() = local?.models?.let { it.supported && it.hasModel } == true
 
-    /** The mode for this order: the model only when one is chosen, and not with the screen off or locked if so set. */
-    internal fun modeNow(): AnswerMode {
-        val wanted = when (chat) { ChatKind.ASSISTANT -> AnswerMode.RULES; ChatKind.MODEL -> AnswerMode.MODEL; null -> mode }
-        return when {
-            !chatModelReady -> AnswerMode.RULES
-            chat == null && rulesWhenLocked && locked() -> AnswerMode.RULES
-            else -> wanted
+    /** «API» chat: DeepSeek or the person's own server (the activity sets it; tests give a fake). */
+    internal var api: ApiTalk? = null
+    val chatApiReady get() = api?.ready == true
+
+    /** ⋮ › «Pausar modelo»: the phone's model answers nothing (and leaves memory) until «Reanudar modelo». */
+    var modelPaused by mutableStateOf(false)
+        private set
+    internal var onPause: (Boolean) -> Unit = {}
+
+    fun pauseModel(paused: Boolean) {
+        if (paused == modelPaused) return
+        if (paused) local?.pause()
+        modelPaused = paused
+        onPause(paused)
+    }
+
+    /**
+     * Who answers this order. Each chat is only itself, whatever «Quién entiende lo que dices» says: «Asistente» the
+     * rules, «Modelo» the phone's model, «API» the API ([send] sends those two straight to them). Without a chat (the
+     * bubble) the setting decides: the model only when one is chosen and not paused, and not with the screen locked if so set.
+     */
+    internal fun modeNow(): AnswerMode = when (chat) {
+        ChatKind.ASSISTANT -> AnswerMode.RULES
+        ChatKind.MODEL, ChatKind.API -> AnswerMode.MODEL
+        null -> when {
+            !chatModelReady || modelPaused -> AnswerMode.RULES
+            rulesWhenLocked && locked() -> AnswerMode.RULES
+            else -> mode
         }
     }
 
@@ -123,7 +144,13 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         // «… no, perdón, mejor en vez de 7, 78»: the order as the person meant it, in the same sentence or the one before.
         val heard = text.trim().let { said -> Conversation.correct(said, last?.said) ?: said }
         val assistant = local
-        if (heard.isBlank() || executingStone || assistant?.busy == true || assistant?.pending != null) return
+        if (heard.isBlank() || executingStone || assistant?.busy == true || assistant?.pending != null || api?.busy == true) return
+        // «Modelo» and «API» only talk with their model: no rules, no orders, whatever the settings say.
+        when (chat) {
+            ChatKind.MODEL -> return talkToModel(assistant, heard, byVoice)
+            ChatKind.API -> return talkToApi(heard, byVoice)
+            else -> Unit
+        }
         StoneOrder.choose(last, heard)?.let { choice ->
             executingStone = true
             runStone({ brain.handle(heard, byVoice, choice) }) { turn ->
@@ -200,6 +227,28 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         }
     }
 
+    private fun note(heard: String, byVoice: Boolean, text: String, source: TurnSource) =
+        complete(Turn(heard, byVoice, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf(text)), false, 0, source = source))
+
+    /** «Modelo»: the phone's model answers in its own words, like a chat (it runs nothing). */
+    private fun talkToModel(assistant: LocalAssistant?, heard: String, byVoice: Boolean) = when {
+        modelPaused -> note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_model_paused), TurnSource.LOCAL_MODEL)
+        assistant == null || !chatModelReady -> note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_model_needed), TurnSource.LOCAL_MODEL)
+        else -> { brain.cancelOutgoingCall(); localTurns.chat(assistant, heard, heard, byVoice) }
+    }
+
+    /** «API»: DeepSeek (or the person's own server) answers; nothing runs on the phone. */
+    private fun talkToApi(heard: String, byVoice: Boolean) {
+        val talk = api
+        if (talk == null || !talk.ready) return note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_api_needed), TurnSource.API)
+        val start = System.currentTimeMillis()
+        val name = talk.name
+        talk.ask(heard) { answer, why ->
+            complete(Turn(heard, byVoice, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf(answer ?: message(why))), answer != null,
+                System.currentTimeMillis() - start, source = TurnSource.API, model = name))
+        }
+    }
+
     /** The model turns [heard] into Lucía's orders; those it found for a sentence the rules didn't know are learned. */
     private fun askModel(assistant: LocalAssistant, heard: String, byVoice: Boolean) =
         localTurns.interpret(assistant, heard, byVoice, interpreter, ::knows) { orders ->
@@ -253,6 +302,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         callNameUntil = 0L
         typed = ""
         local?.forgetConversation()
+        api?.forget()
         brain.cancelOutgoingCall()
         pulse++
     }
@@ -376,7 +426,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 /** Who understands what is said. RULES: Lucía's own rules (instant, offline, no model). MODEL: the local model reads
  * everything and turns it into her orders or talks. BOTH: the rules first, the model for what they miss. */
 /** Arka's two chats: only Lucía's rules answer, or only the model. */
-enum class ChatKind { ASSISTANT, MODEL; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: ASSISTANT } }
+enum class ChatKind { ASSISTANT, MODEL, API; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: ASSISTANT } }
 
 enum class AnswerMode { RULES, MODEL, BOTH; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: BOTH } }
 

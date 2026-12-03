@@ -11,7 +11,9 @@ class Prefs(context: Context) {
     /** «Burbuja flotante»: «Oye Lucía» shows her over the screen instead of opening the app. On by default. */
     var floating: Boolean get() = p.getBoolean("floating", true); set(v) = p.edit { putBoolean("floating", v) }
     var onlyCharging: Boolean get() = p.getBoolean("charging", false); set(v) = p.edit { putBoolean("charging", v) }
-    /** The chat open last («Asistente» or «Modelo»). */
+    /** «Pausar modelo» (⋮ in «Modelo»): the phone's model stays off until resumed. */
+    var modelPaused: Boolean get() = p.getBoolean("model_paused", false); set(v) = p.edit { putBoolean("model_paused", v) }
+    /** The chat open last («Asistente», «Modelo» or «API»). */
     var chat: ChatKind get() = ChatKind.from(p.getString("chat", null)); set(v) = p.edit { putString("chat", v.name) }
     var mode: AnswerMode get() = AnswerMode.from(p.getString("mode", null)); set(v) = p.edit { putString("mode", v.name) }
     var rulesWhenLocked: Boolean get() = p.getBoolean("rules_locked", true); set(v) = p.edit { putBoolean("rules_locked", v) }

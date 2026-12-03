@@ -94,7 +94,7 @@ data class Reply(val say: Say, val args: List<String> = emptyList(), val lines: 
  * folder or inside Arka), the local model, or the remote Gateway Hub chosen by the local model.
  */
 /** [SAVED]: a rule kept with «Guardar en reglas» (`learned_intents.lucia`); [LEARNED]: one the local model taught. */
-enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, HUB, SAVED }
+enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, HUB, SAVED, API }
 
 /**
  * One order and its answer. [asked] is what the person said when the model or a learned rule turned it into Lucía's own

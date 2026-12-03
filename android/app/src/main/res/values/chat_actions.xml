@@ -34,4 +34,20 @@
     <string name="chat_rules_name">Reglas de Lucía</string>
     <string name="chat_no_model">Sin modelo</string>
     <string name="chat_models_more">Más modelos…</string>
+    <string name="chat_api">API</string>
+    <string name="chat_no_api">Sin API</string>
+    <string name="chat_api_setup">Configurar DeepSeek o tu servidor…</string>
+    <string name="chat_api_needed">Pon la clave de DeepSeek o tu servidor en Ajustes › Modelos y API…</string>
+    <string name="chat_api_key">La API no aceptó la clave. Revísala en Ajustes.</string>
+    <string name="chat_api_quota">La API no tiene saldo o está ocupada. Prueba más tarde.</string>
+    <string name="chat_api_failed">No se pudo hablar con la API. Revisa la conexión.</string>
+    <string name="origin_api">API: %1$s</string>
+    <string name="chat_paused">en pausa</string>
+    <string name="chat_model_pause">Pausar modelo</string>
+    <string name="chat_model_resume">Reanudar modelo</string>
+    <string name="chat_model_pause_hint">Deja de responder y libera memoria</string>
+    <string name="chat_model_paused_hint">El modelo está en pausa</string>
+    <string name="chat_model_paused">El modelo está en pausa: ⋮ › Reanudar modelo.</string>
+    <string name="drawer_chat">Chat</string>
+    <string name="drawer_profile">Perfil: %1$s</string>
 </resources>

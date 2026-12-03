@@ -175,6 +175,12 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
         throw McpFailure.Unavailable()
     }
 
+    /** «Pausar modelo»: the answer in progress stops and the model leaves memory (it loads again on «Reanudar»'s next use). */
+    fun pause() {
+        turnJob?.cancel()
+        CoroutineScope(Dispatchers.IO).launch { engine.close() }
+    }
+
     fun leave() {
         stop()
         dismiss()
