@@ -1,7 +1,17 @@
 # Arka 0.4.0: Ajustes rediseñados, chat con popovers y frases ampliadas con IA
 
-- **Voz de la rama `codex/mcp-diagnostico`**: Whisper Base, Small y Small Q6, «Comparar ambos», importar un Whisper
-  (.bin) o añadirlo desde Hugging Face, diagnóstico del MCP, órdenes a Stone por MCP y copiar o guardar chats.
+- **Dataset de frases de Lucía (`intents_dataset.lucia`)**: cada acción de Lucía y cada herramienta de la familia
+  (intención canónica) con su lista de frases e idioma. Se usa sin internet y al instante, después de las reglas y antes
+  del modelo: la frase exacta o la misma con otros números («set a timer for 12 minutes» → «pon un temporizador de 12
+  minutos»). «Ver origen» dice «Frase ampliada del dataset».
+- **Ampliar con IA (DeepSeek)**: en Reconocimiento de intenciones, cada grupo (Lucía, Stone y cada app) tiene «Ampliar
+  con IA», que pide a DeepSeek sinónimos, formas coloquiales, modismos y frases en inglés para sus reglas, solo cuando
+  lo tocas. La clave se escribe en «Clave de DeepSeek», se guarda cifrada con el Keystore y solo va a
+  `api.deepseek.com` (dirección fija). Lo que responde no se cree: pasa por la misma validación que un archivo.
+- **Chat con popovers**: mantener pulsado un mensaje o tocar su «⋯» abre un menú flotante (fondo oscuro elevado, borde
+  sutil). En lo que dijiste: Copiar, Reenviar / Reintentar y Editar (vuelve a la caja de texto). En la respuesta: Copiar,
+  Regenerar, Leer en voz alta y Ver origen / regla (regla de Lucía, regla aprendida, modelo local con su nombre o Gateway
+  Hub, y en cuánto tiempo). Se cierran al elegir, al tocar fuera o al desplazar el chat.
 - **Carpeta compartida de modelos** (Ajustes › Reconocimiento de voz): un campo con la ruta (p. ej. «Descargas/model/») y
   «Elegir carpeta» (selector de carpetas de Android, permiso que se conserva). Arka busca ahí cada vez que abres Ajustes:
   los Whisper con su nombre y tamaño exactos, otros .bin y los Vosk descomprimidos (am/, conf/, graph/) quedan listos
@@ -14,24 +24,12 @@
   (nombre, modo, intérprete con «Intenciones · MCP · Automático» en una fila, y los modelos de voz); importar, Hugging
   Face, descargar y eliminar en un solo menú desplegable «Gestionar modelos», y eliminar pide confirmación (avisa si
   Arka Prueba también lo pierde).
-- **Chat con popovers**: mantener pulsado un mensaje o tocar su «⋯» abre un menú flotante (fondo oscuro elevado, borde
-  sutil). En lo que dijiste: Copiar, Reenviar / Reintentar y Editar (vuelve a la caja de texto). En la respuesta: Copiar,
-  Regenerar, Leer en voz alta y Ver origen / regla (regla de Lucía, regla aprendida, modelo local con su nombre o Gateway
-  Hub, y en cuánto tiempo). Se cierran al elegir, al tocar fuera o al desplazar el chat.
 - **Barra superior despejada**: menú hamburguesa, nombre y solo dos botones: «Acciones rápidas» (Nuevo chat, que limpia
   la conversación y la memoria del modelo; Regenerar último turno) y «Más opciones» (Guardar chat, Respuestas en voz).
 - **Lucía aprende**: cuando el modelo traduce una frase que las reglas no conocían a órdenes suyas, se guarda en
   `lucia-intenciones.json` (en la carpeta compartida si está vinculada, para Arka y Arka Prueba, y siempre dentro de Arka
   como respaldo). La próxima vez responde esa regla guardada al instante, sin modelo y también en modo «Asistente».
   «Regenerar» olvida la regla de esa frase y vuelve a preguntar al modelo.
-- **Dataset de frases de Lucía (`intents_dataset.lucia`)**: cada acción de Lucía y cada herramienta de la familia
-  (intención canónica) con su lista de frases e idioma. Se usa sin internet y al instante, después de las reglas y antes
-  del modelo: la frase exacta o la misma con otros números («set a timer for 12 minutes» → «pon un temporizador de 12
-  minutos»). «Ver origen» dice «Frase ampliada del dataset».
-- **Ampliar con IA (DeepSeek)**: en Reconocimiento de intenciones, cada grupo (Lucía, Stone y cada app) tiene «Ampliar
-  con IA», que pide a DeepSeek sinónimos, formas coloquiales, modismos y frases en inglés para sus reglas, solo cuando
-  lo tocas. La clave se escribe en «Clave de DeepSeek», se guarda cifrada con el Keystore y solo va a
-  `api.deepseek.com` (dirección fija). Lo que responde no se cree: pasa por la misma validación que un archivo.
 - **Guardado seguro**: el dataset se guarda en «Descargas/model/intents_dataset.lucia» (compartido por Arka y Arka
   Prueba, y sobrevive a reinstalar; se escribe como «.part» y luego se renombra) y siempre dentro de Arka como respaldo.
   Al leerlo o con «Importar .lucia» se valida estrictamente: esquema y versión exactos, solo los campos esperados con
@@ -44,6 +42,8 @@
 - **El nombre manda**: el título («Ajustes de Luna»), el mapa, el interruptor «Escuchar «Oye …»» y el aviso de pantalla
   bloqueada usan el nombre elegido en los chips (Lucía, Luna, Nova, Kira). «Icono de Arka en el lanzador» deja claro
   que «Anillos» y «Órbitas» cambian el icono de la pantalla de inicio.
+- **Voz de la rama `codex/mcp-diagnostico`**: Whisper Base, Small y Small Q6, «Comparar ambos», importar un Whisper
+  (.bin) o añadirlo desde Hugging Face, diagnóstico del MCP, órdenes a Stone por MCP y copiar o guardar chats.
 - 143 pruebas Android (y 1 que necesita un hub real) y 34 del hub.
 
 # Arka 0.3.0: Lucía en tres capas (reflejos, significado y plan)
