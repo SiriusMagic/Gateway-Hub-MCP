@@ -20,14 +20,17 @@ class LuciaTest {
     private fun list(json: String) = JSONArray(json).let { a -> (0 until a.length()).map { a.getString(it) } }
 
     @Test fun wakePhrase() {
-        val l = WakeName.LUCIA
-        assertTrue(l.heard("oye lucía")); assertTrue(l.heard("hola lucía")); assertTrue(l.heard("[unk] oye lucía [unk]"))
-        assertFalse(l.heard("lucía")); assertFalse(l.heard("oye luisa")); assertFalse(l.heard("hoy lucía luz"))       // the name alone never wakes
-        assertFalse(WakeName.NOVA.heard("oye lucía")); assertTrue(WakeName.NOVA.heard("Oye Nova"))
-        val g = list(l.grammar())
-        assertTrue("oye lucía" in g && "[unk]" in g && "lucas" in g); assertEquals(g.size, g.toSet().size)
-        assertEquals(WakeName.LUCIA, WakeName.from(null)); assertEquals(WakeName.KIRA, WakeName.from("KIRA"))
-        WakeName.entries.forEach { n -> assertTrue(n.decoys.none { it == n.word }) }
+        // One name only: «Mocos», then the order. It wakes alone; look-alikes never do.
+        assertEquals(listOf(WakeName.MOCOS), WakeName.entries.toList())
+        val m = WakeName.MOCOS
+        assertTrue(m.heard("mocos")); assertTrue(m.heard("Oye Mocos")); assertTrue(m.heard("[unk] mocos [unk]"))
+        assertFalse(m.heard("pocos")); assertFalse(m.heard("los locos")); assertFalse(m.heard("mocosa")); assertFalse(m.heard("oye lucía"))
+        val g = list(m.grammar())
+        assertTrue("mocos" in g && "[unk]" in g && "pocos" in g); assertEquals(g.size, g.toSet().size)
+        assertTrue(m.decoys.none { it == m.word })
+        listOf(null, "LUCIA", "LUNA", "KIRA", "raro").forEach { assertEquals(WakeName.MOCOS, WakeName.from(it)) }   // old saved names
+        assertEquals("pon música", WakeName.strip("Mocos, pon música")); assertEquals("qué hora es", WakeName.strip("oye mocos qué hora es"))
+        assertEquals("", WakeName.strip("Mocos")); assertEquals("mocosa la niña", WakeName.strip("mocosa la niña"))
     }
 
     @Test fun energyGateSkipsSilence() {

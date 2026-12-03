@@ -45,8 +45,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
         }
         SettingsCard {
             SettingSwitch(stringResource(R.string.wake_title, name), stringResource(R.string.wake_hint, name), state.wake, actions.setWake)
-            Text(stringResource(R.string.wake_name), color = HubColors.Muted, fontSize = 14.sp)
-            ChipGrid(WakeName.entries.map { n -> ChipItem(n.shown, state.name == n) { actions.setName(n) } }, columns = 4)
+            Text(stringResource(R.string.wake_name_only, name), color = HubColors.Muted, fontSize = 14.sp)
             SettingSwitch(stringResource(R.string.only_charging), stringResource(R.string.only_charging_hint), state.onlyCharging,
                 actions.setOnlyCharging)
             SettingSwitch(stringResource(R.string.floating_title), stringResource(R.string.floating_hint, name), state.floating, actions.setFloating)
@@ -55,7 +54,8 @@ import com.zirakusa.gatewayhub.ui.HubColors
                 GoldButton(stringResource(R.string.appear_go), actions.allowAppear)
             }
         }
-        com.zirakusa.gatewayhub.assistant.refill.RefillCard()
+        com.zirakusa.gatewayhub.assistant.refill.RefillCard(state.dataset?.dataset?.let { d ->
+            com.zirakusa.gatewayhub.assistant.refill.DatasetCounts.of(d.phrases.map { Triple(it.intent, it.lang, it.generated) }) })
         com.zirakusa.gatewayhub.ArkaIconCard()
         SettingsCard(stringResource(R.string.default_title)) {
             Hint(stringResource(if (state.isDefault) R.string.default_yes else R.string.default_hint))

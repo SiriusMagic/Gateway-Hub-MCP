@@ -17,11 +17,10 @@ class LocalOrdersTest {
     private val brain = Brain(hands)
 
     @Test fun quickRepliesAreNarrowAndOffline() {
-        for (text in listOf("Hola", "¿Hola, cómo estás?", "hola como listas")) {
-            assertEquals(Reply(Say.QUICK, listOf("greeting")), brain.handle(text).reply)
+        // The assistant does not chat: greetings and feelings get «solo hago tareas» (to talk: «Modelo» or «API»).
+        for (text in listOf("Hola", "¿Hola, cómo estás?", "hola como listas", "Me siento triste", "Estoy feliz", "bien y tú", "gracias")) {
+            assertEquals(text, Reply(Say.QUICK, listOf("only_tasks")), brain.handle(text).reply)
         }
-        assertEquals(listOf("sad"), brain.handle("Me siento triste").reply.args)
-        assertEquals(listOf("happy"), brain.handle("Estoy feliz").reply.args)
         assertEquals(listOf("image_unavailable"), brain.handle("genera una imagen").reply.args)
         assertEquals(Say.NOT_UNDERSTOOD, brain.handle("No me siento triste").reply.say)
         assertEquals(Say.PLAYING, brain.handle("hola, pon música").reply.say)

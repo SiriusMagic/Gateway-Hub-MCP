@@ -1,7 +1,24 @@
 package com.zirakusa.gatewayhub.assistant.refill
 
+import android.content.SharedPreferences
 import android.text.format.DateUtils
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -35,17 +52,28 @@ import com.zirakusa.gatewayhub.assistant.SettingsCard
 import com.zirakusa.gatewayhub.ui.HubColors
 
 /**
- * «Rellenado» in Ajustes: the switch, «Limitado (tu API)» / «Ilimitado (local)», what the last charge did and the failure
- * history (orders Lucía did not understand, MCP calls that failed, steps of the «Rellenado»). Reads and writes its own
- * preferences ([RefillStore]); the work itself is [RefillJob].
+ * «Rellenado» in Ajustes: whether it is on and filling right now (and what), the switch, «Limitado (tu API)» /
+ * «Ilimitado (local)», «Analítica» (every charge added up, the last ones as bars, today's API calls, the failure history
+ * and the phrase [dataset] in numbers) and the failure history (orders Mocos did not understand, MCP calls that failed,
+ * steps of the «Rellenado»). Reads and writes its own preferences ([RefillStore]); the work itself is [RefillJob].
  */
-@Composable internal fun RefillCard() {
+@Composable internal fun RefillCard(dataset: DatasetCounts? = null) {
     val context = LocalContext.current
     var on by remember { mutableStateOf(RefillStore.on(context)) }
     var mode by remember { mutableStateOf(RefillStore.mode(context)) }
     var history by remember { mutableStateOf<FailureLog?>(null) }
     val report = remember { RefillStore.report(context) }
+    // The job runs apart (while charging): each step it writes reaches the card at once while it is shown.
+    var now by remember { mutableStateOf(RefillStore.now(context)) }
+    var step by remember { mutableStateOf(RefillStore.step(context)) }
+    DisposableEffect(Unit) {
+        val prefs = RefillStore.prefs(context)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> now = RefillStore.now(context); step = RefillStore.step(context) }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     SettingsCard(stringResource(R.string.refill_title)) {
+        RefillState(now, step)
         SettingSwitch(stringResource(R.string.refill_switch), stringResource(R.string.refill_hint), on) {
             on = it; RefillStore.set(context, on = it)
         }
@@ -72,9 +100,85 @@ import com.zirakusa.gatewayhub.ui.HubColors
                 r.genres, r.learned, r.newFunctions) + if (r.stopped) " " + stringResource(R.string.refill_stopped) else "",
                 color = HubColors.Muted, fontSize = 14.sp, lineHeight = 20.sp)
         }
+        Analytics(remember(report) { RefillStore.stats(context) }, mode, remember(report, history) { FailureCounts.of(RefillStore.failures(context)) },
+            RefillStore.apiUsed(context), dataset)
         GoldButton(stringResource(R.string.refill_history)) { history = RefillStore.failures(context) }
     }
     history?.let { log -> FailureHistory(log, close = { history = null }) { history = RefillStore.changeFailures(context) { it.clear() } } }
+}
+
+/** «Rellenando ahora: …» (a moving bar), «Activo: espera la próxima carga» or «Apagado», with its colored dot. */
+@Composable private fun RefillState(now: RefillNow, step: RefillStep?) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val (color, text) = when (now) {
+        RefillNow.RUNNING -> HubColors.Good to stringResource(R.string.refill_now_running, stringResource(stepLabel(step ?: RefillStep.RECORDINGS)))
+        RefillNow.WAITING -> HubColors.Gold to stringResource(R.string.refill_now_waiting)
+        RefillNow.OFF -> HubColors.Muted to stringResource(R.string.refill_now_off)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.semantics(mergeDescendants = true) {}) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Text(text, color = HubColors.Text, fontSize = 15.sp)
+    }
+    if (now == RefillNow.RUNNING) LinearProgressIndicator(Modifier.fillMaxWidth().clip(RoundedCornerShape(2.dp)), color = HubColors.Good, trackColor = HubColors.Line)
+}
+
+private fun stepLabel(s: RefillStep) = when (s) {
+    RefillStep.RECORDINGS -> R.string.refill_step_recordings
+    RefillStep.SONGS -> R.string.refill_step_songs
+    RefillStep.ORDERS -> R.string.refill_step_orders
+    RefillStep.TOOLS -> R.string.refill_step_tools
+}
+
+/**
+ * «Analítica»: what every charge did (cargas, reglas, transcripciones, letras, etiquetas, funciones nuevas), the last
+ * charges as bars, today's API calls (of the daily limit in «Limitado»), the failure history and the phrase dataset.
+ */
+@Composable private fun Analytics(stats: RefillStats, mode: RefillMode, fails: FailureCounts, apiUsed: Int, dataset: DatasetCounts?) =
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.refill_analytics), color = HubColors.Text, fontSize = 16.sp)
+        val tiles = listOf(
+            R.string.refill_stat_charges to stats.charges, R.string.refill_stat_learned to stats.learned,
+            R.string.refill_stat_transcribed to stats.transcribed, R.string.refill_stat_lyrics to stats.lyrics,
+            R.string.refill_stat_tags to stats.genres, R.string.refill_stat_new to stats.newFunctions,
+        )
+        tiles.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, n) -> Tile(stringResource(label), n, Modifier.weight(1f)) }
+            }
+        }
+        if (stats.recent.isNotEmpty()) {
+            Text(stringResource(R.string.refill_recent), color = HubColors.Muted, fontSize = 13.sp)
+            Bars(stats)
+        }
+        Text(if (mode == RefillMode.LIMITED_API) stringResource(R.string.refill_api_today_limited, apiUsed, Refill.API_PER_DAY)
+            else stringResource(R.string.refill_api_today, apiUsed), color = HubColors.Muted, fontSize = 14.sp)
+        Text(stringResource(R.string.refill_fail_counts, fails.pending, fails.learned, fails.newFunctions, fails.gaveUp),
+            color = HubColors.Muted, fontSize = 14.sp, lineHeight = 20.sp)
+        dataset?.let { d ->
+            Text(stringResource(R.string.refill_dataset, d.phrases, d.intents, d.generated) +
+                d.languages.joinToString("") { (lang, n) -> " · $lang: $n" }, color = HubColors.Muted, fontSize = 14.sp, lineHeight = 20.sp)
+        }
+    }
+
+@Composable private fun Tile(label: String, n: Int, modifier: Modifier) =
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(HubColors.Line.copy(alpha = 0.45f)).padding(horizontal = 10.dp, vertical = 8.dp)
+        .semantics(mergeDescendants = true) {}) {
+        Text(n.toString(), color = HubColors.Gold, fontSize = 20.sp)
+        Text(label, color = HubColors.Muted, fontSize = 12.sp, maxLines = 1)
+    }
+
+/** The last charges, oldest on the left: one bar each, as tall as what it filled in; a cut charge in muted color. */
+@Composable private fun Bars(stats: RefillStats) {
+    val described = stringResource(R.string.refill_recent_bars, stats.bars.joinToString(", "))
+    Row(Modifier.fillMaxWidth().height(56.dp).semantics { contentDescription = described },
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+        stats.recent.forEach { r ->
+            val f = (r.work.toFloat() / stats.top).coerceIn(0.06f, 1f)
+            Box(Modifier.weight(1f).fillMaxHeight(f).clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                .background(if (r.stopped) HubColors.Muted else HubColors.Gold))
+        }
+        repeat(RefillStats.RECENT - stats.recent.size) { Spacer(Modifier.weight(1f)) }
+    }
 }
 
 /** Whose API the API modes use: DeepSeek (its key in Modelos y API) or the person's own OpenAI‑compatible server. */

@@ -10,7 +10,14 @@ import com.zirakusa.gatewayhub.assistant.refill.NewFunction
 import com.zirakusa.gatewayhub.assistant.refill.Refill
 import com.zirakusa.gatewayhub.assistant.refill.RefillMode
 import com.zirakusa.gatewayhub.assistant.refill.RefillReport
+import com.zirakusa.gatewayhub.assistant.refill.DatasetCounts
+import com.zirakusa.gatewayhub.assistant.refill.FailureCounts
+import com.zirakusa.gatewayhub.assistant.refill.RefillNow
+import com.zirakusa.gatewayhub.assistant.refill.RefillStats
+import com.zirakusa.gatewayhub.assistant.refill.RefillStatus
+import com.zirakusa.gatewayhub.assistant.refill.RefillStep
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -118,6 +125,54 @@ class RefillTest {
         val r = RefillReport(at, transcribed = 2, lyrics = 5, genres = 7, learned = 1, newFunctions = 1, failed = 0, stopped = true)
         assertEquals(r, RefillReport.fromJson(r.toJson()))
         assertNull(RefillReport.fromJson("no"))
+    }
+
+    @Test fun activeFillingAndTheAnalytics() {
+        // Off, on and waiting for a charge, or filling now; a step left behind by a killed job is not «rellenando».
+        assertEquals(RefillNow.OFF, RefillStatus.now(false, RefillStep.SONGS, at, at))
+        assertEquals(RefillNow.WAITING, RefillStatus.now(true, null, at, at))
+        assertEquals(RefillNow.RUNNING, RefillStatus.now(true, RefillStep.ORDERS, at, at + 60_000))
+        assertEquals(RefillNow.WAITING, RefillStatus.now(true, RefillStep.ORDERS, at, at + RefillStatus.STALE_MS + 1))
+        assertEquals(4, RefillStatus.apiUsed("2026-12-03", "2026-12-03", 4))
+        assertEquals(0, RefillStatus.apiUsed("2026-12-04", "2026-12-03", 4))
+        // Every charge added up; only the last seven as bars.
+        var stats = RefillStats()
+        repeat(9) { i -> stats = stats.plus(RefillReport(at + i, transcribed = 1, lyrics = i, learned = 1, stopped = i == 8)) }
+        assertEquals(9, stats.charges); assertEquals(9, stats.transcribed); assertEquals(36, stats.lyrics); assertEquals(1, stats.stopped)
+        assertEquals(RefillStats.RECENT, stats.recent.size); assertEquals(listOf(4, 5, 6, 7, 8, 9, 10), stats.bars); assertEquals(10, stats.top)
+        assertEquals(stats, RefillStats.fromJson(stats.toJson()))
+        assertEquals(RefillStats(), RefillStats.fromJson("no")); assertEquals(1, RefillStats().top)
+        // The failure history and the dataset in numbers.
+        val log = FailureLog().add(Failure(FailureKind.ORDER, "a", "", "NO_MATCH", at)).add(Failure(FailureKind.ORDER, "b", "", "NO_MATCH", at))
+            .add(Failure(FailureKind.MCP, "x/y", "x", "UNKNOWN_TOOL", at)).let { it.mark(it.items.last().key, FailureState.LEARNED) }
+        assertEquals(FailureCounts(pending = 2, learned = 1, newFunctions = 0, gaveUp = 0), FailureCounts.of(log))
+        val d = DatasetCounts.of(listOf(Triple("lucia.time", "es", true), Triple("lucia.time", "en", true), Triple("weather_now", "es", false)))
+        assertEquals(DatasetCounts(intents = 2, phrases = 3, generated = 2, languages = listOf("es" to 2, "en" to 1)), d)
+    }
+
+    @Test fun cardShowsWhetherItIsFillingNow() {
+        val context = RuntimeEnvironment.getApplication()
+        RefillStore.set(context, on = true, mode = RefillMode.LIMITED_API)
+        RefillStore.saveReport(context, RefillReport(System.currentTimeMillis() - 7_200_000, transcribed = 1, lyrics = 3, genres = 2))
+        RefillStore.saveReport(context, RefillReport(System.currentTimeMillis() - 3_600_000, lyrics = 6, genres = 9, learned = 2, stopped = true))
+        compose.setContent { HubTheme { Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+            RefillCard(DatasetCounts(intents = 157, phrases = 851, generated = 851, languages = listOf("es" to 527, "en" to 324)))
+        } } }
+        compose.onNodeWithText("Activo: rellena en la próxima carga").assertExists()
+        // The job writes its step: the card shows it at once, with the moving bar.
+        RefillStore.setStep(context, RefillStep.SONGS)
+        compose.onNodeWithText("Rellenando ahora: letras y etiquetas de Stone").assertExists()
+        compose.onNodeWithText("Analítica").assertExists()
+        compose.onNodeWithText("Cargas").assertExists()
+        compose.onNodeWithText("Consultas a la API hoy: 0 de ${Refill.API_PER_DAY}").assertExists()
+        compose.onNodeWithText("Dataset · frases: 851 · intenciones: 157 · escritas por IA: 851 · es: 527 · en: 324").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Últimas cargas: 6, 17").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-refill-now.png")
+        RefillStore.setStep(context, null)
+        compose.onNodeWithText("Activo: rellena en la próxima carga").assertExists()
+        assertEquals(2, RefillStore.stats(context).charges)
+        RefillStore.set(context, on = false)
+        compose.onNodeWithText("Apagado").assertExists()
     }
 
     @Test fun cardInSettings() {

@@ -75,12 +75,13 @@ class AssistantScreenshotsTest {
         val models = com.zirakusa.gatewayhub.assistant.SpeechModels(context, scope, folder)
         val state = AssistantState(Brain(FakeHands()))
         state.speechModels = models
-        state.name = com.zirakusa.gatewayhub.assistant.WakeName.LUNA
+        state.name = com.zirakusa.gatewayhub.assistant.WakeName.MOCOS
         state.modelReady = true
         state.page = AssistantPage.SETTINGS
         compose.setContent { HubTheme { AssistantScreen(state) } }
-        compose.onAllNodesWithText("Ajustes de Luna").onFirst().assertExists()   // the top bar (and the drawer item)
-        compose.onNodeWithText("Escuchar «Oye Luna»").assertExists()
+        compose.onAllNodesWithText("Ajustes de Mocos").onFirst().assertExists()   // the top bar
+        compose.onNodeWithText("Escuchar «Mocos»").assertExists()
+        compose.onNodeWithText("Se llama Mocos: di «Mocos» y luego la orden.").assertExists()   // one name only, no picker
         compose.onNodeWithText("Icono de Arka en el lanzador").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/settings-top.png")
         compose.onNodeWithText(context.getString(R.string.shared_folder_internal)).performScrollTo().assertExists()
@@ -156,11 +157,11 @@ class AssistantScreenshotsTest {
         assertEquals(listOf(requireNotNull(state.last).reply), read)
         compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
         compose.onNodeWithText("Ver origen / regla").performClick()
-        compose.onNodeWithText("Regla de Lucía").assertExists()
+        compose.onNodeWithText("Regla de Mocos").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-origin.png")
-        compose.onNodeWithText("Regla de Lucía").performTouchInput { longClick() }   // still open until a tap outside
+        compose.onNodeWithText("Regla de Mocos").performTouchInput { longClick() }   // still open until a tap outside
         androidx.test.espresso.Espresso.pressBack()
-        compose.onNodeWithText("Regla de Lucía").assertDoesNotExist()
+        compose.onNodeWithText("Regla de Mocos").assertDoesNotExist()
 
         compose.onNodeWithContentDescription("Acciones rápidas").performClick()
         compose.onNodeWithText("Regenerar último turno").assertExists()

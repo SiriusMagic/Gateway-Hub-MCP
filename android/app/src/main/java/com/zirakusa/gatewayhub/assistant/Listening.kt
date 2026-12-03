@@ -6,23 +6,28 @@ import org.json.JSONArray
 import kotlin.math.sqrt
 
 /**
- * The assistant's name and how it is woken: «oye lucía» or «hola lucía». The recognizer listens with a tiny grammar of
- * the two phrases plus look-alike words (decoys), so «luisa», «lucas» or «la luz» land on those and never wake it.
- * Measured with the Spanish model: 4/4 detections and 0 false wakes over 19 tricky phrases for each name. Pure.
+ * The assistant's name and how it is woken: «Mocos», then the order. The recognizer listens with a tiny grammar of the
+ * name plus look-alike words (decoys), so «pocos», «locos» or «focos» land on those and never wake it. Pure.
  */
 enum class WakeName(val word: String, val shown: String, val decoys: List<String>) {
-    LUCIA("lucía", "Lucía", listOf("luisa", "lucas", "lucha", "luz", "lucho", "luciana", "lucidez", "lucio", "día")),
-    LUNA("luna", "Luna", listOf("lunes", "una", "luz", "uña", "lana", "duna", "cuna", "luisa")),
-    NOVA("nova", "Nova", listOf("nueva", "nuevo", "nueve", "noche", "nona", "boba", "nada", "novia")),
-    KIRA("kira", "Kira", listOf("quiero", "mira", "tira", "quita", "kilo", "ira", "quiere", "clara"));
+    /**
+     * «Mocos»: the only name. A word almost nobody says, so it can wake alone: «Mocos… pon música». The old names
+     * (Lucía, Luna, Nova, Kira) are gone; a saved one reads as this.
+     */
+    MOCOS("mocos", "Mocos", listOf("moco", "mocas", "locos", "pocos", "focos", "mozos", "cocos", "bocas", "modos", "poco", "loco"));
 
-    val phrases get() = listOf("oye $word", "hola $word")
+    val phrases get() = listOf(word, "oye $word", "hola $word", "hey $word")
     /** The grammar for the recognizer (JSON list). */
-    fun grammar(): String = JSONArray(phrases + listOf("oye", "hola", "hoy", word) + decoys + "[unk]").toString()
-    /** Woken only by the whole phrase, never by the name alone. */
-    fun heard(text: String) = phrases.any { Regex("(^| )$it( |$)").containsMatchIn(text.lowercase()) }
+    fun grammar(): String = JSONArray((phrases + listOf("oye", "hola", "hey") + decoys + "[unk]").distinct()).toString()
+    /** Woken by the name as a word of its own («mocos», «oye mocos»), never by one that only sounds alike («pocos»). */
+    fun heard(text: String) = Regex("(^| )$word( |$)").containsMatchIn(text.lowercase())
 
-    companion object { fun from(key: String?) = entries.firstOrNull { it.name == key } ?: LUCIA }
+    companion object {
+        fun from(@Suppress("UNUSED_PARAMETER") key: String?) = MOCOS
+        private val lead = Regex("^\\s*(?:(?:oye|hola|hey)\\s+)?mocos\\b[\\s,.:;!¡¿?-]*", RegexOption.IGNORE_CASE)
+        /** «Mocos, pon música» → «pon música»: the name in front is only the call, not part of the order. */
+        fun strip(text: String) = text.replaceFirst(lead, "")
+    }
 }
 
 /**

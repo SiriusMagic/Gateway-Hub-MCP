@@ -82,7 +82,7 @@ class DeepSeekScreensTest {
         compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-popover.png")
         compose.onNodeWithText("Regenerar con DeepSeek").performClick()
         assertEquals(listOf(listOf("me dices la horita")), recovery.asked)
-        compose.onNodeWithText("lucia.time_now · Lucía").assertExists()
+        compose.onNodeWithText("lucia.time_now · Mocos").assertExists()
         compose.onNodeWithText("Equivale a «qué hora es»").assertExists()
         compose.onNodeWithText("Confianza: 92 %").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-result.png")

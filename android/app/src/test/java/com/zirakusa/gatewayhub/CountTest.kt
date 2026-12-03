@@ -82,7 +82,7 @@ class CountTest {
     @Test fun ordersWhileCounting() {
         val t = Tally()
         assertEquals(TallyOrder.Finish, TallyWords.order("termina"))
-        assertEquals(TallyOrder.Finish, TallyWords.order("Lucía, guardar"))
+        assertEquals(TallyOrder.Finish, TallyWords.order("Mocos, guardar"))
         assertEquals(TallyOrder.Cancel, TallyWords.order("cancela el conteo"))
         assertEquals(TallyOrder.Read(null), TallyWords.order("¿cuántos van?"))
         t.hear("dos focos")

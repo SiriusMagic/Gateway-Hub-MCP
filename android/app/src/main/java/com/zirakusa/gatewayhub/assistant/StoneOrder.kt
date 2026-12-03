@@ -101,9 +101,9 @@ internal object StoneOrder {
 
     fun advice(code: String, fallback: String = "") = when (code) {
         "RESULT_UNCONFIRMED", "PLAYBACK_UNCONFIRMED" -> "Resultado sin confirmar. Revisa el reproductor de Stone."
-        "HUB_LOCAL_DISABLED" -> "Activa «Permitir MCP local» en Luna."
+        "HUB_LOCAL_DISABLED" -> "Activa «Permitir MCP local» en Arka."
         "LOCAL_DISABLED" -> "Activa «Permitir MCP local» en Stone."
-        "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> "Usa versiones de Luna y Stone firmadas por el mismo desarrollador."
+        "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> "Usa versiones de Arka y Stone firmadas por el mismo desarrollador."
         "TOOL_UNAVAILABLE" -> "Actualiza Stone a una versión que admita reproducir por título."
         "APP_MISSING" -> "Instala Stone para reproducir por título."
         "STONE_OFFLINE", "NOT_READY", "STONE_UNREACHABLE", "PROVIDER_UNAVAILABLE", "PLAYER_NOT_READY" -> "Abre Stone y prueba la conexión."

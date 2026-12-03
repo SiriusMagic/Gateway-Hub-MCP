@@ -131,7 +131,7 @@
     <string name="node_deactivate">Desactivar</string>
     <string name="node_delete">Eliminar</string>
     <string name="node_delete_title">¿Eliminar «%1$s»?</string>
-    <string name="node_delete_hint">Se quita del mapa con lo que cuelga de él. Lucía sigue sabiendo hacerlo; solo cambia el dibujo.</string>
+    <string name="node_delete_hint">Se quita del mapa con lo que cuelga de él. Mocos sigue sabiendo hacerlo; solo cambia el dibujo.</string>
     <string name="brain_done">Hecho</string>
     <string name="brain_failed">Falló</string>
     <string name="brain_waiting">Sin órdenes todavía</string>
@@ -143,11 +143,8 @@
     <string name="say_call_speaker_manual">Toca Altavoz en la pantalla de la llamada.</string>
     <string name="do_call_speaker">Altavoz de la llamada</string>
     <string name="say_call_started">Llamando a %1$s.</string>
-    <string name="say_need_call_permission">Permite las llamadas para que Lucía pueda iniciarlas.</string>
-    <string name="say_greeting">¡Hola! ¿Cómo estás?</string>
-    <string name="say_sad">Siento que te sientas así. Si quieres, podemos hablar de lo que pasó.</string>
-    <string name="say_happy">¡Me alegra escuchar eso!</string>
-    <string name="say_image_unavailable">Por ahora, Lucía no puede generar imágenes.</string>
+    <string name="say_need_call_permission">Permite las llamadas para que Mocos pueda iniciarlas.</string>
+    <string name="say_image_unavailable">Por ahora, Mocos no puede generar imágenes.</string>
     <string name="say_calculated">El resultado es %1$s.</string>
     <string name="say_math_error">No se puede dividir entre cero.</string>
     <string name="say_web_opened">Abrí en el navegador la búsqueda de «%1$s».</string>
@@ -189,7 +186,7 @@
     <string name="say_need_accessibility">Para apagar la pantalla o hacer capturas, activa «Arka: acciones del sistema» en Accesibilidad (Android 9 o más). Te abro los ajustes.</string>
     <string name="say_need_write_settings">Para cambiar el brillo, permite a Arka «Modificar ajustes del sistema». Te abro los ajustes.</string>
     <string name="system_actions">Arka: acciones del sistema</string>
-    <string name="system_actions_description">Solo para que Lucía apague la pantalla o haga una captura cuando tú se lo pides. No lee lo que hay en la pantalla ni recibe eventos.</string>
+    <string name="system_actions_description">Solo para que Mocos apague la pantalla o haga una captura cuando tú se lo pides. No lee lo que hay en la pantalla ni recibe eventos.</string>
     <string name="do_answer">Contestar</string>
     <string name="do_hang_up">Colgar</string>
     <string name="say_need_contacts">Para llamar por nombre, permite los contactos (o instala Teléfono).</string>
@@ -256,16 +253,15 @@
     <plurals name="minutes"><item quantity="one">%1$d minuto</item><item quantity="many">%1$d minutos</item><item quantity="other">%1$d minutos</item></plurals>
     <plurals name="hours"><item quantity="one">%1$d hora</item><item quantity="many">%1$d horas</item><item quantity="other">%1$d horas</item></plurals>
     <string name="summary_permission">Resumen de las apps de la familia</string>
-    <string name="lucia">Lucía</string>
+    <string name="lucia">Mocos</string>
     <string name="lucia_open_offline">Abrir asistente (funciona sin conectar el hub)</string>
     <string name="lucia_settings">Ajustes de %1$s</string>
     <string name="back">Atrás</string>
-    <string name="wake_title">Escuchar «Oye %1$s»</string>
-    <string name="wake_hint">Di «Oye %1$s» u «Hola %1$s» y se abre lista para escucharte. Sin internet.</string>
-    <string name="wake_name">Nombre</string>
+    <string name="wake_title">Escuchar «%1$s»</string>
+    <string name="wake_hint">Di «%1$s» y luego la orden (por ejemplo «%1$s, pon música») y se abre lista para escucharte. Sin internet.</string>
     <string name="only_charging">Solo mientras carga</string>
     <string name="floating_title">Burbuja flotante</string>
-    <string name="floating_hint">Al decir «Oye %1$s» aparece encima de lo que estés usando, sin abrir Arka, y se cierra sola al terminar. Con el teléfono bloqueado se abre como siempre.</string>
+    <string name="floating_hint">Al decir «%1$s» aparece encima de lo que estés usando, sin abrir Arka, y se cierra sola al terminar. Con el teléfono bloqueado se abre como siempre.</string>
     <string name="floating_needs_appear">Para la burbuja, permite que Arka aparezca encima de otras apps.</string>
     <string name="overlay_listening">%1$s te escucha</string>
     <string name="overlay_thinking">Un momento…</string>
@@ -288,15 +284,15 @@
     <string name="voice_title">Reconocimiento de voz</string>
     <string name="voice_ready">Listo, en el teléfono y sin internet. Tus órdenes las escribe el modelo Whisper de abajo.</string>
     <string name="voice_loading">Preparando el reconocimiento de voz…</string>
-    <string name="no_model">No se pudo preparar el reconocimiento de voz. Vuelve a abrir Lucía.</string>
+    <string name="no_model">No se pudo preparar el reconocimiento de voz. Vuelve a abrir Mocos.</string>
     <string name="no_mic">El micrófono está ocupado por otra app.</string>
-    <string name="wake_needs_mic">Para escuchar su nombre, Lucía necesita el micrófono.</string>
-    <string name="wake_channel">Lucía escuchando su nombre</string>
-    <string name="wake_call_channel">Lucía te escuchó</string>
-    <string name="wake_listening">Escuchando «Oye %1$s»</string>
+    <string name="wake_needs_mic">Para escuchar su nombre, Mocos necesita el micrófono.</string>
+    <string name="wake_channel">Mocos escuchando su nombre</string>
+    <string name="wake_call_channel">Mocos te escuchó</string>
+    <string name="wake_listening">Escuchando «%1$s»</string>
     <string name="wake_listening_text">Toca para abrirla. Se apaga en sus ajustes.</string>
     <string name="wake_heard">Te escuché</string>
-    <string name="wake_tap">Toca para hablar con Lucía</string>
+    <string name="wake_tap">Toca para hablar con Mocos</string>
     <plurals name="count_total_said">
         <item quantity="one">%d en total.</item>
         <item quantity="other">%d en total.</item>
@@ -318,4 +314,6 @@
     <string name="arka_icon_rings">Anillos</string>
     <string name="arka_icon_orbits">Órbitas</string>
     <string name="arka_icon_hint">Cambia el icono de Arka en la pantalla de inicio. Puede tardar unos segundos.</string>
+    <string name="say_only_tasks">Solo hago tareas del teléfono, por ejemplo «pon música» o «pon una alarma a las 7». Para conversar, usa el chat Modelo o API.</string>
+    <string name="wake_name_only">Se llama %1$s: di «%1$s» y luego la orden.</string>
 </resources>

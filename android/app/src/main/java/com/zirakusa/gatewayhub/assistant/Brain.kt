@@ -241,7 +241,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             } catch (_: Hands.NoPhone) { Reply(Say.NEED_PHONE) to false }
             Action.NOTE -> c["text"].orEmpty().let { text ->
                 val title = text.replaceFirstChar { it.uppercase() }.take(60)
-                if (hands.saveNote(title, text, "Lucía") != null) Reply(Say.NOTED, listOf(text)) to true else Reply(Say.FAILED, listOf(app!!.name)) to false
+                if (hands.saveNote(title, text, "Mocos") != null) Reply(Say.NOTED, listOf(text)) to true else Reply(Say.FAILED, listOf(app!!.name)) to false
             }
             Action.TORCH -> (c["on"] == "1").let { on ->
                 done(hands.torch(on).also { if (it) remember(Action.TORCH, if (on) 0 else 1) }, Reply(if (on) Say.TORCH_ON else Say.TORCH_OFF))

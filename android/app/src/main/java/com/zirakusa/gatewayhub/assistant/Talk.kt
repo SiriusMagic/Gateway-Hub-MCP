@@ -34,9 +34,7 @@ object Talk {
             Say.WEB_UNAVAILABLE -> res.getString(R.string.say_web_unavailable)
             Say.QUICK -> res.getString(when (a[0]) {
                 "image_unavailable" -> R.string.say_image_unavailable
-                "sad" -> R.string.say_sad
-                "happy" -> R.string.say_happy
-                else -> R.string.say_greeting
+                else -> R.string.say_only_tasks
             })
             Say.MESSAGING -> res.getString(R.string.say_messaging, a[0])
             Say.ASK_CALL_CONTACT -> res.getString(R.string.say_ask_call_contact)

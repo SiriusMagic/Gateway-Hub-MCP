@@ -38,5 +38,25 @@
     <string name="refill_state_learned">regla nueva</string>
     <string name="refill_state_new">.newfuncion</string>
     <string name="refill_state_gave_up">sin resolver</string>
-    <string name="refill_does">Escribe las grabaciones de Grabadora (Whisper), pide a Stone las letras (lrclib.net) y el género, artista y álbum que falten (iTunes; solo lo seguro) y aprende de las órdenes que Lucía no entendió. Lo que no existe queda como archivo .newfuncion en Descargas/model.</string>
+    <string name="refill_does">Escribe las grabaciones de Grabadora (Whisper), pide a Stone las letras (lrclib.net) y el género, artista y álbum que falten (iTunes; solo lo seguro) y aprende de las órdenes que Mocos no entendió. Lo que no existe queda como archivo .newfuncion en Descargas/model.</string>
+    <string name="refill_now_running">Rellenando ahora: %1$s</string>
+    <string name="refill_now_waiting">Activo: rellena en la próxima carga</string>
+    <string name="refill_now_off">Apagado</string>
+    <string name="refill_step_recordings">transcripciones de Grabadora</string>
+    <string name="refill_step_songs">letras y etiquetas de Stone</string>
+    <string name="refill_step_orders">órdenes no entendidas</string>
+    <string name="refill_step_tools">funciones que faltan</string>
+    <string name="refill_analytics">Analítica</string>
+    <string name="refill_stat_charges">Cargas</string>
+    <string name="refill_stat_learned">Reglas</string>
+    <string name="refill_stat_transcribed">Transcritas</string>
+    <string name="refill_stat_lyrics">Letras</string>
+    <string name="refill_stat_tags">Etiquetas</string>
+    <string name="refill_stat_new">.newfuncion</string>
+    <string name="refill_recent">Últimas cargas (lo que rellenó cada una)</string>
+    <string name="refill_recent_bars">Últimas cargas: %1$s</string>
+    <string name="refill_api_today_limited">Consultas a la API hoy: %1$d de %2$d</string>
+    <string name="refill_api_today">Consultas a la API hoy: %1$d (sin tope)</string>
+    <string name="refill_fail_counts">Fallos · pendientes: %1$d · reglas: %2$d · .newfuncion: %3$d · sin resolver: %4$d</string>
+    <string name="refill_dataset">Dataset · frases: %1$d · intenciones: %2$d · escritas por IA: %3$d</string>
 </resources>

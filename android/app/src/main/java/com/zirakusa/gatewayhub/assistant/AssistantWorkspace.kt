@@ -151,7 +151,7 @@ private fun chatIcon(kind: ChatKind) = when (kind) {
     ChatKind.ASSISTANT -> Icons.Default.RecordVoiceOver; ChatKind.MODEL -> Icons.Default.Memory; ChatKind.API -> Icons.Default.Cloud
 }
 
-/** «Ajustes de Luna» when she is called Luna: the title follows the name chosen in her settings. */
+/** «Ajustes de Mocos»: the title carries the assistant's one name. */
 @Composable private fun pageTitle(page: AssistantPage, name: WakeName) =
     if (page == AssistantPage.SETTINGS) stringResource(page.label, name.shown) else stringResource(page.label)
 
