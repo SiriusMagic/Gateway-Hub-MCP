@@ -53,10 +53,10 @@ class AssistantScreenshotsTest {
         compose.waitForIdle()
         compose.onNodeWithText("Alarma a las 7:30.").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/assistant-turns.png")
-        // The whole brain lives in her settings: Voz → Notas → Conteo, with «Hecho» marked apart.
+        // The whole brain lives in her settings («Node»): Lucía → Notas → Conteo, with «Hecho» marked apart.
         state.send("vamos a contar", byVoice = true); state.endTally()
         state.page = AssistantPage.SETTINGS
-        compose.onNodeWithText("Mapa de Lucía").performClick()
+        compose.onNodeWithText("Node").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Hecho").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/assistant-map.png")

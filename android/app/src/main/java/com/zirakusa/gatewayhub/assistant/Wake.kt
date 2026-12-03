@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,25 +14,31 @@ import android.content.pm.ServiceInfo
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.zirakusa.gatewayhub.R
+import com.zirakusa.gatewayhub.assistant.overlay.LuciaOverlay
 import org.vosk.Recognizer
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * «Oye Lucía»: listens for the name while the user turned it on, with a fixed notification (Android requires it for the
  * microphone). Only sound clearly above the room's noise is decoded ([EnergyGate]) and only against a tiny grammar
- * ([WakeName]), so it stays light; with «solo mientras carga» it pauses on battery. On the phrase it opens Lucía, which
- * takes the microphone; listening for the name starts again when Lucía closes.
+ * ([WakeName]), so it stays light; with «solo mientras carga» it pauses on battery. On the phrase Lucía appears as a
+ * floating bubble over whatever is on screen ([LuciaOverlay], with «Burbuja flotante» and «Aparecer encima»), or else
+ * opens; she takes the microphone, and listening for the name starts again when she closes.
  */
 class WakeService : Service() {
     private val running = AtomicBoolean(false)
     private var thread: Thread? = null
+    /** The floating bubble while it is on screen: it has the microphone. */
+    private var overlay: LuciaOverlay? = null
     private val power = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = restart() }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -50,7 +57,7 @@ class WakeService : Service() {
 
     private fun restart() {
         stopListening()
-        if (paused || (Prefs(this).onlyCharging && !charging())) return
+        if (paused || overlay != null || (Prefs(this).onlyCharging && !charging())) return
         running.set(true)
         Vosk.model(this) { model -> if (model != null && running.get()) thread = Thread({ listen(model) }, "lucia-wake").apply { start() } }
     }
@@ -75,7 +82,14 @@ class WakeService : Service() {
 
     private fun stopListening() { running.set(false); thread?.join(500); thread = null }
 
-    override fun onDestroy() { stopListening(); runCatching { unregisterReceiver(power) }; instance = null; super.onDestroy() }
+    /** «Oye Lucía» heard: the bubble, on the main thread, once the wake recognizer has let go of the microphone. */
+    private fun float() {
+        if (overlay != null) return
+        stopListening()
+        overlay = LuciaOverlay(this) { overlay = null; restart() }.also { it.show() }
+    }
+
+    override fun onDestroy() { overlay?.cancel(); overlay = null; stopListening(); runCatching { unregisterReceiver(power) }; instance = null; super.onDestroy() }
     override fun onCreate() { super.onCreate(); instance = this }
 
     private fun notification(): Notification {
@@ -94,14 +108,19 @@ class WakeService : Service() {
         @Volatile var paused = false
             set(v) { field = v; instance?.restart() }
 
+        /** The bubble: chosen, allowed to appear over other apps, and the phone unlocked (it cannot show on the lock screen). */
+        fun floats(context: Context) = Prefs(context).floating && Settings.canDrawOverlays(context) &&
+            context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != true
+
         fun start(context: Context) { if (Prefs(context).wake) ContextCompat.startForegroundService(context, Intent(context, WakeService::class.java)) }
         fun stop(context: Context) = context.stopService(Intent(context, WakeService::class.java))
 
         /**
-         * Opens Lucía listening. As the phone's assistant, Android lets her open herself; with «aparecer encima» too;
+         * The floating bubble when it [floats]; otherwise opens Lucía listening. As the phone's assistant, Android lets her open herself; with «aparecer encima» too;
          * otherwise a notification to tap (Android doesn't let apps jump in front by themselves).
          */
         fun wake(context: Context) {
+            instance?.takeIf { floats(context) }?.let { service -> Handler(Looper.getMainLooper()).post { service.float() }; return }
             val listen = Intent(context, AssistantActivity::class.java).setAction(AssistantActivity.LISTEN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (LuciaService.show(Bundle().apply { putBoolean(AssistantActivity.LISTEN, true) })) return
             if (Settings.canDrawOverlays(context) && runCatching { context.startActivity(listen); true }.getOrDefault(false)) return
