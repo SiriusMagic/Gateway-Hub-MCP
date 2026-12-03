@@ -116,6 +116,7 @@ class AssistantActivity : ComponentActivity() {
             partial = { runOnUiThread { state.partial = it } }, level = { runOnUiThread { state.level = it } },
             failed = { runOnUiThread { countOff(); failed(it) } }, ended = { runOnUiThread { countOff() } })
         state.voiceAnswers = prefs.voiceAnswers; state.wake = prefs.wake; state.name = prefs.name; state.onlyCharging = prefs.onlyCharging
+        state.floating = prefs.floating
         state.mode = prefs.mode; state.rulesWhenLocked = prefs.rulesWhenLocked; state.interpreter = prefs.interpreter
         state.locked = {
             !getSystemService(android.os.PowerManager::class.java).isInteractive ||
@@ -133,7 +134,8 @@ class AssistantActivity : ComponentActivity() {
                     allowAppear = ::allowAppear, setVoice = { prefs.voiceAnswers = it; state.voiceAnswers = it },
                     installVoice = ::installVoice, setMode = { prefs.mode = it; state.mode = it },
                     setRulesWhenLocked = { prefs.rulesWhenLocked = it; state.rulesWhenLocked = it },
-                    setInterpreter = { prefs.interpreter = it; state.interpreter = it }, manageHub = {
+                    setInterpreter = { prefs.interpreter = it; state.interpreter = it },
+                    setFloating = { prefs.floating = it; state.floating = it; if (it && !Settings.canDrawOverlays(this)) allowAppear() }, manageHub = {
                         startActivity(com.zirakusa.gatewayhub.ArkaLaunch.hub(this))
                     }),
                     CountActions(pause = ::countOff, resume = { countOn(greet = false) }, save = ::saveCount, discard = { countOff(); state.endTally() },
@@ -141,9 +143,18 @@ class AssistantActivity : ComponentActivity() {
             }
         }
         if (savedInstanceState == null && wantsListening(intent)) listen()
+        if (savedInstanceState == null) said(intent)
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen() }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen(); said(intent) }
+
+    /** The bubble handed over these words: they go in as if said now. */
+    private fun said(i: Intent?) {
+        if (i?.action != SAY) return
+        val words = handOver.also { handOver = null }
+        words?.trim()?.takeIf { it.isNotEmpty() }?.take(500)?.let { state.send(it, byVoice = true) }
+        i.action = null
+    }
     override fun onStart() {
         super.onStart(); WakeService.paused = true                                   // Lucía takes the microphone while open
         if (resumeCount && state.tally != null) countOn(greet = false)
@@ -313,5 +324,14 @@ class AssistantActivity : ComponentActivity() {
         catch (_: ActivityNotFoundException) { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) }
     }
 
-    companion object { const val LISTEN = "com.zirakusa.gatewayhub.assistant.LISTEN" }
+    companion object {
+        const val LISTEN = "com.zirakusa.gatewayhub.assistant.LISTEN"
+        /** From the floating bubble: its words ([handOver]) as if just said, for what needs the full screen. */
+        const val SAY = "com.zirakusa.gatewayhub.assistant.SAY"
+        /**
+         * The words the bubble hands over, kept in memory inside Arka: this screen is open to other apps (the assistant
+         * button), so words in an intent's extras would let any app give Lucía orders. Taken once.
+         */
+        @Volatile var handOver: String? = null
+    }
 }

@@ -37,8 +37,8 @@ import com.zirakusa.gatewayhub.ui.HubColors
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(HubColors.Card).clickable { state.brainOpen = true }.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.brain_title, name), color = HubColors.Text, fontSize = 17.sp)
-                Hint(stringResource(R.string.brain_hint))
+                Text(stringResource(R.string.brain_title), color = HubColors.Text, fontSize = 17.sp)
+                Hint(stringResource(R.string.brain_hint, name))
                 ResultMark(state.last)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = HubColors.Muted)
@@ -49,6 +49,11 @@ import com.zirakusa.gatewayhub.ui.HubColors
             ChipGrid(WakeName.entries.map { n -> ChipItem(n.shown, state.name == n) { actions.setName(n) } }, columns = 4)
             SettingSwitch(stringResource(R.string.only_charging), stringResource(R.string.only_charging_hint), state.onlyCharging,
                 actions.setOnlyCharging)
+            SettingSwitch(stringResource(R.string.floating_title), stringResource(R.string.floating_hint, name), state.floating, actions.setFloating)
+            if (state.floating && !state.canAppear) {
+                Hint(stringResource(R.string.floating_needs_appear))
+                GoldButton(stringResource(R.string.appear_go), actions.allowAppear)
+            }
         }
         com.zirakusa.gatewayhub.ArkaIconCard()
         SettingsCard(stringResource(R.string.default_title)) {

@@ -70,11 +70,13 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     var voiceAnswers by mutableStateOf(true)
     /** Lucía's settings page and what the phone allows (the activity keeps these up to date). */
     internal var page by mutableStateOf(AssistantPage.CHAT)
-    /** «Mapa de Lucía», opened from her settings. */
+    /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
     var brainOpen by mutableStateOf(false)
     var wake by mutableStateOf(false)
     var name by mutableStateOf(WakeName.LUCIA)
     var onlyCharging by mutableStateOf(false)
+    /** «Burbuja flotante» (see [Prefs.floating]). */
+    var floating by mutableStateOf(true)
     var isDefault by mutableStateOf(false)
     var canAppear by mutableStateOf(false)
     var modelReady by mutableStateOf(false)

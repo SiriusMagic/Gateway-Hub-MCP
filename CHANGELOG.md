@@ -1,5 +1,17 @@
 # Sin publicar
 
+- **Burbuja flotante** (estilo Siri): con «Oye Lucía» (o Luna, Nova, Kira) ya no se abre la app; aparece abajo una
+  burbuja sobre lo que estés usando, con un orbe que late con tu voz (de violeta a dorado según el volumen), lo que vas
+  diciendo en vivo y «Cancelar» / «Enviar». Pasa por «Escuchando», «Un momento…» y la respuesta, y se cierra sola;
+  tocar fuera la cancela y el orbe se puede arrastrar. Si no entiende: «Reintentar» o «Abrir Luna». Los permisos, el
+  modo conteo y lo que necesita pantalla completa abren Lucía con las mismas palabras (en memoria, nunca por el intent).
+  Ajustes › «Burbuja flotante» (encendida de fábrica; pide «Mostrar sobre otras apps»). Respeta «Solo mientras carga» y,
+  con el teléfono bloqueado, se comporta como antes.
+- **«Mapa de Lucía» ahora se llama «Node»**: un lienzo infinito estilo n8n / Figma / Miro. Mover con un dedo, zoom con
+  pellizco, rueda, doble toque o los botones + − ⌂ (de 0,3× a 3×). Lucía en el centro, sus acciones alrededor y cada app
+  con lo que hace en nodos dorados y líneas finas. Tocar selecciona y un segundo toque activa; doble toque o mantener
+  pulsado para renombrar (Lucía también), «Nuevo nodo» para añadir y mantener pulsado › «Eliminar» para quitar (con lo
+  que cuelga de él). Las líneas siguen a los nodos al arrastrarlos; nombres, lugares y nodos nuevos se guardan.
 - **Brújula de viva voz**: «qué lugares tengo guardados en la brújula» o «mapa de nodos» (`compass_points`), «la ruta de
   mis lugares», «a qué distancia está el coche» y «qué distancia hay de casa al coche» (`compass_route`).
 - **Cada herramienta de la familia tiene su intención** (`FAMILIA.md` §13, `laucher-mcp/MCP-MAPA.md`): Lucía entiende
