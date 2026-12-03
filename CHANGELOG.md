@@ -1,5 +1,22 @@
 # Sin publicar
 
+- **Voz renovada: 4 modelos Whisper** (whisper.cpp, revisión fija, tamaño y SHA‑256 comprobados al descargar) en una
+  cuadrícula 2×2: **Small Q8** (264 MB, «Ligero»), **Turbo Q5** (574 MB, «Recomendado», el de fábrica), **Turbo Q8**
+  (874 MB, «Gama Alta») y **Large‑v3 Q5** (1,08 GB, «Ultra»). Antes de los dos grandes mira la RAM y avisa si quedan
+  menos de 1,5 GB libres o el teléfono tiene menos de 8 GB. Vosk y Whisper Base salen del selector; Vosk sigue por
+  dentro solo para «Oye Lucía», el modo conteo, el «sí/no» de las llamadas y los teléfonos de 32 bits. Los modelos
+  viejos se mueven a «importados» (no se borra nada). Los archivos .gguf (Parakeet) se reconocen y se guardan, listos
+  para cuando haya motor.
+- **Dictado en vivo** (mismo modelo cargado una vez): micrófono a 16 kHz, detector de voz por energía, ventanas de 4 s
+  con 0,8 s de solape y texto parcial cada segundo; corta tras 0,7 s de silencio. Rápido (greedy, 64 palabras como
+  mucho, sin contexto) y con los núcleos grandes (hasta 4).
+- **Transcribir archivos** (modo archivo, búsqueda en haz 3, con contexto, hasta 6 núcleos): decodifica cualquier audio
+  del teléfono a 16 kHz por bloques de 30 s cortados en el silencio, con avance y segmentos con tiempos (SRT). Cola que
+  sobrevive al cierre y sigue donde quedó (3 intentos). La familia lo pide por `TranscribeService` (firma y permiso
+  ACT); la respuesta vuelve a `<app>.transcripts`. Grabadora ya lo usa («Transcribir con Arka»).
+- **Grabadora de viva voz**: «qué dice la grabación reunión» (`rec_transcript`) y «transcribe la grabación reunión»
+  (`rec_transcribe`, pregunta antes).
+
 - **Burbuja flotante** (estilo Siri): con «Oye Lucía» (o Luna, Nova, Kira) ya no se abre la app; aparece abajo una
   burbuja sobre lo que estés usando, con un orbe que late con tu voz (de violeta a dorado según el volumen), lo que vas
   diciendo en vivo y «Cancelar» / «Enviar». Pasa por «Escuchando», «Un momento…» y la respuesta, y se cierra sola;

@@ -1,17 +1,34 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.assistant.asr.AsrThreads
 import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 internal data class VoiceSample(val label: String, val text: String?, val endToTextMs: Long)
-internal data class DictationComparison(val vosk: String, val samples: List<VoiceSample>, val comparison: Boolean)
+internal data class DictationComparison(val basic: String, val samples: List<VoiceSample>, val comparison: Boolean)
 
+/** The bridge to lucia_whisper.cpp: one model in memory, a live mode and a file mode (see the C++ file). */
 internal object NativeWhisper {
     init { System.loadLibrary("lucia_whisper") }
 
-    external fun canLoad(path: String): Boolean
+    /** What the file mode reports: each new segment (UTF-8, times in ms of the whole file) and the block's progress. */
+    interface SegmentListener {
+        fun segment(text: ByteArray, startMs: Long, endMs: Long)
+        fun progress(percent: Int)
+    }
 
-    external fun recognize(path: String, samples: ShortArray, length: Int, threads: Int, cancelled: AtomicBoolean): ByteArray?
+    external fun canLoad(path: String): Boolean
+    external fun load(key: String, path: String): Boolean
+    external fun release()
+    external fun live(key: String, path: String, pcm: FloatArray, length: Int, threads: Int, cancelled: AtomicBoolean): ByteArray?
+    external fun fileOpen(key: String, path: String, threads: Int, beam: Int, translate: Boolean, language: String): Long
+    external fun fileChunk(handle: Long, pcm: FloatArray, length: Int, offsetMs: Long, listener: SegmentListener, cancelled: AtomicBoolean): Int
+    external fun fileClose(handle: Long)
+    external fun describe(): IntArray?
 }
 
 internal fun compatibleWhisper(file: File): Boolean {
@@ -25,23 +42,60 @@ internal fun compatibleWhisper(file: File): Boolean {
     }
 }
 
-internal fun interface UtteranceTranscriber {
-    fun transcribe(samples: ShortArray, length: Int, cancelled: AtomicBoolean): String?
-}
+/**
+ * Keeps the chosen model in memory while it is being used and frees it after [IDLE_MINUTES] without use, so a 0.5–1 GB
+ * model does not stay in RAM all day. [warm] loads it ahead (while the person is still talking).
+ */
+internal object WhisperEngine {
+    const val IDLE_MINUTES = 3L
+    private val timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "lucia-whisper-idle").apply { isDaemon = true } }
+    private val users = AtomicInteger(0)
+    @Volatile private var pending: ScheduledFuture<*>? = null
 
-internal class WhisperDictation(private val file: File) : UtteranceTranscriber {
-    private val annotation = Regex("""\[[^\]]+]|\([^)]*\)|♪""")
-
-    override fun transcribe(samples: ShortArray, length: Int, cancelled: AtomicBoolean): String? {
-        if (cancelled.get() || length < Vosk.RATE / 4) return null
-        return try {
-            val threads = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
-            NativeWhisper.recognize(file.absolutePath, samples, length, threads, cancelled)
-                ?.toString(Charsets.UTF_8)?.replace(annotation, "")?.trim()?.takeIf(String::isNotBlank)
-        } catch (_: LinkageError) {
-            null
-        } catch (_: RuntimeException) {
-            null
+    fun <T> use(work: () -> T): T {
+        users.incrementAndGet()
+        pending?.cancel(false)
+        try {
+            return work()
+        } finally {
+            if (users.decrementAndGet() == 0) pending = timer.schedule({ if (users.get() == 0) release() }, IDLE_MINUTES, TimeUnit.MINUTES)
         }
     }
+
+    fun warm(key: String, file: File): Boolean = use { safely { NativeWhisper.load(key, file.absolutePath) } ?: false }
+
+    fun release() { safely { NativeWhisper.release() } }
+
+    internal fun <T> safely(work: () -> T): T? = try {
+        work()
+    } catch (_: LinkageError) {
+        null
+    } catch (_: RuntimeException) {
+        null
+    }
+}
+
+/** Turns a stretch of 16 kHz mono audio (already in [-1, 1]) into text. */
+internal interface UtteranceTranscriber {
+    fun transcribe(pcm: FloatArray, length: Int, cancelled: AtomicBoolean): String?
+    /** Loads the model ahead; false when it cannot run. */
+    fun warm(): Boolean = true
+}
+
+/** Live mode of one Whisper file: greedy, one segment, no context, 64 tokens; 4 big cores at most. */
+internal class WhisperDictation(private val key: String, private val file: File) : UtteranceTranscriber {
+    override fun transcribe(pcm: FloatArray, length: Int, cancelled: AtomicBoolean): String? {
+        if (cancelled.get() || length < Vosk.RATE / 4) return null
+        return WhisperEngine.use {
+            WhisperEngine.safely { NativeWhisper.live(key, file.absolutePath, pcm, length, AsrThreads.live, cancelled) }
+                ?.toString(Charsets.UTF_8)?.let(WhisperText::clean)
+        }
+    }
+
+    override fun warm() = WhisperEngine.warm(key, file)
+}
+
+internal object WhisperText {
+    private val annotation = Regex("""\[[^\]]+]|\([^)]*\)|♪""")
+    fun clean(text: String): String? = text.replace(annotation, "").replace(Regex("\\s+"), " ").trim().takeIf(String::isNotBlank)
 }

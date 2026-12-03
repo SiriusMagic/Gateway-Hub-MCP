@@ -58,6 +58,8 @@ class LuciaOverlay(private val context: Context, private val onClosed: () -> Uni
     }
     private val ears = VoskEars(context, heard = { text, final -> main.post { heard(text, final) } },
         level = { main.post { ui.hear(it) } }, failed = { code -> main.post { failed(code) } })
+    /** The Whisper model chosen in Ajustes (a shared-folder file stays open while the bubble is). */
+    private val documents = com.zirakusa.gatewayhub.assistant.local.LinkedModelFiles(context)
     private var host: Host? = null
     private var params: WindowManager.LayoutParams? = null
     private var listening = false
@@ -93,7 +95,8 @@ class LuciaOverlay(private val context: Context, private val onClosed: () -> Uni
         voice.quiet()
         ui.phase = Phase.LISTENING; ui.words = ""; ui.answer = ""; ui.loudness = 0f
         listening = true
-        ears.start(confirmCall = lucia.askingToCall, contactName = lucia.askingCallName)
+        ears.start(confirmCall = lucia.askingToCall, contactName = lucia.askingCallName,
+            engines = com.zirakusa.gatewayhub.assistant.savedEngines(context, documents))
     }
 
     private fun heard(text: String, final: Boolean) {
@@ -173,7 +176,7 @@ class LuciaOverlay(private val context: Context, private val onClosed: () -> Uni
         main.removeCallbacks(settle); main.removeCallbacks(finish)
         ears.stop()
         ui.visible = false
-        main.postDelayed({ remove(); voice.close(); onClosed() }, FADE_MS)
+        main.postDelayed({ remove(); voice.close(); documents.closeAll(); onClosed() }, FADE_MS)
     }
 
     private fun hideNow() { ui.visible = false; remove() }

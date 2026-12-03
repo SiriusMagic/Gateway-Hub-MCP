@@ -284,7 +284,7 @@
     <string name="appear_yes">Puede abrirse sola al oír su nombre.</string>
     <string name="appear_go">Permitir</string>
     <string name="voice_title">Reconocimiento de voz</string>
-    <string name="voice_ready">Listo, en el teléfono y sin internet (Vosk, español).</string>
+    <string name="voice_ready">Listo, en el teléfono y sin internet. Tus órdenes las escribe el modelo Whisper de abajo.</string>
     <string name="voice_loading">Preparando el reconocimiento de voz…</string>
     <string name="no_model">No se pudo preparar el reconocimiento de voz. Vuelve a abrir Lucía.</string>
     <string name="no_mic">El micrófono está ocupado por otra app.</string>

@@ -67,6 +67,18 @@ class ModelStore(private val context: Context) {
 
     private val importedVoice get() = File(File(directory, "voice"), "imported")
 
+    /**
+     * Whisper Base and the old Small Q3/Q6 left the catalog: a copy already downloaded is not thrown away, it moves to
+     * «other models» (it can still be used, or deleted from «Gestionar modelos»).
+     */
+    internal fun adoptLegacyVoices() {
+        WhisperModel.legacy.map { File(File(directory, "voice"), it) }.filter(File::isFile).forEach { old ->
+            importedVoice.mkdirs()
+            val target = File(importedVoice, "legacy_${old.name}")
+            if (target.exists()) old.delete() else old.renameTo(target)
+        }
+    }
+
     internal fun voiceModels(): List<File> = importedVoice.listFiles()
         .orEmpty().filter { it.isFile && it.name.endsWith(".bin") }.sortedBy { it.name.substringAfter('_').lowercase() }
 

@@ -81,13 +81,7 @@ class AssistantActivity : ComponentActivity() {
         state.recovery = RecoveryStore(dataset::apiKey, { dataset.hasKey }, learned::verify, learned::keep, { state.missed },
             lifecycleScope, local = { local.fallback }, keepValid = learned::keepValid)
         state.readAloud = { reply -> voice.say(Talk.text(reply, resources)) }
-        state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory).also { models ->
-            models.voskChanged = {
-                state.modelReady = false
-                Vosk.model(this) { m -> runOnUiThread { state.modelReady = m != null } }
-                restartWake()
-            }
-        }
+        state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory)
         state.diagnostics = McpDiagnostics(this, lifecycleScope, hands)
         state.runStone = { work, done -> lifecycleScope.launch { done(withContext(Dispatchers.IO) { work() }) } }
         state.message = { getString(it) }
@@ -199,7 +193,7 @@ class AssistantActivity : ComponentActivity() {
         state.dictationComparison = null
         val models = state.speechModels
         ears.start(confirmCall, contactName = state.askingCallName, engines = models?.engines().orEmpty(),
-            mode = models?.selected ?: DictationMode.VOSK)
+            mode = models?.selected ?: DictationMode.BASIC)
     }
 
     private fun stop() {

@@ -67,12 +67,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
         state.local?.takeIf { it.models.supported }?.let { local -> AnswerCard(state, actions, name, local.models.hasModel) }
         state.dataset?.let { ApiCard(it) }
         SettingsCard(stringResource(R.string.voice_title)) {
-            val vosk = state.speechModels?.vosk
-            Hint(when {
-                !state.modelReady -> stringResource(R.string.voice_loading)
-                vosk != null -> stringResource(R.string.voice_ready_folder, vosk)
-                else -> stringResource(R.string.voice_ready)
-            })
+            Hint(stringResource(if (state.modelReady) R.string.voice_ready else R.string.voice_loading))
             state.speechModels?.let { DictationSettings(it, state.listening) }
             if (!state.offlineVoiceReady) {
                 Hint(stringResource(R.string.local_voice_missing))

@@ -137,6 +137,8 @@ object Examples {
         "rec_get" to "detalles de la grabación reunión",
         "rec_list" to "mis grabaciones",
         "rec_rename" to "renombra la grabación reunión a junta",
+        "rec_transcribe" to "transcribe la grabación reunión",
+        "rec_transcript" to "qué dice la grabación reunión",
         "settings_set_audio_mode" to "modo cine",
         "settings_set_transitions" to "activa el fundido entre canciones",
         "sms_messages" to "lee los mensajes de Ana",
