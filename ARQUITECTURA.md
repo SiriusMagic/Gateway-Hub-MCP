@@ -53,6 +53,10 @@ gateway-hub-mcp/
 │       ├── assistant/asr/  # AsrRules (núcleos grandes, LiveChunker, Stitch, Pcm, Resampler, Transcript/SRT, FileModel),
 │       │                   # FileTranscription (MediaCodec → 16 kHz por bloques), TranscribeQueue (cola reanudable) y
 │       │                   # TranscribeService (Messenger con firma + ACT; responde en <app>.transcripts)
+│       ├── assistant/refill/  # «Rellenado» mientras carga: RefillRules (puras: modos y límites, FailureLog sin duplicados,
+│       │                   # NewFunction .newfuncion, RefillReport), RefillJob (JobScheduler con carga; Refiller: Grabadora
+│       │                   # pending_transcripts → Transcriber, Stone metadata_* por MCP local, órdenes con DeepSeek o el
+│       │                   # modelo local → reglas que adopta RecoveryStore al abrir) y RefillCard (Ajustes e historial)
 │       ├── text/           # Texto para la familia (FAMILIA.md §12, Notas «Generar»): TextProvider (<id>.text, ACT + firma
 │       │                   # en cada call), TextService (rules → modelo local → API; regenerar: reglas al final; tiempo
 │       │                   # límite y cancel), TextRequest (lectura estricta), TextRules/TextUnits (listas de cantidades,

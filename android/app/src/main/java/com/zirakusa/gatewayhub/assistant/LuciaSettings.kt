@@ -55,6 +55,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
                 GoldButton(stringResource(R.string.appear_go), actions.allowAppear)
             }
         }
+        com.zirakusa.gatewayhub.assistant.refill.RefillCard()
         com.zirakusa.gatewayhub.ArkaIconCard()
         SettingsCard(stringResource(R.string.default_title)) {
             Hint(stringResource(if (state.isDefault) R.string.default_yes else R.string.default_hint))

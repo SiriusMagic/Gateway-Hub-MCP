@@ -41,6 +41,9 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         private set
     override var expanding by mutableStateOf<String?>(null)
         private set
+    /** The saved phrases are in memory (rules are checked against them). */
+    var ready by mutableStateOf(false)
+        private set
     override var note by mutableStateOf<DatasetNote?>(null)
         private set
     override var hasKey by mutableStateOf(secret.present)
@@ -53,6 +56,7 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
                 IntentDataset.read(runCatching { internal.readText().takeIf { it.length <= IntentDataset.MAX_BYTES } }.getOrNull())
             }
             dataset = own.dataset.plus(dataset.phrases)
+            ready = true
             snapshotFlow { folder.folder?.let { folder.uri } }.distinctUntilChanged().collect { tree ->
                 if (tree != null) launch { mergeShared(tree) }
             }

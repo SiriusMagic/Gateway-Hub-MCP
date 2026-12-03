@@ -37,6 +37,9 @@ internal class LearnedStore(context: Context, private val folder: ModelFolderAcc
     override var learned by mutableStateOf(LearnedRules.EMPTY)
         private set
     override val where get() = folder.folder?.path?.takeIf { folder.linked && folder.writable }
+    /** The saved rules are in memory: writing now cannot replace them. */
+    var ready by mutableStateOf(false)
+        private set
 
     init {
         scope.launch {
@@ -44,6 +47,7 @@ internal class LearnedStore(context: Context, private val folder: ModelFolderAcc
                 LearnedRules.read(runCatching { internal.readText().takeIf { it.length <= LearnedRules.MAX_BYTES } }.getOrNull())
             }
             learned = own.rules.merge(learned)
+            ready = true
             snapshotFlow { folder.folder?.let { folder.uri } }.distinctUntilChanged().collect { tree ->
                 if (tree != null) launch { mergeShared(tree) }
             }
