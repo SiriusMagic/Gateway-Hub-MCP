@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -80,7 +81,7 @@ class DeepSeekScreensTest {
         compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-result.png")
         compose.onNodeWithText("Guardar en reglas").performClick()
         assertEquals(listOf("me dices la horita"), recovery.saved)
-        compose.onNodeWithText("Guardada en las reglas (3 frases) en Descargas/model/intents_dataset.lucia").assertExists()
+        compose.onNodeWithText("Guardada en las reglas (3 frases) en Descargas/model/learned_intents.lucia").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-saved.png")
     }
 
@@ -93,6 +94,37 @@ class DeepSeekScreensTest {
         compose.onNodeWithText("Regenerar con DeepSeek").performClick()
         compose.onNodeWithText("Falta la clave de DeepSeek. Añádela en Ajustes › Modelos y API.").assertExists()
         assertEquals(1, state.turns.size)                                                  // the chat itself is untouched
+    }
+
+    @Test fun whenDeepSeekCantTheLocalModelAnswersAndTheReasonIsShown() {
+        val state = AssistantState(Brain(FakeHands()))
+        val recovery = Recoveries().apply {
+            answer = { said ->
+                if ("cohetes" in said) Recovery.Failed(RecoveryFailure.BALANCE, noLocal = true)
+                else if ("tetera" in said) Recovery.Failed(RecoveryFailure.NO_MATCH, reason = "Ruido de micrófono")
+                else Recovery.Found(time.copy(said = said, by = Classifier("qwen2.5-0.5b", RecoveryFailure.BALANCE)))
+            }
+        }
+        state.recovery = recovery
+        state.send("me dices la horita", byVoice = false)
+        compose.setContent { HubTheme { AssistantScreen(state) } }
+        compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
+        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Modelo local qwen2.5-0.5b · intención encontrada").assertExists()
+        compose.onNodeWithText("DeepSeek sin saldo o sin tokens: respondió el modelo local «qwen2.5-0.5b».", substring = true).assertExists()
+        compose.onNodeWithText("Guardar en reglas").assertExists()                         // still saved in Descargas/model/
+        compose.onRoot().captureRoboImage("build/screenshots/chat-local-fallback.png")
+        state.send("lanza los cohetes", byVoice = false)
+        compose.onAllNodesWithContentDescription("Acciones de la respuesta").onLast().performClick()
+        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Descarga un modelo local", substring = true).assertExists()
+        compose.onNodeWithText("Usar modelo local").performClick()
+        assertEquals(AssistantPage.MODELS, state.page)                                     // «Modelos», to download or choose one
+        compose.runOnIdle { state.page = AssistantPage.CHAT }
+        state.send("tralalá la tetera", byVoice = false)
+        compose.onAllNodesWithContentDescription("Acciones de la respuesta").onLast().performClick()
+        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Motivo: Ruido de micrófono").assertExists()
     }
 
     @Test fun notRecognizedInIntentRecognition() {
@@ -108,8 +140,9 @@ class DeepSeekScreensTest {
         compose.setContent { HubTheme { RsScreen(Interpreter.FEELINGS, missed = log, recovery = recovery) { true } } }
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("No reconocidas (3)"))
         compose.onNodeWithText("No reconocidas (3)").performClick()
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Analizar todo con DeepSeek"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("2 veces", substring = true))
         compose.onNodeWithText("2 veces", substring = true).assertExists()                 // no duplicates, counted
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Analizar todo con DeepSeek"))
         compose.onRoot().captureRoboImage("build/screenshots/rs-no-reconocidas.png")
         compose.onNodeWithText("Analizar todo con DeepSeek").performClick()
         assertEquals(listOf(listOf("lanza los cohetes", "Me dices la horita", "ponme algo pa' bailar")), recovery.asked)
@@ -119,8 +152,8 @@ class DeepSeekScreensTest {
         assertEquals(listOf("Me dices la horita"), recovery.saved)
         compose.onAllNodesWithText("Eliminar")[0].performClick()
         assertEquals(listOf("Me dices la horita", "ponme algo pa' bailar"), log.items.map { it.said })
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("«ponme algo pa' bailar»"))
-        compose.onAllNodesWithText("Enviar a DeepSeek").onLast().performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("ninguna acción", substring = true))   // its card's buttons on screen
+        compose.onAllNodesWithText("Enviar a DeepSeek").onLast().performScrollTo().performClick()
         assertEquals(listOf("ponme algo pa' bailar"), recovery.asked.last())
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("ninguna acción", substring = true))
     }
@@ -133,6 +166,7 @@ class DeepSeekScreensTest {
         override var hasKey by mutableStateOf(false)
         val keys = mutableListOf<String>()
         override fun expand(group: String, asks: List<DatasetAsk>) = Unit
+        override fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>) = Unit
         override fun import(uri: android.net.Uri) = Unit
         override fun remove(phrase: DatasetPhrase) = Unit
         override fun saveKey(key: String) = (key.length >= 16).also { if (it) { keys += key; hasKey = true } }

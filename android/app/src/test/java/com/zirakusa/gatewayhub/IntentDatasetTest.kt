@@ -151,6 +151,7 @@ class IntentDatasetTest {
         override val note: DatasetNote? = null
         override val hasKey = false
         override fun expand(group: String, asks: List<DatasetAsk>) = Unit
+        override fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>) = Unit
         override fun import(uri: Uri) = Unit
         override fun remove(phrase: DatasetPhrase) = Unit
         override fun saveKey(key: String) = false

@@ -2,6 +2,8 @@ package com.zirakusa.gatewayhub
 
 import com.zirakusa.gatewayhub.assistant.Action
 import com.zirakusa.gatewayhub.assistant.Brain
+import com.zirakusa.gatewayhub.assistant.Categories
+import com.zirakusa.gatewayhub.assistant.VolumeContext
 import com.zirakusa.gatewayhub.assistant.Graph
 import com.zirakusa.gatewayhub.assistant.Parser
 import com.zirakusa.gatewayhub.assistant.Say
@@ -45,8 +47,26 @@ class VolumeTest {
         assertEquals(30, turn.reply.volume); assertEquals(Say.PLAYING, turn.reply.say)
         assertEquals(listOf(Graph.VOICE, "app:stone", "do:PLAY_MUSIC", "do:VOLUME"), turn.path)
         val up = Brain(hands).handle("sube el volumen")
-        assertEquals(Say.VOLUME_SET, up.reply.say); assertEquals(listOf("45"), up.reply.args)
+        assertEquals(Say.VOLUME_SET, up.reply.say); assertEquals(listOf("45", Categories.SISTEMA), up.reply.args)
+        assertEquals(null, up.app)                                             // nothing playing: the phone's own (Sistema)
         assertEquals(Say.VOLUME_SET, Brain(hands).handle("volumen al 0").reply.say)
         assertEquals(0, hands.level)
+    }
+
+    @Test fun aVolumeAloneGoesToThePlayerSoundingNow() {
+        val hands = FakeHands().apply { playing = "video" }
+        val video = Brain(hands).handle("volumen al 40")
+        assertEquals(listOf("40", Categories.VIDEO), video.reply.args)
+        assertEquals("video", video.app?.id)
+        assertEquals(40, hands.level)
+        hands.playing = "stone"
+        val stone = Brain(hands).handle("baja el volumen a 20")
+        assertEquals(listOf("20", Categories.MUSICA), stone.reply.args)
+        assertEquals("stone", stone.app?.id)
+        // Music said with its volume is Música whatever sounds; otherwise there is no volume target.
+        hands.playing = "video"
+        assertEquals(Categories.MUSICA, VolumeContext.target(Parser.parse("pon música al 30 por ciento", java.time.LocalDate.now()), "video"))
+        assertEquals(Categories.SISTEMA, VolumeContext.target(Parser.parse("volumen al 30", java.time.LocalDate.now()), null))
+        assertEquals(null, VolumeContext.target(Parser.parse("qué hora es", java.time.LocalDate.now()), "stone"))
     }
 }

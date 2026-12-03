@@ -16,11 +16,11 @@
     <string name="dataset_import">Importar .lucia</string>
     <string name="dataset_expand">Ampliar con IA</string>
     <string name="dataset_expanding">Ampliando…</string>
+    <string name="dataset_expand_all">Ampliar todas las categorías</string>
+    <string name="dataset_added_local">%1$s: las escribió el modelo local «%2$s».</string>
     <string name="dataset_remove">Quitar frase</string>
     <string name="dataset_generated">Solo las generadas por IA</string>
     <string name="dataset_all">Todas</string>
-    <string name="dataset_lang_es">Español</string>
-    <string name="dataset_lang_en">English</string>
     <string name="dataset_generated_badge">Generada por IA</string>
     <plurals name="dataset_group_extra">
         <item quantity="one">%1$d ampliada</item>
@@ -57,4 +57,6 @@
     <!-- Ver origen -->
     <string name="origin_dataset_shared">Frase ampliada del dataset, en %1$s</string>
     <string name="origin_dataset_private">Frase ampliada del dataset (%1$s, dentro de Arka)</string>
+    <string name="origin_saved_shared">Regla guardada desde DeepSeek, en %1$s</string>
+    <string name="origin_saved_private">Regla guardada desde DeepSeek (%1$s, dentro de Arka)</string>
 </resources>

@@ -64,6 +64,9 @@ class LocalModels(
         val current = prefs.getString("local_model", null)
         val removed = old?.models.orEmpty().filter { prior -> new.models.none { it.uri == prior.uri } }
         if (selected == null) selectedLinked = (linked + new.models).firstOrNull { it.id == current }
+        // Nothing chosen yet: the model already downloaded in the shared folder is used, so a phrase the rules miss
+        // still reaches a model (and DeepSeek has a local stand-in).
+        if (!hasModel) new.models.firstOrNull()?.let { m -> selectedLinked = m; prefs.edit { putString("local_model", m.id) } }
         if (removed.any { it.id == current } && selectedLinked == null) {
             prefs.edit { remove("local_model") }
             onUnselected()
@@ -84,6 +87,15 @@ class LocalModels(
         if (!documents.retain(uri)) { linkMessage = R.string.local_link_failed; return }
         rememberLinked(model)
         if (!hasModel) selectLinked(model)
+    }
+
+    /** The name [fallback] would use, without choosing it. */
+    internal fun fallbackName(): String? = currentName ?: directory.folder?.models?.firstOrNull()?.name
+
+    /** The chosen model, else the first one in the shared folder (chosen then); null when there is none. */
+    internal fun fallback(): String? {
+        if (!hasModel) directory.folder?.models?.firstOrNull()?.let(::selectLinked)
+        return currentName
     }
 
     fun selectLinked(model: LinkedModel) {

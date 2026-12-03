@@ -12,6 +12,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * The downloaded local model, used when DeepSeek can't answer (no tokens or balance, busy, no network, no key). It writes
+ * only a JSON object (a grammar), which then goes through exactly the same checks.
+ */
+internal interface LocalFallback {
+    /** The model that would answer (the chosen one, else one in «Descargas/model/»), or null when there is none. */
+    val name: String?
+    suspend fun json(system: String, user: String): String
+}
+
 /** The chat's and RS's handle on «Regenerar con DeepSeek» / «Enviar a DeepSeek» and «Guardar en reglas» (a fake in screenshots). */
 internal interface RecoveryControls {
     val hasKey: Boolean
@@ -22,23 +32,30 @@ internal interface RecoveryControls {
     /** The last result for [said] (accents, case and punctuation aside), or null when never asked. */
     fun of(said: String): Recovery?
     fun recover(said: List<String>)
-    /** «Guardar en reglas»: a found intent goes to the dataset, validated again. */
+    /** «Guardar en reglas»: a found intent goes to `learned_intents.lucia`, validated again. */
     fun save(said: String)
 }
 
+/** What saving a found intent did: how many variants were kept and where, or why nothing was. */
+internal sealed interface SaveOutcome {
+    data class Kept(val added: Int, val where: String?) : SaveOutcome
+    data class Refused(val failure: RecoveryFailure, val detail: String? = null) : SaveOutcome
+}
+
 /**
- * Asks DeepSeek about phrases Lucía did not understand and keeps each answer by phrase. Only an allowed intent that passed
- * [IntentRecovery.parse] can be saved, and then only the phrases that pass the dataset's validation ([learn], which writes
- * «Descargas/model/intents_dataset.lucia»). A saved phrase leaves «No reconocidas». Without a key, or when DeepSeek fails
- * or answers nothing valid, the phrase gets a clear notice and the history stays as it was.
+ * Asks DeepSeek about each phrase Lucía did not understand (one request per phrase) and keeps each answer by phrase. When
+ * DeepSeek fails for want of tokens, balance, network or key, the local model answers instead and a notice says why;
+ * without a local model the notice offers one. A found intent is checked against the rules at once ([verify]: no
+ * collision, every variant valid), so «Guardar en reglas» only shows when it can be kept; [keep] checks again and writes.
  */
 internal class RecoveryStore(
     private val key: () -> String?,
     private val keyPresent: () -> Boolean,
-    private val learn: (List<DatasetPhrase>) -> Int,
-    private val where: () -> String?,
+    private val verify: (RecoveredIntent) -> SaveOutcome.Refused?,
+    private val keep: (RecoveredIntent) -> SaveOutcome,
     private val missed: () -> MissedLog?,
     private val scope: CoroutineScope,
+    private val local: () -> LocalFallback? = { null },
     private val send: (String, String) -> String = DeepSeek::send,
     private val io: CoroutineContext = Dispatchers.IO,
 ) : RecoveryControls {
@@ -55,19 +72,11 @@ internal class RecoveryStore(
         val asks = said.map(String::trim).filter { IntentDataset.key(it).isNotBlank() && of(it) !is Recovery.Working }
             .distinctBy(IntentDataset::key)
         if (asks.isEmpty()) return
-        val apiKey = key()
-        if (apiKey == null) {
-            asks.forEach { results[IntentDataset.key(it)] = Recovery.Failed(RecoveryFailure.NO_KEY) }
-            return
-        }
         asks.forEach { results[IntentDataset.key(it)] = Recovery.Working }
         analyzing = asks.size > 1
         scope.launch {
             try {
-                for (batch in asks.chunked(IntentRecovery.BATCH)) {
-                    val found = ask(apiKey, batch)
-                    batch.zip(found).forEach { (s, r) -> results[IntentDataset.key(s)] = r }
-                }
+                for (s in asks) results[IntentDataset.key(s)] = checked(ask(s))
             } finally {
                 analyzing = false
                 // Whatever was still waiting (a cancelled scope) is never left spinning.
@@ -76,24 +85,47 @@ internal class RecoveryStore(
         }
     }
 
-    private suspend fun ask(apiKey: String, batch: List<String>): List<Recovery> = try {
-        withContext(io) { IntentRecovery.parse(send(apiKey, IntentRecovery.request(batch)), batch) }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: DeepSeek.Failed) {
-        batch.map { Recovery.Failed(failure(e.failure)) }
-    } catch (_: Exception) {
-        batch.map { Recovery.Failed(RecoveryFailure.NETWORK) }
+    /** DeepSeek first; on a failure that isn't its answer's shape, the local model. */
+    private suspend fun ask(said: String): Recovery {
+        val apiKey = key()
+        val failure = if (apiKey == null) RecoveryFailure.NO_KEY else try {
+            return withContext(io) { IntentRecovery.parse(send(apiKey, IntentRecovery.request(said)), said) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: DeepSeek.Failed) {
+            failure(e.failure)
+        } catch (_: Exception) {
+            RecoveryFailure.NETWORK
+        }
+        if (failure == RecoveryFailure.FORMAT) return Recovery.Failed(failure)
+        val model = local()?.takeIf { it.name != null } ?: return Recovery.Failed(failure, noLocal = true)
+        val by = Classifier(model.name, failure)
+        return try {
+            IntentRecovery.check(model.json(IntentRecovery.system(), IntentRecovery.user(said)), said, by)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Recovery.Failed(failure, noLocal = true)
+        }
+    }
+
+    /** A found intent that the rules would refuse is shown as refused, with the variant at fault. */
+    private fun checked(r: Recovery): Recovery {
+        val found = (r as? Recovery.Found)?.intent ?: return r
+        val refused = verify(found) ?: return r
+        return Recovery.Failed(refused.failure, found, found.reason.ifBlank { null }, refused.detail, found.by.notice)
     }
 
     override fun save(said: String) {
         val k = IntentDataset.key(said)
         val found = (results[k] as? Recovery.Found)?.intent ?: return
-        val kept = learn(IntentRecovery.phrases(found))
-        results[k] = if (kept > 0) {
-            missed()?.remove(said)
-            Recovery.Saved(found, kept, where()).also { lastSaved = it }
-        } else Recovery.Failed(RecoveryFailure.REJECTED, found)
+        results[k] = when (val outcome = keep(found)) {
+            is SaveOutcome.Kept -> {
+                missed()?.remove(said)
+                Recovery.Saved(found, outcome.added, outcome.where).also { lastSaved = it }
+            }
+            is SaveOutcome.Refused -> Recovery.Failed(outcome.failure, found, found.reason.ifBlank { null }, outcome.detail, found.by.notice)
+        }
     }
 
     private fun failure(f: DeepSeek.Failure) = when (f) {

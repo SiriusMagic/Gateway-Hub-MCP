@@ -21,6 +21,15 @@ internal object DatasetIntents {
     /** Intent id → the canonical phrase it stands for. */
     val canonical: Map<String, String> by lazy { luciaIds.zip(Examples.actions).toMap() + Examples.tools }
 
+    /** Intents whose canonical phrase is a template ([Templates]): the person's name or message is a variable, not «Luis». */
+    private val templates = mapOf(
+        "lucia.call" to "llama a {${Templates.CONTACT}}",
+        "lucia.message_send" to "manda un mensaje a {${Templates.CONTACT}} que {${Templates.BODY}}",
+    )
+
+    /** What [intent] is shown and asked as: its template when it has one, else its canonical phrase. */
+    fun template(intent: String): String? = templates[intent] ?: canonical[intent]
+
     private val byPhrase by lazy { canonical.entries.associate { (id, phrase) -> phrase to id } }
 
     /** The intent of one of the rules shown in RS. */
@@ -43,9 +52,10 @@ internal object DatasetIntents {
      * already understand it as the same order. A phrase the rules read as something else is refused.
      */
     fun agrees(phrase: String, intent: String, today: LocalDate): Boolean {
-        val c = parse(phrase, today)
+        val c = parse(Templates.sample(phrase), today)
         if (c.action == Action.UNKNOWN) return true
-        return sameOrder(c, parse(canonical[intent] ?: return false, today))
+        val target = (if (Templates.has(phrase)) template(intent) else canonical[intent]) ?: return false
+        return sameOrder(c, parse(Templates.sample(target), today))
     }
 }
 
@@ -58,20 +68,30 @@ internal data class DatasetPhrase(val intent: String, val text: String, val lang
  * de 10 minutos» from a phrase written with 5), which are carried into the canonical order. Immutable; pure.
  */
 internal class IntentDataset private constructor(val phrases: List<DatasetPhrase>) {
-    private val exact: Map<String, DatasetPhrase> = phrases.associateBy { key(it.text) }
-    private val shapes: Map<String, DatasetPhrase> = phrases.associateBy { shape(key(it.text)) }
+    private val plain = phrases.filterNot { Templates.has(it.text) }
+    private val templated = phrases.filter { Templates.has(it.text) }
+    private val exact: Map<String, DatasetPhrase> = plain.associateBy { key(it.text) }
+    private val shapes: Map<String, DatasetPhrase> = plain.associateBy { shape(key(it.text)) }
 
     val size get() = phrases.size
     val languages: List<String> get() = phrases.map { it.lang }.distinct().sorted()
     fun of(intent: String) = phrases.filter { it.intent == intent }
 
-    /** The canonical order for [said], with its numbers, or null when no phrase says it. */
+    /**
+     * The canonical order for [said], with its numbers, or null when no phrase says it. A template phrase
+     * («telefonea a {contacto}») gives its intent's template filled with what was said («llama a Kuri»).
+     */
     fun match(said: String): String? {
         val k = key(said)
         if (k.isBlank()) return null
         exact[k]?.let { p -> return order(p, numbers(k)) }
-        val p = shapes[shape(k)] ?: return null
-        return order(p, numbers(k))
+        shapes[shape(k)]?.let { p -> return order(p, numbers(k)) }
+        for (p in templated) {
+            val values = Templates.match(p.text, said) ?: continue
+            val template = DatasetIntents.template(p.intent)?.takeIf(Templates::has) ?: continue
+            return Templates.fill(template, values)
+        }
+        return null
     }
 
     /** [p]'s canonical phrase with [said]'s numbers in the places [p] had them. */
@@ -143,13 +163,31 @@ internal class IntentDataset private constructor(val phrases: List<DatasetPhrase
          * letters and exactly the canonical phrase's numbers (so they can be carried over), and the rules agreeing.
          */
         fun valid(p: DatasetPhrase, today: LocalDate): Boolean {
-            val canonical = DatasetIntents.canonical[p.intent] ?: return false
             val text = p.text
+            if (Templates.has(text)) return validTemplate(p, today)
+            val canonical = DatasetIntents.canonical[p.intent] ?: return false
+            // A name or message fixed in the phrase («telefonea a Luis») would always call Luis: those intents take templates.
+            if (DatasetIntents.template(p.intent)?.let(Templates::has) == true) return false
             if (p.lang !in LANGUAGES || text.length !in 2..MAX_TEXT || text != text.trim()) return false
             if (text.any { it.isISOControl() || it in "<>{}[]\\`|" } || text.none(Char::isLetter)) return false
             val k = key(text)
             if (k.isBlank()) return false
             if (numbers(k).sorted() != numbers(key(canonical)).sorted()) return false
+            return DatasetIntents.agrees(text, p.intent, today)
+        }
+
+        /**
+         * A template phrase: only known variables, exactly those of its intent's template (which must have them), a clean
+         * literal part with letters and the template's numbers, and the rules agreeing once filled with sample values.
+         */
+        private fun validTemplate(p: DatasetPhrase, today: LocalDate): Boolean {
+            val template = DatasetIntents.template(p.intent)?.takeIf(Templates::has) ?: return false
+            val text = p.text
+            if (p.lang !in LANGUAGES || text.length !in 2..MAX_TEXT || text != text.trim() || !Templates.wellFormed(text)) return false
+            if (Templates.slots(text).toSet() != Templates.slots(template).toSet()) return false
+            val literal = Templates.literal(text)
+            if (literal.any { it.isISOControl() || it in "<>{}[]\\`|" } || literal.none(Char::isLetter)) return false
+            if (numbers(key(literal)).sorted() != numbers(key(Templates.literal(template))).sorted()) return false
             return DatasetIntents.agrees(text, p.intent, today)
         }
 
