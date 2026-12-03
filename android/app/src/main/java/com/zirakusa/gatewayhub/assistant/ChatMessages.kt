@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Save
@@ -149,6 +151,12 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
             IconButton({ menus.open = MORE }) { Icon(Icons.Default.MoreVert, stringResource(R.string.chat_more), tint = HubColors.Muted) }
             ChatPopover(menus.open == MORE, menus::close) {
                 PopoverItem(stringResource(R.string.chat_save), Icons.Default.Save, menus, save != null) { save?.invoke() }
+                // Only in «Modelo»: the phone's model stops answering and leaves memory until «Reanudar modelo».
+                if (state.chat == ChatKind.MODEL) PopoverItem(stringResource(if (state.modelPaused) R.string.chat_model_resume else R.string.chat_model_pause),
+                    if (state.modelPaused) Icons.Default.PlayArrow else Icons.Default.Pause, menus,
+                    hint = stringResource(if (state.modelPaused) R.string.chat_model_paused_hint else R.string.chat_model_pause_hint)) {
+                    state.pauseModel(!state.modelPaused)
+                }
                 PopoverItem(stringResource(R.string.chat_voice), if (state.voiceAnswers) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                     menus, hint = stringResource(if (state.voiceAnswers) R.string.voice_on else R.string.voice_off)) {
                     actions.setVoice(!state.voiceAnswers)

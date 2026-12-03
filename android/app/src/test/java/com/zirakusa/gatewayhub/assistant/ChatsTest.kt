@@ -3,6 +3,8 @@ package com.zirakusa.gatewayhub.assistant
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -18,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The two chats («Asistente»: only the rules; «Modelo»: only the model), the new bar, and «Errores de Arka». */
+/** The three chats («Asistente»: only the rules; «Modelo»: only the model; «API»: only the API), the bar, the drawer and «Errores de Arka». */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "es-w400dp-h860dp-xxhdpi")
@@ -33,10 +35,71 @@ class ChatsTest {
         assertEquals(1, state.turns.size)
         state.openChat(ChatKind.MODEL)
         assertTrue(state.turns.isEmpty())                       // the model's chat starts empty
-        assertEquals(AnswerMode.RULES, state.modeNow())         // no model on this phone: nothing but the rules could run
         state.openChat(ChatKind.ASSISTANT)
         assertEquals("qué hora es", state.turns.single().heard) // and the assistant's comes back
         assertEquals(ChatKind.ASSISTANT, ChatKind.from("raro"))
+    }
+
+    /** A fake API: answers at once, or says it is not set up. */
+    private class FakeApi(override var ready: Boolean = true) : ApiTalk {
+        val asked = mutableListOf<String>(); var forgot = 0
+        override val name = "DeepSeek"
+        override val busy = false
+        override fun ask(text: String, done: (String?, Int) -> Unit) { asked += text; done("Hola, soy la API: $text", 0) }
+        override fun stop() = Unit
+        override fun forget() { forgot++ }
+    }
+
+    @Test fun eachChatAnswersOnlyWithItsOwn() {
+        // Whatever «Quién entiende lo que dices» says (here: «Ambos»), each chat is only itself.
+        val api = FakeApi()
+        val state = AssistantState(Brain(FakeHands())).apply { mode = AnswerMode.BOTH; message = { "m$it" }; this.api = api }
+        state.openChat(ChatKind.MODEL)
+        assertEquals(AnswerMode.MODEL, state.modeNow())
+        state.send("qué hora es", byVoice = false)              // an order Lucía's rules know…
+        val t = state.turns.single()
+        assertEquals(Action.CHAT, t.command.action)             // …but in «Modelo» the rules never answer
+        assertEquals(TurnSource.LOCAL_MODEL, t.source)
+        assertEquals("m${com.zirakusa.gatewayhub.R.string.chat_model_needed}", t.reply.args.single())   // no model here: it says so
+        assertTrue(api.asked.isEmpty())
+
+        state.openChat(ChatKind.API)
+        state.send("qué hora es", byVoice = false)
+        val a = state.turns.single()
+        assertEquals(TurnSource.API, a.source); assertEquals("DeepSeek", a.model); assertEquals(Action.CHAT, a.command.action)
+        assertEquals("Hola, soy la API: qué hora es", a.reply.args.single())
+        state.newChat(); assertEquals(1, api.forgot)
+        api.ready = false
+        state.send("hola", byVoice = false)
+        assertEquals("m${com.zirakusa.gatewayhub.R.string.chat_api_needed}", state.turns.single().reply.args.single())
+        assertEquals(listOf("qué hora es"), api.asked)
+
+        state.openChat(ChatKind.ASSISTANT)
+        assertEquals(AnswerMode.RULES, state.modeNow())
+        state.send("qué hora es", byVoice = false)
+        assertEquals(TurnSource.RULE, state.turns.single().source)
+    }
+
+    @Test fun pausingTheModel() {
+        var saved: Boolean? = null
+        val state = AssistantState(Brain(FakeHands())).apply { message = { "m$it" }; onPause = { saved = it } }
+        state.openChat(ChatKind.MODEL)
+        state.pauseModel(true)
+        assertTrue(state.modelPaused); assertEquals(true, saved)
+        state.send("cuéntame un chiste", byVoice = false)
+        assertEquals("m${com.zirakusa.gatewayhub.R.string.chat_model_paused}", state.turns.single().reply.args.single())
+        state.pauseModel(false); assertEquals(false, saved)
+    }
+
+    @Test fun theApiRequest() {
+        val history = (1..20).map { com.zirakusa.gatewayhub.assistant.local.ChatMessage(if (it % 2 == 0) "assistant" else "user", "t$it") }
+        val body = org.json.JSONObject(ApiChatRules.body("deepseek-chat", history, "hola"))
+        val messages = body.getJSONArray("messages")
+        assertEquals("deepseek-chat", body.getString("model")); assertEquals("system", messages.getJSONObject(0).getString("role"))
+        assertEquals(ApiChatRules.MAX_HISTORY + 2, messages.length())
+        assertEquals("hola", messages.getJSONObject(messages.length() - 1).getString("content"))
+        assertEquals("DeepSeek", ApiChatRules.name(null)); assertEquals("llama3", ApiChatRules.name(" llama3 "))
+        assertEquals("deepseek-chat", ApiChatRules.model(""))
     }
 
     @Test fun theBarAndTheTabs() {
@@ -48,10 +111,30 @@ class ChatsTest {
         compose.onNodeWithContentDescription("Hablar").assertExists()
         compose.onNodeWithContentDescription("Enviar").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-assistant.png")
-        compose.onNodeWithText("Modelo").performClick()
+        compose.onAllNodesWithText("Modelo").onFirst().performClick()
         assertEquals(ChatKind.MODEL, state.chat); assertEquals(ChatKind.MODEL, chosen)
         compose.onNodeWithText("Sin modelo").assertExists()
+        compose.onNodeWithContentDescription("Más opciones").performClick()
+        compose.onNodeWithText("Pausar modelo").performClick()
+        assertTrue(state.modelPaused)
+        compose.onNodeWithText("Sin modelo · en pausa").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-model.png")
+        compose.onAllNodesWithText("API").onFirst().performClick()
+        assertEquals(ChatKind.API, state.chat)
+        compose.onNodeWithText("Sin API").assertExists()
+        compose.onNodeWithContentDescription("Más opciones").performClick()
+        compose.onNodeWithText("Pausar modelo").assertDoesNotExist()       // only in «Modelo»
+        compose.onRoot().captureRoboImage("build/screenshots/chat-api.png")
+    }
+
+    @Test fun theDrawerHasTheChatsAndTheProfile() {
+        val state = AssistantState(Brain(FakeHands())).apply { openChat(ChatKind.ASSISTANT) }
+        compose.setContent { HubTheme { AssistantScreen(state, AssistantActions()) } }
+        compose.onNodeWithContentDescription("Abrir menú").performClick()
+        compose.onNodeWithText("Chat").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/chat-drawer.png")
+        compose.onNodeWithContentDescription("Perfil: Ajustes de Lucía").performClick()
+        assertEquals(AssistantPage.SETTINGS, state.page)
     }
 
     @Test fun crashesAreKeptShortAndNewestFirst() {

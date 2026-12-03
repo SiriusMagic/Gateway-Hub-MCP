@@ -45,13 +45,13 @@ import com.zirakusa.gatewayhub.ui.HubColors
 private const val PLUS = "plus"
 private const val MODELS = "models"
 
-/** «Asistente» | «Modelo»: the two chats, each with its own conversation. */
+/** «Asistente» | «Modelo» | «API»: the three chats, each with its own conversation and only its own answerer. */
 @Composable internal fun ChatTabs(state: AssistantState, actions: AssistantActions, enabled: Boolean) {
     val current = state.chat ?: return
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChatKind.entries.forEach { kind ->
             val on = kind == current
-            Text(stringResource(if (kind == ChatKind.ASSISTANT) R.string.chat_assistant else R.string.chat_model),
+            Text(stringResource(when (kind) { ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model; ChatKind.API -> R.string.chat_api }),
                 Modifier.clip(CircleShape).background(if (on) HubColors.Gold else HubColors.Card)
                     .clickable(enabled = enabled && !on) { state.openChat(kind); actions.chatChosen(kind) }
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -66,11 +66,16 @@ private const val MODELS = "models"
  */
 @Composable internal fun ChatBar(state: AssistantState, actions: AssistantActions, menus: ChatMenus, busy: Boolean, idle: Boolean) {
     val listening = state.listening
+    // «Modelo» without a model opens «Modelos»; «API» without a key opens Ajustes (DeepSeek or your own server).
     val needsModel = state.chat == ChatKind.MODEL && !state.chatModelReady
-    fun send() { if (needsModel) state.page = AssistantPage.MODELS else if (state.typed.isNotBlank()) state.sendTyped() }
+    val needsApi = state.chat == ChatKind.API && !state.chatApiReady
+    val needs = needsModel || needsApi
+    fun setUp() { state.page = if (needsModel) AssistantPage.MODELS else AssistantPage.SETTINGS }
+    fun send() { if (needs) setUp() else if (state.typed.isNotBlank()) state.sendTyped() }
     Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(24.dp)).background(HubColors.Card).padding(8.dp)) {
         OutlinedTextField(state.typed, { state.typed = it.take(200) }, Modifier.fillMaxWidth(), maxLines = 4, enabled = !busy && !listening,
-            placeholder = { Text(stringResource(if (needsModel) R.string.chat_model_needed else R.string.assistant_write)) },
+            placeholder = { Text(stringResource(when { needsModel -> R.string.chat_model_needed; needsApi -> R.string.chat_api_needed
+                state.chat == ChatKind.MODEL && state.modelPaused -> R.string.chat_model_paused; else -> R.string.assistant_write })) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send() }),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent,
                 disabledBorderColor = Color.Transparent))
@@ -88,11 +93,11 @@ private const val MODELS = "models"
             Box(Modifier.scale(1f + 0.2f * state.level)) {
                 Round(if (listening) Icons.Default.Stop else Icons.Default.Mic, stringResource(if (listening) R.string.stop_listening else R.string.speak),
                     if (listening) HubColors.Gold else HubColors.Background, if (listening) HubColors.Background else HubColors.Text, enabled = !busy) {
-                    if (needsModel) state.page = AssistantPage.MODELS else if (listening) actions.stop() else actions.listen()
+                    if (needs) setUp() else if (listening) actions.stop() else actions.listen()
                 }
             }
             Round(Icons.Default.ArrowUpward, stringResource(R.string.send), HubColors.Gold, HubColors.Background,
-                enabled = !busy && !listening && (state.typed.isNotBlank() || needsModel)) { send() }
+                enabled = !busy && !listening && (state.typed.isNotBlank() || needs)) { send() }
         }
     }
 }
@@ -100,15 +105,20 @@ private const val MODELS = "models"
 /** The model that answers: its name, and the others ready on the phone to switch to («Más…» opens «Modelos»). */
 @Composable private fun ModelChip(state: AssistantState, menus: ChatMenus, modifier: Modifier) = Box(modifier) {
     val models = state.local?.models
-    val name = when {
-        state.chat == ChatKind.ASSISTANT -> stringResource(R.string.chat_rules_name)
-        else -> models?.currentName ?: stringResource(R.string.chat_no_model)
+    val name = when (state.chat) {
+        ChatKind.ASSISTANT -> stringResource(R.string.chat_rules_name)
+        ChatKind.API -> state.api?.takeIf { it.ready }?.name ?: stringResource(R.string.chat_no_api)
+        else -> (models?.currentName ?: stringResource(R.string.chat_no_model)) + if (state.modelPaused) " · " + stringResource(R.string.chat_paused) else ""
     }
     Row(Modifier.clip(CircleShape).background(HubColors.Background).clickable { menus.open = MODELS }.padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.widthIn(max = 170.dp), color = HubColors.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     ChatPopover(menus.open == MODELS, menus::close) {
+        if (state.chat == ChatKind.API) {
+            PopoverItem(stringResource(R.string.chat_api_setup), Icons.Default.Apps, menus) { state.page = AssistantPage.SETTINGS }
+            return@ChatPopover
+        }
         models?.takeIf { it.supported }?.choices().orEmpty().forEach { m ->
             PopoverItem(m.name, if (m.selected) Icons.Default.Check else Icons.Default.Memory, menus) { models?.choose(m) }
         }

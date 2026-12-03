@@ -2,6 +2,19 @@ package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.material.icons.filled.Psychology
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,18 +83,41 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
     CompositionLocalProvider(LocalOpenModels provides { state.page = AssistantPage.MODELS }) {
         ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = drawer.isOpen, drawerContent = {
             ModalDrawerSheet(drawerContainerColor = HubColors.Card) {
+                fun go(page: AssistantPage) { state.page = page; scope.launch { drawer.close() } }
                 Text(state.name.shown, Modifier.padding(20.dp), color = HubColors.Gold, fontSize = 24.sp)
-                AssistantPage.entries.filter { it != AssistantPage.ADVANCED }.forEach { page ->
-                    NavigationDrawerItem(
-                        label = { Text(pageTitle(page, state.name)) },
-                        selected = state.page == page || page == AssistantPage.SETTINGS && state.page == AssistantPage.ADVANCED,
-                        icon = { Icon(page.icon, null) },
-                        onClick = {
-                            state.page = page
-                            scope.launch { drawer.close() }
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp)
-                    )
+                // The pages (the chat is the three chats below); Ajustes lives in the profile circle at the bottom, as in other chat apps.
+                AssistantPage.entries.filter { it != AssistantPage.ADVANCED && it != AssistantPage.SETTINGS && it != AssistantPage.CHAT }.forEach { page ->
+                    NavigationDrawerItem(label = { Text(pageTitle(page, state.name)) }, selected = state.page == page,
+                        icon = { Icon(page.icon, null) }, onClick = { go(page) }, modifier = Modifier.padding(horizontal = 12.dp))
+                }
+                HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), color = HubColors.Muted.copy(alpha = 0.3f))
+                // The three chats, each answered only by its own: the rules, the phone's model, or the API.
+                ChatKind.entries.forEach { kind ->
+                    NavigationDrawerItem(label = { Text(stringResource(chatLabel(kind))) },
+                        selected = state.page == AssistantPage.CHAT && state.chat == kind,
+                        icon = { Icon(chatIcon(kind), null) },
+                        onClick = { state.openChat(kind); actions.chatChosen(kind); go(AssistantPage.CHAT) },
+                        modifier = Modifier.padding(horizontal = 12.dp))
+                }
+                Spacer(Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.clip(CircleShape).background(HubColors.Gold).clickable(onClickLabel = stringResource(R.string.chat_new)) {
+                        state.newChat(); go(AssistantPage.CHAT)
+                    }.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Edit, null, tint = HubColors.Background)
+                        Text(stringResource(R.string.drawer_chat), Modifier.padding(start = 8.dp), color = HubColors.Background, fontSize = 17.sp)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    // The profile: her settings (name, voice, who understands, models and API…).
+                    val profile = stringResource(R.string.drawer_profile, pageTitle(AssistantPage.SETTINGS, state.name))
+                    Box(Modifier.size(52.dp).clip(CircleShape)
+                        .background(if (state.page == AssistantPage.SETTINGS || state.page == AssistantPage.ADVANCED) HubColors.Gold else HubColors.Background)
+                        .clickable(onClickLabel = profile) { go(AssistantPage.SETTINGS) }.semantics { contentDescription = profile },
+                        contentAlignment = Alignment.Center) {
+                        Text(state.name.shown.take(2).uppercase(), color = if (state.page == AssistantPage.SETTINGS) HubColors.Background else HubColors.Gold,
+                            fontSize = 18.sp)
+                    }
                 }
             }
         }) {
@@ -105,6 +141,14 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
             }
         }
     }
+}
+
+internal fun chatLabel(kind: ChatKind) = when (kind) {
+    ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model; ChatKind.API -> R.string.chat_api
+}
+
+private fun chatIcon(kind: ChatKind) = when (kind) {
+    ChatKind.ASSISTANT -> Icons.Default.RecordVoiceOver; ChatKind.MODEL -> Icons.Default.Memory; ChatKind.API -> Icons.Default.Cloud
 }
 
 /** «Ajustes de Luna» when she is called Luna: the title follows the name chosen in her settings. */
