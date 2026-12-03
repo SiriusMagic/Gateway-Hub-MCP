@@ -48,6 +48,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The administration already open, brought to the front again (REORDER_TO_FRONT): it stays as it is. */
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ACTION_MANAGE_HUB) setIntent(intent)
+    }
+
     private fun goToLucia() {
         openLucia(this)
         finish()

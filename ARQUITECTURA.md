@@ -25,6 +25,9 @@ gateway-hub-mcp/
 │   └── app/src/main/java/com/zirakusa/gatewayhub/
 │       ├── data/           # HubApi (HTTPS), modelos, SessionStore cifrado con el Keystore
 │       ├── ui/             # HubViewModel (único dueño del estado) y pantallas
+│       ├── MainActivity.kt · ShortcutActivity.kt  # Una sola tarea: el icono abre el asistente (singleTask, misma afinidad);
+│       │                   # los accesos directos («Abrir asistente», «Administrar el hub») pasan por un trampolín sin ventana
+│       │                   # ni entrada en recientes que reusa la instancia en marcha (ArkaLaunch)
 │       ├── assistant/local/ModelFolder.kt · ModelFolderAccess.kt · FolderModels.kt  # Carpeta compartida de modelos
 │       │                   # (GGUF, Whisper .bin, Vosk): se lee donde está; las descargas de voz van ahí verificadas
 │       ├── assistant/ChatMessages.kt · ChatActions.kt  # Burbujas con popovers (copiar, reintentar, regenerar, origen) y barra superior
