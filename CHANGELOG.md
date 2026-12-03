@@ -1,5 +1,11 @@
 # Sin publicar
 
+- **Cada herramienta de la familia tiene su intención** (`FAMILIA.md` §13, `laucher-mcp/MCP-MAPA.md`): Lucía entiende
+  ahora «qué monedas puedo convertir», «qué unidades puedo convertir», «qué resistencia necesito para un led azul a
+  5 voltios», «caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12», «dame el resumen de hoy», «qué
+  tarjetas tiene inicio», «oculta la tarjeta de notas», «crea un qr con el texto…» (o «…zirakusa punto com») y «cuál
+  es el mejor canal para mi router» (`network_channel_health`). Las que van por id o ruta quedan para otras IA, con su
+  motivo en el mapa.
 - **Lucía recuerda la lista que acaba de leer** (`FollowUp`): tras «mis notas», «colócalas en una sola», «júntalas» o
   «únelas en una nueva» pregunta «¿Junto las N notas en una nueva?» y, con «sí», crea «Notas juntas» con cada una
   (título y texto); las originales no se tocan y las bloqueadas se quedan fuera. «La primera», «lee la segunda», «abre

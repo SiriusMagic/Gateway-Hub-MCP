@@ -9,3 +9,4 @@
 - Publicar: `npx wrangler deploy`. El token del propietario se cambia con
   `npx wrangler secret put HUB_TOKEN`.
 - No cambies `name` en `wrangler.toml` sin avisar: cambia la dirección pública y el almacenamiento.
+- Intenciones: toda herramienta de la familia tiene la suya (`Skill` + `Examples` + `AllToolsTest`) o su motivo en el mapa: `laucher-mcp/MCP-MAPA.md` (`FAMILIA.md` §13; `python3 tools/mcp_map.py --check`).

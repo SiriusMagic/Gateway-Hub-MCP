@@ -20,6 +20,11 @@ object MoreSkills {
     private val FOLDERS = mapOf("descargas" to "Download", "documentos" to "Documents", "musica" to "Music", "fotos" to "DCIM", "camara" to "DCIM/Camera",
         "imagenes" to "Pictures", "videos" to "Movies", "almacenamiento" to "", "telefono" to "")
     private fun num(text: String) = text.replace(',', '.').toDouble()
+    /** LED colours as said, to Calculadora's presets. */
+    private val LED = mapOf("rojo" to "red", "verde" to "green", "amarillo" to "yellow", "blanco" to "white", "azul" to "blue")
+    /** «Hoy» cards of Inicio by their everyday name. */
+    private val CARDS = mapOf("reloj" to "clock", "alarma" to "clock", "calendario" to "calendar", "agenda" to "calendar", "notas" to "notes",
+        "documentos" to "documents", "frecuentes" to "frequent", "apps frecuentes" to "frequent", "recientes" to "recent")
 
     val all = listOf(
         // Calculadora: through its engine, exact.
@@ -81,6 +86,40 @@ object MoreSkills {
                 Args().put("who", s.group(m, if (on) 2 else 4)).put("favorite", on).put("_how", if (on) "Marco como favorito" else "Quito de favoritos")
             }
         },
+        // Calculadora: the rest of its tools (FAMILIA.md §13: every tool has its intention).
+        Skill("calc_currencies", "calculadora", "Monedas", read = whole("(?:que|cuales) monedas (?:tiene la calculadora|puedo convertir)", "monedas de la calculadora")),
+        Skill("calc_units", "calculadora", "Unidades", read = whole("(?:que|cuales) unidades (?:tiene la calculadora|puedo convertir)", "unidades de la calculadora")),
+        Skill("calc_led_resistor", "calculadora", "Resistencia para LED") { s, _ ->
+            r("(?:que|cual) resistencia (?:necesito|pongo|uso|va|lleva) (?:para|a|con) un led(?: (${LED.keys.joinToString("|")}))? (?:a|con|en|de) $NUM (?:voltios|volts|v)").find(s.t)?.let { m ->
+                Args().put("supply_v", num(m.groupValues[2])).put("led_color", LED[m.groupValues[1]] ?: "red")
+            }
+        },
+        Skill("calc_voltage_drop", "calculadora", "Caída de tensión") { s, _ ->
+            r("caida de tension (?:de|para) $NUM (?:vatios|watts|w) (?:a|en) $NUM (?:voltios|volts|v) (?:en|a|con) $NUM metros (?:con |en )?(?:cable )?(?:calibre |awg |numero )?(\\d{1,2})").find(s.t)?.let { m ->
+                Args().put("power_w", num(m.groupValues[1])).put("voltage_v", num(m.groupValues[2])).put("distance_m", num(m.groupValues[3])).put("gauge_awg", m.groupValues[4].toInt())
+            }
+        },
+        // Inicio: «Hoy» and its cards.
+        Skill("launcher_today", "inicio", "Resumen de hoy", read = whole("(?:dame el |mi )?resumen de(?:l dia| hoy)", "como va mi dia")),
+        Skill("launcher_cards", "inicio", "Tarjetas de Hoy", read = whole("(?:que |mis )?tarjetas (?:de hoy|del inicio|tiene inicio)")),
+        Skill("launcher_card_set", "inicio", "Mostrar u ocultar tarjeta", done = "Tarjeta {_card}: {_how}.") { s, _ ->
+            r("(muestra|oculta|quita|pon) la tarjeta de(?:l| la| las| los)? (${CARDS.keys.joinToString("|")})(?: en (?:hoy|inicio))?").find(s.t)?.let { m ->
+                val on = m.groupValues[1] == "muestra" || m.groupValues[1] == "pon"
+                Args().put("id", CARDS.getValue(m.groupValues[2])).put("visible", on).put("_card", m.groupValues[2]).put("_how", if (on) "visible" else "oculta")
+            }
+        },
+        // QR: a code with a text or a link (kept in its history).
+        Skill("qr_create", "qr", "Crear código QR", done = "Código QR creado; está en el historial de QR.") { s, _ ->
+            r("(?:crea|haz|genera) (?:un )?(?:codigo )?qr (?:con|de|para) (?:el texto |el enlace |la pagina )?(.+)").find(s.t)?.let { m ->
+                val what = s.group(m, 1).trim()
+                // Said aloud, a link is «zirakusa punto com barra tienda».
+                val link = what.replace(Regex("\\s+punto\\s+"), ".").replace(Regex("\\s+barra\\s+"), "/").replace(" ", "")
+                if (what.contains(" punto ") && Regex("^(?:https?://)?[\\w-]+(?:\\.[\\w-]+)+(?:/\\S*)?$").matches(link)) Args().put("type", "link").put("url", link)
+                else Args().put("type", "text").put("text", what)
+            }
+        },
+        // Redes
+        Skill("network_channel_health", "redes", "Salud del canal", read = whole("(?:la )?salud del canal(?: del wifi)?", "(?:cual es el |que )?mejor canal (?:del wifi|para mi router)")),
         // Grabadora: details and a new name (recording and deleting stay on the phone).
         Skill("rec_get", "grabadora", "Detalles de grabación", lookup = RECORDING) { s, _ ->
             r("(?:detalles|cuanto dura|informacion) de la grabacion (.+)").find(s.t)?.let { m -> Args().put("recording", s.group(m, 1)) }
