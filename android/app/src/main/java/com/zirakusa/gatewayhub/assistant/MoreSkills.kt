@@ -141,5 +141,13 @@ object MoreSkills {
             lookup = RECORDING) { s, _ ->
             r("(?:cambia el nombre de la|renombra la) grabacion (.+?) (?:a|por|como) (.+)").find(s.t)?.let { m -> Args().put("recording", s.group(m, 1)).put("name", s.group(m, 2)) }
         },
+        // The text Arka wrote for a recording (Whisper, on the phone), and asking for it.
+        Skill("rec_transcript", "grabadora", "Texto de grabación", lookup = RECORDING) { s, _ ->
+            r("(?:que dice|lee|el texto de|la transcripcion de) la grabacion (.+)").find(s.t)?.let { m -> Args().put("recording", s.group(m, 1)) }
+        },
+        Skill("rec_transcribe", "grabadora", "Transcribir grabación", confirm = "¿Escribo en texto «{found}»? Lo hago en el teléfono y tarda un rato.",
+            done = "Lo estoy escribiendo; te aviso en Grabadora.", lookup = RECORDING) { s, _ ->
+            r("(?:transcribe|pasa a texto|escribe en texto) la grabacion (.+)").find(s.t)?.let { m -> Args().put("recording", s.group(m, 1)) }
+        },
     )
 }

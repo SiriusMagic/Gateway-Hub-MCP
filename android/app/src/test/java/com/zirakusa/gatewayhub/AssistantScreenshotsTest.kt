@@ -86,18 +86,32 @@ class AssistantScreenshotsTest {
         compose.onNodeWithText(context.getString(R.string.shared_folder_internal)).performScrollTo().assertExists()
         compose.onNodeWithText(context.getString(R.string.shared_folder_label)).assertExists()
         compose.onNodeWithText("Elegir carpeta").assertExists()
-        compose.onNodeWithText("Whisper Small Q6").assertExists()
-        compose.onNodeWithText("Eliminar Whisper Base").assertDoesNotExist()      // no loose actions under the chips
+        compose.onNodeWithText("Whisper Turbo Q5").assertExists()
+        compose.onNodeWithText("~574 MB • Recomendado").assertExists()
+        compose.onNodeWithText("Vosk").assertDoesNotExist()
+        compose.onNodeWithText("Eliminar Whisper Turbo Q5").assertDoesNotExist()      // no loose actions under the chips
         compose.onNodeWithText("Gestionar modelos").performScrollTo()
         compose.onRoot().captureRoboImage("build/screenshots/settings-voice.png")
         compose.onNodeWithText("Gestionar modelos").performClick()
         if (models.supported) {
             compose.onNodeWithText("Importar modelo (.bin)").assertExists()
             compose.onNodeWithText("Añadir desde Hugging Face").assertExists()
-            compose.onNodeWithText("Descargar Whisper Base").assertExists()
-            compose.onNodeWithText("60 MB").assertExists()
+            compose.onNodeWithText("Descargar Whisper Turbo Q5").assertExists()
+            compose.onNodeWithText("574 MB").assertExists()
         }
         compose.onRoot().captureRoboImage("build/screenshots/settings-voice-menu.png")
+        if (models.supported) {
+            // Downloading asks first, with the size; a heavy level also warns when the phone has little memory.
+            compose.onNodeWithText("Descargar Whisper Turbo Q5").performClick()
+            compose.onNodeWithText("¿Descargar Whisper Turbo Q5?").assertExists()
+            compose.onNodeWithText("Son 574 MB", substring = true).assertExists()
+            compose.onNodeWithText("Cancelar").performClick()
+            compose.onNodeWithText("Whisper Large-v3 Q5").performClick()
+            compose.onNodeWithText("¿Descargar Whisper Large-v3 Q5?").assertExists()
+            compose.onNodeWithText("poca memoria", substring = true).assertExists()   // Robolectric reports no RAM
+            compose.onRoot().captureRoboImage("build/screenshots/settings-voice-ram.png")
+            compose.onNodeWithText("Cancelar").performClick()
+        }
     }
 
     @Test fun copyAnOrderByHoldingItAndCopyAReplyFromItsActions() {

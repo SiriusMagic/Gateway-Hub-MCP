@@ -93,7 +93,8 @@ class AllToolsTest {
             "mide la latencia" to "network_latency_test", "cómo está configurada la cámara" to "camera_settings",
             "crea un contacto Ana López con el número 0991234567" to "contacts_create", "marca a Ana como favorita" to "contacts_favorite",
             "quita a Ana de mis favoritos" to "contacts_favorite", "detalles de la grabación reunión" to "rec_get",
-            "renombra la grabación reunión a junta" to "rec_rename",
+            "renombra la grabación reunión a junta" to "rec_rename", "qué dice la grabación reunión" to "rec_transcript",
+            "transcribe la grabación reunión" to "rec_transcribe",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
         assertEquals(15.0, args("el 15 por ciento de 200").getDouble("percent"), 0.0); assertEquals(200.0, args("el 15 por ciento de 200").getDouble("of"), 0.0)
         assertEquals(144.0, args("raíz cuadrada de 144").getDouble("x"), 0.0)

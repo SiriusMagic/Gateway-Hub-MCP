@@ -1,21 +1,31 @@
 <resources>
     <string name="dictation_model">Dictado sin conexión</string>
-    <string name="dictation_vosk">Vosk</string>
-    <string name="dictation_whisper">Whisper Base</string>
-    <string name="dictation_small">Whisper Small</string>
-    <string name="dictation_small_q6">Whisper Small Q6</string>
+    <!-- Los cuatro niveles de Whisper (cuadrícula 2 × 2). -->
+    <string name="asr_small_q8">Whisper Small Q8</string>
+    <string name="asr_small_q8_detail">~264 MB • Ligero</string>
+    <string name="asr_turbo_q5">Whisper Turbo Q5</string>
+    <string name="asr_turbo_q5_detail">~574 MB • Recomendado</string>
+    <string name="asr_turbo_q8">Whisper Turbo Q8</string>
+    <string name="asr_turbo_q8_detail">~874 MB • Gama Alta</string>
+    <string name="asr_large_q5">Whisper Large-v3 Q5</string>
+    <string name="asr_large_q5_detail">~1.08 GB • Ultra</string>
+    <string name="asr_download_ask">¿Descargar %1$s?</string>
+    <string name="asr_download_size">Son %1$d MB. Se comprueba al terminar (tamaño y SHA-256) y luego funciona sin internet.</string>
+    <string name="asr_use_ask">¿Usar %1$s?</string>
+    <string name="asr_low_memory">Este teléfono tiene poca memoria para este modelo (menos de 1,5 GB libres ahora o menos de 8 GB en total). Puede ir lento, calentarse o cerrar otras apps. Whisper Turbo Q5 es la opción segura.</string>
+    <string name="asr_download">Descargar</string>
+    <string name="asr_use">Usar</string>
+    <string name="asr_basic_hint">Sin Whisper descargado se usa el reconocimiento básico. Toca «Whisper Turbo Q5» para descargarlo.</string>
+    <string name="asr_unsupported">Whisper necesita un teléfono de 64 bits: se usa el reconocimiento básico.</string>
     <string name="dictation_import">Importar modelo (.bin)</string>
     <string name="dictation_invalid_file">El archivo debe ser un modelo Whisper multilingüe en formato GGML (.bin) compatible.</string>
     <string name="dictation_hf_empty">El repositorio no contiene archivos de voz .bin disponibles.</string>
     <string name="dictation_delete">Eliminar %1$s</string>
 
-    <string name="dictation_compare">Comparar ambos</string>
-    <string name="dictation_compare_hint">El mismo audio con Whisper Base y Small; ejecuta con Base y Vosk de respaldo.</string>
     <string name="dictation_download">Descargar %1$s</string>
     <string name="dictation_empty">Sin texto</string>
-    <string name="dictation_vosk_result">Vosk · %1$s</string>
+    <string name="dictation_basic_result">Básico · %1$s</string>
     <string name="dictation_whisper_result">%1$s (%3$d ms desde fin de voz) · %2$s</string>
-    <string name="dictation_compare_result">%1$s (%3$d ms estimados desde fin de voz) · %2$s</string>
 
     <!-- Ajustes › Reconocimiento de voz › carpeta compartida (Arka y Arka Prueba leen los mismos modelos). -->
     <string name="shared_folder_label">Carpeta compartida de modelos</string>
@@ -30,12 +40,13 @@
         <item quantity="other">%1$d modelos de voz listos en la carpeta, sin descargar.</item>
     </plurals>
     <string name="shared_folder_empty">Aún no hay modelos de voz en la carpeta.</string>
-    <string name="voice_ready_folder">Listo, sin internet: Vosk «%1$s» de la carpeta compartida.</string>
     <string name="dictation_manage">Gestionar modelos</string>
     <string name="dictation_hf_find">Ver archivos .bin</string>
     <string name="dictation_delete_ask">¿Eliminar %1$s?</string>
     <string name="dictation_delete_shared">Se borra de la carpeta compartida: Arka Prueba también lo pierde.</string>
     <string name="dictation_delete_private">Se borra de Arka. Puedes descargarlo otra vez cuando quieras.</string>
-    <string name="dictation_vosk_use">Usar Vosk «%1$s» de la carpeta</string>
-    <string name="dictation_vosk_builtin">Volver al Vosk incluido</string>
+    <!-- Transcripciones para la familia (Grabadora). -->
+    <string name="transcribe_channel">Transcripciones</string>
+    <string name="transcribe_working">Arka está escribiendo tus grabaciones</string>
+    <string name="transcribe_working_text">En el teléfono, con Whisper. Nada sale a internet.</string>
 </resources>

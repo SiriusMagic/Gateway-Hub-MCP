@@ -46,7 +46,13 @@ gateway-hub-mcp/
 │       │                   # por regla, por grupo y «Ampliar todas las categorías»; ApiSettings.kt: la clave en Ajustes
 │       ├── assistant/MissedIntents.kt · MissedViews.kt · local/MissedStore.kt  # «No reconocidas» (lucia-no-reconocidas.json,
 │       │                   # solo dentro de Arka, sin duplicados) con «Enviar a DeepSeek» y «Analizar todo»
-│       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado (Vosk/Whisper) y piezas de Ajustes
+│       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado: 4 Whisper (DictationModes: tamaño,
+│       │                   # SHA‑256, RamCheck), elegido → VoiceSource en vivo y archivo; Vosk solo por dentro (palabra, conteo)
+│       ├── assistant/WhisperDictation.kt · cpp/lucia_whisper.cpp  # JNI dual sobre un whisper_context (shared_mutex):
+│       │                   # live (greedy, 64 tokens) y fileOpen/fileChunk/fileClose (haz, contexto, segmentos y avance)
+│       ├── assistant/asr/  # AsrRules (núcleos grandes, LiveChunker, Stitch, Pcm, Resampler, Transcript/SRT, FileModel),
+│       │                   # FileTranscription (MediaCodec → 16 kHz por bloques), TranscribeQueue (cola reanudable) y
+│       │                   # TranscribeService (Messenger con firma + ACT; responde en <app>.transcripts)
 │       ├── text/           # Texto para la familia (FAMILIA.md §12, Notas «Generar»): TextProvider (<id>.text, ACT + firma
 │       │                   # en cada call), TextService (rules → modelo local → API; regenerar: reglas al final; tiempo
 │       │                   # límite y cancel), TextRequest (lectura estricta), TextRules/TextUnits (listas de cantidades,

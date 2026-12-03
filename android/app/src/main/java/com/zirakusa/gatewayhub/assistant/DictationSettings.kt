@@ -58,6 +58,8 @@ private val suggestedFolder = DocumentsContract.buildDocumentUri("com.android.ex
 
 /** What the delete confirmation (cuadro de diálogo) is about: a preset or another Whisper file. */
 private sealed interface Removal {
+    /** Not a removal: «Descargar …» from the menu goes through the same question as tapping the chip. */
+    data class Download(val model: WhisperModel) : Removal
     data class Preset(val model: WhisperModel, val shared: Boolean) : Removal
     data class Other(val choice: VoiceChoice) : Removal
 }
@@ -74,35 +76,58 @@ private sealed interface Removal {
     val canChange = !listening && !models.downloading && !folder.busy
     var removal by remember { mutableStateOf<Removal?>(null) }
     var huggingFace by remember { mutableStateOf(false) }
+    var offer by remember { mutableStateOf<WhisperModel?>(null) }
 
     SharedFolderField(folder, models, canChange) { pickFolder.launch(folder.uri ?: suggestedFolder) }
     Text(stringResource(R.string.dictation_model), color = HubColors.Muted, fontSize = 14.sp)
+    // The four levels in a 2 × 2 grid; a level not downloaded yet asks first (and warns when the phone has little RAM).
     val chips = buildList {
-        add(ChipItem(stringResource(R.string.dictation_vosk), models.selected == DictationMode.VOSK, canChange) { models.select(DictationMode.VOSK) })
         WhisperModel.entries.forEach { m ->
-            add(ChipItem(stringResource(m.label), models.selected == m.mode, canChange && models.available(m.mode)) { models.select(m.mode) })
+            add(ChipItem(stringResource(m.label), models.selected == m.mode, canChange && models.supported,
+                detail = stringResource(m.detail)) { offer = m })
         }
-        add(ChipItem(stringResource(R.string.dictation_compare), models.selected == DictationMode.COMPARE,
-            canChange && models.available(DictationMode.COMPARE)) { models.select(DictationMode.COMPARE) })
         if (models.supported) models.custom.forEach { c ->
             add(ChipItem(c.label, models.selected == DictationMode.IMPORTED && models.selectedChoice == c, canChange) { models.select(c) })
         }
     }
     ChipGrid(chips, columns = 2)
-    if (models.selected == DictationMode.COMPARE) Hint(stringResource(R.string.dictation_compare_hint))
+    when {
+        !models.supported -> Hint(stringResource(R.string.asr_unsupported))
+        models.selected == DictationMode.BASIC -> Hint(stringResource(R.string.asr_basic_hint))
+    }
     if (models.downloading) {
         if (models.progress > 0) LinearProgressIndicator(progress = { models.progress }, modifier = Modifier.fillMaxWidth())
         else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         TextButton(models::cancel) { Text(stringResource(R.string.local_cancel)) }
     }
     ManageModels(models, canChange, importFile = { importer.launch(arrayOf("*/*")) }, huggingFace = { huggingFace = true },
-        remove = { removal = it })
+        remove = { if (it is Removal.Download) offer = it.model else removal = it })
     models.error?.let { Hint(stringResource(it), HubColors.Bad) }
 
+    offer?.let { m ->
+        val installed = m in models.installed
+        val lowMemory = remember(m) { models.lowMemory(m) }
+        if (installed && !lowMemory) LaunchedEffect(m) { models.select(m.mode); offer = null }
+        else AlertDialog(
+            onDismissRequest = { offer = null },
+            title = { Text(stringResource(if (installed) R.string.asr_use_ask else R.string.asr_download_ask, stringResource(m.label))) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!installed) Text(stringResource(R.string.asr_download_size, m.megabytes))
+                    if (lowMemory) Text(stringResource(R.string.asr_low_memory), color = HubColors.Bad)
+                }
+            },
+            confirmButton = { TextButton({ if (installed) models.select(m.mode) else models.download(m); offer = null }) {
+                Text(stringResource(if (installed) R.string.asr_use else R.string.asr_download), color = HubColors.Gold)
+            } },
+            dismissButton = { TextButton({ offer = null }) { Text(stringResource(R.string.local_cancel)) } },
+        )
+    }
     removal?.let { target -> RemovalDialog(target, dismiss = { removal = null }) {
         when (target) {
             is Removal.Preset -> models.delete(target.model)
             is Removal.Other -> models.delete(target.choice)
+            is Removal.Download -> Unit
         }
         removal = null
     } }
@@ -142,7 +167,7 @@ private sealed interface Removal {
         }
         !folder.writable -> Hint(stringResource(R.string.shared_folder_read_only))
         else -> {
-            val count = models.inFolder.size + models.custom.count { it.uri != null } + models.voskModels.size
+            val count = models.inFolder.size + models.custom.count { it.uri != null }
             Hint(if (count == 0) stringResource(R.string.shared_folder_empty)
                 else pluralStringResource(R.plurals.shared_folder_found, count, count))
         }
@@ -174,18 +199,13 @@ private sealed interface Removal {
                 if (m in models.installed) Item(stringResource(R.string.dictation_delete, label), Icons.Default.Delete) {
                     pick { remove(Removal.Preset(m, m in models.inFolder)) }
                 } else Item(stringResource(R.string.dictation_download, label), Icons.Default.Download, "${m.megabytes} MB") {
-                    pick { models.download(m) }
+                    pick { remove(Removal.Download(m)) }
                 }
             }
             models.custom.forEach { c ->
                 Item(stringResource(R.string.dictation_delete, c.label), Icons.Default.Delete) { pick { remove(Removal.Other(c)) } }
             }
         }
-        if (models.voskModels.isNotEmpty() || models.vosk != null) HorizontalDivider()
-        models.voskModels.filterNot(models::usesVosk).forEach { v ->
-            Item(stringResource(R.string.dictation_vosk_use, v.name), Icons.Default.Folder) { pick { models.useVosk(v) } }
-        }
-        if (models.vosk != null) Item(stringResource(R.string.dictation_vosk_builtin), Icons.Default.Refresh) { pick { models.useVosk(null) } }
     }
 }
 
@@ -199,6 +219,7 @@ private sealed interface Removal {
     val (label, shared) = when (target) {
         is Removal.Preset -> stringResource(target.model.label) to target.shared
         is Removal.Other -> target.choice.label to (target.choice.uri != null)
+        is Removal.Download -> return
     }
     AlertDialog(
         onDismissRequest = dismiss,
@@ -212,11 +233,10 @@ private sealed interface Removal {
 @Composable internal fun DictationResult(result: DictationComparison, modifier: Modifier = Modifier) {
     val empty = stringResource(R.string.dictation_empty)
     Column(modifier) {
-        Text(stringResource(R.string.dictation_vosk_result, result.vosk.ifBlank { empty }),
+        if (result.basic.isNotBlank()) Text(stringResource(R.string.dictation_basic_result, result.basic),
             color = HubColors.Muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         result.samples.forEach { sample ->
-            val format = if (result.comparison) R.string.dictation_compare_result else R.string.dictation_whisper_result
-            Text(stringResource(format, sample.label, sample.text ?: empty, sample.endToTextMs),
+            Text(stringResource(R.string.dictation_whisper_result, sample.label, sample.text ?: empty, sample.endToTextMs),
                 color = HubColors.Muted, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }

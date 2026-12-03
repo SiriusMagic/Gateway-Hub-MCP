@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.ui.HubColors
 
@@ -54,7 +55,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
     Text(text, Modifier.clip(RoundedCornerShape(50)).background(HubColors.Gold).clickable(onClick = onClick)
         .padding(horizontal = 18.dp, vertical = 10.dp), color = HubColors.Background, fontSize = 15.sp)
 
-internal class ChipItem(val label: String, val selected: Boolean, val enabled: Boolean = true, val onClick: () -> Unit)
+internal class ChipItem(val label: String, val selected: Boolean, val enabled: Boolean = true, val detail: String? = null, val onClick: () -> Unit)
 
 /** Chips in a uniform grid: every chip the same width, so none is left alone on its own line. */
 @Composable internal fun ChipGrid(items: List<ChipItem>, columns: Int) =
@@ -64,8 +65,15 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
                 row.forEach { item ->
                     FilterChip(item.selected, item.onClick, enabled = item.enabled, modifier = Modifier.weight(1f),
                         label = {
-                            Text(item.label, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1,
-                                overflow = TextOverflow.Ellipsis)
+                            Column(Modifier.fillMaxWidth().padding(vertical = if (item.detail != null) 6.dp else 0.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(item.label, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis, fontSize = if (item.detail != null) 13.sp else TextUnit.Unspecified)
+                                item.detail?.let {
+                                    Text(it, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
+                                }
+                            }
                         },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HubColors.Gold,
                             selectedLabelColor = HubColors.Background))

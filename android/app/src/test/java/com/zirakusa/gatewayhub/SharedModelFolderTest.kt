@@ -49,8 +49,8 @@ class SharedModelFolderTest {
 
     private val shared = mapOf(
         "model" to listOf(
-            arrayOf<Any?>("model/base", "ggml-base-q5_1.bin", WhisperModel.BASE.bytes, bin),
-            arrayOf<Any?>("model/broken", "ggml-small-q3_k.bin", 1_000L, bin),               // not the real size: not ready
+            arrayOf<Any?>("model/base", "ggml-small-q8_0.bin", WhisperModel.SMALL_Q8.bytes, bin),
+            arrayOf<Any?>("model/broken", "ggml-large-v3-q5_0.bin", 1_000L, bin),               // not the real size: not ready
             arrayOf<Any?>("model/chat", "Qwen3-4B-Q4_K_M.gguf", 2_497_280_256L, bin),
             arrayOf<Any?>("model/vosk", "vosk-model-es-0.42", 0L, dir),
             arrayOf<Any?>("model/whisper", "whisper", 0L, dir),
@@ -59,7 +59,7 @@ class SharedModelFolderTest {
             arrayOf<Any?>("model/vosk/am", "am", 0L, dir), arrayOf<Any?>("model/vosk/conf", "conf", 0L, dir),
             arrayOf<Any?>("model/vosk/graph", "graph", 0L, dir), arrayOf<Any?>("model/vosk/README", "README", 900L, bin),
         ),
-        "model/whisper" to listOf(arrayOf<Any?>("model/whisper/q6", "ggml-small-q6_k.bin", WhisperModel.SMALL_Q6.bytes, bin),
+        "model/whisper" to listOf(arrayOf<Any?>("model/whisper/q6", "ggml-large-v3-turbo-q5_0.bin", WhisperModel.TURBO_Q5.bytes, bin),
             arrayOf<Any?>("model/whisper/es", "ggml-medium-es.bin", 300_000_000L, bin)),
     )
 
@@ -69,7 +69,7 @@ class SharedModelFolderTest {
         val folder = scanModelFolder(RuntimeEnvironment.getApplication().contentResolver, tree)
         assertEquals(listOf("Qwen3-4B-Q4_K_M.gguf"), folder.models.map { it.name })
         // The truncated file is too small to be a model; the one in «whisper/» is found one level down.
-        assertEquals(listOf("ggml-base-q5_1.bin", "ggml-medium-es.bin", "ggml-small-q6_k.bin"), folder.voices.map { it.name })
+        assertEquals(listOf("ggml-large-v3-turbo-q5_0.bin", "ggml-medium-es.bin", "ggml-small-q8_0.bin"), folder.voices.map { it.name }.sorted())
         assertEquals(listOf("vosk-model-es-0.42"), folder.vosk.map { it.name })
         assertEquals("model/", folder.path)
     }
@@ -86,13 +86,14 @@ class SharedModelFolderTest {
         access.choose(tree)
         while (access.busy) kotlinx.coroutines.yield()
         assertTrue(access.linked)
-        // Exact name and size: Base and Small Q6 are ready; the truncated Small is not.
-        assertEquals(setOf(WhisperModel.BASE, WhisperModel.SMALL_Q6), models.inFolder.keys)
-        assertEquals(setOf(WhisperModel.BASE, WhisperModel.SMALL_Q6), models.installed)
+        // Exact name and size: Small Q8 and Turbo Q5 are ready; the truncated Large-v3 is not.
+        assertEquals(setOf(WhisperModel.SMALL_Q8, WhisperModel.TURBO_Q5), models.inFolder.keys)
+        assertEquals(setOf(WhisperModel.SMALL_Q8, WhisperModel.TURBO_Q5), models.installed)
         assertEquals(listOf("ggml-medium-es"), models.custom.map { it.label })
-        assertEquals(listOf("vosk-model-es-0.42"), models.voskModels.map { it.name })
-        assertEquals(models.supported, models.available(DictationMode.WHISPER))
-        assertFalse(models.available(DictationMode.COMPARE))   // Small (Q3) is still missing
+        assertEquals(models.supported, models.available(DictationMode.TURBO_Q5))
+        assertFalse(models.available(DictationMode.LARGE_Q5))
+        // Turbo Q5 is the default choice; with it installed it is the one in use.
+        if (models.supported) assertEquals(DictationMode.TURBO_Q5, models.selected)
     }
 
     @Test fun pathsReadInSpanishAndVoskNeedsItsThreeFolders() {
@@ -104,7 +105,7 @@ class SharedModelFolderTest {
         assertEquals("model/", SharedFolder.displayPath("com.android.providers.downloads.documents", "msf:42", "model"))
         assertTrue(SharedFolder.isVoskModel(listOf("AM", "conf", "graph", "ivector")))
         assertFalse(SharedFolder.isVoskModel(listOf("am", "conf")))
-        assertTrue(WhisperModel.BASE.matches("GGML-BASE-Q5_1.bin", WhisperModel.BASE.bytes))
-        assertFalse(WhisperModel.BASE.matches("ggml-base-q5_1.bin", WhisperModel.BASE.bytes - 1))
+        assertTrue(WhisperModel.TURBO_Q5.matches("GGML-LARGE-V3-TURBO-Q5_0.bin", WhisperModel.TURBO_Q5.bytes))
+        assertFalse(WhisperModel.TURBO_Q5.matches("ggml-large-v3-turbo-q5_0.bin", WhisperModel.TURBO_Q5.bytes - 1))
     }
 }

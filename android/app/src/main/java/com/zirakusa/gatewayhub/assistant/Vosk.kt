@@ -15,6 +15,8 @@ import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
 import org.vosk.android.StorageService
+import com.zirakusa.gatewayhub.assistant.asr.LiveChunker
+import com.zirakusa.gatewayhub.assistant.asr.Stitch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -125,11 +127,94 @@ internal class VoskEars(private val context: Context, private val heard: (String
     }
     private val current = AtomicReference<Recording?>(null)
 
+    /**
+     * Live mode: AudioRecord at 16 kHz mono 16-bit, turned into floats in [-1, 1]; the [EnergyGate] decides what is voice;
+     * [LiveChunker] asks for a partial about every second, commits 4 s windows (0.8 s overlap, joined by [Stitch]) and
+     * ends after 700 ms of quiet. Whisper runs on its own thread, so the microphone never waits for it.
+     */
+    private fun listenWhisper(recording: Recording, engine: DictationEngine) {
+        val mic = Vosk.microphone() ?: run {
+            if (current.compareAndSet(recording, null)) failed(NO_MIC)
+            return
+        }
+        val worker = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "lucia-whisper") }
+        val busy = AtomicBoolean(false)
+        worker.execute { engine.transcriber.warm() }       // loads the model while the person talks
+        val chunker = LiveChunker()
+        val pcm = FloatArray(chunker.longest + Vosk.RATE)
+        val buffer = ShortArray(Vosk.RATE / 10)
+        val gate = EnergyGate()
+        var total = 0
+        var lastVoice = -1
+        val committed = AtomicReference("")
+        var plan: LiveChunker.Plan = LiveChunker.Plan.Wait
+        fun pass(from: Int, to: Int) = engine.transcriber.transcribe(pcm.copyOfRange(from, to), to - from, recording.cancelled)
+        try {
+            mic.startRecording()
+            while (current.get() === recording) {
+                val n = mic.read(buffer, 0, buffer.size)
+                if (n <= 0) continue
+                val rms = gate.rms(buffer, n)
+                level((rms / 3000).toFloat().coerceIn(0f, 1f))
+                val room = n.coerceAtMost(pcm.size - total)
+                for (i in 0 until room) pcm[total + i] = buffer[i] / 32768f
+                total += room
+                if (gate.open(rms)) lastVoice = total
+                plan = chunker.next(total, lastVoice, busy.get())
+                when (val p = plan) {
+                    is LiveChunker.Plan.Partial -> { busy.set(true); worker.execute {
+                        pass(p.from, p.to)?.let { if (current.get() === recording) heard(Stitch.join(committed.get(), it), false) }
+                        busy.set(false)
+                    } }
+                    is LiveChunker.Plan.Commit -> { busy.set(true); chunker.committed(p.to); worker.execute {
+                        pass(p.from, p.to)?.let { t -> committed.updateAndGet { Stitch.join(it, t) } }
+                        if (current.get() === recording) heard(committed.get(), false)
+                        busy.set(false)
+                    } }
+                    is LiveChunker.Plan.Final, LiveChunker.Plan.Nothing -> break
+                    LiveChunker.Plan.Wait -> Unit
+                }
+            }
+        } catch (_: RuntimeException) {
+            worker.shutdownNow()
+            if (current.compareAndSet(recording, null)) failed(NO_MIC)
+            return
+        } finally {
+            runCatching { mic.stop() }; mic.release()
+        }
+        level(0f)
+        val ended = plan
+        if (ended !is LiveChunker.Plan.Final || current.get() !== recording) {
+            worker.shutdown()
+            if (current.compareAndSet(recording, null)) heard("", true)
+            return
+        }
+        decoding()
+        val endedAt = SystemClock.elapsedRealtime()
+        val result = java.util.concurrent.FutureTask {
+            val tail = pass(ended.from, ended.to)
+            if (tail == null && committed.get().isBlank()) null else Stitch.join(committed.get(), tail.orEmpty())
+        }
+        worker.execute(result)
+        worker.shutdown()
+        val text = runCatching { result.get() }.getOrNull()
+        if (current.compareAndSet(recording, null)) {
+            compared(DictationComparison("", listOf(VoiceSample(engine.label, text, SystemClock.elapsedRealtime() - endedAt)), false))
+            if (text == null && !engine.transcriber.warm()) failed(NO_MODEL) else heard(text.orEmpty(), true)
+        }
+    }
+
     fun start(confirmCall: Boolean = false, contactName: Boolean = false,
-              engines: List<DictationEngine> = emptyList(), mode: DictationMode = DictationMode.VOSK) {
+              engines: List<DictationEngine> = emptyList(), mode: DictationMode = DictationMode.BASIC) {
         val recording = Recording(if (confirmCall || contactName) emptyList() else engines, mode)
         if (!current.compareAndSet(null, recording)) return
         val freeConversation = conversational()
+        // A Whisper model chosen: it hears the order alone, in live windows (the small recognizer is only for «Oye
+        // Lucía», counting and the sí/no of a call).
+        if (recording.engines.isNotEmpty()) {
+            Thread({ listenWhisper(recording, recording.engines.first()) }, "lucia-ears").start()
+            return
+        }
         Vosk.model(context) { model ->
             if (model == null) {
                 if (current.compareAndSet(recording, null)) failed(NO_MODEL)
@@ -149,9 +234,6 @@ internal class VoskEars(private val context: Context, private val heard: (String
         val limited = Recognizer(model, Vosk.RATE.toFloat(), grammar)
         val free = Recognizer(model, Vosk.RATE.toFloat())
         val buffer = ShortArray(Vosk.RATE / 10)
-        val pcm = if (recording.engines.isEmpty()) null else ShortArray(Vosk.RATE * 8)
-        var sampleCount = 0
-        var lastSound = 0L
         val gate = EnergyGate()
         val start = System.currentTimeMillis()
         var spoke = false
@@ -164,12 +246,6 @@ internal class VoskEars(private val context: Context, private val heard: (String
                 if (n <= 0) continue
                 val rms = gate.rms(buffer, n)
                 level((rms / 3000).toFloat().coerceIn(0f, 1f))
-                if (pcm != null) {
-                    val copied = n.coerceAtMost(pcm.size - sampleCount)
-                    buffer.copyInto(pcm, sampleCount, endIndex = copied)
-                    sampleCount += copied
-                    if (gate.open(rms)) lastSound = SystemClock.elapsedRealtime()
-                }
                 if (free.acceptWaveForm(buffer, n)) freeSegments += Vosk.text(free.result)
                 val freePartial = if (freeConversation) Vosk.text(free.partialResult, "partial") else ""
                 if (limited.acceptWaveForm(buffer, n)) {
@@ -179,8 +255,7 @@ internal class VoskEars(private val context: Context, private val heard: (String
                     val partial = freePartial.ifBlank { Vosk.text(limited.partialResult, "partial") }
                     if (partial.isNotBlank()) { spoke = true; heard(partial, false) }
                 }
-                if (lastSound != 0L && SystemClock.elapsedRealtime() - lastSound >= 700) break
-                if (!spoke && lastSound == 0L && System.currentTimeMillis() - start > 4_000) break
+                if (!spoke && System.currentTimeMillis() - start > 4_000) break
             }
             val a = said ?: Vosk.text(limited.finalResult)
             val b = (freeSegments + Vosk.text(free.finalResult)).filter(String::isNotBlank).joinToString(" ")
@@ -195,23 +270,9 @@ internal class VoskEars(private val context: Context, private val heard: (String
         } finally {
             runCatching { mic.stop() }; mic.release(); limited.close(); free.close()
         }
-        val comparison = if ((spoke || lastSound != 0L || vosk.isNotBlank()) &&
-            current.get() === recording && pcm != null) {
-            decoding()
-            val endpointDelay = if (lastSound == 0L) 0 else SystemClock.elapsedRealtime() - lastSound
-            val samples = recording.engines.map { engine ->
-                val began = SystemClock.elapsedRealtime()
-                val text = engine.transcriber.transcribe(pcm, sampleCount, recording.cancelled)
-                VoiceSample(engine.label, text, endpointDelay + SystemClock.elapsedRealtime() - began)
-            }
-            DictationComparison(vosk, samples, recording.mode == DictationMode.COMPARE)
-        } else null
-        val chosen = comparison?.samples?.firstOrNull()?.text
-        val answer = if (chosen == null) vosk else Hearing.dictated(vosk, chosen, names)
         if (current.compareAndSet(recording, null)) {
             level(0f)
-            if (comparison != null) compared(comparison)
-            heard(answer, true)
+            heard(vosk, true)
         }
     }
 
