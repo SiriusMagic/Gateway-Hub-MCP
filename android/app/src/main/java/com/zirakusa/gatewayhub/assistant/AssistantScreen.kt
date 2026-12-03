@@ -93,6 +93,12 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
             if (busy) list.scrollToItem(state.turns.size + introCount)
             else if (state.turns.isNotEmpty()) list.animateScrollToItem(state.turns.lastIndex + introCount)
         }
+        // A DeepSeek result just asked for comes into view under its answer.
+        LaunchedEffect(state.deepSeekTurns.size) {
+            val asked = state.deepSeekTurns.lastOrNull() ?: return@LaunchedEffect
+            val i = state.turns.indexOfFirst { it === asked }
+            if (i >= 0) list.animateScrollToItem(i + introCount)
+        }
         // A popover never floats over a history that moves under it: scrolling closes it.
         LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (it) menus.close() } }
         LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -106,6 +112,7 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     UserMessage(t, "u$i", state, menus, idle)
                     ReplyMessage(t, "r$i", state, menus, idle)
+                    state.recovery?.takeIf { state.deepSeekTurns.any { it === t } }?.let { DeepSeekChatCard(t.said, it) }
                 }
             }
             if (busy) item {

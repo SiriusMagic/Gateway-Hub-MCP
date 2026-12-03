@@ -1,3 +1,25 @@
+# Arka (sin publicar; el APK sale con la próxima versión): recuperar órdenes no entendidas con DeepSeek
+
+- **«Regenerar con DeepSeek»** en el popover de cada mensaje del chat (lo que dijiste y su respuesta): manda tu frase y el
+  catálogo de intenciones permitidas (las acciones de Lucía y las herramientas de Stone, Stone Video, Notas y el resto de
+  la familia) a DeepSeek, que debe contestar en JSON estricto con `intent_id`, `app_target`, `canonical_phrase`,
+  `variants` (2 o 3) y `confidence`. El resultado aparece en el chat bajo la respuesta, con «Guardar en reglas». No ejecuta
+  nada.
+- **Guardar en reglas**: tu frase y sus variantes van a «Descargas/model/intents_dataset.lucia» (y dentro de Arka como
+  respaldo), con los números de la frase canónica, así «… tras 12 minutos» sirve luego para cualquier número. Antes se
+  valida todo: el esquema exacto (ni un campo de más ni de menos, tipos, 2–3 variantes, confianza de 0 a 1), que
+  `intent_id` esté en la lista permitida, que la app y la frase canónica sean las de esa intención y la confianza mínima
+  (50 %); después cada frase pasa la validación del dataset (que las reglas no la lean como otra orden). Si DeepSeek dice
+  que no corresponde a nada, falta la clave, no hay red o la respuesta no vale, sale un aviso claro y no se toca nada.
+- **No reconocidas**: cada frase que las reglas no entienden (o una app desconocida, un error del modelo o un modelo que
+  no encuentra ninguna orden) se guarda con fecha y motivo en `lucia-no-reconocidas.json`, solo dentro de Arka y sin
+  duplicados (la misma frase sube arriba y cuenta las veces). En Reconocimiento de intenciones, el chip «No reconocidas
+  (X)» muestra una tarjeta por frase con «Enviar a DeepSeek» y «Eliminar», y arriba «Analizar todo con DeepSeek» (de 10
+  en 10). Lo guardado en las reglas sale de la lista.
+- **Ajustes › Modelos y API**: campo enmascarado para la clave de API de DeepSeek, cifrada con el Keystore, nunca escrita
+  en el código ni mostrada otra vez; «Borrar clave».
+- 158 pruebas Android (1 necesita un hub real) y 34 del hub.
+
 # Arka 0.4.0: Ajustes rediseñados, chat con popovers y frases ampliadas con IA
 
 - **Dataset de frases de Lucía (`intents_dataset.lucia`)**: cada acción de Lucía y cada herramienta de la familia

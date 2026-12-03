@@ -4,12 +4,15 @@ import android.os.SystemClock
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.assistant.Action
 import com.zirakusa.gatewayhub.assistant.Command
+import com.zirakusa.gatewayhub.assistant.MissReason
 import com.zirakusa.gatewayhub.assistant.Reply
 import com.zirakusa.gatewayhub.assistant.Say
 import com.zirakusa.gatewayhub.assistant.Turn
 import com.zirakusa.gatewayhub.assistant.TurnSource
 
-internal class LocalTurns(private val message: (Int) -> String, private val complete: (Turn) -> Unit) {
+internal class LocalTurns(private val message: (Int) -> String, private val complete: (Turn) -> Unit,
+    /** A sentence the model failed on, or found none of Lucía's orders for («No reconocidas»). */
+    private val missed: (String, MissReason) -> Unit = { _, _ -> }) {
     private var reviewTurn: Turn? = null
 
     fun route(assistant: LocalAssistant, heard: String, byVoice: Boolean): Boolean {
@@ -45,7 +48,10 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
         understood: (String) -> Boolean, run: (List<String>) -> Unit) {
         val start = SystemClock.elapsedRealtime()
         fun result(text: String, ok: Boolean = true) = generated(heard, byVoice, Action.PHONE_MCP, start, text, ok)
-        assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, message(it), false)) }) {
+        assistant.work(onFailure = {
+            missed(heard, MissReason.MODEL_ERROR)
+            complete(generated(heard, byVoice, Action.CHAT, start, message(it), false))
+        }) {
             if (interpreter != com.zirakusa.gatewayhub.assistant.Interpreter.MCP) {
                 val orders = assistant.orders(heard, understood)
                 if (orders.isNotEmpty()) return@work run(orders)
@@ -58,6 +64,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
                     return@work
                 }
             }
+            missed(heard, MissReason.MODEL_NO_ORDER)
             complete(generated(heard, byVoice, Action.CHAT, start, assistant.chat(heard)))
         }
     }

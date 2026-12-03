@@ -139,6 +139,22 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         }
     }
 
+    /**
+     * «Guardar en reglas»: [phrases] (a DeepSeek result) pass the dataset's validation; the ones that do are kept and
+     * saved in «Descargas/model/» (and inside Arka). How many valid phrases the dataset now holds (new or already there).
+     */
+    fun learn(phrases: List<DatasetPhrase>): Int {
+        val good = IntentDataset.of(phrases).dataset.phrases
+        val before = dataset
+        dataset = dataset.plus(good)
+        if (dataset !== before) save()
+        val held = dataset.phrases.map { IntentDataset.key(it.text) to it.intent }.toSet()
+        return good.count { (IntentDataset.key(it.text) to it.intent) in held }
+    }
+
+    /** The DeepSeek key, unsealed only for the call that needs it; never kept or logged. */
+    fun apiKey(): String? = secret.load().also { if (it == null) hasKey = false }
+
     override fun remove(phrase: DatasetPhrase) {
         dataset = dataset.minus(phrase)
         save()

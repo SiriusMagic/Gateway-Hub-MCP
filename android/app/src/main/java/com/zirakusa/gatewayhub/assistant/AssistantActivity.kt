@@ -72,7 +72,11 @@ class AssistantActivity : ComponentActivity() {
         state = AssistantState(Brain(hands), { if (it.say != Say.COUNTING) speakReplies(listOf(it)) }, ::speakReplies)
         state.local = local
         state.memory = com.zirakusa.gatewayhub.assistant.local.IntentStore(this, local.models.directory, lifecycleScope)
-        state.dataset = com.zirakusa.gatewayhub.assistant.local.DatasetStore(this, local.models.directory, lifecycleScope)
+        val dataset = com.zirakusa.gatewayhub.assistant.local.DatasetStore(this, local.models.directory, lifecycleScope)
+        state.dataset = dataset
+        state.missed = com.zirakusa.gatewayhub.assistant.local.MissedStore(this, lifecycleScope)
+        state.recovery = RecoveryStore(dataset::apiKey, { dataset.hasKey }, dataset::learn, { dataset.where }, { state.missed },
+            lifecycleScope)
         state.readAloud = { reply -> voice.say(Talk.text(reply, resources)) }
         state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory).also { models ->
             models.voskChanged = {

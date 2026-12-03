@@ -37,11 +37,19 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     private var callNameUntil = 0L
     internal var local: LocalAssistant? = null
     internal var message: (Int) -> String = { "" }
-    private val localTurns = LocalTurns({ message(it) }) { t -> complete(t.copy(model = local?.models?.currentName)) }
+    private val localTurns = LocalTurns({ message(it) }, { t -> complete(t.copy(model = local?.models?.currentName)) },
+        { said, why -> missed?.add(said, why) })
     /** Sentences the model taught the rules (saved in the shared folder or inside Arka). */
     internal var memory: IntentMemory? = null
     /** Lucía's phrase dataset (`intents_dataset.lucia`): other words, idioms and languages for the same orders. */
     internal var dataset: DatasetControls? = null
+    /** «No reconocidas»: what her rules and the model did not understand (inside Arka only). */
+    internal var missed: MissedLog? = null
+    /** «Regenerar con DeepSeek» and «Guardar en reglas». */
+    internal var recovery: RecoveryControls? = null
+    /** The turns whose DeepSeek result is shown in the chat, under their answer. */
+    internal var deepSeekTurns by mutableStateOf(emptyList<Turn>())
+        private set
     /** Reads one answer aloud, even with spoken answers off («Leer en voz alta»). */
     internal var readAloud: (Reply) -> Unit = {}
     var turns by mutableStateOf(emptyList<Turn>()); private set
@@ -184,11 +192,22 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     fun regenerateLast() { last?.let(::regenerate) }
 
+    /**
+     * «Regenerar con DeepSeek»: the person's words and the catalog of allowed intents go to DeepSeek; its result shows
+     * under this answer with «Guardar en reglas». Nothing is run.
+     */
+    internal fun deepSeek(turn: Turn) {
+        val recovery = recovery ?: return
+        if (deepSeekTurns.none { it === turn }) deepSeekTurns = (deepSeekTurns + turn).takeLast(MAX)
+        recovery.recover(listOf(turn.said))
+    }
+
     /** «Nuevo chat»: an empty conversation; the model forgets the previous one too. */
     fun newChat() {
         if (executingStone || local?.busy == true) return
         local?.pending?.let { confirmHub(false) }
         turns = emptyList()
+        deepSeekTurns = emptyList()
         waiting = emptyList()
         callNameUntil = 0L
         typed = ""
@@ -257,6 +276,11 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     private fun complete(turn: Turn, speakIt: Boolean) {
         turns = (turns + turn).takeLast(MAX)
+        when (turn.reply.say) {
+            Say.NOT_UNDERSTOOD -> missed?.add(turn.said, MissReason.NO_MATCH)
+            Say.UNKNOWN_APP -> missed?.add(turn.said, MissReason.UNKNOWN_APP)
+            else -> Unit
+        }
         turn.mcp?.let { diagnostics?.record(it) }
         if (turn.reply.asksCallName) callNameUntil = System.currentTimeMillis() + Brain.CONFIRM_MS
         pulse++

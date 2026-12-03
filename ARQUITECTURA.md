@@ -32,6 +32,10 @@ gateway-hub-mcp/
 │       ├── assistant/IntentDataset.kt · local/DatasetStore.kt  # Dataset de frases (intents_dataset.lucia): intención
 │       │                   # permitida → frases e idioma; lectura estricta, coincidencia sin red; carpeta compartida y respaldo interno
 │       ├── assistant/local/DeepSeek.kt · data/KeystoreSecret.kt  # «Ampliar con IA»: solo api.deepseek.com, clave cifrada
+│       ├── assistant/IntentRecovery.kt · RecoveryStore.kt · RecoveryViews.kt  # «Regenerar con DeepSeek»: catálogo permitido,
+│       │                   # JSON estricto validado y «Guardar en reglas» (al dataset); ApiSettings.kt: la clave en Ajustes
+│       ├── assistant/MissedIntents.kt · MissedViews.kt · local/MissedStore.kt  # «No reconocidas» (lucia-no-reconocidas.json,
+│       │                   # solo dentro de Arka, sin duplicados) con «Enviar a DeepSeek» y «Analizar todo»
 │       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado (Vosk/Whisper) y piezas de Ajustes
 │       ├── assistant/local/PhoneMcp.kt  # El Modo MCP de la familia: canal con firma de cada app (link, connect, disconnect, status, tool)
 │       │                   # y PhoneMcpControls (Activar MCP, Permitir MCP local, Crear token)

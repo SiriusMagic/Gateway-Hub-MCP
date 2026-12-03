@@ -92,7 +92,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
             when (state.page) {
                 AssistantPage.MODELS -> ModelPage(state)
                 AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.page = AssistantPage.RS }
-                AssistantPage.RS -> RsScreen(state.interpreter, state.dataset)
+                AssistantPage.RS -> RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery)
                 AssistantPage.SETTINGS -> LuciaSettings(state, actions)
                 AssistantPage.ADVANCED -> Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
                     state.local?.let { HubCard { HubConnectionSettings(it) } }
