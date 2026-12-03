@@ -88,6 +88,17 @@ internal class PhoneMcp(private val context: Context) {
         }
     }
 
+    /**
+     * «Puertos y accesos»: each family app's record of who reached its Modo MCP (through its hub link, signature-checked);
+     * apps too old to keep one are left out.
+     */
+    suspend fun accessLogs(): List<com.zirakusa.gatewayhub.assistant.security.AccessEntry> = withContext(Dispatchers.IO) {
+        family().flatMap { app ->
+            val text = runCatching { ask(app, "access_log")?.getString("log") }.getOrNull()
+            com.zirakusa.gatewayhub.assistant.security.AccessLogs.parse(app.label, text)
+        }.sortedByDescending { it.at }
+    }
+
     /** «Activar MCP» for the whole family: how many apps did it (the rest are too old or not ours). */
     suspend fun setRemoteAll(on: Boolean): Int = withContext(Dispatchers.IO) { family().count { setRemote(it, on) == on } }
 

@@ -1,5 +1,7 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.assistant.refill.CustomApi
+import com.zirakusa.gatewayhub.assistant.refill.ApiProvider
 import com.zirakusa.gatewayhub.assistant.refill.Failure
 import com.zirakusa.gatewayhub.assistant.refill.FailureKind
 import com.zirakusa.gatewayhub.assistant.refill.FailureLog
@@ -12,6 +14,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
@@ -45,10 +50,32 @@ class RefillTest {
     @Test fun limitsAndTheDailyApiBudget() {
         assertTrue(Refill.limits(RefillMode.LIMITED_API).orders < Refill.limits(RefillMode.UNLIMITED_LOCAL).orders)
         assertTrue(Refill.limits(RefillMode.LIMITED_API).songs < Refill.limits(RefillMode.UNLIMITED_LOCAL).songs)
-        assertEquals(Refill.API_PER_DAY, Refill.apiLeft("2026-12-03", null, 0))
-        assertEquals(3, Refill.apiLeft("2026-12-03", "2026-12-03", Refill.API_PER_DAY - 3))
-        assertEquals(0, Refill.apiLeft("2026-12-03", "2026-12-03", 99))
-        assertEquals(Refill.API_PER_DAY, Refill.apiLeft("2026-12-04", "2026-12-03", 99))   // a new day starts again
+        val limited = RefillMode.LIMITED_API
+        assertEquals(Refill.API_PER_DAY, Refill.apiLeft(limited, "2026-12-03", null, 0))
+        assertEquals(3, Refill.apiLeft(limited, "2026-12-03", "2026-12-03", Refill.API_PER_DAY - 3))
+        assertEquals(0, Refill.apiLeft(limited, "2026-12-03", "2026-12-03", 99))
+        assertEquals(Refill.API_PER_DAY, Refill.apiLeft(limited, "2026-12-04", "2026-12-03", 99))   // a new day starts again
+        // «Ilimitado (API)»: the person's big model or own server, no daily cap; same reach as the local mode.
+        assertEquals(Int.MAX_VALUE, Refill.apiLeft(RefillMode.UNLIMITED_API, "2026-12-03", "2026-12-03", 10_000))
+        assertEquals(Refill.limits(RefillMode.UNLIMITED_LOCAL), Refill.limits(RefillMode.UNLIMITED_API))
+        assertTrue(RefillMode.UNLIMITED_API.usesApi && RefillMode.LIMITED_API.usesApi && !RefillMode.UNLIMITED_LOCAL.usesApi)
+    }
+
+    @Test fun ownServer() {
+        assertEquals("https://ia.example.com/v1/chat/completions", CustomApi.endpoint(" https://ia.example.com/v1/ "))
+        assertEquals("https://ia.example.com:8443/chat/completions", CustomApi.endpoint("https://ia.example.com:8443"))
+        assertEquals("https://openrouter.ai/api/v1/chat/completions", CustomApi.endpoint("https://openrouter.ai/api/v1/chat/completions"))
+        assertNull(CustomApi.endpoint("http://192.168.1.10:11434/v1"))          // only https: the key never travels in clear
+        assertNull(CustomApi.endpoint("https://user:pw@ia.example.com/v1"))
+        assertNull(CustomApi.endpoint("https://ia.example.com/v1?x=1"))
+        assertNull(CustomApi.endpoint("https://..example.com"))
+        assertNull(CustomApi.endpoint("ftp://ia.example.com"))
+        assertNull(CustomApi.endpoint("https://" + "a".repeat(300) + ".com"))
+        assertTrue(CustomApi.validModel("llama3.1:70b")); assertTrue(CustomApi.validModel("meta-llama/Llama-3.3-70B-Instruct"))
+        assertFalse(CustomApi.validModel("")); assertFalse(CustomApi.validModel("dos palabras"))
+        val body = CustomApi.withModel(IntentRecovery.request("pon música"), "qwen2.5:32b")
+        assertEquals("qwen2.5:32b", org.json.JSONObject(body).getString("model"))
+        assertEquals("json_object", org.json.JSONObject(body).getJSONObject("response_format").getString("type"))
     }
 
     @Test fun historyHasNoDuplicatesAndGivesUp() {
@@ -99,11 +126,21 @@ class RefillTest {
         RefillStore.saveReport(context, RefillReport(System.currentTimeMillis() - 3_600_000, transcribed = 2, lyrics = 6, genres = 9, learned = 1, newFunctions = 1))
         RefillStore.fail(context, FailureKind.MCP, "stone/play_on_tv", "stone", "UNKNOWN_TOOL")
         RefillStore.fail(context, FailureKind.ORDER, "pon música en la tele", "", "NO_MATCH")
-        compose.setContent { HubTheme { Column(Modifier.padding(16.dp)) { RefillCard() } } }
+        compose.setContent { HubTheme { Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) { RefillCard() } } }
         compose.onNodeWithText("Limitado (tu API)").assertExists()
         compose.onNodeWithText("Ilimitado (local)").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/settings-refill.png")
-        compose.onNodeWithText("Historial de fallos").performClick()
+        compose.onNodeWithText("Ilimitado (API)").performClick()
+        assertEquals(RefillMode.UNLIMITED_API, RefillStore.mode(context))
+        compose.onNodeWithText("Servidor propio").performClick()
+        assertEquals(ApiProvider.CUSTOM, RefillStore.provider(context))
+        assertFalse(RefillStore.saveCustom(context, "http://ia.example.com/v1", "llama3", null))
+        assertTrue(RefillStore.saveCustom(context, "https://ia.example.com/v1", "llama3.1:70b", null))
+        assertEquals("https://ia.example.com/v1/chat/completions", RefillStore.api(context)?.first)
+        compose.onNodeWithText("Guardar servidor").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-refill-server.png")
+        compose.onNodeWithText("DeepSeek").performClick()
+        compose.onNodeWithText("Historial de fallos").performScrollTo().performClick()
         compose.onNodeWithText("«pon música en la tele»").assertExists()
         compose.onNodeWithText("stone/play_on_tv").assertExists()
         compose.onNodeWithText("Borrar historial").performClick()

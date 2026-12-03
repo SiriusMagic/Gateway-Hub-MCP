@@ -46,11 +46,33 @@ import org.json.JSONObject
 internal object RefillStore {
     private const val JOB_ID = 8452
     private const val EVERY_MS = 3 * 60 * 60_000L
+    const val DEEPSEEK_ENDPOINT = "https://${DeepSeek.HOST}/chat/completions"
 
     fun prefs(context: Context) = context.getSharedPreferences("rellenado", Context.MODE_PRIVATE)
     fun on(context: Context) = prefs(context).getBoolean("on", false)
     fun mode(context: Context) = RefillMode.entries.firstOrNull { it.name == prefs(context).getString("mode", null) } ?: RefillMode.UNLIMITED_LOCAL
     fun report(context: Context) = RefillReport.fromJson(prefs(context).getString("report", null))
+    fun provider(context: Context) = ApiProvider.entries.firstOrNull { it.name == prefs(context).getString("provider", null) } ?: ApiProvider.DEEPSEEK
+    fun customUrl(context: Context) = prefs(context).getString("custom_url", null).orEmpty()
+    fun customModel(context: Context) = prefs(context).getString("custom_model", null).orEmpty()
+    fun customKey(context: Context) = KeystoreSecret(context, "custom_api")
+
+    /** The person's own server; false (nothing saved) when the address or the model is not valid. */
+    fun saveCustom(context: Context, url: String, model: String, key: String?): Boolean {
+        if (CustomApi.endpoint(url) == null || !CustomApi.validModel(model)) return false
+        prefs(context).edit { putString("custom_url", url.trim()); putString("custom_model", model.trim()); putString("provider", ApiProvider.CUSTOM.name) }
+        key?.trim()?.takeIf { it.isNotEmpty() }?.let { customKey(context).save(it) }
+        return true
+    }
+
+    fun setProvider(context: Context, p: ApiProvider) = prefs(context).edit { putString("provider", p.name) }
+
+    /** Who answers in the API modes: (address, key, model); null when it is not set up. */
+    fun api(context: Context): Triple<String, String?, String?>? = when (provider(context)) {
+        ApiProvider.DEEPSEEK -> KeystoreSecret(context, "deepseek").load()?.let { Triple(DEEPSEEK_ENDPOINT, it, null) }
+        ApiProvider.CUSTOM -> CustomApi.endpoint(customUrl(context))?.takeIf { CustomApi.validModel(customModel(context)) }
+            ?.let { Triple(it, customKey(context).load(), customModel(context)) }
+    }
 
     fun set(context: Context, on: Boolean = on(context), mode: RefillMode = mode(context)) {
         prefs(context).edit { putBoolean("on", on); putString("mode", mode.name) }
@@ -66,11 +88,11 @@ internal object RefillStore {
             .setRequiresCharging(true).setRequiresBatteryNotLow(true).setPeriodic(EVERY_MS).setPersisted(true).build())
     }
 
-    /** One DeepSeek call, if today still has one ([Refill.API_PER_DAY]). */
+    /** One API call, if today still has one ([Refill.API_PER_DAY] in the limited mode; no limit otherwise). */
     @Synchronized fun takeApi(context: Context): Boolean {
         val p = prefs(context)
         val today = LocalDate.now().toString()
-        if (Refill.apiLeft(today, p.getString("api_day", null), p.getInt("api_used", 0)) <= 0) return false
+        if (Refill.apiLeft(mode(context), today, p.getString("api_day", null), p.getInt("api_used", 0)) <= 0) return false
         val used = if (p.getString("api_day", null) == today) p.getInt("api_used", 0) else 0
         p.edit { putString("api_day", today); putInt("api_used", used + 1) }
         return true
@@ -192,10 +214,10 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
         val pending = RefillStore.failures(context).pending(FailureKind.ORDER).take(limits.orders)
         if (pending.isEmpty()) return
         val local = if (mode == RefillMode.UNLIMITED_LOCAL) localModel() else null
-        val key = if (mode == RefillMode.LIMITED_API) KeystoreSecret(context, "deepseek").load() else null
-        if (local == null && key == null) {
-            RefillStore.fail(context, FailureKind.REFILL, if (mode == RefillMode.LIMITED_API) "arka/api" else "arka/modelo_local", "arka",
-                if (mode == RefillMode.LIMITED_API) "NO_KEY" else "NO_LOCAL_MODEL")
+        val api = if (mode.usesApi) RefillStore.api(context) else null
+        if (local == null && api == null) {
+            RefillStore.fail(context, FailureKind.REFILL, if (mode.usesApi) "arka/api" else "arka/modelo_local", "arka",
+                if (mode.usesApi) "NO_API" else "NO_LOCAL_MODEL")
             return
         }
         try {
@@ -205,7 +227,9 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
                     runCatching { local.fallback.json(IntentRecovery.system(), IntentRecovery.user(f.subject)) }.getOrNull()
                 } else {
                     if (!RefillStore.takeApi(context)) break
-                    try { withContext(Dispatchers.IO) { IntentRecovery.content(DeepSeek.send(key!!, IntentRecovery.request(f.subject))) } }
+                    val (endpoint, key, model) = api!!
+                    val body = IntentRecovery.request(f.subject).let { b -> model?.let { CustomApi.withModel(b, it) } ?: b }
+                    try { withContext(Dispatchers.IO) { IntentRecovery.content(DeepSeek.post(endpoint, key, body)) } }
                     catch (e: DeepSeek.Failed) { RefillStore.fail(context, FailureKind.REFILL, "arka/api", "arka", e.failure.name); break }
                 }
                 if (content == null) { RefillStore.changeFailures(context) { it.tried(f.key) }; continue }

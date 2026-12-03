@@ -48,14 +48,25 @@ import kotlinx.coroutines.launch
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column {
         PrimaryTabRow(selectedTabIndex = tab) {
-            listOf(R.string.mcp_tab_general, R.string.mcp_tab_analytics, R.string.mcp_tab_diagnostics).forEachIndexed { index, label ->
+            listOf(R.string.mcp_tab_general, R.string.mcp_tab_analytics, R.string.mcp_tab_diagnostics, R.string.mcp_tab_security).forEachIndexed { index, label ->
                 Tab(selected = index == tab, onClick = { tab = index }, text = { Text(stringResource(label)) })
             }
         }
         when (tab) {
             0 -> GeneralMcp(state, connectExternal, openRs)
             1 -> McpAnalytics(state.diagnostics)
-            else -> McpDiagnosis(state, connectExternal)
+            2 -> McpDiagnosis(state, connectExternal)
+            else -> {
+                val phone = state.local?.phoneMcp
+                val source = remember(phone) {
+                    val scanner = com.zirakusa.gatewayhub.assistant.security.PortScanner()
+                    com.zirakusa.gatewayhub.assistant.security.SecuritySource(
+                        scan = { full, progress -> scanner.scan(if (full) com.zirakusa.gatewayhub.assistant.security.Ports.FULL
+                            else com.zirakusa.gatewayhub.assistant.security.Ports.QUICK, progress) },
+                        logs = { phone?.accessLogs().orEmpty() })
+                }
+                com.zirakusa.gatewayhub.assistant.security.SecurityScreen(source)
+            }
         }
     }
 }

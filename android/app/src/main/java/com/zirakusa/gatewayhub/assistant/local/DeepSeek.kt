@@ -100,15 +100,21 @@ internal object DeepSeek {
     }.getOrNull() ?: throw Failed(Failure.FORMAT)
 
     /** Sends [body] to DeepSeek with [key]; blocking (call it off the main thread). */
-    fun send(key: String, body: String): String {
-        val connection = URL(ENDPOINT).openConnection() as HttpsURLConnection
+    fun send(key: String, body: String): String = post(ENDPOINT, key, body)
+
+    /**
+     * One chat completions call to [endpoint] (DeepSeek's, or the person's own OpenAI‑compatible server: always https,
+     * never an address from a model). [key] may be null for a server without one.
+     */
+    fun post(endpoint: String, key: String?, body: String): String {
+        val connection = URL(endpoint).openConnection() as? HttpsURLConnection ?: throw Failed(Failure.NETWORK)
         try {
             connection.requestMethod = "POST"
             connection.connectTimeout = 20_000
             connection.readTimeout = 180_000
             connection.instanceFollowRedirects = false
             connection.doOutput = true
-            connection.setRequestProperty("Authorization", "Bearer $key")
+            key?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Accept", "application/json")
             connection.outputStream.use { it.write(body.toByteArray()) }

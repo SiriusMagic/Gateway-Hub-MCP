@@ -1,5 +1,17 @@
-# Sin publicar
+# Arka 0.6.0: Rellenado mientras carga, puertos y accesos, voz renovada
 
+- **Nuevo: MCP › Puertos (puertos y accesos).** Arka revisa los puertos abiertos del teléfono: el modo «Rápido» mira los
+  conocidos y el «Completo» los 65 535. Por cada uno dice de quién es (Stone, Stone Video, ADB por Wi‑Fi, SSH, Ollama…),
+  si solo lo alcanzan las apps del teléfono (127.0.0.1) o cualquiera en tu Wi‑Fi, y el riesgo (bien, vigilar, ciérralo).
+  Solo toca los puertos de este teléfono: nunca otro aparato y nunca envía datos.
+- **Historial de accesos de la familia** (misma pestaña): cada app guarda quién intentó usar su Modo MCP (dirección,
+  respuesta y herramienta, nunca el token ni los argumentos) y Arka lo junta. Avisa «Alguien intenta entrar sin permiso»
+  si una dirección falla 3 veces o más, o si hay 5 rechazos en un día. Solo lo leen Arka y sus apps (misma firma).
+- **«Solo Hub» en Stone y Stone Video:** con «Redireccionar a Hub», su puerto local solo responde al relay (el hub). Una
+  llamada directa de otra app del teléfono recibe 403 y queda en el historial. Las demás apps no abren ningún puerto.
+- **Rellenado › Ilimitado (API):** como «Limitado (tu API)» pero sin tope diario, para quien paga un modelo grande o tiene
+  su propio servidor. Puedes elegir **DeepSeek** (tu clave de Ajustes) o **Servidor propio**: cualquier API compatible con
+  OpenAI (`https://…/v1`), con su modelo y, si la pide, su clave (cifrada en el teléfono). Solo https.
 - **Nuevo: Rellenado** (Ajustes › Rellenado, apagado de fábrica). Con el teléfono cargando (y la batería no baja),
   Arka completa lo que falta: escribe las grabaciones de Grabadora que aún no tienen texto (Whisper, en el teléfono),
   pide a Stone las letras (lrclib.net) y el género, artista y álbum que falten (iTunes; Stone solo escribe lo seguro) y
