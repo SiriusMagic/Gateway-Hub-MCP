@@ -103,6 +103,26 @@ class AllToolsTest {
         assertFalse(args("quita a Ana de mis favoritos").getBoolean("favorite"))
     }
 
+    /** FAMILIA.md §13: the tools that had no intention now have one, with their arguments. */
+    @Test fun everyToolHasItsIntention() {
+        mapOf(
+            "qué monedas puedo convertir" to "calc_currencies",
+            "qué unidades puedo convertir" to "calc_units", "qué resistencia necesito para un led azul a 5 voltios" to "calc_led_resistor",
+            "caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12" to "calc_voltage_drop",
+            "dame el resumen de hoy" to "launcher_today", "qué tarjetas tiene inicio" to "launcher_cards", "oculta la tarjeta de notas" to "launcher_card_set",
+            "crea un qr con el texto feliz cumpleaños Ana" to "qr_create", "cuál es el mejor canal para mi router" to "network_channel_health", "salud del canal" to "network_channel_health",
+        ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
+        args("qué resistencia necesito para un led azul a 5 voltios").let { assertEquals(5.0, it.getDouble("supply_v"), 0.0); assertEquals("blue", it.getString("led_color")) }
+        args("caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12").let {
+            assertEquals(1500.0, it.getDouble("power_w"), 0.0); assertEquals(30.0, it.getDouble("distance_m"), 0.0); assertEquals(12, it.getInt("gauge_awg"))
+        }
+        args("oculta la tarjeta de notas").let { assertEquals("notes", it.getString("id")); assertFalse(it.getBoolean("visible")) }
+        args("crea un qr con el texto feliz cumpleaños Ana").let { assertEquals("text", it.getString("type")); assertEquals("feliz cumpleaños ana", it.getString("text").lowercase()) }
+        args("haz un qr de zirakusa punto com barra tienda").let { assertEquals("link", it.getString("type")); assertEquals("zirakusa.com/tienda", it.getString("url")) }
+        // Read-only ones answer at once; a card change says what it did.
+        assertTrue(Brain(Apps()).handle("salud del canal").ok)
+    }
+
     @Test fun moreRulesLookUpAndAskFirst() {
         val apps = Apps(); val brain = Brain(apps)
         // A note into a folder: two lookups (the note, the folder), then the question.
