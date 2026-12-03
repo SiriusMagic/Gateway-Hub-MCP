@@ -288,6 +288,31 @@ class AndroidHands(context: Context) : Hands {
         cam.setTorchMode(id, on); true
     }.getOrDefault(false)
 
+    override fun screenOff() = SystemActions.lock()
+    override fun screenshot() = SystemActions.screenshot()
+
+    /** The phone's brightest raw value: 255 on most phones, more on some (Xiaomi); Android's own setting when it says. */
+    private val maxBrightness: Int by lazy {
+        @android.annotation.SuppressLint("DiscouragedApi")
+        val id = android.content.res.Resources.getSystem().getIdentifier("config_screenBrightnessSettingMaximum", "integer", "android")
+        runCatching { android.content.res.Resources.getSystem().getInteger(id) }.getOrNull()?.takeIf { it in 1..65535 } ?: 255
+    }
+
+    override fun brightness(): Int = runCatching {
+        val raw = android.provider.Settings.System.getInt(app.contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS)
+        Brightness.percent(raw, maxOf(maxBrightness, raw))
+    }.getOrDefault(50)
+
+    /** Manual brightness (automatic would undo it at once); needs «Modificar ajustes del sistema» for Arka. */
+    override fun setBrightness(percent: Int): Boolean {
+        if (!android.provider.Settings.System.canWrite(app)) throw Hands.NeedWriteSettings()
+        return runCatching {
+            val r = app.contentResolver
+            android.provider.Settings.System.putInt(r, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+            android.provider.Settings.System.putInt(r, android.provider.Settings.System.SCREEN_BRIGHTNESS, Brightness.raw(percent, maxBrightness))
+        }.getOrDefault(false)
+    }
+
     private val audio get() = app.getSystemService(AudioManager::class.java)
 
     /**

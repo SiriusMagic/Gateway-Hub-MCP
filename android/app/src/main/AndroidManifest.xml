@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -20,6 +21,9 @@
     <!-- «Oye Lucía, contesta / cuelga»: only by the user's own voice, never through MCP. -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- «Baja el brillo»: the person allows it in «Modificar ajustes del sistema»; Arka changes only the brightness. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- «Pon una alarma a las 7» with Android's standard order (Reloj or the phone's clock). -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
@@ -131,6 +135,12 @@
             android:permission="android.permission.RECORD_AUDIO">
             <intent-filter><action android:name="android.speech.RecognitionService" /></intent-filter>
             <meta-data android:name="android.speech" android:resource="@xml/lucia_recognition" />
+        </service>
+        <!-- «Apaga la pantalla», «captura de pantalla»: only those two global actions; it reads nothing on screen. -->
+        <service android:name=".assistant.SystemActions" android:exported="false" android:label="@string/system_actions"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/system_actions" />
         </service>
         <service
             android:name=".assistant.McpReportJob"

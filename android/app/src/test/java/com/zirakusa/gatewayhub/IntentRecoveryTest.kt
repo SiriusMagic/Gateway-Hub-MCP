@@ -153,6 +153,21 @@ class IntentRecoveryTest {
         assertEquals(1, noSaid.kept)
     }
 
+    /** «Guardar» on DeepSeek's card: what passes is kept, what collides or reads as another order is left out. */
+    @Test fun saveValidKeepsOnlyThePhrasesThatPass() {
+        val empty = IntentDataset.EMPTY
+        val kept = LearnedRules.EMPTY.add("lucia.time_now", said, listOf("dime la hora porfa", "abre la cámara", "pon una alarma a las 9", "a"),
+            "es", 1, empty, today, lenient = true) as LearnedRules.Outcome.Added
+        assertEquals(2, kept.kept)                                                       // the person's words and «dime la hora porfa»
+        assertEquals(listOf(said, "dime la hora porfa"), kept.rules.rules.single().variants)
+        // Nothing left that passes: refused, naming the first that failed.
+        assertEquals(LearnedRules.Outcome.Refused(RecoveryFailure.COLLISION, "abre la cámara"),
+            LearnedRules.EMPTY.add("lucia.time_now", "abre la cámara", listOf("abre la cámara"), "es", 1, empty, today, lenient = true))
+        // An intent that is not allowed stays refused.
+        assertEquals(LearnedRules.Outcome.Refused(RecoveryFailure.NOT_ALLOWED),
+            LearnedRules.EMPTY.add("lucia.nada", said, listOf("dime la hora porfa"), "es", 1, empty, today, lenient = true))
+    }
+
     @Test fun theLearnedFileIsWrittenAndReadStrictly() {
         val rules = (LearnedRules.EMPTY.add("lucia.time_now", said, listOf("dime la hora porfa"), "es", 7, IntentDataset.EMPTY, today)
             as LearnedRules.Outcome.Added).rules.withCategory("lucia.time_now", Categories.CAMARA, 9)!!

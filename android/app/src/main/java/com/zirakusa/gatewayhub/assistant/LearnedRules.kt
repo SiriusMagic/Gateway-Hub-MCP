@@ -50,20 +50,28 @@ internal class LearnedRules private constructor(val rules: List<LearnedRule>, va
      * [said] (the person's own words, as a template when it can be) joins only when it passes too.
      */
     fun add(intent: String, said: String?, variants: List<String>, language: String, at: Long, existing: IntentDataset,
-        today: LocalDate = LocalDate.now()): Outcome {
+        today: LocalDate = LocalDate.now(), lenient: Boolean = false): Outcome {
         val canonical = DatasetIntents.template(intent) ?: return Outcome.Refused(RecoveryFailure.NOT_ALLOWED)
         if (language !in IntentDataset.LANGUAGES) return Outcome.Refused(RecoveryFailure.FORMAT)
-        val clean = variants.map(String::trim)
-        if (clean.isEmpty() || clean.size > MAX_FROM_MODEL) return Outcome.Refused(RecoveryFailure.VARIANTS)
-        clean.firstOrNull { it.length !in 2..MAX_VARIANT }?.let { return Outcome.Refused(RecoveryFailure.VARIANTS, it) }
         val owners = owners(existing)
         fun owner(text: String) = owners[IntentDataset.key(text)]
         fun problem(text: String): RecoveryFailure? = when {
+            text.length !in 2..MAX_VARIANT -> RecoveryFailure.VARIANTS
             owner(text).let { it != null && it != intent } -> RecoveryFailure.COLLISION
             !IntentDataset.valid(DatasetPhrase(intent, text, language, generated = true), today) -> RecoveryFailure.REJECTED
             else -> null
         }
-        for (v in clean) problem(v)?.let { return Outcome.Refused(it, v) }
+        val asked = variants.map(String::trim)
+        // [lenient] («Guardar» on the card): the variants that fail are left out; only when none is left is it refused.
+        val clean = if (lenient) asked.filter { problem(it) == null }.take(MAX_FROM_MODEL) else asked
+        if (lenient && clean.isEmpty() && said?.trim()?.let(::problem) != null) {
+            val bad = asked.firstOrNull { problem(it) != null } ?: said.trim()
+            return Outcome.Refused(problem(bad) ?: RecoveryFailure.VARIANTS, bad)
+        }
+        if (!lenient) {
+            if (clean.isEmpty() || clean.size > MAX_FROM_MODEL) return Outcome.Refused(RecoveryFailure.VARIANTS)
+            for (v in clean) problem(v)?.let { return Outcome.Refused(it, v) }
+        }
         val mine = (listOfNotNull(said?.trim()?.takeIf { it.length in 2..MAX_VARIANT && problem(it) == null }) + clean)
             .distinctBy(IntentDataset::key)
         val known = rules.filter { it.intentId == intent }.flatMap { it.variants }.map(IntentDataset::key).toSet()

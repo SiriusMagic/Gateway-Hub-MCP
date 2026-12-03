@@ -24,6 +24,7 @@
     <string name="recovery_canonical">Equivale a «%1$s»</string>
     <string name="recovery_confidence">Confianza: %1$d %%</string>
     <string name="recovery_save">Guardar en reglas</string>
+    <string name="recovery_save_valid">Guardar la intención (sin las frases que fallan)</string>
     <plurals name="recovery_saved">
         <item quantity="one">Guardada en las reglas (%1$d frase) en %2$s</item>
         <item quantity="other">Guardada en las reglas (%1$d frases) en %2$s</item>

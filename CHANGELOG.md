@@ -11,6 +11,19 @@
   `CANCELLED`, `INVALID_REQUEST`, `INVALID_JSON`, `PERMISSION_DENIED`, con `tracking_id` y motor usado.
 - **Diagnóstico:** cada petición queda en un registro privado (últimas 50) con ids, operación, estilo, tamaños, motor,
   estado y tiempo; nunca el texto.
+- **Lucía apaga la pantalla, hace capturas y cambia el brillo:** «apaga la pantalla» / «bloquea el teléfono», «captura
+  de pantalla» / «hazme un pantallazo» (Lucía se aparta y Android guarda la captura en la galería) y «baja / sube el
+  brillo», «brillo de la pantalla al 40 %», «brillo al máximo». Las dos primeras usan el servicio de accesibilidad «Arka:
+  acciones del sistema» (Android 9+), que no lee la pantalla ni recibe eventos; el brillo pide «Modificar ajustes del
+  sistema». Si falta el permiso, Lucía lo dice y abre el ajuste. Un «brillo al 40 %» suelto es del teléfono, salvo con
+  un video sonando en Stone Video.
+- **Cambiar de idea, como en una conversación:** «mejor no», «el anterior», «déjalo como estaba», «deshaz eso» deshacen
+  el último cambio de Lucía (volumen, brillo o linterna) hasta 2 minutos después, uno a uno; pasado ese tiempo esas
+  palabras vuelven a su sentido de siempre («el anterior»: canción anterior). Y «cuánto es 8 por 7, no, perdón, mejor en
+  vez de 7, 78» se corrige en la misma frase; «en vez de Ana, Luis» corrige la orden anterior.
+- **«Guardar» en la tarjeta de DeepSeek:** en la cabecera, guarda la intención encontrada aunque alguna variante no
+  pasara la validación (choque con otra acción, rechazada o confianza baja): se quedan solo las frases que pasan. Si no
+  queda ninguna, no se guarda nada y se dice por qué.
 
 # Arka 0.5.0: «Abrir asistente», una sola ventana, reglas por categorías y DeepSeek para lo que Lucía no entiende
 

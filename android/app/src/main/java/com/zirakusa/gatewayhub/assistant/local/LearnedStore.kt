@@ -74,15 +74,20 @@ internal class LearnedStore(context: Context, private val folder: ModelFolderAcc
         }
     }
 
-    private fun attempt(r: RecoveredIntent) = learned.add(r.intentId, IntentRecovery.saidAsRule(r), IntentRecovery.variantsAsRule(r),
-        r.language, clock(), dataset())
+    private fun attempt(r: RecoveredIntent, lenient: Boolean = false) = learned.add(r.intentId, IntentRecovery.saidAsRule(r),
+        IntentRecovery.variantsAsRule(r), r.language, clock(), dataset(), lenient = lenient)
 
     /** Whether [r] could be kept, without keeping it. */
     fun verify(r: RecoveredIntent): SaveOutcome.Refused? =
         (attempt(r) as? LearnedRules.Outcome.Refused)?.let { SaveOutcome.Refused(it.failure, it.detail) }
 
     /** «Guardar en reglas»: validated again and, only then, written. */
-    fun keep(r: RecoveredIntent): SaveOutcome = when (val outcome = attempt(r)) {
+    fun keep(r: RecoveredIntent): SaveOutcome = keep(r, lenient = false)
+
+    /** «Guardar» on DeepSeek's card: what passes is kept even when some variants fail. */
+    fun keepValid(r: RecoveredIntent): SaveOutcome = keep(r, lenient = true)
+
+    private fun keep(r: RecoveredIntent, lenient: Boolean): SaveOutcome = when (val outcome = attempt(r, lenient)) {
         is LearnedRules.Outcome.Refused -> SaveOutcome.Refused(outcome.failure, outcome.detail)
         is LearnedRules.Outcome.Added -> {
             if (outcome.kept > 0) { learned = outcome.rules; save() }
