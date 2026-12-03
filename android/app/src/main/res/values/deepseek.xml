@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- «Regenerar con DeepSeek» in the chat popovers, its result card and «Guardar en reglas». -->
+    <string name="chat_deepseek">Regenerar con DeepSeek</string>
+    <string name="chat_deepseek_hint">Busca la intención que querías decir</string>
+    <string name="recovery_title">DeepSeek · intención encontrada</string>
+    <string name="recovery_working">Preguntando a DeepSeek…</string>
+    <string name="recovery_intent">%1$s · %2$s</string>
+    <string name="recovery_canonical">Equivale a «%1$s»</string>
+    <string name="recovery_confidence">Confianza: %1$d %%</string>
+    <string name="recovery_save">Guardar en reglas</string>
+    <plurals name="recovery_saved">
+        <item quantity="one">Guardada en las reglas (%1$d frase) en %2$s</item>
+        <item quantity="other">Guardada en las reglas (%1$d frases) en %2$s</item>
+    </plurals>
+    <plurals name="recovery_saved_private">
+        <item quantity="one">Guardada en las reglas (%1$d frase), solo dentro de Arka: vincula «Descargas/model/» en Ajustes.</item>
+        <item quantity="other">Guardada en las reglas (%1$d frases), solo dentro de Arka: vincula «Descargas/model/» en Ajustes.</item>
+    </plurals>
+    <string name="recovery_retry">Preguntar otra vez</string>
+    <string name="recovery_fail_no_key">Falta la clave de DeepSeek. Añádela en Ajustes › Modelos y API.</string>
+    <string name="recovery_fail_no_match">DeepSeek dice que esa frase no corresponde a ninguna acción de Lucía ni de tus apps.</string>
+    <string name="recovery_fail_low">DeepSeek no está seguro (%1$s, %2$d %%). No se guarda nada.</string>
+    <string name="recovery_fail_not_allowed">DeepSeek propuso una acción que no está en la lista permitida. No se guardó nada.</string>
+    <string name="recovery_fail_rejected">Ninguna frase pasó la validación de las reglas. No se guardó nada.</string>
+
+    <!-- «No reconocidas» in Reconocimiento de intenciones. -->
+    <string name="missed_chip">No reconocidas (%1$d)</string>
+    <string name="missed_title">Frases no reconocidas</string>
+    <string name="missed_hint">Lo que Lucía no entendió. Se guarda solo en este teléfono, sin duplicados.</string>
+    <string name="missed_empty">Nada por ahora: Lucía entendió todo lo que le dijiste.</string>
+    <string name="missed_all">Analizar todo con DeepSeek</string>
+    <string name="missed_analyzing">Analizando…</string>
+    <string name="missed_send">Enviar a DeepSeek</string>
+    <string name="missed_delete">Eliminar</string>
+    <plurals name="missed_times">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="other">%1$d veces</item>
+    </plurals>
+    <string name="missed_no_match">Las reglas no la entendieron</string>
+    <string name="missed_unknown_app">App desconocida</string>
+    <string name="missed_model_error">Error del modelo al interpretarla</string>
+    <string name="missed_model_no_order">El modelo no encontró una orden</string>
+
+    <!-- Ajustes › Modelos y API. -->
+    <string name="api_title">Modelos y API</string>
+    <string name="api_hint">DeepSeek solo se usa cuando tú lo pides: ampliar reglas, regenerar o analizar frases.</string>
+    <string name="api_key_label">Clave de API de DeepSeek</string>
+    <string name="api_key_saved">Guardada y cifrada con el Keystore ••••••••</string>
+    <string name="api_key_none">Sin clave</string>
+    <string name="api_key_saved_now">Clave guardada.</string>
+</resources>

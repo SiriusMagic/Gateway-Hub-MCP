@@ -73,6 +73,7 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
                 PopoverItem(stringResource(R.string.chat_copy), Icons.Default.ContentCopy, menus, onClick = copyMessage(turn.said))
                 PopoverItem(stringResource(R.string.chat_retry), Icons.Default.Replay, menus, idle) { state.retry(turn) }
                 PopoverItem(stringResource(R.string.chat_edit), Icons.Default.Edit, menus) { state.edit(turn) }
+                DeepSeekItem(turn, state, menus)
             }
         }
     }
@@ -98,6 +99,7 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
                 else {
                     PopoverItem(stringResource(R.string.chat_copy), Icons.Default.ContentCopy, menus, onClick = copyMessage(reply))
                     PopoverItem(stringResource(R.string.chat_regenerate), Icons.Default.Refresh, menus, idle) { state.regenerate(turn) }
+                    DeepSeekItem(turn, state, menus)
                     PopoverItem(stringResource(R.string.chat_read), Icons.AutoMirrored.Filled.VolumeUp, menus) { state.read(turn) }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.chat_origin), color = HubColors.Text, fontSize = 15.sp) },
@@ -109,6 +111,13 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
         }
         ActionsButton(label) { menus.open = key }
     }
+}
+
+/** «Regenerar con DeepSeek»: only when DeepSeek is set up in Arka (the key is checked when tapped). */
+@Composable private fun DeepSeekItem(turn: Turn, state: AssistantState, menus: ChatMenus) {
+    val recovery = state.recovery ?: return
+    PopoverItem(stringResource(R.string.chat_deepseek), Icons.Default.AutoAwesome, menus, recovery.of(turn.said) !is Recovery.Working,
+        hint = stringResource(R.string.chat_deepseek_hint)) { state.deepSeek(turn) }
 }
 
 /**

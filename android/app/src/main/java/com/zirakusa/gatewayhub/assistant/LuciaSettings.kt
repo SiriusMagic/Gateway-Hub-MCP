@@ -60,6 +60,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
             if (!state.canAppear) GoldButton(stringResource(R.string.appear_go), actions.allowAppear)
         }
         state.local?.takeIf { it.models.supported }?.let { local -> AnswerCard(state, actions, name, local.models.hasModel) }
+        state.dataset?.let { ApiCard(it) }
         SettingsCard(stringResource(R.string.voice_title)) {
             val vosk = state.speechModels?.vosk
             Hint(when {

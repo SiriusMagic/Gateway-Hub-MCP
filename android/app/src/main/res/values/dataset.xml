@@ -48,7 +48,7 @@
     <string name="dataset_fail_storage">No se pudo guardar el dataset en la carpeta.</string>
     <!-- Key dialog -->
     <string name="dataset_key_title">Clave de la API de DeepSeek</string>
-    <string name="dataset_key_body">Se guarda cifrada en este teléfono y solo se envía a api.deepseek.com cuando tocas «Ampliar con IA».</string>
+    <string name="dataset_key_body">Se guarda cifrada en este teléfono y solo se envía a api.deepseek.com cuando tocas «Ampliar con IA», «Regenerar con DeepSeek» o «Enviar a DeepSeek».</string>
     <string name="dataset_key_field">Clave (sk-…)</string>
     <string name="dataset_key_save">Guardar</string>
     <string name="dataset_key_forget">Borrar clave</string>
