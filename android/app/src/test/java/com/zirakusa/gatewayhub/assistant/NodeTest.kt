@@ -115,7 +115,7 @@ class NodeTest {
     }
 
     @Test fun theScreen() {
-        val state = AssistantState(Brain(FakeHands())).apply { name = WakeName.LUNA }
+        val state = AssistantState(Brain(FakeHands())).apply { name = WakeName.MOCOS }
         state.send("vamos a contar", byVoice = true); state.endTally()
         compose.setContent { HubTheme { NodeScreen(state) {} } }
         compose.onNodeWithText("Node").assertExists()

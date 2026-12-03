@@ -117,7 +117,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
     var brainOpen by mutableStateOf(false)
     var wake by mutableStateOf(false)
-    var name by mutableStateOf(WakeName.LUCIA)
+    var name by mutableStateOf(WakeName.MOCOS)
     var onlyCharging by mutableStateOf(false)
     /** «Burbuja flotante» (see [Prefs.floating]). */
     var floating by mutableStateOf(true)
@@ -142,7 +142,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     fun send(text: String, byVoice: Boolean) {
         // «… no, perdón, mejor en vez de 7, 78»: the order as the person meant it, in the same sentence or the one before.
-        val heard = text.trim().let { said -> Conversation.correct(said, last?.said) ?: said }
+        val heard = WakeName.strip(text.trim()).let { said -> Conversation.correct(said, last?.said) ?: said }
         val assistant = local
         if (heard.isBlank() || executingStone || assistant?.busy == true || assistant?.pending != null || api?.busy == true) return
         // «Modelo» and «API» only talk with their model: no rules, no orders, whatever the settings say.

@@ -78,7 +78,7 @@ gateway-hub-mcp/
 │       └── assistant/      # Asistente: Words y Parser (español → orden, puros), Catalog (apps de la familia),
 │                           # Brain (decide y actúa por Hands), Graph (árbol entrada → app → acción), node/ («Node»: lienzo infinito estilo n8n/Figma; NodeMap puro: capas, cámara 0,3–3×, cambios en JSON; NodeMapViewModel con StateFlow; NodeScreen y NodeDialogs pintan), Skills, StoneSkills, FamilySkills y MoreSkills (herramientas MCP de cada app como frases: las reglas de sentimiento, RS) y Speech (sus respuestas en español), AndroidHands (intents),
 │                           # Vosk/VoskEars (voz sin internet, modelo en assets/model-es), Listening (palabra
-│                           # «Oye Lucía», EnergyGate, vocabulario), WakeService (escucha en primer plano; con «Burbuja flotante» muestra overlay/: LuciaOverlay en una ventana TYPE_APPLICATION_OVERLAY, OverlayUi con el orbe y OverlayRules puras),
+│                           # «Mocos», el único nombre; WakeName.strip lo quita antes de la orden; EnergyGate, vocabulario), WakeService (escucha en primer plano; con «Burbuja flotante» muestra overlay/: LuciaOverlay en una ventana TYPE_APPLICATION_OVERLAY, OverlayUi con el orbe y OverlayRules puras),
 │                           # Lucia* (asistente predeterminado: gesto de esquina y botón), Voice (TTS),
 │                           # Tally (modo conteo, reglas puras), CountEars (escucha continua), Counting (pantalla) y
 │                           # Volume (el volumen dicho dentro de cualquier orden), Brightness (brillo dicho, curva

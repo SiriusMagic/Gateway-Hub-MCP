@@ -24,18 +24,18 @@ class IntentsTest {
     private fun split(t: String) = Intents.split(t, Parser::parse)
 
     @Test fun oneSentenceManyOrders() {
-        assertEquals(listOf("llama a Luis", "qué hora es"), split("Hey Luna llama a Luis por favor y ayúdame con la hora"))
-        assertEquals(listOf("pon música", "sube el volumen"), split("oye lucía, pon música y sube el volumen"))
+        assertEquals(listOf("llama a Luis", "qué hora es"), split("Mocos llama a Luis por favor y ayúdame con la hora"))
+        assertEquals(listOf("pon música", "sube el volumen"), split("oye mocos, pon música y sube el volumen"))
         assertEquals(listOf("enciende la linterna", "pon una alarma a las 6", "qué tiempo hace"),
             split("enciende la linterna, pon una alarma a las 6 y después dime el clima, gracias"))
         // Whole when a piece is not an order: the «y» belongs to the order.
         assertEquals(listOf("pon una alarma a las 7 y media"), split("pon una alarma a las 7 y media"))
         assertEquals(listOf("manda un mensaje a Ana que compre pan y leche"), split("manda un mensaje a Ana que compre pan y leche"))
         // Courtesy and the wake words go; a bare subject is its question.
-        assertEquals(listOf("llama a Luis"), split("Hey Luna, llama a Luis por favor"))
+        assertEquals(listOf("llama a Luis"), split("Hey Mocos, llama a Luis por favor"))
         assertEquals("qué hora es", Intents.clean("ayúdame con la hora"))
         assertEquals("qué día es", Intents.clean("dime la fecha por favor"))
-        assertEquals("luna llama a luis y dime la hora", com.zirakusa.gatewayhub.assistant.Hearing.pick("llama a luis la hora", "luna llama a luis y dime la hora"))
+        assertEquals("mocos llama a luis y dime la hora", com.zirakusa.gatewayhub.assistant.Hearing.pick("llama a luis la hora", "mocos llama a luis y dime la hora"))
         assertTrue(Intents.yes("sí, hazlo")); assertTrue(Intents.yes("Claro")); assertTrue(!Intents.yes("no"))
     }
 
@@ -79,7 +79,7 @@ class IntentsTest {
         }
         val spoken = mutableListOf<List<Reply>>()
         val state = AssistantState(Brain(hands), {}, { spoken += it })
-        state.send("Hey Luna llama a Luis por favor y ayúdame con la hora", byVoice = true)
+        state.send("Mocos, llama a Luis por favor y ayúdame con la hora", byVoice = true)
         assertEquals(listOf(Action.CALL), state.turns.map { it.command.action })
         assertTrue(hands.done.isEmpty())
         assertEquals(listOf(Say.CONFIRM_CALL), spoken.single().map { it.say })

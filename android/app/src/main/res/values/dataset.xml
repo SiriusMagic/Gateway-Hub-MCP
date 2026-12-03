@@ -44,7 +44,7 @@
     <string name="dataset_fail_busy">DeepSeek está ocupado. Prueba otra vez en unos minutos.</string>
     <string name="dataset_fail_network">Sin conexión con DeepSeek.</string>
     <string name="dataset_fail_format">La respuesta no tenía el formato esperado. No se guardó nada de ella.</string>
-    <string name="dataset_fail_file">Ese archivo no es un dataset de Lucía válido.</string>
+    <string name="dataset_fail_file">Ese archivo no es un dataset de Mocos válido.</string>
     <string name="dataset_fail_storage">No se pudo guardar el dataset en la carpeta.</string>
     <!-- Key dialog -->
     <string name="dataset_key_title">Clave de la API de DeepSeek</string>

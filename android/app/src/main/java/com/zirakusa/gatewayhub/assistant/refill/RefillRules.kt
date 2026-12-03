@@ -66,7 +66,7 @@ object Refill {
     val MISSING_TOOL = setOf("UNKNOWN_TOOL", "TOOL_UNAVAILABLE", "METHOD_NOT_FOUND", "NOT_IMPLEMENTED")
 }
 
-/** What a failure was: an order Lucía did not understand, an MCP call that failed, or a step of the «Rellenado». */
+/** What a failure was: an order Mocos did not understand, an MCP call that failed, or a step of the «Rellenado». */
 enum class FailureKind { ORDER, MCP, REFILL }
 
 /** Where it stands: waiting for a try, turned into a rule, written as a «.newfuncion», or given up. */
@@ -158,7 +158,7 @@ object NewFunction {
     fun text(f: Failure, guess: String?, zone: ZoneId, locale: Locale = Locale.forLanguageTag("es-EC")): String {
         val date = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", locale).format(Instant.ofEpochMilli(f.at).atZone(zone))
         val what = when (f.kind) {
-            FailureKind.ORDER -> "Lucía no tiene ninguna orden que haga esto."
+            FailureKind.ORDER -> "Mocos no tiene ninguna orden que haga esto."
             else -> "La herramienta MCP «${f.subject}» no existe (${f.code})."
         }
         return buildString {
@@ -183,6 +183,9 @@ data class RefillReport(
     val at: Long, val transcribed: Int = 0, val lyrics: Int = 0, val genres: Int = 0, val learned: Int = 0,
     val newFunctions: Int = 0, val failed: Int = 0, val stopped: Boolean = false,
 ) {
+    /** Everything it filled in, as one number (the bar of the chart). */
+    val work get() = transcribed + lyrics + genres + learned + newFunctions
+
     fun toJson(): String = JSONObject().put("at", at).put("transcribed", transcribed).put("lyrics", lyrics).put("genres", genres)
         .put("learned", learned).put("new_functions", newFunctions).put("failed", failed).put("stopped", stopped).toString()
 
@@ -192,5 +195,76 @@ data class RefillReport(
             RefillReport(o.getLong("at"), o.optInt("transcribed"), o.optInt("lyrics"), o.optInt("genres"), o.optInt("learned"),
                 o.optInt("new_functions"), o.optInt("failed"), o.optBoolean("stopped"))
         }.getOrNull()
+    }
+}
+
+/** What a charge is doing now, for «Rellenando ahora: …» in Ajustes. */
+enum class RefillStep { RECORDINGS, SONGS, ORDERS, TOOLS }
+
+/** «Rellenado» off, on and waiting for the next charge, or filling right now. */
+enum class RefillNow { OFF, WAITING, RUNNING }
+
+object RefillStatus {
+    /**
+     * A step not touched for this long means Android stopped the job without telling (it never runs that long): it is
+     * no longer «rellenando».
+     */
+    const val STALE_MS = 20 * 60_000L
+
+    fun now(on: Boolean, step: RefillStep?, beat: Long, now: Long) = when {
+        !on -> RefillNow.OFF
+        step != null && now - beat in 0..STALE_MS -> RefillNow.RUNNING
+        else -> RefillNow.WAITING
+    }
+
+    /** API calls made today ("yyyy-MM-dd"), from what was saved for [usedDay]. */
+    fun apiUsed(today: String, usedDay: String?, used: Int) = if (usedDay == today) used.coerceAtLeast(0) else 0
+}
+
+/** «Analítica»: every charge added up, and the last few for the little chart. Pure; [RefillStore] keeps it. */
+data class RefillStats(
+    val charges: Int = 0, val transcribed: Int = 0, val lyrics: Int = 0, val genres: Int = 0, val learned: Int = 0,
+    val newFunctions: Int = 0, val stopped: Int = 0, val recent: List<RefillReport> = emptyList(),
+) {
+    fun plus(r: RefillReport) = RefillStats(charges + 1, transcribed + r.transcribed, lyrics + r.lyrics, genres + r.genres,
+        learned + r.learned, newFunctions + r.newFunctions, stopped + (if (r.stopped) 1 else 0), (recent + r).takeLast(RECENT))
+
+    /** The bars: what each of the last charges did (oldest first), and the tallest, to scale them. */
+    val bars get() = recent.map { it.work }
+    val top get() = bars.maxOrNull()?.coerceAtLeast(1) ?: 1
+
+    fun toJson(): String = JSONObject().put("charges", charges).put("transcribed", transcribed).put("lyrics", lyrics)
+        .put("genres", genres).put("learned", learned).put("new_functions", newFunctions).put("stopped", stopped)
+        .put("recent", JSONArray(recent.map { JSONObject(it.toJson()) })).toString()
+
+    companion object {
+        const val RECENT = 7
+
+        fun fromJson(text: String?): RefillStats = runCatching {
+            val o = JSONObject(text ?: return RefillStats())
+            val a = o.optJSONArray("recent") ?: JSONArray()
+            RefillStats(o.optInt("charges").coerceAtLeast(0), o.optInt("transcribed").coerceAtLeast(0), o.optInt("lyrics").coerceAtLeast(0),
+                o.optInt("genres").coerceAtLeast(0), o.optInt("learned").coerceAtLeast(0), o.optInt("new_functions").coerceAtLeast(0),
+                o.optInt("stopped").coerceAtLeast(0),
+                (0 until a.length()).mapNotNull { RefillReport.fromJson(a.optJSONObject(it)?.toString()) }.takeLast(RECENT))
+        }.getOrDefault(RefillStats())
+    }
+}
+
+/** The failure history in numbers, for «Analítica». */
+data class FailureCounts(val pending: Int, val learned: Int, val newFunctions: Int, val gaveUp: Int) {
+    companion object {
+        fun of(log: FailureLog) = log.items.groupingBy { it.state }.eachCount().let { c ->
+            FailureCounts(c[FailureState.PENDING] ?: 0, c[FailureState.LEARNED] ?: 0, c[FailureState.NEW_FUNCTION] ?: 0, c[FailureState.GAVE_UP] ?: 0)
+        }
+    }
+}
+
+/** The phrase dataset in numbers: intents, phrases, how many a model wrote, and per language (most first). */
+data class DatasetCounts(val intents: Int, val phrases: Int, val generated: Int, val languages: List<Pair<String, Int>>) {
+    companion object {
+        /** From (intent, lang, generated) of each phrase. */
+        fun of(phrases: List<Triple<String, String, Boolean>>) = DatasetCounts(phrases.map { it.first }.distinct().size, phrases.size,
+            phrases.count { it.third }, phrases.groupingBy { it.second }.eachCount().entries.sortedWith(compareBy({ -it.value }, { it.key })).map { it.key to it.value })
     }
 }

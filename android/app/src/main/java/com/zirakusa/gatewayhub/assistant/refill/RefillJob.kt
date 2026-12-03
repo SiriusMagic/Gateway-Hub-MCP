@@ -98,7 +98,28 @@ internal object RefillStore {
         return true
     }
 
-    fun saveReport(context: Context, r: RefillReport) = prefs(context).edit { putString("report", r.toJson()) }
+    /** The last charge's report, added to the totals of «Analítica». */
+    @Synchronized fun saveReport(context: Context, r: RefillReport) = prefs(context).edit {
+        putString("report", r.toJson()); putString("stats", stats(context).plus(r).toJson())
+    }
+
+    fun stats(context: Context) = RefillStats.fromJson(prefs(context).getString("stats", null))
+
+    /** API calls made today (they count against [Refill.API_PER_DAY] in the limited mode). */
+    fun apiUsed(context: Context) = prefs(context).let { RefillStatus.apiUsed(LocalDate.now().toString(), it.getString("api_day", null), it.getInt("api_used", 0)) }
+
+    // «Rellenando ahora»: the step a charge is on and when it last moved (null when none runs).
+    fun step(context: Context) = RefillStep.entries.firstOrNull { it.name == prefs(context).getString("step", null) }
+    fun beat(context: Context) = prefs(context).getLong("beat", 0L)
+    fun now(context: Context) = RefillStatus.now(on(context), step(context), beat(context), System.currentTimeMillis())
+
+    fun setStep(context: Context, step: RefillStep?) = prefs(context).edit {
+        if (step == null) remove("step") else putString("step", step.name)
+        putLong("beat", System.currentTimeMillis())
+    }
+
+    /** Still working on the same step (a long one): it is not stale. */
+    fun beat(context: Context, step: RefillStep) = setStep(context, step)
 
     // The failure history, only inside Arka.
     private fun failuresFile(context: Context) = File(context.filesDir, FailureLog.FILE)
@@ -144,10 +165,16 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
     private var report = RefillReport(System.currentTimeMillis())
 
     suspend fun run(): RefillReport {
-        val steps: List<suspend () -> Unit> = listOf({ recordings() }, { songs() }, { orders() }, { tools() })
-        for (step in steps) {
-            if (cancelled.get()) break
-            try { step() } catch (e: CancellationException) { throw e } catch (_: Exception) { report = report.copy(failed = report.failed + 1) }
+        val steps: List<Pair<RefillStep, suspend () -> Unit>> = listOf(RefillStep.RECORDINGS to { recordings() },
+            RefillStep.SONGS to { songs() }, RefillStep.ORDERS to { orders() }, RefillStep.TOOLS to { tools() })
+        try {
+            for ((name, step) in steps) {
+                if (cancelled.get()) break
+                RefillStore.setStep(context, name)
+                try { step() } catch (e: CancellationException) { throw e } catch (_: Exception) { report = report.copy(failed = report.failed + 1) }
+            }
+        } finally {
+            RefillStore.setStep(context, null)
         }
         return report.copy(stopped = cancelled.get())
     }
@@ -193,6 +220,7 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
         var tags = 0
         for (field in listOf("genre", "artist", "album")) {
             if (cancelled.get()) break
+            RefillStore.beat(context, RefillStep.SONGS)
             tags += call("metadata_suggest_tags_many", JSONObject().put("onlyMissing", field).put("fields", field))
         }
         report = report.copy(genres = tags)
@@ -223,6 +251,7 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
         try {
             for (f in pending) {
                 if (cancelled.get()) break
+                RefillStore.beat(context, RefillStep.ORDERS)
                 val content = if (local != null) {
                     runCatching { local.fallback.json(IntentRecovery.system(), IntentRecovery.user(f.subject)) }.getOrNull()
                 } else {
@@ -300,6 +329,7 @@ class RefillJob : JobService() {
 
     override fun onStopJob(params: JobParameters): Boolean {
         cancelled.set(true)
+        RefillStore.setStep(this, null)
         running?.cancel()
         scope?.cancel()
         return false   // periodic: the next charge goes on where this one stopped

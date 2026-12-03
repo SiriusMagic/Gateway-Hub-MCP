@@ -32,7 +32,7 @@ object TallyWords {
     /** Words that end in «s» but are not plurals. */
     private val keepS = numbers.keys + setOf("mas", "gas", "bus", "pies", "lunes", "martes", "miercoles", "jueves", "viernes", "tesis", "crisis", "virus", "atlas")
     private val articles = setOf("el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "mas", "y", "otro", "otra", "otros", "otras")
-    private val fillers = setOf("oye", "lucia", "luna", "nova", "kira", "eh", "este", "bueno", "ahora", "ya", "y", "pues", "a", "ver")
+    private val fillers = setOf("oye", "mocos", "hey", "eh", "este", "bueno", "ahora", "ya", "y", "pues", "a", "ver")
 
     /** Common things an electrician counts: their nice name (the key is what both singular and plural become). */
     val known: Map<String, String> = listOf(

@@ -35,7 +35,7 @@
     </plurals>
     <string name="recovery_retry">Preguntar otra vez</string>
     <string name="recovery_fail_no_key">Falta la clave de DeepSeek. Añádela en Ajustes › Modelos y API.</string>
-    <string name="recovery_fail_no_match">DeepSeek dice que esa frase no corresponde a ninguna acción de Lucía ni de tus apps.</string>
+    <string name="recovery_fail_no_match">DeepSeek dice que esa frase no corresponde a ninguna acción de Mocos ni de tus apps.</string>
     <string name="recovery_fail_low">Confianza baja (%1$s, %2$d %%, hace falta 75 %%). No se guarda nada.</string>
     <string name="recovery_fail_not_allowed">DeepSeek propuso una acción que no está en la lista permitida. No se guardó nada.</string>
     <string name="recovery_fail_rejected">Ninguna frase pasó la validación de las reglas. No se guardó nada.</string>
@@ -43,8 +43,8 @@
     <!-- «No reconocidas» in Reconocimiento de intenciones. -->
     <string name="missed_chip">No reconocidas (%1$d)</string>
     <string name="missed_title">Frases no reconocidas</string>
-    <string name="missed_hint">Lo que Lucía no entendió. Se guarda solo en este teléfono, sin duplicados.</string>
-    <string name="missed_empty">Nada por ahora: Lucía entendió todo lo que le dijiste.</string>
+    <string name="missed_hint">Lo que Mocos no entendió. Se guarda solo en este teléfono, sin duplicados.</string>
+    <string name="missed_empty">Nada por ahora: Mocos entendió todo lo que le dijiste.</string>
     <string name="missed_all">Analizar todo con DeepSeek</string>
     <string name="missed_analyzing">Analizando…</string>
     <string name="missed_send">Enviar a DeepSeek</string>

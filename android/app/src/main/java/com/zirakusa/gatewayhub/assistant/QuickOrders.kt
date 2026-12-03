@@ -5,7 +5,7 @@ import java.math.MathContext
 
 /** Phrases Lucía can answer without waiting for a model or calling another app. */
 internal object QuickOrders {
-    private val greeting = Regex("^(?:hola(?: (?:luc[ií]a|c[oó]mo (?:est[aá]s|listas)|qu[eé] tal))?|c[oó]mo est[aá]s|qu[eé] tal)$", RegexOption.IGNORE_CASE)
+    private val greeting = Regex("^(?:hola(?: (?:mocos|c[oó]mo (?:est[aá]s|listas)|qu[eé] tal))?|c[oó]mo est[aá]s|qu[eé] tal)$", RegexOption.IGNORE_CASE)
     private val web = Regex("^(?:busca(?:me|r)?|consulta(?:r)?|investiga) en (?:internet|(?:la )?web|google)(?: (?:sobre )?(.+))?$", RegexOption.IGNORE_CASE)
     private val image = Regex("^(?:genera|crea|dibuja|haz(?:me)?) (?:una |un )?(?:imagen|dibujo|ilustracion)(?: .*|$)")
     private val math = Regex("^(?:entonces +)?calcul(?:a|ar|es) +(.+)$", RegexOption.IGNORE_CASE)
@@ -26,13 +26,14 @@ internal object QuickOrders {
         verb.matchEntire(phrase)?.let { match ->
             return byVerb(match.groupValues[1].lowercase(), match.groupValues[2])?.let { Command(Action.CALCULATE, it) }
         }
-        if (greeting.matches(phrase.replace(",", ""))) return quick("greeting")
+        // The assistant only does things: a greeting or a feeling gets «solo hago tareas», never a chat (that is «Modelo»/«API»).
+        if (greeting.matches(phrase.replace(",", ""))) return quick("only_tasks")
         val normalized = Words.normalize(phrase)
         if (bare.matches(normalized)) calculate(phrase)?.let { return Command(Action.CALCULATE, it) }
         return when {
             image.matches(normalized) -> quick("image_unavailable")
-            normalized in setOf("estoy triste", "me siento triste", "me siento solo", "me siento sola") -> quick("sad")
-            normalized in setOf("estoy feliz", "me siento feliz", "estoy contento", "estoy contenta") -> quick("happy")
+            normalized in setOf("estoy triste", "me siento triste", "me siento solo", "me siento sola",
+                "estoy feliz", "me siento feliz", "estoy contento", "estoy contenta", "bien y tu", "gracias", "muchas gracias") -> quick("only_tasks")
             else -> null
         }
     }

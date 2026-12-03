@@ -106,7 +106,7 @@ class ChatsTest {
         val state = AssistantState(Brain(FakeHands())).apply { openChat(ChatKind.ASSISTANT) }
         var chosen: ChatKind? = null
         compose.setContent { HubTheme { AssistantScreen(state, AssistantActions(chatChosen = { chosen = it })) } }
-        compose.onNodeWithText("Reglas de Lucía").assertExists()                  // the chip: who answers here
+        compose.onNodeWithText("Reglas de Mocos").assertExists()                  // the chip: who answers here
         compose.onNodeWithContentDescription("Nuevo chat y modelos").assertExists()
         compose.onNodeWithContentDescription("Hablar").assertExists()
         compose.onNodeWithContentDescription("Enviar").assertExists()
@@ -133,7 +133,7 @@ class ChatsTest {
         compose.onNodeWithContentDescription("Abrir menú").performClick()
         compose.onNodeWithText("Chat").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-drawer.png")
-        compose.onNodeWithContentDescription("Perfil: Ajustes de Lucía").performClick()
+        compose.onNodeWithContentDescription("Perfil: Ajustes de Mocos").performClick()
         assertEquals(AssistantPage.SETTINGS, state.page)
     }
 

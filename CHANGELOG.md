@@ -1,3 +1,26 @@
+# Arka 0.7.0: el asistente se llama Mocos, tres chats estrictos y Rellenado con analítica
+
+- **Un solo nombre: Mocos.** Se acabaron Lucía, Luna y los demás nombres: ahora se dice **«Mocos»** seguido de la orden
+  («Mocos, pon música», «Mocos, qué hora es»). Antes «Hey Luna…», ahora «Mocos…». «Oye Mocos» y «Hey Mocos» también
+  valen. Es una palabra poco usada, así que casi no despierta por error («pocos», «locos» o «mocosa» no la despiertan).
+  En Ajustes ya no hay selector de nombre; un nombre elegido antes pasa solo a Mocos.
+- **El asistente solo hace tareas, no conversa.** «Hola», «¿cómo estás?», «gracias» o «estoy triste» ya no reciben
+  charla («¡Hola! ¿Cómo estás?» confundía): responde «Solo hago tareas del teléfono, por ejemplo «pon música»… Para
+  conversar, usa el chat Modelo o API». «Buenos días» sigue dando el resumen de tu día.
+- **Tres chats estrictos.** **Asistente** responde solo con las reglas de Mocos; **Modelo** solo con el modelo del
+  teléfono; **API** solo con un modelo por API (DeepSeek o tu servidor compatible con OpenAI, el mismo de Rellenado).
+  Cada chat responde siempre él, sin importar «Quién entiende lo que dices» (que sigue valiendo para la voz y la burbuja).
+- **Pausar modelo:** en el chat Modelo, el menú ⋮ tiene «Pausar modelo» (libera la memoria) y «Reanudar modelo».
+- **Menú lateral como ChatGPT:** los tres chats en la lista y, abajo, tu **perfil** (círculo con la inicial) que abre
+  los Ajustes, junto al botón «Chat» para empezar uno nuevo.
+- **Rellenado muestra si está activo y rellenando:** arriba de la tarjeta, «Apagado», «Activo: rellena en la próxima
+  carga» o **«Rellenando ahora: …»** (transcripciones, letras y etiquetas de Stone, órdenes no entendidas o funciones
+  que faltan) con una barra en movimiento; cambia al momento mientras miras.
+- **Analítica de Rellenado:** el total de todas las cargas (cargas, reglas aprendidas, transcripciones, letras,
+  etiquetas, .newfuncion), barras con lo que rellenó cada una de las últimas 7 (gris si se cortó al desenchufar), las
+  consultas a la API de hoy (de 10 en «Limitado»), el historial de fallos en números y tu **dataset de frases** (frases,
+  intenciones, cuántas escribió la IA y por idioma).
+
 # Arka 0.6.1: dos chats, apps y protocolos en Puertos, y «Arka se ha detenido» corregido
 
 - **Corregido: Arka se cerraba sola** al abrir MCP › Puertos cuando dos accesos del historial llegaban en el mismo
