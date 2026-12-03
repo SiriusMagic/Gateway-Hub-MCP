@@ -15,11 +15,15 @@ enum class Risk { OK, WATCH, HIGH }
 /** What a well-known port usually is. [family]: one of ours, which must stay inside the phone. */
 data class KnownPort(val port: Int, val name: String, val family: Boolean = false)
 
-data class PortFinding(val port: Int, val exposure: Exposure, val known: KnownPort?) {
+/** [heard]: the protocol the port announced itself with ([Protocols.identify]), null when it said nothing. */
+data class PortFinding(val port: Int, val exposure: Exposure, val known: KnownPort?, val heard: String? = null) {
+    /** What it speaks: what it said, else what that port usually is. */
+    val protocol: String? get() = heard ?: Protocols.usual(port)
     val risk: Risk get() = when {
         exposure == Exposure.PHONE_ONLY -> if (known == null) Risk.WATCH else Risk.OK
         known?.family == true -> Risk.HIGH             // ours must never be open to the network
         known?.port in Ports.DANGEROUS -> Risk.HIGH
+        heard in Protocols.DANGEROUS -> Risk.HIGH      // a remote shell on an unusual port is still a remote shell
         else -> Risk.WATCH
     }
 }
@@ -44,8 +48,8 @@ object Ports {
     fun known(port: Int) = KNOWN.firstOrNull { it.port == port }
 
     /** Ports open on 127.0.0.1 and which of them also answer on the phone's network address. */
-    fun findings(phone: Collection<Int>, network: Collection<Int>): List<PortFinding> =
-        (phone + network).toSortedSet().map { p -> PortFinding(p, if (p in network) Exposure.NETWORK else Exposure.PHONE_ONLY, known(p)) }
+    fun findings(phone: Collection<Int>, network: Collection<Int>, heard: Map<Int, String> = emptyMap()): List<PortFinding> =
+        (phone + network).toSortedSet().map { p -> PortFinding(p, if (p in network) Exposure.NETWORK else Exposure.PHONE_ONLY, known(p), heard[p]) }
             .sortedWith(compareBy({ -it.risk.ordinal }, { it.port }))
 }
 

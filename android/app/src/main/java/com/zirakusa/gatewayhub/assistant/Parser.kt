@@ -60,6 +60,8 @@ object Parser {
         // 40 %» stays Stone Video's, and Brain gives it to the phone when no video plays).
         if (screenOff.matches(t)) return Command(Action.SCREEN_OFF)
         if (screenshot.matches(t)) return Command(Action.SCREENSHOT)
+        // «Revisa la seguridad», «escanea los puertos»: Arka › MCP › Puertos (ports, apps and protocols, who tried to get in).
+        if (security.matches(t)) return Command(Action.SECURITY)
         Brightness.take(t)?.let { b ->
             return Command(Action.BRIGHTNESS, when (b) { is Brightness.Change.To -> mapOf("brightness" to "${b.percent}")
                 is Brightness.Change.Step -> mapOf("brightness_step" to if (b.up) "up" else "down") })
@@ -160,6 +162,11 @@ object Parser {
 
 
     private val screenOff = Regex("^(?:apaga|apagar|apagame|bloquea|bloquear|bloqueame)(?: (?:la|el|mi))? (?:pantalla|telefono|celular|movil)$")
+    private val security = Regex("^(?:(?:revisa|revisar|analiza|analizar|comprueba|comprobar|chequea|verifica|mira|haz|hazme|haz un|hazme un|inicia|empieza)(?: un| una| el| la| los| mi| mis)? )?" +
+        "(?:seguridad|analisis de seguridad|escaneo de seguridad|escaneo de puertos|puertos|puertos abiertos|protocolos)" +
+        "(?: (?:del|de mi|de la|de las|de los|de) (?:telefono|celular|movil|apps|aplicaciones|familia|red))?$" +
+        "|^(?:escanea|escanear|analiza|revisa)(?: los| mis)? puertos(?: abiertos)?(?: del telefono| del celular)?$" +
+        "|^(?:hay|tengo) (?:algun )?puertos? abiertos?$|^(?:esta|es) (?:mi|el) (?:telefono|celular) (?:seguro|protegido)$")
     private val screenshot = Regex("^(?:(?:toma|tomar|tomame|haz|hazme|hacer|saca|sacar|sacame|guarda) (?:una |un )?)?(?:captura(?: de pantalla| de la pantalla)?|pantallazo|screenshot|foto (?:de|a) la pantalla)$|^captura (?:la|mi) pantalla$")
 
     private fun media(k: MediaKey) = Command(Action.MEDIA, mapOf("key" to k.name))

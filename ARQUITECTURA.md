@@ -58,8 +58,13 @@ gateway-hub-mcp/
 │       │                   # pending_transcripts → Transcriber, Stone metadata_* por MCP local, órdenes con DeepSeek o el
 │       │                   # modelo local → reglas que adopta RecoveryStore al abrir) y RefillCard (Ajustes e historial)
 │       ├── assistant/security/ # MCP › Puertos: SecurityRules (puras: puertos conocidos y riesgo, AccessLogs/AccessStats del
-│       │                   # historial de accesos de la familia), PortScanner (127.0.0.1 y la IP propia, nunca otro
-│       │                   # aparato) y SecurityScreen; los registros llegan por el canal con firma (`access_log`)
+│       │                   # historial de accesos de la familia), Protocols (puro: protocolo por el saludo del puerto,
+│       │                   # sin enviar nada), PortScanner (127.0.0.1 y la IP propia, nunca otro aparato), AppAudit (puro:
+│       │                   # entradas y protocolos de cada app, permisos delicados, avisos; SecurityCheck), AppInspector
+│       │                   # (lo lee del PackageManager), CrashLog (errores que cerraron Arka, files/crashes.txt; ArkaApp
+│       │                   # lo instala) y SecurityScreen; los registros llegan por el canal con firma (`access_log`)
+│       ├── assistant/ChatBar.kt # Dos chats (ChatKind: Asistente = reglas, Modelo = solo el modelo; historial propio)
+│       │                   # y la barra: «+», el modelo que responde (LocalModels.choices), micrófono y enviar
 │       ├── text/           # Texto para la familia (FAMILIA.md §12, Notas «Generar»): TextProvider (<id>.text, ACT + firma
 │       │                   # en cada call), TextService (rules → modelo local → API; regenerar: reglas al final; tiempo
 │       │                   # límite y cancel), TextRequest (lectura estricta), TextRules/TextUnits (listas de cantidades,

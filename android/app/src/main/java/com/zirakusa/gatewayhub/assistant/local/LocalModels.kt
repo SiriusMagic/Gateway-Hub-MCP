@@ -11,6 +11,9 @@ import com.zirakusa.gatewayhub.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/** One model the chat's chip can switch to. */
+data class ModelChoice(val id: String, val name: String, val selected: Boolean)
+
 class LocalModels(
     context: Context,
     private val scope: CoroutineScope,
@@ -138,6 +141,17 @@ class LocalModels(
     }
 
     internal fun closeDocuments() = documents.closeAll()
+
+    /** Every model ready on the phone (downloaded, linked or in the shared folder), for the chat's model chip. */
+    fun choices(): List<ModelChoice> =
+        (installed.sortedBy { it.ordinal }.map { ModelChoice(it.name, it.title, it == selected) } +
+            (linked + directory.folder?.models.orEmpty()).distinctBy { it.id }.map { ModelChoice(it.id, it.name, it == selectedLinked) })
+
+    /** The chat's chip: [choice] becomes the model that answers. */
+    fun choose(choice: ModelChoice) {
+        LocalModel.entries.firstOrNull { it.name == choice.id }?.let { return select(it) }
+        (linked + directory.folder?.models.orEmpty()).firstOrNull { it.id == choice.id }?.let(::selectLinked)
+    }
 
     fun select(model: LocalModel) {
         if (!canChange() || !supported || model !in installed) return

@@ -22,13 +22,34 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     /** The phone is off or locked right now (the activity knows). */
     internal var locked: () -> Boolean = { false }
 
+    /**
+     * Arka's screen has two chats, each with its own history: «Asistente» (only Lucía's rules answer) and «Modelo» (only
+     * the model). Null where there is no such choice (the floating bubble): [mode] decides.
+     */
+    var chat by mutableStateOf<ChatKind?>(null)
+        private set
+    private val otherChats = mutableMapOf<ChatKind, List<Turn>>()
+
+    /** Opens the other chat: this one's conversation is kept for when it comes back. */
+    fun openChat(kind: ChatKind) {
+        if (kind == chat || executingStone || local?.busy == true) return
+        chat?.let { otherChats[it] = turns }
+        turns = otherChats.remove(kind).orEmpty()
+        deepSeekTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
+        brain.cancelOutgoingCall()
+        chat = kind
+    }
+
+    /** A model is chosen and this phone can run it. */
+    val chatModelReady get() = local?.models?.let { it.supported && it.hasModel } == true
+
     /** The mode for this order: the model only when one is chosen, and not with the screen off or locked if so set. */
     internal fun modeNow(): AnswerMode {
-        val model = local?.models?.let { it.supported && it.hasModel } == true
+        val wanted = when (chat) { ChatKind.ASSISTANT -> AnswerMode.RULES; ChatKind.MODEL -> AnswerMode.MODEL; null -> mode }
         return when {
-            !model -> AnswerMode.RULES
-            rulesWhenLocked && locked() -> AnswerMode.RULES
-            else -> mode
+            !chatModelReady -> AnswerMode.RULES
+            chat == null && rulesWhenLocked && locked() -> AnswerMode.RULES
+            else -> wanted
         }
     }
 
@@ -70,6 +91,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     var voiceAnswers by mutableStateOf(true)
     /** Lucía's settings page and what the phone allows (the activity keeps these up to date). */
     internal var page by mutableStateOf(AssistantPage.CHAT)
+    /** The tab open in MCP (3: «Puertos», where «revisa la seguridad» goes). */
+    internal var mcpTab by mutableIntStateOf(0)
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
     var brainOpen by mutableStateOf(false)
     var wake by mutableStateOf(false)
@@ -352,6 +375,9 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
 /** Who understands what is said. RULES: Lucía's own rules (instant, offline, no model). MODEL: the local model reads
  * everything and turns it into her orders or talks. BOTH: the rules first, the model for what they miss. */
+/** Arka's two chats: only Lucía's rules answer, or only the model. */
+enum class ChatKind { ASSISTANT, MODEL; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: ASSISTANT } }
+
 enum class AnswerMode { RULES, MODEL, BOTH; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: BOTH } }
 
 /** How the model carries out what it understood. FEELINGS: as Lucía's own orders (her rules do them and ask «¿…?»).

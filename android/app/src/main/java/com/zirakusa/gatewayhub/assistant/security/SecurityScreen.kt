@@ -1,15 +1,14 @@
 package com.zirakusa.gatewayhub.assistant.security
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -35,16 +34,21 @@ import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** What the screen needs: knock on ports (full or quick) and read the family's access logs (fakes in tests). */
+/** What the screen needs: knock on ports (full or quick), read the family's access logs and its apps (fakes in tests). */
 internal class SecuritySource(
     val scan: suspend (full: Boolean, progress: (Float) -> Unit) -> List<PortFinding>,
     val logs: suspend () -> List<AccessEntry>,
     val now: () -> Long = System::currentTimeMillis,
+    val apps: suspend () -> List<AppFacts> = { emptyList() },
+    /** The last errors that closed Arka ([CrashLog]) and how to forget them. */
+    val crashes: () -> List<Crash> = { emptyList() },
+    val clearCrashes: () -> Unit = {},
 )
 
 /**
  * Arka › MCP › «Puertos y accesos»: the phone's open ports (who they are for, whether only the phone or the whole Wi‑Fi can
- * reach them, and how risky that is) and the family's access history, with the origins that keep failing on top.
+ * reach them, the protocol they speak, and how risky that is), each app's ways in («Apps y protocolos») and the family's
+ * access history, with the origins that keep failing on top.
  */
 @Composable internal fun SecurityScreen(source: SecuritySource) {
     var ports by remember { mutableStateOf<List<PortFinding>?>(null) }
@@ -53,14 +57,28 @@ internal class SecuritySource(
     var scanning by remember { mutableStateOf(false) }
     var logs by remember { mutableStateOf<List<AccessEntry>?>(null) }
     var reload by remember { mutableIntStateOf(0) }
+    var apps by remember { mutableStateOf<List<AppFacts>?>(null) }
+    var crashes by remember { mutableStateOf(source.crashes()) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(reload) { logs = source.logs() }
+    // A family app that answers badly (or a package that changes meanwhile) leaves its part empty; it never closes Arka.
+    LaunchedEffect(reload) {
+        logs = runCatching { source.logs() }.getOrDefault(emptyList())
+        apps = runCatching { source.apps() }.getOrDefault(emptyList())
+    }
+    val reports = apps?.let { AppAudit.reports(it, ports) }
     fun scan(full: Boolean) {
         job?.cancel(); progress = 0f; scanning = true
-        job = scope.launch { try { ports = source.scan(full) { progress = it } } finally { scanning = false } }
+        job = scope.launch {
+            try { ports = source.scan(full) { progress = it } }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { ports = ports ?: emptyList() }
+            finally { scanning = false }
+        }
     }
     LaunchedEffect(Unit) { scan(false) }
     LazyColumn(Modifier.fillMaxSize().background(HubColors.Background).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val scanned = ports; val entries = logs
+        if (scanned != null && reports != null && !scanning) item { CheckSummary(SecurityCheck.of(scanned, reports, entries?.let { AccessStats.of(it, source.now()) })) }
         item { Title(stringResource(R.string.security_ports)) }
         item {
             HubCard {
@@ -79,17 +97,19 @@ internal class SecuritySource(
             }
         }
         items(ports.orEmpty(), key = { "p" + it.port }) { PortRow(it) }
+        appsSection(reports)
+        crashSection(crashes) { source.clearCrashes(); crashes = source.crashes() }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Title(stringResource(R.string.security_access), Modifier.weight(1f))
                 TextButton({ reload++ }) { Text(stringResource(R.string.refresh)) }
             }
         }
-        val entries = logs
         if (entries == null) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         else {
             item { AccessSummary(AccessStats.of(entries, source.now())) }
-            items(entries.take(100), key = { "a" + it.app + it.at + it.status + it.from }) { AccessRow(it) }
+            // Two requests can share the same millisecond, app, answer and origin: the position keeps each key unique.
+            itemsIndexed(entries.take(100), key = { i, e -> "a$i" + e.app + e.at }) { _, e -> AccessRow(e) }
         }
     }
 }
@@ -97,34 +117,18 @@ internal class SecuritySource(
 @Composable private fun Title(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier.padding(top = 8.dp), color = HubColors.Text, fontSize = 18.sp)
 
-private fun riskColor(r: Risk): Color = when (r) { Risk.OK -> HubColors.Good; Risk.WATCH -> HubColors.Gold; Risk.HIGH -> HubColors.Bad }
+internal fun riskColor(r: Risk): Color = when (r) { Risk.OK -> HubColors.Good; Risk.WATCH -> HubColors.Gold; Risk.HIGH -> HubColors.Bad }
 
 @Composable private fun PortRow(p: PortFinding) = HubCard {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(p.port.toString(), Modifier.weight(1f), color = HubColors.Text, fontSize = 17.sp)
-        Text(stringResource(when (p.risk) { Risk.OK -> R.string.security_risk_ok; Risk.WATCH -> R.string.security_risk_watch; Risk.HIGH -> R.string.security_risk_high }),
-            color = riskColor(p.risk), fontSize = 14.sp)
+        Text(stringResource(riskLabel(p.risk)), color = riskColor(p.risk), fontSize = 14.sp)
     }
     Text(p.known?.name ?: stringResource(R.string.security_port_unknown), color = HubColors.Muted, fontSize = 14.sp)
+    p.protocol?.let { Text(stringResource(if (p.heard != null) R.string.security_protocol_heard else R.string.security_protocol_usual, it),
+        color = HubColors.Muted, fontSize = 13.sp) }
     Text(stringResource(if (p.exposure == Exposure.NETWORK) R.string.security_exposure_network else R.string.security_exposure_phone),
         color = if (p.exposure == Exposure.NETWORK) HubColors.Bad else HubColors.Muted, fontSize = 13.sp)
     if (p.risk == Risk.HIGH) Text(stringResource(if (p.known?.family == true) R.string.security_family_open else R.string.security_close_it),
         color = HubColors.Bad, fontSize = 13.sp)
-}
-
-@Composable private fun AccessSummary(s: AccessStats) = HubCard {
-    Text(stringResource(if (s.alarm) R.string.security_alarm else R.string.security_calm), color = if (s.alarm) HubColors.Bad else HubColors.Good, fontSize = 16.sp)
-    Text(stringResource(R.string.security_access_summary, s.total, s.refused, s.refusedToday), color = HubColors.Muted, fontSize = 14.sp)
-    s.suspects.take(5).forEach { (from, n) -> Text(stringResource(R.string.security_suspect, from, n), color = HubColors.Bad, fontSize = 14.sp) }
-    if (s.total == 0) Text(stringResource(R.string.security_access_empty), color = HubColors.Muted, fontSize = 13.sp)
-}
-
-@Composable private fun AccessRow(e: AccessEntry) = Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-    Row {
-        Text(e.app, Modifier.weight(1f), color = HubColors.Text, fontSize = 15.sp)
-        Text(DateUtils.getRelativeTimeSpanString(e.at).toString(), color = HubColors.Muted, fontSize = 12.sp)
-    }
-    Text(stringResource(R.string.security_access_line, if (e.via == AccessVia.RELAY) stringResource(R.string.security_via_relay, e.from)
-        else stringResource(R.string.security_via_phone), e.status, e.what.ifBlank { "—" }),
-        color = if (e.refused) HubColors.Bad else HubColors.Muted, fontSize = 13.sp)
 }

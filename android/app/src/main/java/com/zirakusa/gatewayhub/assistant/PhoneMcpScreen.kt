@@ -45,11 +45,12 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun PhoneMcpScreen(state: AssistantState, connectExternal: () -> Unit, openRs: () -> Unit = {}) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Kept in the state: Lucía's «revisa la seguridad» opens the «Puertos» tab.
+    val tab = state.mcpTab
     Column {
         PrimaryTabRow(selectedTabIndex = tab) {
             listOf(R.string.mcp_tab_general, R.string.mcp_tab_analytics, R.string.mcp_tab_diagnostics, R.string.mcp_tab_security).forEachIndexed { index, label ->
-                Tab(selected = index == tab, onClick = { tab = index }, text = { Text(stringResource(label)) })
+                Tab(selected = index == tab, onClick = { state.mcpTab = index }, text = { Text(stringResource(label)) })
             }
         }
         when (tab) {
@@ -58,18 +59,32 @@ import kotlinx.coroutines.launch
             2 -> McpDiagnosis(state, connectExternal)
             else -> {
                 val phone = state.local?.phoneMcp
-                val source = remember(phone) {
-                    val scanner = com.zirakusa.gatewayhub.assistant.security.PortScanner()
-                    com.zirakusa.gatewayhub.assistant.security.SecuritySource(
-                        scan = { full, progress -> scanner.scan(if (full) com.zirakusa.gatewayhub.assistant.security.Ports.FULL
-                            else com.zirakusa.gatewayhub.assistant.security.Ports.QUICK, progress) },
-                        logs = { phone?.accessLogs().orEmpty() })
-                }
+                val context = LocalContext.current
+                val source = remember(phone) { securitySource(context, phone) }
                 com.zirakusa.gatewayhub.assistant.security.SecurityScreen(source)
             }
         }
     }
 }
+
+/** «Puertos»: this phone's ports, the family's access logs and each family app's ways in (read from Android). */
+private fun securitySource(context: android.content.Context, phone: com.zirakusa.gatewayhub.assistant.local.PhoneMcp?) =
+    com.zirakusa.gatewayhub.assistant.security.PortScanner().let { scanner ->
+        com.zirakusa.gatewayhub.assistant.security.SecuritySource(
+            scan = { full, progress -> scanner.scan(if (full) com.zirakusa.gatewayhub.assistant.security.Ports.FULL
+                else com.zirakusa.gatewayhub.assistant.security.Ports.QUICK, progress) },
+            logs = { phone?.accessLogs().orEmpty() },
+            apps = {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val rows = phone?.inventory()
+                    val apps = rows?.map { it.app } ?: PackageScanner(context).installed()
+                    com.zirakusa.gatewayhub.assistant.security.AppInspector(context)
+                        .facts(apps, rows.orEmpty().associate { it.app.packageName to it.remote })
+                }
+            },
+            crashes = { com.zirakusa.gatewayhub.assistant.security.CrashLog.read(context) },
+            clearCrashes = { com.zirakusa.gatewayhub.assistant.security.CrashLog.clear(context) })
+    }
 
 @Composable private fun GeneralMcp(state: AssistantState, connectExternal: () -> Unit, openRs: () -> Unit) {
     val local = state.local

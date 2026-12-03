@@ -1,6 +1,9 @@
 package com.zirakusa.gatewayhub.assistant
 
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -8,6 +11,13 @@ import com.zirakusa.gatewayhub.assistant.security.AccessEntry
 import com.zirakusa.gatewayhub.assistant.security.AccessLogs
 import com.zirakusa.gatewayhub.assistant.security.AccessStats
 import com.zirakusa.gatewayhub.assistant.security.AccessVia
+import com.zirakusa.gatewayhub.assistant.security.AppAudit
+import com.zirakusa.gatewayhub.assistant.security.AppFacts
+import com.zirakusa.gatewayhub.assistant.security.Channel
+import com.zirakusa.gatewayhub.assistant.security.OpenComponent
+import com.zirakusa.gatewayhub.assistant.security.Protocols
+import com.zirakusa.gatewayhub.assistant.security.SecurityCheck
+import com.zirakusa.gatewayhub.assistant.security.Sensitive
 import com.zirakusa.gatewayhub.assistant.security.Exposure
 import com.zirakusa.gatewayhub.assistant.security.PortScanner
 import com.zirakusa.gatewayhub.assistant.security.Ports
@@ -20,6 +30,7 @@ import java.net.ServerSocket
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +67,61 @@ class SecurityTest {
         }
     }
 
+    @Test fun protocolsFromTheGreeting() {
+        assertEquals("SSH", Protocols.identify("SSH-2.0-OpenSSH_9.6\r\n".toByteArray()))
+        assertEquals("FTP", Protocols.identify("220 ProFTPD Server ready\r\n".toByteArray()))
+        assertEquals("VNC", Protocols.identify("RFB 003.008\n".toByteArray()))
+        assertEquals("Telnet", Protocols.identify(byteArrayOf(0xFF.toByte(), 0xFD.toByte(), 0x18)))
+        assertEquals("IMAP", Protocols.identify("* OK ready".toByteArray()))
+        assertNull(Protocols.identify(ByteArray(0))); assertNull(Protocols.identify("hola".toByteArray()))
+        assertEquals("HTTP · JSON-RPC (MCP)", Ports.findings(listOf(8765), emptyList()).single().protocol)
+        // An unknown port that greets as SSH, open to the Wi‑Fi: a remote shell, whatever its number.
+        val ssh = Ports.findings(listOf(40022), listOf(40022), mapOf(40022 to "SSH")).single()
+        assertEquals("SSH", ssh.protocol); assertEquals(Risk.HIGH, ssh.risk)
+        assertEquals(Risk.WATCH, Ports.findings(listOf(40022), emptyList(), mapOf(40022 to "SSH")).single().risk)
+    }
+
+    @Test fun scannerHearsTheProtocolWithoutSendingAnything() = runBlocking {
+        ServerSocket(0, 5, InetAddress.getLoopbackAddress()).use { server ->
+            val greeter = Thread {
+                repeat(2) { runCatching { server.accept().use { c -> c.getOutputStream().write("SSH-2.0-Test\r\n".toByteArray()); c.getOutputStream().flush(); Thread.sleep(200) } } }
+            }.apply { isDaemon = true; start() }
+            val found = PortScanner(timeoutMs = 300, bannerMs = 1_000).scan(listOf(server.localPort)).single()
+            assertEquals("SSH", found.heard)
+            greeter.join(3_000)
+        }
+    }
+
+    private fun app(label: String, pkg: String, vararg change: (AppFacts) -> AppFacts) = change.fold(AppFacts(label, pkg, sameDeveloper = true,
+        internet = true, cleartext = false, debuggable = false, allowBackup = false, sensitive = emptySet(), openComponents = emptyList(),
+        hubLink = true, summary = false, remote = false, ports = AppAudit.portsOf(pkg))) { f, c -> c(f) }
+
+    @Test fun eachAppItsWaysInAndWhatToLookAt() {
+        val notas = app("Notas", "com.zirakusa.notas", { it.copy(summary = true) })
+        val stone = app("Stone", "com.zirakusa.stone", { it.copy(remote = true, sensitive = setOf(Sensitive.MICROPHONE)) })
+        val odd = app("Rara", "com.example.rara", { it.copy(sameDeveloper = false, cleartext = true, allowBackup = true,
+            openComponents = listOf(OpenComponent(OpenComponent.Kind.PROVIDER, ".Data"), OpenComponent(OpenComponent.Kind.ACTIVITY, ".Share"))) })
+        val scan = Ports.findings(listOf(8765), listOf(8765))
+        val reports = AppAudit.reports(listOf(notas, stone, odd), scan)
+        assertEquals(listOf("Rara", "Stone", "Notas"), reports.map { it.facts.label })     // the riskiest first
+        assertEquals(Risk.OK, reports.last().risk)
+        assertEquals(listOf(Channel.HUB_LINK, Channel.SUMMARY), reports.last().channels.map { it.first })
+        val s = reports[1]
+        assertEquals(listOf(Channel.RELAY, Channel.LOCAL_PORT, Channel.HUB_LINK), s.channels.map { it.first })
+        assertEquals("127.0.0.1:8765", s.channels[1].second)
+        assertEquals(listOf("PORT_ON_NETWORK", "REMOTE_ON"), s.issues.map { it.code }); assertEquals(Risk.HIGH, s.risk)
+        assertEquals("micrófono", s.issues.last().detail)
+        val r = reports.first()
+        assertEquals(listOf("OTHER_SIGNATURE", "CLEARTEXT", "BACKUP", "OPEN_PROVIDER", "OPEN_COMPONENT"), r.issues.map { it.code })
+        assertEquals(Risk.OK, r.issues.last().risk)                                          // an open share screen is usual
+        // Stone on 127.0.0.1 only and its link off: nothing to look at.
+        assertEquals(Risk.OK, AppAudit.report(app("Stone", "com.zirakusa.stone"), Ports.findings(listOf(8765), emptyList())).risk)
+        assertEquals(setOf(Sensitive.CAMERA, Sensitive.SMS), Sensitive.of(listOf("android.permission.CAMERA", "android.permission.SEND_SMS", "x")))
+        val check = SecurityCheck.of(scan, reports, null)
+        assertFalse(check.ok); assertEquals(1, check.network); assertEquals(2, check.appsToWatch)
+        assertTrue(SecurityCheck.of(emptyList(), listOf(AppAudit.report(notas, null)), null).ok)
+    }
+
     @Test fun accessLogsAndSuspects() {
         val json = """{"v":1,"log":[
             {"at":${now - 1000},"via":"relay","from":"203.0.113.9","status":401,"what":"tools/list"},
@@ -86,12 +152,20 @@ class SecurityTest {
             AccessEntry("Notas", now - 240_000, AccessVia.RELAY, "198.51.100.7", 200, "tools/call notes_list"),
             AccessEntry("Stone", now - 300_000, AccessVia.PHONE, "local", 403, "tools/list"),
         )
-        val source = SecuritySource({ _, progress -> progress(1f); Ports.findings(listOf(8765, 5555), listOf(5555)) }, { entries }, { now })
+        val apps = listOf(app("Grabadora", "com.zirakusa.grabadora", { it.copy(remote = true, sensitive = setOf(Sensitive.MICROPHONE)) }),
+            app("Stone", "com.zirakusa.stone"))
+        val source = SecuritySource({ _, progress -> progress(1f); Ports.findings(listOf(8765, 5555), listOf(5555)) }, { entries }, { now }, { apps })
         compose.setContent { HubTheme { SecurityScreen(source) } }
         compose.waitForIdle()
+        compose.onNodeWithText("Hay cosas que revisar.").assertExists()
+        compose.onNodeWithText("Protocolo habitual: ADB").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/mcp-security.png")
+        // Further down: each app and its ways in, then who tried to get in.
+        val list = compose.onNode(hasScrollAction())
+        list.performScrollToNode(hasText("com.zirakusa.grabadora")); compose.onNodeWithText("Su Modo MCP está en internet", substring = true).assertExists()
+        list.performScrollToNode(hasText("Alguien intenta entrar sin permiso."))
         compose.onNodeWithText("Alguien intenta entrar sin permiso.").assertExists()
         compose.onNodeWithText("203.0.113.9 · rechazos: 3").assertExists()
-        compose.onNodeWithText("ADB por Wi‑Fi (depuración)").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/mcp-security.png")
+        compose.onRoot().captureRoboImage("build/screenshots/mcp-security-access.png")
     }
 }

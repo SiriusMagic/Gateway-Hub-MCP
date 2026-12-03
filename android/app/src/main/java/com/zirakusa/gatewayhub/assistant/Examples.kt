@@ -13,6 +13,7 @@ object Examples {
         "qué tengo hoy", "buenos días", "anota comprar pan", "vamos a contar", "enciende la linterna", "apaga la linterna",
         "contesta la llamada", "cuelga", "toma una foto", "lee un código qr", "mide la velocidad de internet",
         "suma dos más dos", "resta 3 a 10", "apaga la pantalla", "toma una captura de pantalla", "baja el brillo",
+        "revisa la seguridad",
     )
 
     /** One phrase per family tool. */
