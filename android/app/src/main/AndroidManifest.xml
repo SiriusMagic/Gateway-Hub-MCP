@@ -136,5 +136,9 @@
             android:name=".assistant.McpReportJob"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Text for the family apps (Notas' «Generar / Regenerar»): rules, the local model or the API, chosen here.
+             Android checks nothing on call(): the provider checks ACT and the exact signature on every call. -->
+        <provider android:name=".text.TextProvider" android:authorities="${applicationId}.text" android:exported="true"
+            android:permission="com.zirakusa.family.permission.ACT" />
     </application>
 </manifest>

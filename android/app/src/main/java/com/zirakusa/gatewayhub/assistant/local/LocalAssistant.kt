@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     private val app = context.applicationContext
     private val prefs = app.getSharedPreferences("assistant", Context.MODE_PRIVATE)
-    private val engine = LocalLanguageModel()
+    private val engine = LocalLanguageModel.shared
     private var turnJob: Job? = null
     private var history = emptyList<ChatMessage>()
 
