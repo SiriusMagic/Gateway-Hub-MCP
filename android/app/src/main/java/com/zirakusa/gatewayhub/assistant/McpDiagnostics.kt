@@ -62,6 +62,9 @@ internal class McpDiagnostics(context: Context, scope: CoroutineScope, private v
         recent = (listOf(order) + recent).take(20)
         if (order.code == "OK") return
         lastFailure = order
+        // The failure history of «Rellenado» (only inside Arka): a tool that does not exist becomes a «.newfuncion».
+        com.zirakusa.gatewayhub.assistant.refill.RefillStore.fail(appContext, com.zirakusa.gatewayhub.assistant.refill.FailureKind.MCP,
+            "${order.app}/${order.tool}", order.app, order.code)
         val report = JSONObject()
             .put("id", order.id).put("app", order.app).put("tool", order.tool).put("stage", order.stage)
             .put("code", order.code.takeIf { it in reportCodes } ?: "OTHER")

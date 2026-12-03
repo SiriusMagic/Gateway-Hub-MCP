@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refill_title">Rellenado</string>
+    <string name="refill_switch">Rellenar mientras carga</string>
+    <string name="refill_hint">Con el teléfono cargando, Arka completa lo que falta en la familia.</string>
+    <string name="refill_limited">Limitado (tu API)</string>
+    <string name="refill_limited_detail">Consultas al día: %1$d</string>
+    <string name="refill_unlimited">Ilimitado (local)</string>
+    <string name="refill_unlimited_detail">Modelo del teléfono</string>
+    <string name="refill_what_api">Órdenes no entendidas a DeepSeek con tu clave, pocas al día.</string>
+    <string name="refill_what_local">Todo en el teléfono, sin gastar tu API, mientras dure la carga.</string>
+    <string name="refill_last">Último rellenado %1$s · transcripciones: %2$d · letras: %3$d · etiquetas: %4$d · reglas: %5$d · funciones nuevas: %6$d</string>
+    <string name="refill_stopped">(se cortó al desenchufar; sigue en la próxima carga)</string>
+    <string name="refill_history">Historial de fallos</string>
+    <string name="refill_history_empty">Sin fallos guardados.</string>
+    <string name="refill_failure_line">%1$s · %2$s · %3$d× · %4$s %5$s</string>
+    <string name="refill_close">Cerrar</string>
+    <string name="refill_clear">Borrar historial</string>
+    <string name="refill_kind_order">Orden</string>
+    <string name="refill_kind_mcp">MCP</string>
+    <string name="refill_kind_refill">Rellenado</string>
+    <string name="refill_state_pending">pendiente</string>
+    <string name="refill_state_learned">regla nueva</string>
+    <string name="refill_state_new">.newfuncion</string>
+    <string name="refill_state_gave_up">sin resolver</string>
+    <string name="refill_does">Escribe las grabaciones de Grabadora (Whisper), pide a Stone las letras (lrclib.net) y el género, artista y álbum que falten (iTunes; solo lo seguro) y aprende de las órdenes que Lucía no entendió. Lo que no existe queda como archivo .newfuncion en Descargas/model.</string>
+</resources>

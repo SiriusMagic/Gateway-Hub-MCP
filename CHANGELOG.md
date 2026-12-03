@@ -1,5 +1,20 @@
 # Sin publicar
 
+- **Nuevo: Rellenado** (Ajustes › Rellenado, apagado de fábrica). Con el teléfono cargando (y la batería no baja),
+  Arka completa lo que falta: escribe las grabaciones de Grabadora que aún no tienen texto (Whisper, en el teléfono),
+  pide a Stone las letras (lrclib.net) y el género, artista y álbum que falten (iTunes; Stone solo escribe lo seguro) y
+  aprende de las órdenes que Lucía no entendió. Dos modos: **Limitado (tu API)**, con DeepSeek y tu clave, 10 consultas
+  al día y pocas grabaciones y canciones por carga; e **Ilimitado (local)**, solo con el modelo del teléfono y tanto
+  como dure la carga. Al desenchufar se corta y sigue en la próxima carga.
+- **Reglas nuevas solas**: lo que el Rellenado reconoce se comprueba otra vez al abrir Arka y se guarda en
+  `learned_intents.lucia` (sale de «No reconocidas»).
+- **Archivos .newfuncion**: lo que no hace ninguna orden de Lucía, o una herramienta MCP que no existe, queda como
+  `<pedido>.newfuncion` en Descargas/model (o dentro de Arka sin carpeta): qué se pidió, cuántas veces, por qué y qué
+  añadir (la función, su herramienta MCP, su intención y su fila en el mapa).
+- **Historial de fallos** (Ajustes › Rellenado): órdenes no entendidas, llamadas MCP que fallaron (ahora se guardan
+  aunque Arka se cierre) y pasos del Rellenado, con su estado (pendiente, regla nueva, .newfuncion, sin resolver) y
+  «Borrar historial». Solo dentro de Arka.
+
 - **Voz renovada: 4 modelos Whisper** (whisper.cpp, revisión fija, tamaño y SHA‑256 comprobados al descargar) en una
   cuadrícula 2×2: **Small Q8** (264 MB, «Ligero»), **Turbo Q5** (574 MB, «Recomendado», el de fábrica), **Turbo Q8**
   (874 MB, «Gama Alta») y **Large‑v3 Q5** (1,08 GB, «Ultra»). Antes de los dos grandes mira la RAM y avisa si quedan

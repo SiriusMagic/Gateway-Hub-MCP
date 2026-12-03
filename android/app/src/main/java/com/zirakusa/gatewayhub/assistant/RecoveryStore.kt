@@ -127,6 +127,16 @@ internal class RecoveryStore(
         return Recovery.Failed(refused.failure, found, found.reason.ifBlank { null }, refused.detail, found.by.notice)
     }
 
+    /**
+     * A rule «Rellenado» found while charging ([content]: the classifier's JSON): checked again now and, when the rules
+     * take it, saved at once; otherwise it waits in «No reconocidas» like any other answer.
+     */
+    fun adopt(said: String, content: String, model: String?) {
+        val r = checked(IntentRecovery.check(content, said, Classifier(model)))
+        results[IntentDataset.key(said)] = r
+        if (r is Recovery.Found) save(said)
+    }
+
     override fun save(said: String) {
         val found = (results[IntentDataset.key(said)] as? Recovery.Found)?.intent ?: return
         store(said, found, keep(found))

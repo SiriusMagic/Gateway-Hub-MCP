@@ -24,6 +24,7 @@ import com.zirakusa.gatewayhub.assistant.local.LocalAssistant
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.HubTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
@@ -78,8 +79,16 @@ class AssistantActivity : ComponentActivity() {
             { dataset.dataset })
         state.learned = learned
         state.missed = com.zirakusa.gatewayhub.assistant.local.MissedStore(this, lifecycleScope)
-        state.recovery = RecoveryStore(dataset::apiKey, { dataset.hasKey }, learned::verify, learned::keep, { state.missed },
+        val recovery = RecoveryStore(dataset::apiKey, { dataset.hasKey }, learned::verify, learned::keep, { state.missed },
             lifecycleScope, local = { local.fallback }, keepValid = learned::keepValid)
+        state.recovery = recovery
+        // «Rellenado»: the rules found while charging are checked again and saved, once the saved ones are in memory.
+        lifecycleScope.launch {
+            androidx.compose.runtime.snapshotFlow { learned.ready && dataset.ready }.first { it }
+            withContext(Dispatchers.IO) { com.zirakusa.gatewayhub.assistant.refill.RefillStore.takeRules(this@AssistantActivity) }
+                .forEach { (said, content, model) -> recovery.adopt(said, content, model) }
+        }
+        com.zirakusa.gatewayhub.assistant.refill.RefillStore.schedule(this)
         state.readAloud = { reply -> voice.say(Talk.text(reply, resources)) }
         state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory)
         state.diagnostics = McpDiagnostics(this, lifecycleScope, hands)

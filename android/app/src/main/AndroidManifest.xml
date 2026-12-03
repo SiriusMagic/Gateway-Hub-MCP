@@ -151,6 +151,11 @@
             android:name=".assistant.McpReportJob"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- «Rellenado»: only while charging (JobScheduler). -->
+        <service
+            android:name=".assistant.refill.RefillJob"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Transcriptions for the family (Grabadora): bound only by apps with ACT; each message is checked for the
              exact signature too. -->
         <service android:name=".assistant.asr.TranscribeService" android:exported="true"

@@ -22,6 +22,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.assistant.local.LinkedModelFiles
+import com.zirakusa.gatewayhub.assistant.refill.FailureKind
+import com.zirakusa.gatewayhub.assistant.refill.RefillStore
 import com.zirakusa.gatewayhub.assistant.resolve
 import com.zirakusa.gatewayhub.assistant.savedVoice
 import java.io.File
@@ -70,7 +72,11 @@ internal object Transcriber {
                 when {
                     transcript != null -> { deliver(context, job, Transcript(synchronized(segments) { segments.toList() }), null); queue.change { TranscribeQueue.remove(it, job.key) } }
                     cancelled.get() -> return false
-                    job.attempts + 1 >= TranscribeQueue.MAX_ATTEMPTS -> { deliver(context, job, null, FAILED); queue.change { TranscribeQueue.remove(it, job.key) } }
+                    job.attempts + 1 >= TranscribeQueue.MAX_ATTEMPTS -> {
+                        deliver(context, job, null, FAILED); queue.change { TranscribeQueue.remove(it, job.key) }
+                        RefillStore.fail(context, FailureKind.REFILL, "${job.caller.substringAfterLast('.')}/${job.name.ifBlank { job.id }}",
+                            job.caller.substringAfterLast('.'), "TRANSCRIBE_FAILED")
+                    }
                     else -> queue.change { TranscribeQueue.failed(it, job.key) }
                 }
             }
