@@ -1,4 +1,4 @@
-# Sin versión todavía (código; el APK sale con la próxima versión)
+# Arka 0.4.0: Ajustes rediseñados, chat con popovers y frases ampliadas con IA
 
 - **Voz de la rama `codex/mcp-diagnostico`**: Whisper Base, Small y Small Q6, «Comparar ambos», importar un Whisper
   (.bin) o añadirlo desde Hugging Face, diagnóstico del MCP, órdenes a Stone por MCP y copiar o guardar chats.
@@ -44,6 +44,7 @@
 - **El nombre manda**: el título («Ajustes de Luna»), el mapa, el interruptor «Escuchar «Oye …»» y el aviso de pantalla
   bloqueada usan el nombre elegido en los chips (Lucía, Luna, Nova, Kira). «Icono de Arka en el lanzador» deja claro
   que «Anillos» y «Órbitas» cambian el icono de la pantalla de inicio.
+- 143 pruebas Android (y 1 que necesita un hub real) y 34 del hub.
 
 # Arka 0.3.0: Lucía en tres capas (reflejos, significado y plan)
 
