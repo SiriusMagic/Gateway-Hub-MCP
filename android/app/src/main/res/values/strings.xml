@@ -227,8 +227,7 @@
     <plurals name="hours"><item quantity="one">%1$d hora</item><item quantity="many">%1$d horas</item><item quantity="other">%1$d horas</item></plurals>
     <string name="summary_permission">Resumen de las apps de la familia</string>
     <string name="lucia">Lucía</string>
-    <string name="lucia_open">Abrir Lucía</string>
-    <string name="lucia_open_offline">Abrir Lucía (funciona sin conectar el hub)</string>
+    <string name="lucia_open_offline">Abrir asistente (funciona sin conectar el hub)</string>
     <string name="lucia_settings">Ajustes de %1$s</string>
     <string name="back">Atrás</string>
     <string name="wake_title">Escuchar «Oye %1$s»</string>
@@ -265,6 +264,9 @@
         <item quantity="other">Guardado en Notas: %d en total.</item>
     </plurals>
     <!-- Long-press on Arka's icon. -->
+    <!-- The icon's shortcuts: no fixed name (the assistant can be called Lucía, Luna…). -->
+    <string name="shortcut_assistant">Asistente</string>
+    <string name="shortcut_assistant_long">Abrir asistente</string>
     <string name="shortcut_hub">Hub</string>
     <string name="shortcut_hub_long">Administrar el hub</string>
     <color name="arka_icon_rings">#103131</color>

@@ -45,4 +45,56 @@ class LauncherTest {
         val assist = pm.queryIntentActivities(Intent(Intent.ACTION_ASSIST).setPackage(context.packageName), 0)
         assertEquals(listOf(AssistantActivity::class.java.name), assist.map { it.activityInfo.name })
     }
+
+    /** The icon's shortcuts: «Abrir asistente» (no fixed name) and «Administrar el hub», both through ShortcutActivity. */
+    @Test fun shortcutsSayAbrirAsistenteAndGoThroughTheTrampoline() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val parser = context.resources.getXml(R.xml.shortcuts)
+        val android = "http://schemas.android.com/apk/res/android"
+        data class Shortcut(val id: String, val short: String, val long: String, var action: String? = null, var target: String? = null)
+        val found = mutableListOf<Shortcut>()
+        while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType != org.xmlpull.v1.XmlPullParser.START_TAG) continue
+            when (parser.name) {
+                "shortcut" -> found += Shortcut(parser.getAttributeValue(android, "shortcutId"),
+                    context.getString(parser.getAttributeResourceValue(android, "shortcutShortLabel", 0)),
+                    context.getString(parser.getAttributeResourceValue(android, "shortcutLongLabel", 0)))
+                "intent" -> found.last().apply {
+                    action = parser.getAttributeValue(android, "action"); target = parser.getAttributeValue(android, "targetClass")
+                }
+            }
+        }
+        assertEquals(listOf(
+            Shortcut("lucia", "Asistente", "Abrir asistente", ArkaLaunch.OPEN_ASSISTANT, ShortcutActivity::class.java.name),
+            Shortcut("hub", "Hub", "Administrar el hub", MainActivity.ACTION_MANAGE_HUB, ShortcutActivity::class.java.name),
+        ), found)
+        assertTrue(found.none { "Lucía" in it.short || "Lucía" in it.long })
+    }
+
+    @Test fun shortcutsReuseArkasRunningTask() {
+        fun started(action: String?) = Robolectric.buildActivity(ShortcutActivity::class.java, Intent(action)).create().use { c ->
+            assertTrue(c.get().isFinishing)                                       // no window of its own
+            shadowOf(c.get()).nextStartedActivity
+        }
+        val assistant = requireNotNull(started(ArkaLaunch.OPEN_ASSISTANT))
+        assertEquals(AssistantActivity::class.java.name, assistant.component?.className)
+        assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, assistant.flags and Intent.FLAG_ACTIVITY_NEW_TASK)
+        assertEquals(0, assistant.flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT))
+        val hub = requireNotNull(started(MainActivity.ACTION_MANAGE_HUB))
+        assertEquals(MainActivity::class.java.name, hub.component?.className)
+        assertEquals(MainActivity.ACTION_MANAGE_HUB, hub.action)
+        assertEquals(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT, hub.flags and Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        assertEquals(0, hub.flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT))
+        assertNull(started("com.example.OTRA"))                                    // anything else: nothing
+        // One task: the assistant (one instance) shares the icon's affinity; the trampoline stays out of Recents.
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val pm = context.packageManager
+        fun info(c: Class<*>) = pm.getActivityInfo(android.content.ComponentName(context, c), 0)
+        assertEquals(android.content.pm.ActivityInfo.LAUNCH_SINGLE_TASK, info(AssistantActivity::class.java).launchMode)
+        assertEquals(info(MainActivity::class.java).taskAffinity, info(AssistantActivity::class.java).taskAffinity)
+        val trampoline = info(ShortcutActivity::class.java)
+        assertTrue(trampoline.taskAffinity.isNullOrEmpty())
+        assertTrue(trampoline.flags and android.content.pm.ActivityInfo.FLAG_EXCLUDE_FROM_RECENTS != 0)
+        assertTrue(trampoline.flags and android.content.pm.ActivityInfo.FLAG_NO_HISTORY != 0)
+    }
 }

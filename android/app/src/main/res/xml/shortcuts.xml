@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Long-press on Arka's icon: Lucía (the assistant) or the hub's administration. -->
+<!-- Long-press on Arka's icon: the assistant or the hub's administration. Both go through ShortcutActivity so they reuse
+     Arka's one running task (never rename a shortcutId: pinned shortcuts are kept by id). -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="lucia" android:enabled="true" android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/lucia" android:shortcutLongLabel="@string/lucia_open">
-        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.zirakusa.gatewayhub"
-            android:targetClass="com.zirakusa.gatewayhub.assistant.AssistantActivity" />
+        android:shortcutShortLabel="@string/shortcut_assistant" android:shortcutLongLabel="@string/shortcut_assistant_long">
+        <intent android:action="com.zirakusa.gatewayhub.action.OPEN_ASSISTANT" android:targetPackage="com.zirakusa.gatewayhub"
+            android:targetClass="com.zirakusa.gatewayhub.ShortcutActivity" />
     </shortcut>
     <shortcut android:shortcutId="hub" android:enabled="true" android:icon="@mipmap/ic_launcher"
         android:shortcutShortLabel="@string/shortcut_hub" android:shortcutLongLabel="@string/shortcut_hub_long">
         <intent android:action="com.zirakusa.gatewayhub.action.MANAGE_HUB" android:targetPackage="com.zirakusa.gatewayhub"
-            android:targetClass="com.zirakusa.gatewayhub.MainActivity" />
+            android:targetClass="com.zirakusa.gatewayhub.ShortcutActivity" />
     </shortcut>
 </shortcuts>

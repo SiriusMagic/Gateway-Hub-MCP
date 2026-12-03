@@ -31,7 +31,14 @@
   el modelo local de «Descargas/model/» (el elegido o, si no hay, el primero de la carpeta) con una gramática JSON y las
   mismas validaciones; un aviso dice por qué y las reglas se siguen guardando en Descargas/model/. Sin modelo local, el
   aviso ofrece «Usar modelo local», que abre Modelos.
-- 168 pruebas Android (1 necesita un hub real), lint sin avisos y 34 del hub.
+- **Accesos directos del icono**: «Abrir Lucía» pasa a **«Abrir asistente»** (corto: «Asistente»), sin nombre fijo;
+  «Administrar el hub» sigue igual. Los dos ids se mantienen, así los accesos fijados en la pantalla siguen valiendo.
+- **Una sola ventana en recientes**: Lucía ya no tiene afinidad de tarea propia; Arka es una sola tarea con el asistente
+  (`singleTask`) y la administración del hub encima. Los accesos directos pasan por `ShortcutActivity`, sin ventana, sin
+  entrada en recientes y con afinidad vacía, para que el `NEW_TASK | CLEAR_TASK` con el que Android lanza los accesos
+  directos no borre la instancia en marcha. «Abrir asistente» trae la misma instancia con su chat; «Administrar el hub»
+  abre la gestión encima, en la misma tarea (si ya estaba abierta, la trae al frente: `REORDER_TO_FRONT`).
+- 170 pruebas Android (1 necesita un hub real), lint sin avisos y 34 del hub.
 
 # Arka (sin publicar): recuperar órdenes no entendidas con DeepSeek
 

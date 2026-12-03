@@ -69,9 +69,9 @@
         android:allowBackup="false" android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:networkSecurityConfig="@xml/network_security_config" android:supportsRtl="true">
-        <!-- Arka: one app and one icon (Gateway Hub and Lucía together since 0.1.0). Long-press: Lucía or the hub. -->
+        <!-- Arka: one app, one icon and one task (Gateway Hub and Lucía together since 0.1.0). Long-press: the assistant
+             or the hub, through ShortcutActivity. The icon opens the assistant; MANAGE_HUB opens the administration. -->
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
-            <!-- The «hub» shortcut opens the administration even when Lucía would open first. -->
             <intent-filter>
                 <action android:name="com.zirakusa.gatewayhub.action.MANAGE_HUB" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -95,11 +95,21 @@
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
+        <!-- The icon's shortcuts land here: no window, an empty affinity and out of Recents, so the NEW_TASK |
+             CLEAR_TASK Android starts shortcuts with never clears Arka's running task (see ShortcutActivity). -->
+        <activity android:name=".ShortcutActivity" android:exported="true" android:taskAffinity=""
+            android:excludeFromRecents="true" android:noHistory="true" android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="com.zirakusa.gatewayhub.action.OPEN_ASSISTANT" />
+                <action android:name="com.zirakusa.gatewayhub.action.MANAGE_HUB" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <!-- Lucía, the assistant inside Arka: no icon of her own; opened by Arka, its shortcut, «Oye Lucía» or the
-             phone's assist gesture when Arka is the assistant. -->
+             phone's assist gesture when Arka is the assistant. One instance, in Arka's own task (no affinity of her own:
+             two tasks meant two windows in Recents). -->
         <activity android:name=".assistant.AssistantActivity" android:exported="true" android:label="@string/lucia"
-            android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
-            android:taskAffinity="${applicationId}.assistant">
+            android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />
                 <action android:name="android.intent.action.VOICE_COMMAND" />

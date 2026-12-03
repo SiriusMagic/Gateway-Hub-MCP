@@ -21,7 +21,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.zirakusa.gatewayhub.assistant.local.LocalAssistant
-import com.zirakusa.gatewayhub.MainActivity
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.HubTheme
 import kotlinx.coroutines.Dispatchers
@@ -126,7 +125,7 @@ class AssistantActivity : ComponentActivity() {
                     installVoice = ::installVoice, setMode = { prefs.mode = it; state.mode = it },
                     setRulesWhenLocked = { prefs.rulesWhenLocked = it; state.rulesWhenLocked = it },
                     setInterpreter = { prefs.interpreter = it; state.interpreter = it }, manageHub = {
-                        startActivity(Intent(this, MainActivity::class.java).setAction(MainActivity.ACTION_MANAGE_HUB))
+                        startActivity(com.zirakusa.gatewayhub.ArkaLaunch.hub(this))
                     }),
                     CountActions(pause = ::countOff, resume = { countOn(greet = false) }, save = ::saveCount, discard = { countOff(); state.endTally() },
                         openNote = { state.tallySavedId?.let(hands::openNote) }, share = ::shareCount, again = { state.startTally(""); countOn(greet = true) }))
