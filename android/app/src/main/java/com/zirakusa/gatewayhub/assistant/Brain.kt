@@ -116,6 +116,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
     internal fun commandFor(heard: String): Command {
         // «Mejor no», «el anterior»: right after a change Lucía made, it is undone ([Conversation]).
         if (canUndo && Conversation.undoes(Words.normalize(heard))) return Command(Action.UNDO)
+        // «Colócalas en una sola», «la primera»: about the list just read out ([FollowUp]).
+        followUp(heard)?.let { return it }
         val today = hands.now().toLocalDate()
         val c = Parser.parse(heard, today)
         return if (c.action != Action.UNKNOWN) c else Meaning.understand(heard) { Parser.parse(it, today) } ?: c
@@ -128,7 +130,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         }
         // The answer to a question Lucía just asked («¿Borro la lista Rock?» → «sí»).
         pending?.let { p -> answer(Words.normalize(heard).replace('ñ', 'n'))?.let { (reply, ok) ->
-            return Turn(heard, byVoice, Command(Action.TOOL, mapOf("app" to p.app.id, "tool" to p.skill.tool)), p.app, reply, ok, clock() - start)
+            return Turn(heard, byVoice, Command(Action.TOOL, mapOf("app" to p.app.id, "tool" to p.tool)), p.app, reply, ok, clock() - start)
         } }
         if (c.action == Action.CALL && (c["who"].isNullOrBlank() || byVoice && PhoneSpeech.missingName(c["who"].orEmpty()))) {
             return Turn(heard, byVoice, c, Catalog.byId("telefono"), Reply(Say.ASK_CALL_CONTACT), false, clock() - start)
@@ -257,7 +259,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                 val v = Brightness.apply(change, before)
                 if (hands.setBrightness(v).also { if (it) remember(Action.BRIGHTNESS, before) }) Reply(Say.BRIGHTNESS_SET, listOf("$v")) to true else Reply(Say.FAILED, listOf("Brillo")) to false
             } catch (_: Hands.NeedWriteSettings) { Reply(Say.NEED_WRITE_SETTINGS) to false }
-            Action.TOOL -> tool(c, app!!)
+            Action.TOOL -> c["follow"]?.let { follow(it, app!!) } ?: tool(c, app!!)
             Action.TIME -> hands.now().let { Reply(Say.TIME, listOf("${it.hour}", "${it.minute}")) to true }
             Action.DATE -> Reply(Say.DATE, listOf(hands.now().toLocalDate().toString())) to true
             Action.CALCULATE -> c["calculation"]?.let { Reply(Say.CALCULATED, listOf(it)) to true }
@@ -275,8 +277,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         }
     }
 
-    /** A tool waiting for the user's «sí» (it deletes, edits or takes a photo), and until when it waits. */
-    private class Pending(val app: FamilyApp, val skill: Skill, val sent: org.json.JSONObject, val said: Map<String, Any?>, val until: Long)
+    /** A tool waiting for the user's «sí» (it deletes, edits or takes a photo), and until when it waits; [go] does it. */
+    private class Pending(val app: FamilyApp, val tool: String, val until: Long, val go: () -> Pair<Reply, Boolean>)
     private var pending: Pending? = null
     /** Lucía asked «¿…?» and waits for «sí» or «no». */
     val askingToCall get() = outgoingCalls.asking
@@ -310,7 +312,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             }
             sent.keys().asSequence().toList().filter { it.startsWith("_") }.forEach(sent::remove)
             if (skill?.confirm != null) {
-                pending = Pending(app, skill, sent, args, clock() + CONFIRM_MS)
+                pending = Pending(app, skill.tool, clock() + CONFIRM_MS) { run(app, skill.tool, skill, sent, args) }
                 return Reply(Say.CONFIRM, listOf(fill(skill.confirm, args))) to true
             }
             run(app, name, skill, sent, args)
@@ -324,6 +326,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             return if (hands.capture(sent.optBoolean("selfie"))) Reply(Say.TOOL_RESULT, listOf(fill(skill?.done.orEmpty(), said))) to true
                 else Reply(Say.TOOL_OLD, listOf(app.name)) to false
         val r = hands.tool(app, skill?.call ?: name, sent) ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
+        FollowUp.shown(app, skill?.call ?: name, r, clock())?.let { shown = it }
         val text = skill?.done?.let { fill(it, said) } ?: Speech.say(skill?.call ?: name, r, hands.now().toLocalDate(), org.json.JSONObject(said.filterValues { it != null }))
         return Reply(Say.TOOL_RESULT, listOf(text)) to true
     }
@@ -335,13 +338,55 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         return when {
             Confirmation.yes.matches(t) -> {
                 pending = null
-                try { run(p.app, p.skill.tool, p.skill, p.sent, p.said) }
+                try { p.go() }
                 catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(p.app.name)) to false }
                 catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(p.app.name, e.message.orEmpty())) to false }
             }
             Confirmation.no.matches(t) -> { pending = null; Reply(Say.CANCELLED) to true }
             else -> { pending = null; null }
         }
+    }
+
+    /** The list read out last, for «colócalas en una sola» or «la primera». */
+    private var shown: FollowUp.Shown? = null
+
+    private fun followUp(heard: String): Command? {
+        val s = shown?.takeIf { clock() - it.at <= FollowUp.WINDOW_MS } ?: return null
+        return when (val ask = FollowUp.ask(Words.normalize(heard), s)) {
+            null -> null
+            FollowUp.Ask.Join -> Command(Action.TOOL, mapOf("app" to s.app.id, "tool" to s.kind.join!!, "follow" to "join"))
+            is FollowUp.Ask.Read -> Command(Action.TOOL, mapOf("app" to s.app.id, "tool" to s.kind.read, "follow" to "${ask.index}"))
+        }
+    }
+
+    /** Reads one item of the list, or asks before joining them all into a new one. */
+    private fun follow(what: String, app: FamilyApp): Pair<Reply, Boolean> {
+        val s = shown?.takeIf { it.app.id == app.id } ?: return Reply(Say.NOT_UNDERSTOOD) to false
+        return try {
+            if (what != "join") {
+                val item = s.items[what.toInt().let { if (it < 0) s.items.size - 1 else it }]
+                val r = hands.tool(app, s.kind.read, org.json.JSONObject().put(s.kind.id, item.get(s.kind.id))) ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
+                return Reply(Say.TOOL_RESULT, listOf(Speech.say(s.kind.read, r, hands.now().toLocalDate()))) to true
+            }
+            val items = s.items.take(FollowUp.MAX_JOIN)
+            pending = Pending(app, s.kind.join!!, clock() + CONFIRM_MS) { join(app, s, items) }
+            Reply(Say.CONFIRM, listOf("¿Junto las ${items.size} ${s.kind.noun} en una nueva? Las originales se quedan como están.")) to true
+        } catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(app.name)) to false
+        } catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(app.name, e.message.orEmpty())) to false }
+    }
+
+    /** Each one read whole, then one new note with all of them. */
+    private fun join(app: FamilyApp, s: FollowUp.Shown, items: List<org.json.JSONObject>): Pair<Reply, Boolean> {
+        val whole = items.mapNotNull { item ->
+            try { hands.tool(app, s.kind.read, org.json.JSONObject().put(s.kind.id, item.get(s.kind.id)))?.let { it.optJSONObject("note") ?: it } }
+            catch (_: Hands.ToolError) { null }                                                    // locked or gone: left out
+        }
+        if (whole.isEmpty()) return Reply(Say.TOOL_ERROR, listOf(app.name, "No pude leer esas notas.")) to false
+        val made = hands.tool(app, s.kind.join!!, org.json.JSONObject().put("title", FollowUp.JOINED_TITLE).put("body", FollowUp.joined(whole)))
+            ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
+        shown = null
+        val title = made.optString("title").ifBlank { FollowUp.JOINED_TITLE }
+        return Reply(Say.TOOL_RESULT, listOf("Listo: junté ${whole.size} notas en «$title». Las originales siguen ahí.")) to true
     }
 
     private val outgoingCalls = OutgoingCalls(hands, clock)

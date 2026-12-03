@@ -1,5 +1,9 @@
 # Sin publicar
 
+- **Lucía recuerda la lista que acaba de leer** (`FollowUp`): tras «mis notas», «colócalas en una sola», «júntalas» o
+  «únelas en una nueva» pregunta «¿Junto las N notas en una nueva?» y, con «sí», crea «Notas juntas» con cada una
+  (título y texto); las originales no se tocan y las bloqueadas se quedan fuera. «La primera», «lee la segunda», «abre
+  la última» o «la nota 3» leen esa nota. Solo durante 5 minutos tras la lista, y antes que el modelo.
 - **Nuevo: texto para las apps de la familia** (`content://…gatewayhub.text`, `transform_text` y `cancel`; contrato en
   `FAMILIA.md` §12). Notas lo usa en ✦ «Generar / Regenerar». Solo apps con la firma de Arka y el permiso `ACT`, y cada
   una con su propio `source`.
