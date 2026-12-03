@@ -63,7 +63,9 @@ gateway-hub-mcp/
 │                           # «Oye Lucía», EnergyGate, vocabulario), WakeService (escucha en primer plano),
 │                           # Lucia* (asistente predeterminado: gesto de esquina y botón), Voice (TTS), BrainCanvas,
 │                           # Tally (modo conteo, reglas puras), CountEars (escucha continua), Counting (pantalla) y
-│                           # Volume (el volumen dicho dentro de cualquier orden)
+│                           # Volume (el volumen dicho dentro de cualquier orden), Brightness (brillo dicho, curva
+│                           # % ↔ valor de Android), SystemActions (accesibilidad: solo bloquear pantalla y captura),
+│                           # Conversation («mejor no» deshace el último cambio; «en vez de X, Y» corrige la orden)
 ├── MODULES.md              # Cómo crear un módulo
 └── .github/workflows/      # CI: npm ci, pruebas y npm audit
 ```

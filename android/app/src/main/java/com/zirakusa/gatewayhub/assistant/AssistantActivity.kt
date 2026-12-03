@@ -79,7 +79,7 @@ class AssistantActivity : ComponentActivity() {
         state.learned = learned
         state.missed = com.zirakusa.gatewayhub.assistant.local.MissedStore(this, lifecycleScope)
         state.recovery = RecoveryStore(dataset::apiKey, { dataset.hasKey }, learned::verify, learned::keep, { state.missed },
-            lifecycleScope, local = { local.fallback })
+            lifecycleScope, local = { local.fallback }, keepValid = learned::keepValid)
         state.readAloud = { reply -> voice.say(Talk.text(reply, resources)) }
         state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory).also { models ->
             models.voskChanged = {
@@ -99,6 +99,15 @@ class AssistantActivity : ComponentActivity() {
             if (t.byVoice && !state.voiceAnswers && (t.reply.asksToCall || t.reply.asksCallName)) {
                 callPrompt = t.reply
                 listenForCall(t.reply)
+            }
+            when (t.reply.say) {
+                // The screenshot is of what is behind Lucía: she steps aside before Android takes it.
+                Say.SCREENSHOT -> moveTaskToBack(true)
+                Say.NEED_ACCESSIBILITY -> SystemActions.openSettings(this)
+                Say.NEED_WRITE_SETTINGS -> runCatching {
+                    startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, "package:$packageName".toUri()))
+                }
+                else -> Unit
             }
             if (t.reply.say == Say.NEED_CALL_PERMISSION) outgoingCall.launch(Manifest.permission.CALL_PHONE)
             else if (t.byVoice || t.reply.say == Say.NEED_CONTACTS) afterTurn()

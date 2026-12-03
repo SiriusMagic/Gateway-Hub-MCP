@@ -95,7 +95,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     val heat get() = Graph.heat(turns)
 
     fun send(text: String, byVoice: Boolean) {
-        val heard = text.trim()
+        // «… no, perdón, mejor en vez de 7, 78»: the order as the person meant it, in the same sentence or the one before.
+        val heard = text.trim().let { said -> Conversation.correct(said, last?.said) ?: said }
         val assistant = local
         if (heard.isBlank() || executingStone || assistant?.busy == true || assistant?.pending != null) return
         StoneOrder.choose(last, heard)?.let { choice ->
@@ -119,6 +120,11 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         val after = waiting.also { waiting = emptyList() }.takeIf {
             if (brain.askingToCall) Confirmation.callAnswer(heard) == true else brain.asking && Intents.yes(heard)
         }.orEmpty()
+        // «Mejor no», «el anterior»: the change just made is undone, whatever the mode (it is not a question for the model).
+        if (brain.canUndo && brain.commandFor(heard).action == Action.UNDO) {
+            complete(brain.handle(heard, byVoice, Command(Action.UNDO)))
+            return
+        }
         val plan = Intents.split(heard, brain::commandFor)
         if (plan.any { StoneOrder.matches(brain.commandFor(it)) }) {
             return runAll(plan, byVoice)

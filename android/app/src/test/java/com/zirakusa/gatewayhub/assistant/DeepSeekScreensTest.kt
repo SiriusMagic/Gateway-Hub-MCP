@@ -54,6 +54,13 @@ class DeepSeekScreensTest {
             val found = (results[IntentDataset.key(said)] as? Recovery.Found)?.intent ?: return
             results[IntentDataset.key(said)] = Recovery.Saved(found, 3, "Descargas/model/").also { lastSaved = it }
         }
+        val savedValid = mutableListOf<String>()
+        override fun saveValid(said: String) {
+            savedValid += said
+            val r = results[IntentDataset.key(said)]
+            val found = (r as? Recovery.Found)?.intent ?: (r as Recovery.Failed).intent!!
+            results[IntentDataset.key(said)] = Recovery.Saved(found, 2, "Descargas/model/").also { lastSaved = it }
+        }
     }
 
     private class Log : MissedLog {
@@ -83,6 +90,26 @@ class DeepSeekScreensTest {
         assertEquals(listOf("me dices la horita"), recovery.saved)
         compose.onNodeWithText("Guardada en las reglas (3 frases) en Descargas/model/learned_intents.lucia").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-saved.png")
+    }
+
+    /** A variant that collides: «Guardar» in the card's header keeps the intent with the phrases that pass. */
+    @Test fun theHeaderSavesTheIntentEvenWhenAVariantCollides() {
+        val state = AssistantState(Brain(FakeHands()))
+        val recovery = Recoveries().apply {
+            answer = { said -> Recovery.Failed(RecoveryFailure.COLLISION, time.copy(said = said, variants = listOf("dime la hora porfa", "abre la cámara")),
+                detail = "abre la cámara") }
+        }
+        state.recovery = recovery
+        state.send("me dices la horita", byVoice = false)
+        compose.setContent { HubTheme { AssistantScreen(state) } }
+        compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
+        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("«abre la cámara» ya pertenece a otra acción. No se guardó nada.").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-save-anyway.png")
+        compose.onNodeWithContentDescription("Guardar la intención (sin las frases que fallan)").performClick()
+        assertEquals(listOf("me dices la horita"), recovery.savedValid)
+        compose.onNodeWithText("Guardada en las reglas (2 frases) en Descargas/model/learned_intents.lucia").assertExists()
+        compose.onNodeWithContentDescription("Guardar la intención (sin las frases que fallan)").assertDoesNotExist()
     }
 
     @Test fun withoutAKeyTheChatSaysWhereToAddIt() {

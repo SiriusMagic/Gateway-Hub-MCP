@@ -74,6 +74,7 @@ object Vocabulary {
         contar conteo modo vamos nuevo empieza quiero ayúdame casa volumen por ciento porciento sube súbele baja bájale subir bajar
         máximo mínimo mitad tope todo alto bajo fuerte suave más menos con hasta aumenta disminuye poco cambia
         contesta atiende cuelga rechaza corta llamada anota apunta nota linterna luz enciende apaga prende reinicia repite
+        pantalla captura pantallazo bloquea brillo
         empezar principio otra vez quita dale play cuál cuáles cuántas cuántos cuándo suena próxima próximo próximos tarea
         agrega añade crea hecha completada marca termina busca número celular quién quiénes cumple cumpleaños años llamó
         perdidas sin leer nuevos cuánto son calcula raíz elevado dividido entre multiplicado espacio libre queda almacenamiento

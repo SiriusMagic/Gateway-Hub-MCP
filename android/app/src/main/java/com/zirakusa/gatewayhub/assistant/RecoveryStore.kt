@@ -34,6 +34,16 @@ internal interface RecoveryControls {
     fun recover(said: List<String>)
     /** «Guardar en reglas»: a found intent goes to `learned_intents.lucia`, validated again. */
     fun save(said: String)
+    /** «Guardar» on DeepSeek's card: the intent with the variants that pass, even when some failed ([savable]). */
+    fun saveValid(said: String) = save(said)
+}
+
+/** Whether «Guardar» can keep something of [r]: an intent was found, and what failed (if anything) was only some phrases. */
+internal fun savable(r: Recovery?): Boolean = when (r) {
+    is Recovery.Found -> true
+    is Recovery.Failed -> r.intent != null && r.failure in setOf(RecoveryFailure.COLLISION, RecoveryFailure.VARIANTS, RecoveryFailure.REJECTED,
+        RecoveryFailure.LOW_CONFIDENCE)
+    else -> false
 }
 
 /** What saving a found intent did: how many variants were kept and where, or why nothing was. */
@@ -56,6 +66,7 @@ internal class RecoveryStore(
     private val missed: () -> MissedLog?,
     private val scope: CoroutineScope,
     private val local: () -> LocalFallback? = { null },
+    private val keepValid: (RecoveredIntent) -> SaveOutcome = keep,
     private val send: (String, String) -> String = DeepSeek::send,
     private val io: CoroutineContext = Dispatchers.IO,
 ) : RecoveryControls {
@@ -117,9 +128,19 @@ internal class RecoveryStore(
     }
 
     override fun save(said: String) {
-        val k = IntentDataset.key(said)
-        val found = (results[k] as? Recovery.Found)?.intent ?: return
-        results[k] = when (val outcome = keep(found)) {
+        val found = (results[IntentDataset.key(said)] as? Recovery.Found)?.intent ?: return
+        store(said, found, keep(found))
+    }
+
+    override fun saveValid(said: String) {
+        val r = results[IntentDataset.key(said)]
+        if (!savable(r)) return
+        val found = (r as? Recovery.Found)?.intent ?: (r as Recovery.Failed).intent!!
+        store(said, found, keepValid(found))
+    }
+
+    private fun store(said: String, found: RecoveredIntent, outcome: SaveOutcome) {
+        results[IntentDataset.key(said)] = when (outcome) {
             is SaveOutcome.Kept -> {
                 missed()?.remove(said)
                 Recovery.Saved(found, outcome.added, outcome.where).also { lastSaved = it }

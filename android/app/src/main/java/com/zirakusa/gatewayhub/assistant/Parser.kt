@@ -56,6 +56,15 @@ object Parser {
             Regex("^(?:continua|continuar|sigue|seguir|reanuda|reanudar|play|dale play|quita (?:la )?pausa|vuelve a poner|despausa|resume)$what$").matches(t) -> return media(MediaKey.RESUME)
         }
 
+        // The phone itself: «apaga la pantalla», «captura de pantalla», «baja el brillo» (before the tools: a bare «brillo al
+        // 40 %» stays Stone Video's, and Brain gives it to the phone when no video plays).
+        if (screenOff.matches(t)) return Command(Action.SCREEN_OFF)
+        if (screenshot.matches(t)) return Command(Action.SCREENSHOT)
+        Brightness.take(t)?.let { b ->
+            return Command(Action.BRIGHTNESS, when (b) { is Brightness.Change.To -> mapOf("brightness" to "${b.percent}")
+                is Brightness.Change.Step -> mapOf("brightness_step" to if (b.up) "up" else "down") })
+        }
+
         // A family app's own tool («¿cuál es mi próxima alarma?», «agrega tarea comprar pan», «¿cuánto es 25 por 4?»): before the
         // other rules, which would only open the app. Arguments go as «arg:…» slots (numbers as «num:…»).
         Skills.find(t, today)?.let { (skill, args) ->
@@ -149,6 +158,9 @@ object Parser {
         return Command(Action.UNKNOWN)
     }
 
+
+    private val screenOff = Regex("^(?:apaga|apagar|apagame|bloquea|bloquear|bloqueame)(?: (?:la|el|mi))? (?:pantalla|telefono|celular|movil)$")
+    private val screenshot = Regex("^(?:(?:toma|tomar|tomame|haz|hazme|hacer|saca|sacar|sacame|guarda) (?:una |un )?)?(?:captura(?: de pantalla| de la pantalla)?|pantallazo|screenshot|foto (?:de|a) la pantalla)$|^captura (?:la|mi) pantalla$")
 
     private fun media(k: MediaKey) = Command(Action.MEDIA, mapOf("key" to k.name))
 }

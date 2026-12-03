@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,7 +49,13 @@ internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
                 else -> null
             }
             Text(local?.let { stringResource(R.string.recovery_title_local, it) } ?: stringResource(R.string.recovery_title),
-                Modifier.padding(start = 6.dp), color = HubColors.Gold, fontSize = 13.sp)
+                Modifier.padding(start = 6.dp).weight(1f), color = HubColors.Gold, fontSize = 13.sp)
+            // «Guardar»: keeps the intent with the phrases that pass, also when some failed validation.
+            if (savable(recovery.of(said))) {
+                IconButton({ recovery.saveValid(said) }, Modifier.size(32.dp)) {
+                    Icon(Icons.Outlined.BookmarkAdd, stringResource(R.string.recovery_save_valid), Modifier.size(20.dp), tint = HubColors.Gold)
+                }
+            }
         }
         RecoveryResult(said, recovery, retry = true)
     }

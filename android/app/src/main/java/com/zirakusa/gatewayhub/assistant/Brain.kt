@@ -35,6 +35,14 @@ interface Hands {
     fun endCall(): Boolean
     /** The phone's torch. */
     fun torch(on: Boolean): Boolean
+    /** Locks the screen (Android 9+); throws [NeedAccessibility] while Arka's accessibility service is off. */
+    fun screenOff(): Boolean = false
+    /** Android's own screenshot of what is behind Lucía (Android 9+); throws [NeedAccessibility] like [screenOff]. */
+    fun screenshot(): Boolean = false
+    /** The screen's brightness as the phone's slider shows it, 0–100. */
+    fun brightness(): Int = 50
+    /** Throws [NeedWriteSettings] while Arka may not change system settings. */
+    fun setBrightness(percent: Int): Boolean = false
     /**
      * Runs one MCP tool of a family app on the phone (no internet), through its own Modo MCP: its answer
      * (structuredContent), or null when the app is too old to be asked. Throws [ToolOff] when Arka's «Permitir MCP local»
@@ -59,6 +67,8 @@ interface Hands {
     class NoContacts : Exception()
     class NoPhone : Exception()
     class ToolOff : Exception()
+    class NeedAccessibility : Exception()
+    class NeedWriteSettings : Exception()
     class ToolError(val code: String, message: String) : Exception(message)
 }
 
@@ -68,7 +78,8 @@ enum class Say {
     NO_CONTACT, ASK_CALL_CONTACT, NEED_CONTACTS, TIME, DATE, SUMMARY, NOTHING_TODAY, NOT_UNDERSTOOD, UNKNOWN_APP, FAILED, COUNTING, VOLUME_SET,
     ANSWERED, HUNG_UP, NO_CALL, NEED_PHONE, NOTED, TORCH_ON, TORCH_OFF,
     TOOL_RESULT, TOOL_OFF, TOOL_OLD, TOOL_ERROR, NOT_PLAYING, CONFIRM, CANCELLED, GENERATED, QUICK, CALCULATED, MATH_ERROR,
-    WEB_OPENED, WEB_QUERY, WEB_UNAVAILABLE, CONFIRM_CALL, CONFIRM_SPEAKER_CALL, CALL_SPEAKER_MANUAL, CALL_STARTED, NEED_CALL_PERMISSION
+    WEB_OPENED, WEB_QUERY, WEB_UNAVAILABLE, CONFIRM_CALL, CONFIRM_SPEAKER_CALL, CALL_SPEAKER_MANUAL, CALL_STARTED, NEED_CALL_PERMISSION,
+    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
 }
 
 /** [volume]: the volume set along with the order («pon música al 30 %»), said after the answer. */
@@ -103,6 +114,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
     companion object { const val CONFIRM_MS = 60_000L }
     /** The rules first; what they don't know, said again in Lucía's own words ([Meaning], layer 2), before any model. */
     internal fun commandFor(heard: String): Command {
+        // «Mejor no», «el anterior»: right after a change Lucía made, it is undone ([Conversation]).
+        if (canUndo && Conversation.undoes(Words.normalize(heard))) return Command(Action.UNDO)
         val today = hands.now().toLocalDate()
         val c = Parser.parse(heard, today)
         return if (c.action != Action.UNKNOWN) c else Meaning.understand(heard) { Parser.parse(it, today) } ?: c
@@ -129,12 +142,45 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             Action.VOLUME -> c["target"]?.let(Categories::app)
             else -> Catalog.appFor(c.action)
         }
-        if (StoneOrder.matches(c)) return StoneOrder.execute(hands, heard, byVoice, c, clock)
+        // «Brillo al 40 %» is Stone Video's while a video plays; otherwise the phone's screen.
+        if (c.action == Action.TOOL && c["tool"] == "video_set_brightness" && hands.activePlayer() != "video") {
+            val to = if (c["bool:auto"] == "true") null else c["num:percent"]
+            if (to != null) return handle(heard, byVoice, Command(Action.BRIGHTNESS, mapOf("brightness" to to)))
+        }
+        if (StoneOrder.matches(c)) {
+            val before = c.int("volume")?.let { hands.volume() }
+            return StoneOrder.execute(hands, heard, byVoice, c, clock).also { if (it.ok && before != null) remember(Action.VOLUME, before) }
+        }
         // The volume first, so music never starts too loud; then the order.
+        val before = if (c["volume"] != null || c["volume_step"] != null) hands.volume() else null
         val volume = if (c.action != Action.VOLUME) change(c)?.let { v -> v.takeIf { hands.setVolume(it) } } else null
+        if (volume != null && before != null) remember(Action.VOLUME, before)
         val (reply, ok) = act(c, app)
         if (ok && c["background"] == "1") hands.comeBack()
         return Turn(heard, byVoice, c, app, if (volume != null) reply.copy(volume = volume) else reply, ok, clock() - start)
+    }
+
+    /** A change Lucía made (volume, brightness, torch) and what it was before, to undo it. */
+    private class Change(val what: Action, val before: Int, val at: Long)
+    private val changes = ArrayDeque<Change>()
+
+    private fun remember(what: Action, before: Int) {
+        changes.addLast(Change(what, before, clock()))
+        while (changes.size > Conversation.MAX_CHANGES) changes.removeFirst()
+    }
+
+    /** Whether a change made a moment ago can be undone. */
+    val canUndo get() = changes.lastOrNull()?.let { clock() - it.at <= Conversation.WINDOW_MS } == true
+
+    /** The last change back as it was: «Volví el volumen al 5 %». */
+    private fun undo(): Pair<Reply, Boolean> {
+        val last = changes.removeLastOrNull()?.takeIf { clock() - it.at <= Conversation.WINDOW_MS } ?: return Reply(Say.NOTHING_TO_UNDO) to false
+        val ok = when (last.what) {
+            Action.VOLUME -> hands.setVolume(last.before)
+            Action.BRIGHTNESS -> try { hands.setBrightness(last.before) } catch (_: Hands.NeedWriteSettings) { false }
+            else -> hands.torch(last.before == 1)
+        }
+        return if (ok) Reply(Say.UNDONE, listOf(last.what.name, "${last.before}")) to true else Reply(Say.FAILED, listOf(when (last.what) { Action.VOLUME -> "Volumen"; Action.BRIGHTNESS -> "Brillo"; else -> "Linterna" })) to false
     }
 
     private fun change(c: Command): Int? {
@@ -182,7 +228,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             // The screen turns into the count; Notas only matters when it is saved.
             Action.COUNT -> Reply(Say.COUNTING, listOfNotNull(c["title"])) to true
             Action.VOLUME -> change(c)?.let { v ->
-                if (hands.setVolume(v)) Reply(Say.VOLUME_SET, listOfNotNull("$v", c["target"])) to true else null
+                val before = hands.volume()
+                if (hands.setVolume(v)) { remember(Action.VOLUME, before); Reply(Say.VOLUME_SET, listOfNotNull("$v", c["target"])) to true } else null
             }
                 ?: (Reply(Say.FAILED, listOf("Volumen")) to false)
             // Android's own call handling: works whatever the phone app is.
@@ -194,7 +241,22 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                 val title = text.replaceFirstChar { it.uppercase() }.take(60)
                 if (hands.saveNote(title, text, "Lucía") != null) Reply(Say.NOTED, listOf(text)) to true else Reply(Say.FAILED, listOf(app!!.name)) to false
             }
-            Action.TORCH -> (c["on"] == "1").let { on -> done(hands.torch(on), Reply(if (on) Say.TORCH_ON else Say.TORCH_OFF)) }
+            Action.TORCH -> (c["on"] == "1").let { on ->
+                done(hands.torch(on).also { if (it) remember(Action.TORCH, if (on) 0 else 1) }, Reply(if (on) Say.TORCH_ON else Say.TORCH_OFF))
+            }
+            Action.UNDO -> undo()
+            Action.SCREEN_OFF, Action.SCREENSHOT -> try {
+                val off = c.action == Action.SCREEN_OFF
+                if (if (off) hands.screenOff() else hands.screenshot()) Reply(if (off) Say.SCREEN_OFF else Say.SCREENSHOT) to true
+                else Reply(Say.FAILED, listOf("Pantalla")) to false
+            } catch (_: Hands.NeedAccessibility) { Reply(Say.NEED_ACCESSIBILITY) to false }
+            Action.BRIGHTNESS -> try {
+                val change = c["brightness"]?.toIntOrNull()?.let { Brightness.Change.To(it) }
+                    ?: Brightness.Change.Step(c["brightness_step"] == "up")
+                val before = hands.brightness()
+                val v = Brightness.apply(change, before)
+                if (hands.setBrightness(v).also { if (it) remember(Action.BRIGHTNESS, before) }) Reply(Say.BRIGHTNESS_SET, listOf("$v")) to true else Reply(Say.FAILED, listOf("Brillo")) to false
+            } catch (_: Hands.NeedWriteSettings) { Reply(Say.NEED_WRITE_SETTINGS) to false }
             Action.TOOL -> tool(c, app!!)
             Action.TIME -> hands.now().let { Reply(Say.TIME, listOf("${it.hour}", "${it.minute}")) to true }
             Action.DATE -> Reply(Say.DATE, listOf(hands.now().toLocalDate().toString())) to true

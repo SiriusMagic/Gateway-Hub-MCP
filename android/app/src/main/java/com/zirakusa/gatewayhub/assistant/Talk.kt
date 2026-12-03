@@ -69,6 +69,17 @@ object Talk {
             Say.TOOL_ERROR -> res.getString(R.string.say_tool_error, a[0], a[1])
             Say.TORCH_ON -> res.getString(R.string.say_torch_on)
             Say.TORCH_OFF -> res.getString(R.string.say_torch_off)
+            Say.SCREEN_OFF -> res.getString(R.string.say_screen_off)
+            Say.SCREENSHOT -> res.getString(R.string.say_screenshot)
+            Say.BRIGHTNESS_SET -> res.getString(R.string.say_brightness, a[0].toInt())
+            Say.NEED_ACCESSIBILITY -> res.getString(R.string.say_need_accessibility)
+            Say.NEED_WRITE_SETTINGS -> res.getString(R.string.say_need_write_settings)
+            Say.UNDONE -> when (a[0]) {
+                Action.VOLUME.name -> res.getString(R.string.say_undone_volume, a[1].toInt())
+                Action.BRIGHTNESS.name -> res.getString(R.string.say_undone_brightness, a[1].toInt())
+                else -> res.getString(if (a[1] == "1") R.string.say_torch_on else R.string.say_torch_off)
+            }
+            Say.NOTHING_TO_UNDO -> res.getString(R.string.say_nothing_to_undo)
         }
         return (listOf(head) + r.lines + listOfNotNull(r.volume?.let { res.getString(R.string.say_volume, it) }))
             .filter { it.isNotBlank() }.joinToString("\n")
@@ -88,6 +99,8 @@ object Talk {
         Action.DATE -> R.string.do_date; Action.PHOTO -> R.string.do_photo; Action.SCAN -> R.string.do_scan; Action.SPEED -> R.string.do_speed
         Action.COUNT -> R.string.do_count; Action.VOLUME -> R.string.do_volume; Action.ANSWER -> R.string.do_answer; Action.HANG_UP -> R.string.do_hang_up; Action.NOTE -> R.string.do_note; Action.TORCH -> R.string.do_torch; Action.TOOL -> R.string.do_tool; Action.OPEN -> R.string.do_open; Action.UNKNOWN -> R.string.do_unknown
         Action.CALL_SPEAKER -> R.string.do_call_speaker
+        Action.SCREEN_OFF -> R.string.do_screen_off; Action.SCREENSHOT -> R.string.do_screenshot; Action.BRIGHTNESS -> R.string.do_brightness
+        Action.UNDO -> R.string.do_undo
         Action.CALCULATE -> R.string.do_calculate; Action.WEB_SEARCH -> R.string.do_web_search
         Action.PHONE_MCP -> R.string.phone_mcp_title; Action.CHAT -> R.string.local_chat; Action.HUB -> R.string.local_hub
     })
