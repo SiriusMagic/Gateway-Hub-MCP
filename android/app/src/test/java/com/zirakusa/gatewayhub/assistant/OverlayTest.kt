@@ -39,8 +39,8 @@ class OverlayTest {
         assertEquals(Next.LISTEN_AGAIN, OverlayRules.after(turn(Say.CONFIRM), asking = true, askingToCall = false))
         assertEquals(Next.LISTEN_AGAIN, OverlayRules.after(turn(Say.CONFIRM_CALL, Action.CALL), asking = true, askingToCall = true))
         assertEquals(Next.LISTEN_AGAIN, OverlayRules.after(turn(Say.ASK_CALL_CONTACT, Action.CALL), false, false))
-        // Permissions and counting need the full screen.
-        listOf(Say.NEED_CONTACTS, Say.NEED_PHONE, Say.NEED_CALL_PERMISSION, Say.NEED_ACCESSIBILITY, Say.NEED_WRITE_SETTINGS, Say.COUNTING)
+        // Permissions, counting and «Puertos» («revisa la seguridad») need the full screen.
+        listOf(Say.NEED_CONTACTS, Say.NEED_PHONE, Say.NEED_CALL_PERMISSION, Say.NEED_ACCESSIBILITY, Say.NEED_WRITE_SETTINGS, Say.COUNTING, Say.SECURITY)
             .forEach { assertEquals(it.name, Next.OPEN_LUCIA, OverlayRules.after(turn(it), false, false)) }
     }
 

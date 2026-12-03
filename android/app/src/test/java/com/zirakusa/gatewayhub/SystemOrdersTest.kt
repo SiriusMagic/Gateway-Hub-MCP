@@ -54,6 +54,19 @@ class SystemOrdersTest {
         assertEquals(Action.TOOL, brain.handle("brillo al 70 por ciento").command.action); assertEquals(30, hands.bright)
     }
 
+    /** «Revisa la seguridad»: Lucía opens MCP › Puertos (the scan runs there, nothing leaves the phone). */
+    @Test fun securityCheck() {
+        listOf("revisa la seguridad", "Revisa la seguridad del teléfono", "escanea los puertos", "haz un escaneo de puertos",
+            "análisis de seguridad", "hay puertos abiertos", "revisa los protocolos de las apps", "¿está mi teléfono seguro?").forEach {
+            assertEquals(it, Action.SECURITY, p(it).action)
+        }
+        // What stays as it was: Redes' own Wi‑Fi tool, and «estoy seguro» as an answer.
+        assertEquals("network_wifi_nearby", p("qué redes wifi hay cerca")["tool"])
+        assertFalse(p("estoy seguro").action == Action.SECURITY)   // an answer to «¿seguro?», not an order
+        val hands = SystemHands(); val turn = Brain(hands).handle("revisa la seguridad")
+        assertEquals(Say.SECURITY, turn.reply.say); assertTrue(turn.ok); assertTrue(hands.done.isEmpty())
+    }
+
     @Test fun whatTheyNeedIsAskedFor() {
         val hands = SystemHands().apply { accessibility = false; writeSettings = false }; val brain = Brain(hands)
         brain.handle("apaga la pantalla").let { assertEquals(Say.NEED_ACCESSIBILITY, it.reply.say); assertFalse(it.ok) }

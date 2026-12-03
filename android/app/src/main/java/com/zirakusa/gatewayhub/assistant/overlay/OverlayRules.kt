@@ -24,9 +24,9 @@ enum class Next {
  * the orb answers the voice's loudness (smoothed, so it breathes instead of flickering). Pure.
  */
 object OverlayRules {
-    /** Answers that need the full screen: a permission dialog, Android's settings or the counting screen. */
+    /** Answers that need the full screen: a permission dialog, Android's settings, the counting screen or «Puertos». */
     private val needScreen = setOf(Say.NEED_CONTACTS, Say.NEED_PHONE, Say.NEED_CALL_PERMISSION, Say.NEED_ACCESSIBILITY,
-        Say.NEED_WRITE_SETTINGS, Say.COUNTING)
+        Say.NEED_WRITE_SETTINGS, Say.COUNTING, Say.SECURITY)
 
     fun after(turn: Turn, asking: Boolean, askingToCall: Boolean): Next = when {
         turn.reply.say == Say.NOT_UNDERSTOOD || turn.reply.say == Say.UNKNOWN_APP -> Next.ERROR

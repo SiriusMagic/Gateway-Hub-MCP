@@ -1,13 +1,10 @@
 package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -22,25 +19,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,7 +40,9 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
     val setWake: (Boolean) -> Unit = {}, val setName: (WakeName) -> Unit = {}, val setOnlyCharging: (Boolean) -> Unit = {},
     val allowAppear: () -> Unit = {}, val setVoice: (Boolean) -> Unit = {}, val installVoice: () -> Unit = {},
     val manageHub: () -> Unit = {}, val setMode: (AnswerMode) -> Unit = {}, val setRulesWhenLocked: (Boolean) -> Unit = {},
-    val setInterpreter: (Interpreter) -> Unit = {}, val setFloating: (Boolean) -> Unit = {})
+    val setInterpreter: (Interpreter) -> Unit = {}, val setFloating: (Boolean) -> Unit = {},
+    /** The chat just opened («Asistente» or «Modelo»), to open it again next time. */
+    val chatChosen: (ChatKind) -> Unit = {})
 
 /** «Asistente»: the conversation and a box to write or the microphone to speak; the brain's map is in her settings. */
 @Composable fun AssistantScreen(state: AssistantState, actions: AssistantActions = AssistantActions(), counting: CountActions = CountActions()) {
@@ -85,7 +75,8 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
         val busy = local?.busy == true || state.executingStone
         val idle = !busy && local?.pending == null && !state.listening
         ChatTopBar(state, actions, menus, showMenu, idle)
-        val showModelSetup = local?.models?.supported == true && !local.models.hasModel
+        ChatTabs(state, actions, idle)
+        val showModelSetup = local?.models?.supported == true && !local.models.hasModel && state.chat != ChatKind.ASSISTANT
         val showIntro = state.turns.isEmpty() || showModelSetup
         val introCount = if (showIntro) 1 else 0
         val list = rememberLazyListState()
@@ -122,19 +113,7 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
             }
         }
         if (state.partial.isNotBlank()) Text(state.partial, Modifier.padding(horizontal = 20.dp), color = HubColors.Gold, fontSize = 15.sp)
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(state.typed, { state.typed = it.take(200) }, Modifier.weight(1f), shape = RoundedCornerShape(24.dp), singleLine = true, enabled = !busy && !state.listening,
-                placeholder = { Text(stringResource(R.string.assistant_write)) },
-                trailingIcon = { if (state.typed.isNotBlank()) IconButton(state::sendTyped, enabled = !busy && !state.listening) { Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), tint = HubColors.Gold) } })
-            val listening = state.listening
-            Box(Modifier.padding(start = 10.dp).size(60.dp).scale(1f + 0.25f * state.level).clip(CircleShape)
-                .background(if (listening) HubColors.Gold else HubColors.Card).border(2.dp, HubColors.Gold, CircleShape)
-                .clickable(enabled = !busy, onClickLabel = stringResource(if (listening) R.string.stop_listening else R.string.speak)) { if (listening) actions.stop() else actions.listen() },
-                contentAlignment = Alignment.Center) {
-                Icon(if (listening) Icons.Default.Stop else Icons.Default.Mic, stringResource(if (listening) R.string.stop_listening else R.string.speak),
-                    tint = if (listening) HubColors.Background else HubColors.Gold)
-            }
-        }
+        ChatBar(state, actions, menus, busy, idle)
     }
 
 /** Before the first order: a few things to try (tap one to send it). */

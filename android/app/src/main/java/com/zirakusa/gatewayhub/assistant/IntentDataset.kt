@@ -16,7 +16,7 @@ internal object DatasetIntents {
         "volume_up", "volume_set", "alarm_set", "timer_set", "call", "message_send", "time_now", "date_today",
         "weather_now", "agenda_today", "greeting", "note_add", "tally_start", "flashlight_on", "flashlight_off",
         "call_answer", "call_hang_up", "photo_take", "qr_scan", "speed_test", "math_add", "math_subtract",
-        "screen_off", "screenshot", "brightness_down",
+        "screen_off", "screenshot", "brightness_down", "security_check",
     ).map { "lucia.$it" }
 
     /** Intent id → the canonical phrase it stands for. */

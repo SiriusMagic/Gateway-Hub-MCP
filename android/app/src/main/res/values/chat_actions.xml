@@ -27,4 +27,11 @@
     <string name="origin_hub">Gateway Hub remoto, herramienta elegida por el modelo local</string>
     <string name="origin_translated">«%1$s» → «%2$s»</string>
     <string name="origin_time">%1$d ms</string>
+    <string name="chat_assistant">Asistente</string>
+    <string name="chat_model">Modelo</string>
+    <string name="chat_model_needed">Elige un modelo para este chat…</string>
+    <string name="chat_more_options">Nuevo chat y modelos</string>
+    <string name="chat_rules_name">Reglas de Lucía</string>
+    <string name="chat_no_model">Sin modelo</string>
+    <string name="chat_models_more">Más modelos…</string>
 </resources>

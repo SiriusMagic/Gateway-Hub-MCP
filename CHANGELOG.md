@@ -1,3 +1,30 @@
+# Arka 0.6.1: dos chats, apps y protocolos en Puertos, y «Arka se ha detenido» corregido
+
+- **Corregido: Arka se cerraba sola** al abrir MCP › Puertos cuando dos accesos del historial llegaban en el mismo
+  milisegundo (la lista repetía una clave y Compose cerraba la app). Además, si una app de la familia responde mal al
+  pedirle su historial o al escanear, esa parte queda vacía en lugar de cerrar Arka.
+- **Nuevo: MCP › Puertos › Errores de Arka.** Si Arka vuelve a cerrarse sola, guarda el error (las últimas 5 veces, solo
+  en el teléfono): cuándo, qué error y dónde. «Copiar para enviar» lo copia para pasarlo a quien lo arregla. Nada sale
+  solo.
+- **Nuevo: dos chats.** Arriba del chat, **Asistente** (solo responden las reglas de Lucía, rápido y sin modelo) y
+  **Modelo** (solo responde el modelo del teléfono). Cada uno guarda su propia conversación y Arka recuerda el último que
+  abriste. En «Modelo» sin modelo descargado, enviar abre «Modelos». «Quién entiende lo que dices» de Ajustes sigue
+  valiendo para la burbuja flotante.
+- **Barra del chat renovada:** «+» (Nuevo chat y Modelos), el **nombre del modelo** que responde (si tienes varios,
+  tócalo para cambiar; «Más modelos…» abre la página), **micrófono** y **Enviar**.
+- **Nuevo: Apps y protocolos** (MCP › Puertos). Por cada app de la familia y por Arka: por dónde se puede llegar a ella
+  y con qué protocolo (Modo MCP en internet por el relay, wss/https; puerto local 127.0.0.1 por http; canal con Arka y
+  resumen para Inicio por `content://` con firma; componentes abiertos a otras apps), qué permisos delicados tiene
+  concedidos (cámara, micrófono, ubicación, contactos, llamadas, SMS, archivos) y qué revisar: firma distinta, http sin
+  cifrar, versión de depuración, copias de seguridad, un proveedor que cualquier app puede leer, o su Modo MCP en
+  internet con permisos delicados. Arriba, un resumen: «Todo en orden» o «Hay cosas que revisar».
+- **Protocolo de cada puerto abierto:** Arka escucha un momento lo que el puerto anuncia (SSH, FTP, Telnet, VNC, ADB,
+  SMTP, POP3, IMAP, MySQL…) **sin enviar nada**; si no anuncia nada, muestra el protocolo habitual de ese puerto. Un
+  SSH, Telnet, FTP, VNC o ADB abierto a tu Wi‑Fi es «Peligro» aunque use un puerto raro.
+- **Por voz:** «revisa la seguridad», «escanea los puertos», «¿hay puertos abiertos?» o «¿está mi teléfono seguro?»
+  abren MCP › Puertos (también desde la burbuja). No hay herramienta MCP a propósito: el mapa de entradas de cada app
+  solo se ve en el teléfono.
+
 # Arka 0.6.0: Rellenado mientras carga, puertos y accesos, voz renovada
 
 - **Nuevo: MCP › Puertos (puertos y accesos).** Arka revisa los puertos abiertos del teléfono: el modo «Rápido» mira los
