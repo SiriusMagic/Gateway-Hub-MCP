@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
@@ -74,6 +75,12 @@ import com.zirakusa.gatewayhub.ui.HubColors
     }
     SettingsCard(stringResource(R.string.refill_title)) {
         RefillState(now, step)
+        var asked by remember { mutableStateOf(false) }
+        LaunchedEffect(now) { if (now == RefillNow.RUNNING) asked = false }
+        if (RefillStatus.canStart(now)) {
+            GoldButton(stringResource(R.string.refill_start_now)) { asked = RefillStore.startNow(context) }
+            Hint(stringResource(if (asked) R.string.refill_start_asked else R.string.refill_start_hint), if (asked) HubColors.Good else HubColors.Muted)
+        }
         SettingSwitch(stringResource(R.string.refill_switch), stringResource(R.string.refill_hint), on) {
             on = it; RefillStore.set(context, on = it)
         }

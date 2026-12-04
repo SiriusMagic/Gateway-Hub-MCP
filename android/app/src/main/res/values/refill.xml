@@ -42,6 +42,9 @@
     <string name="refill_now_running">Rellenando ahora: %1$s</string>
     <string name="refill_now_waiting">Activo: rellena en la próxima carga</string>
     <string name="refill_now_off">Apagado</string>
+    <string name="refill_start_now">Empezar ahora</string>
+    <string name="refill_start_hint">Rellena ya, esté cargando o no (gasta batería y, en los modos API, tus consultas).</string>
+    <string name="refill_start_asked">Empieza en unos segundos, con o sin cargador.</string>
     <string name="refill_step_recordings">transcripciones de Grabadora</string>
     <string name="refill_step_songs">letras y etiquetas de Stone</string>
     <string name="refill_step_orders">órdenes no entendidas</string>

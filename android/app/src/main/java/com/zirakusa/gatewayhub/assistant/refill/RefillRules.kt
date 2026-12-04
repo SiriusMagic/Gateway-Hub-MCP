@@ -211,11 +211,15 @@ object RefillStatus {
      */
     const val STALE_MS = 20 * 60_000L
 
+    /** A fresh step is «rellenando» even with the switch off: «Empezar ahora» runs without it. */
     fun now(on: Boolean, step: RefillStep?, beat: Long, now: Long) = when {
-        !on -> RefillNow.OFF
         step != null && now - beat in 0..STALE_MS -> RefillNow.RUNNING
+        !on -> RefillNow.OFF
         else -> RefillNow.WAITING
     }
+
+    /** «Empezar ahora» can be tapped unless a run is already going (charging or not, switch on or off). */
+    fun canStart(now: RefillNow) = now != RefillNow.RUNNING
 
     /** API calls made today ("yyyy-MM-dd"), from what was saved for [usedDay]. */
     fun apiUsed(today: String, usedDay: String?, used: Int) = if (usedDay == today) used.coerceAtLeast(0) else 0

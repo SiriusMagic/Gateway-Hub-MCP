@@ -1,5 +1,9 @@
 package com.zirakusa.gatewayhub.assistant
 
+import org.junit.Assert.assertNotNull
+
+import android.app.job.JobScheduler
+
 import com.zirakusa.gatewayhub.assistant.refill.CustomApi
 import com.zirakusa.gatewayhub.assistant.refill.ApiProvider
 import com.zirakusa.gatewayhub.assistant.refill.Failure
@@ -129,7 +133,12 @@ class RefillTest {
 
     @Test fun activeFillingAndTheAnalytics() {
         // Off, on and waiting for a charge, or filling now; a step left behind by a killed job is not «rellenando».
-        assertEquals(RefillNow.OFF, RefillStatus.now(false, RefillStep.SONGS, at, at))
+        assertEquals(RefillNow.RUNNING, RefillStatus.now(false, RefillStep.SONGS, at, at))     // «Empezar ahora» with the switch off
+        assertEquals(RefillNow.OFF, RefillStatus.now(false, null, at, at))
+        assertEquals(RefillNow.OFF, RefillStatus.now(false, RefillStep.SONGS, at, at + RefillStatus.STALE_MS + 1))
+        assertTrue(RefillStatus.canStart(RefillNow.OFF))
+        assertTrue(RefillStatus.canStart(RefillNow.WAITING))
+        assertFalse(RefillStatus.canStart(RefillNow.RUNNING))
         assertEquals(RefillNow.WAITING, RefillStatus.now(true, null, at, at))
         assertEquals(RefillNow.RUNNING, RefillStatus.now(true, RefillStep.ORDERS, at, at + 60_000))
         assertEquals(RefillNow.WAITING, RefillStatus.now(true, RefillStep.ORDERS, at, at + RefillStatus.STALE_MS + 1))
@@ -173,6 +182,27 @@ class RefillTest {
         assertEquals(2, RefillStore.stats(context).charges)
         RefillStore.set(context, on = false)
         compose.onNodeWithText("Apagado").assertExists()
+    }
+
+    @Test fun startNowWorksChargingOrNot() {
+        val context = RuntimeEnvironment.getApplication()
+        RefillStore.set(context, on = false)
+        compose.setContent { HubTheme { Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) { RefillCard() } } }
+        compose.onNodeWithText("Apagado").assertExists()
+        compose.onNodeWithText("Empezar ahora").performClick()
+        compose.onNodeWithText("Empieza en unos segundos, con o sin cargador.").assertExists()
+        val job = context.getSystemService(JobScheduler::class.java).getPendingJob(RefillStore.NOW_ID)
+        assertNotNull(job)
+        assertFalse(job!!.isRequireCharging)                                  // no charger needed
+        assertTrue(job.extras.getBoolean(RefillStore.NOW))
+        assertFalse(RefillStore.startNow(context))                            // already asked: not doubled
+        compose.onRoot().captureRoboImage("build/screenshots/settings-refill-start.png")
+        // While it runs the button goes away; after, it comes back.
+        RefillStore.setStep(context, RefillStep.RECORDINGS)
+        compose.onNodeWithText("Rellenando ahora: transcripciones de Grabadora", substring = true).assertExists()
+        compose.onNodeWithText("Empezar ahora").assertDoesNotExist()
+        RefillStore.setStep(context, null)
+        compose.onNodeWithText("Empezar ahora").assertExists()
     }
 
     @Test fun cardInSettings() {
