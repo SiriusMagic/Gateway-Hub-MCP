@@ -53,12 +53,16 @@ bool setUp(JNIEnv * env, Signal & s, jobject stop, jobject listener) {
     s.flag = env->NewGlobalRef(stop);
     jclass flagType = env->GetObjectClass(stop);
     s.get = env->GetMethodID(flagType, "get", "()Z");
+    if (env->ExceptionCheck()) env->ExceptionClear();
     env->DeleteLocalRef(flagType);
     if (listener) {
         s.listener = env->NewGlobalRef(listener);
         jclass type = env->GetObjectClass(listener);
+        // A missing method leaves NoSuchMethodError pending; no JNI call may follow it, so clear it at once.
         s.segment = env->GetMethodID(type, "segment", "([BJJ)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
         s.progress = env->GetMethodID(type, "progress", "(I)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteLocalRef(type);
     }
     return s.flag && s.get && (!listener || (s.listener && s.segment && s.progress));
