@@ -10,18 +10,13 @@
     <uses-permission android:name="com.zirakusa.gatewayhub.permission.LINK" />
     <!-- Asistente: the microphone only while the user holds a conversation; contacts only for «llama a Ana». -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- «Oye Lucía»: listening for the name while the user turned it on, with a fixed notification. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Writing the family's recordings down (Whisper, on the phone) in the foreground. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- So Lucía can open herself when she hears her name and isn't the phone's assistant (the user allows it). -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- «Oye Lucía, contesta / cuelga»: only by the user's own voice, never through MCP. -->
+    <!-- «Mocos, contesta / cuelga»: only by the user's own voice, never through MCP. -->
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <!-- «Baja el brillo»: the person allows it in «Modificar ajustes del sistema»; Arka changes only the brightness. -->
@@ -125,8 +120,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- «Oye Lucía»: listens for the name (microphone) while the user keeps it on. -->
-        <service android:name=".assistant.WakeService" android:exported="false" android:foregroundServiceType="microphone" />
         <!-- Lucía as the phone's assistant: Android's gestures (bottom corner, power button) open her. -->
         <service android:name=".assistant.LuciaService" android:exported="true" android:label="@string/lucia"
             android:permission="android.permission.BIND_VOICE_INTERACTION">

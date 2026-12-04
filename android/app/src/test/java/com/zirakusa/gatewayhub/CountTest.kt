@@ -92,7 +92,7 @@ class CountTest {
         assertEquals(2, t.total)
     }
 
-    @Test fun pluralsAndPicking() {
+    @Test fun plurals() {
         assertEquals("interruptor", TallyWords.singular("interruptores"))
         assertEquals("luz", TallyWords.singular("luces"))
         assertEquals("simple", TallyWords.singular("simples"))
@@ -100,11 +100,6 @@ class CountTest {
         assertEquals("tres", TallyWords.singular("tres"))
         assertEquals("breaker", TallyWords.singular("breakers"))
         assertEquals(TallyWords.key("Lámparas"), TallyWords.key("lampara"))
-        // The limited recognizer wins unless it heard something outside its words.
-        assertEquals("toma corriente", TallyWords.pick("toma corriente", "toma oriente"))
-        assertEquals("cajetín", TallyWords.pick("[unk]", "cajetín"))
-        val words = TallyWords.grammar().removeSurrounding("[", "]").split(',').map { it.removeSurrounding("\"") }
-        assertTrue("toma" in words && "corrientes" in words && "focos" in words && "termina" in words && words.last() == "[unk]")
     }
 
     @Test fun theNote() {

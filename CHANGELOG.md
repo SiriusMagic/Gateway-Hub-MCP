@@ -1,5 +1,11 @@
 # Sin publicar
 
+- **Adiós a Vosk:** se quitan Vosk, JNA y su modelo de 58 MB (`assets/model-es`). Whisper (el modelo elegido en Ajustes ›
+  Modelos) escucha las órdenes, el modo conteo (frase a frase) y el reconocedor de voz que Android pide al asistente. Sin
+  ningún modelo, Mocos avisa y abre Ajustes › Modelos para descargar uno. Con Vosk se van «Oye Lucía» (escucha en
+  segundo plano), la burbuja flotante y los permisos que solo usaban ellas (micrófono en primer plano, «Aparecer encima»,
+  avisos a pantalla completa).
+
 - **Gateway único, tanda 1 — canal IPC firmado:** cada llamada de Arka a una app (voz de Lucía, chat, el futuro puente
   externo) pasa por `IpcClient`: abre una sesión por app (`handshake` con una clave aleatoria de 32 bytes, solo en
   memoria), firma cada petición (nonce, hora, HMAC-SHA256) y comprueba la respuesta firmada; si la app se reinició,

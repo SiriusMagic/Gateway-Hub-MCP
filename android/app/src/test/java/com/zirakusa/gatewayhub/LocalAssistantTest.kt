@@ -1,6 +1,5 @@
 package com.zirakusa.gatewayhub
 
-import com.zirakusa.gatewayhub.assistant.Hearing
 import com.zirakusa.gatewayhub.assistant.local.AgentLink
 import com.zirakusa.gatewayhub.assistant.local.ChatMessage
 import com.zirakusa.gatewayhub.assistant.local.LocalTurns
@@ -32,9 +31,6 @@ class LocalAssistantTest {
         assertEquals("busca mis notas", LocalTurns.hubQuery("MCP: busca mis notas"))
         assertNull(LocalTurns.hubQuery("háblame sobre viajes"))
         assertEquals("recomiéndame un libro", LocalTurns.chatQuery("charla: recomiéndame un libro"))
-        assertEquals("hoy me siento agotado", Hearing.pick("hoy me", "hoy me siento agotado", conversational = true))
-        assertEquals("pausa música", Hearing.pick("pausa música", "pausa musgo", conversational = true))
-        assertEquals("busca notas en el hub", Hearing.pick("busca notas", "busca notas en el hub", conversational = true))
     }
 
     @Test fun separatesTheAgentCredentialFromTheEndpoint() {

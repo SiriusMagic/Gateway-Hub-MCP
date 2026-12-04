@@ -152,14 +152,6 @@ class SkillsTest {
         assertEquals(Say.NOT_INSTALLED, brain.handle("qué alarmas tengo").reply.say)
     }
 
-    /** The offline recognizer knows the words, and the free one keeps what to write (a task, a city). */
-    @Test fun voiceHearsTheNewWords() {
-        listOf("contesta", "cuelga", "linterna", "tarea", "próxima", "cumpleaños", "feriados", "calcula", "espacio").forEach {
-            assertTrue(it, it in com.zirakusa.gatewayhub.assistant.Vocabulary.base)
-        }
-        assertEquals("agrega tarea comprar piñas", com.zirakusa.gatewayhub.assistant.Hearing.pick("agrega tarea comprar [unk]", "agrega tarea comprar piñas"))
-    }
-
     @Test fun everyToolHangsFromItsAppInTheMap() {
         val ids = Graph.nodes { it.name }.map { it.id }.toSet()
         Skills.all.forEach { s ->

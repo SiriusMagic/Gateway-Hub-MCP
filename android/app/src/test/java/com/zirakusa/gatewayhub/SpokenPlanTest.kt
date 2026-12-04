@@ -3,7 +3,6 @@ package com.zirakusa.gatewayhub
 import com.zirakusa.gatewayhub.assistant.Action
 import com.zirakusa.gatewayhub.assistant.AssistantState
 import com.zirakusa.gatewayhub.assistant.Brain
-import com.zirakusa.gatewayhub.assistant.Hearing
 import com.zirakusa.gatewayhub.assistant.Intents
 import com.zirakusa.gatewayhub.assistant.Parser
 import com.zirakusa.gatewayhub.assistant.People
@@ -28,7 +27,6 @@ class SpokenPlanTest {
 
     @Test fun spokenNumbersStayTogetherAndDistinctOrdersRunInOrder() {
         val phrase = "necesito que calcules ocho por ochenta y ocho sube el volumen y baja el volumen al cinco por ciento y llama a Kusa"
-        assertEquals(phrase, Hearing.pick("baja el volumen al cinco por ciento", phrase))
         state.send(phrase, byVoice = true)
         assertEquals(listOf(Action.CALCULATE, Action.VOLUME, Action.VOLUME, Action.CALL), state.turns.map { it.command.action })
         assertEquals(listOf("704"), state.turns.first().reply.args)
@@ -44,12 +42,11 @@ class SpokenPlanTest {
         assertEquals(Action.UNKNOWN, Parser.parse("no sé qué pasó al 5%").action)
     }
 
-    @Test fun realContactsHelpChooseTheTranscriptWithoutGuessingBetweenTwoPeople() {
-        assertEquals("llama a Kusa", Hearing.pick("llama qr", "llama a Kusa", contacts = names))
-        assertEquals("llama a Kusa", Hearing.pick("llama a Kusa", "llama hacia", contacts = names))
-        assertEquals("llama", Hearing.pick("llama a Luis", "llama a Kusa", contacts = names))
-        assertEquals("Kusa", PhoneSpeech.contactName("cuelga", "Kusa", names))
-        assertEquals("", PhoneSpeech.contactName("Luis", "Kusa", names))
+    @Test fun theNameSaidForACallIsAContactOrAPlainName() {
+        assertEquals("Kusa", PhoneSpeech.contactName("Kusa", names))
+        assertEquals("Kusa", PhoneSpeech.contactName("Kusa.", names))
+        assertEquals("", PhoneSpeech.contactName("cuelga", names))                    // an order, not a name
+        assertEquals("", PhoneSpeech.contactName("sí", names))                        // an answer, not a name
         assertNull(People.best(people, "Kuri"))
     }
 

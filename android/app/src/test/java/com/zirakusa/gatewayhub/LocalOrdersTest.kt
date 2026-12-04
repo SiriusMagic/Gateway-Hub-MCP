@@ -43,7 +43,6 @@ class LocalOrdersTest {
         assertTrue(turn.ok)
         assertEquals(Reply(Say.CALCULATED, listOf("5602")), state.turns.first().reply)
         assertEquals("Reproduciendo «New Americana». Volumen al 5 %.", turn.reply.args.single())
-        assertEquals(text, Hearing.pick("pon música al cinco por ciento", text))
 
         assertEquals(listOf("0.5"), brain.handle("calcula 1,5 entre 3").reply.args)
         assertEquals(Say.MATH_ERROR, brain.handle("calcula 2/0").reply.say)
@@ -56,8 +55,6 @@ class LocalOrdersTest {
         assertEquals(listOf("web Quito y el café"), hands.done)
         assertEquals(Say.WEB_QUERY, brain.handle("busca en internet").reply.say)
         assertEquals(Action.TOOL, Parser.parse("busca en mis notas Quito").action)
-        assertEquals("busca en internet volcanes de Ecuador",
-            Hearing.pick("busca en internet de", "busca en internet volcanes de Ecuador"))
     }
 
     @Test fun confirmedCallResumesOnceAfterPermission() {
@@ -76,13 +73,12 @@ class LocalOrdersTest {
         assertEquals(listOf("call 0991234567"), hands.done)
     }
 
-    @Test fun bothRecognizersMustAgreeBeforeHandsFreeDialing() {
-        assertEquals("sí", Hearing.callConfirmation("sí", "y sí"))
-        assertEquals("sí", Hearing.callConfirmation("sí llama", "sí, llama"))
-        assertEquals("no", Hearing.callConfirmation("sí", "no llames"))
-        assertEquals("", Hearing.callConfirmation("sí", "sí pero espera"))
-        assertEquals("", Hearing.callConfirmation("sí", ""))
-        assertEquals("", Hearing.callConfirmation("[unk]", "sí"))
+    @Test fun onlyAClearAnswerDialsHandsFree() {
+        assertEquals("sí", Hearing.callConfirmation("y sí"))
+        assertEquals("sí", Hearing.callConfirmation("sí, llama"))
+        assertEquals("no", Hearing.callConfirmation("no llames"))
+        assertEquals("", Hearing.callConfirmation("sí pero espera"))
+        assertEquals("", Hearing.callConfirmation(""))
     }
 
     @Test fun theSpeakerRequestSurvivesConfirmationAndAndroidPermission() {
@@ -92,7 +88,7 @@ class LocalOrdersTest {
         assertEquals(Say.CONFIRM_SPEAKER_CALL, state.last?.reply?.say)
         assertEquals(listOf("Ana Pérez"), state.last?.reply?.args)
         assertTrue(hands.done.isEmpty())
-        state.heard(Hearing.callConfirmation("sí", "y sí"), final = true)
+        state.heard(Hearing.callConfirmation("y sí"), final = true)
         assertEquals(Say.NEED_CALL_PERMISSION, state.last?.reply?.say)
         hands.outgoingAllowed = true
         state.finishCallPermission(true)

@@ -1,6 +1,5 @@
 package com.zirakusa.gatewayhub
 
-import com.zirakusa.gatewayhub.assistant.Hearing
 import com.zirakusa.gatewayhub.assistant.Parser
 import com.zirakusa.gatewayhub.assistant.local.McpSelection
 import com.zirakusa.gatewayhub.assistant.local.McpTool
@@ -24,7 +23,6 @@ class PhoneMcpTest {
         listOf("abre Stone", "pausa la música", "reanuda la música", "cuéntame una historia").forEach {
             assertFalse(StoneRequests.matches(it, Parser.parse(it)))
         }
-        assertEquals(library, Hearing.pick("que canciones en stone", library, conversational = true))
         assertEquals("qué suena", StoneRequests.explicit("MCP local: qué suena"))
     }
 

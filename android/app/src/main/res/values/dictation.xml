@@ -15,8 +15,8 @@
     <string name="asr_low_memory">Este teléfono tiene poca memoria para este modelo (menos de 1,5 GB libres ahora o menos de 8 GB en total). Puede ir lento, calentarse o cerrar otras apps. Whisper Turbo Q5 es la opción segura.</string>
     <string name="asr_download">Descargar</string>
     <string name="asr_use">Usar</string>
-    <string name="asr_basic_hint">Sin Whisper descargado se usa el reconocimiento básico. Toca «Whisper Turbo Q5» para descargarlo.</string>
-    <string name="asr_unsupported">Whisper necesita un teléfono de 64 bits: se usa el reconocimiento básico.</string>
+    <string name="asr_basic_hint">Sin un modelo Whisper, Mocos no puede escucharte. Toca «Whisper Turbo Q5» para descargarlo.</string>
+    <string name="asr_unsupported">Whisper necesita un teléfono de 64 bits: en este Mocos no puede escucharte, pero puedes escribirle.</string>
     <string name="dictation_import">Importar modelo (.bin)</string>
     <string name="dictation_invalid_file">El archivo debe ser un modelo Whisper multilingüe en formato GGML (.bin) compatible.</string>
     <string name="dictation_hf_empty">El repositorio no contiene archivos de voz .bin disponibles.</string>
@@ -24,7 +24,6 @@
 
     <string name="dictation_download">Descargar %1$s</string>
     <string name="dictation_empty">Sin texto</string>
-    <string name="dictation_basic_result">Básico · %1$s</string>
     <string name="dictation_whisper_result">%1$s (%3$d ms desde fin de voz) · %2$s</string>
 
     <!-- Ajustes › Reconocimiento de voz › carpeta compartida (Arka y Arka Prueba leen los mismos modelos). -->

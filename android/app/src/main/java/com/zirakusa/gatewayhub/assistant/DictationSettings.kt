@@ -66,7 +66,7 @@ private sealed interface Removal {
 
 /**
  * «Reconocimiento de voz»: the shared model folder (path field and «Elegir carpeta»), the model chips and one
- * «Gestionar modelos» menu (importar, Hugging Face, descargar, eliminar con confirmación, Vosk de la carpeta).
+ * «Gestionar modelos» menu (importar, Hugging Face, descargar, eliminar con confirmación).
  */
 @Composable internal fun DictationSettings(models: SpeechModels, listening: Boolean, showFolder: Boolean = true) {
     val folder = models.folder
@@ -93,7 +93,7 @@ private sealed interface Removal {
     ChipGrid(chips, columns = 2)
     when {
         !models.supported -> Hint(stringResource(R.string.asr_unsupported))
-        models.selected == DictationMode.BASIC -> Hint(stringResource(R.string.asr_basic_hint))
+        models.selected == DictationMode.NONE -> Hint(stringResource(R.string.asr_basic_hint))
     }
     if (models.downloading) {
         if (models.progress > 0) LinearProgressIndicator(progress = { models.progress }, modifier = Modifier.fillMaxWidth())
@@ -241,8 +241,6 @@ private sealed interface Removal {
 @Composable internal fun DictationResult(result: DictationComparison, modifier: Modifier = Modifier) {
     val empty = stringResource(R.string.dictation_empty)
     Column(modifier) {
-        if (result.basic.isNotBlank()) Text(stringResource(R.string.dictation_basic_result, result.basic),
-            color = HubColors.Muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         result.samples.forEach { sample ->
             Text(stringResource(R.string.dictation_whisper_result, sample.label, sample.text ?: empty, sample.endToTextMs),
                 color = HubColors.Muted, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)

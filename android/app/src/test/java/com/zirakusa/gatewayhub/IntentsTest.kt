@@ -35,7 +35,6 @@ class IntentsTest {
         assertEquals(listOf("llama a Luis"), split("Hey Mocos, llama a Luis por favor"))
         assertEquals("qué hora es", Intents.clean("ayúdame con la hora"))
         assertEquals("qué día es", Intents.clean("dime la fecha por favor"))
-        assertEquals("mocos llama a luis y dime la hora", com.zirakusa.gatewayhub.assistant.Hearing.pick("llama a luis la hora", "mocos llama a luis y dime la hora"))
         assertTrue(Intents.yes("sí, hazlo")); assertTrue(Intents.yes("Claro")); assertTrue(!Intents.yes("no"))
     }
 

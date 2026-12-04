@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 internal data class VoiceSample(val label: String, val text: String?, val endToTextMs: Long)
-internal data class DictationComparison(val basic: String, val samples: List<VoiceSample>, val comparison: Boolean)
+internal data class DictationComparison(val samples: List<VoiceSample>)
 
 /** The bridge to lucia_whisper.cpp: one model in memory, a live mode and a file mode (see the C++ file). */
 internal object NativeWhisper {
@@ -85,7 +85,7 @@ internal interface UtteranceTranscriber {
 /** Live mode of one Whisper file: greedy, one segment, no context, 64 tokens; 4 big cores at most. */
 internal class WhisperDictation(private val key: String, private val file: File) : UtteranceTranscriber {
     override fun transcribe(pcm: FloatArray, length: Int, cancelled: AtomicBoolean): String? {
-        if (cancelled.get() || length < Vosk.RATE / 4) return null
+        if (cancelled.get() || length < Mic.RATE / 4) return null
         return WhisperEngine.use {
             WhisperEngine.safely { NativeWhisper.live(key, file.absolutePath, pcm, length, AsrThreads.live, cancelled) }
                 ?.toString(Charsets.UTF_8)?.let(WhisperText::clean)

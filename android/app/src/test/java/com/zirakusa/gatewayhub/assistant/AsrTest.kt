@@ -28,7 +28,7 @@ class AsrTest {
         // Turbo never translates; Large-v3 can.
         assertEquals(listOf(false, true, true, false), WhisperModel.entries.map { it.turbo })
         assertEquals(WhisperModel.LARGE_Q5, WhisperModel.of(DictationMode.LARGE_Q5))
-        assertNull(WhisperModel.of(DictationMode.BASIC))
+        assertNull(WhisperModel.of(DictationMode.NONE))
     }
 
     @Test fun heavyModelsWarnOnPhonesWithLittleMemory() {

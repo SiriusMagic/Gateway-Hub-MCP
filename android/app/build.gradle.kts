@@ -28,7 +28,7 @@ android {
         }
         val hubUrl = (project.findProperty("gatewayHubUrl") as String?).orEmpty().trimEnd('/')
         buildConfigField("String", "DEFAULT_HUB_URL", "\"$hubUrl\"")
-        // 64-bit ARM only, like Luma and Notas: the local model (llama.cpp) only exists there, and 32-bit Vosk added ~4 MB.
+        // 64-bit ARM only, like Luma and Notas: the local model (llama.cpp) and Whisper only exist there.
         ndk { abiFilters += "arm64-v8a" }
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -76,9 +76,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    // Lucía: offline Spanish speech recognition (Vosk, Apache-2.0) with its small model in assets/model-es.
-    implementation("com.alphacephei:vosk-android:0.3.75")
-    implementation("net.java.dev.jna:jna:5.18.1@aar")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18")

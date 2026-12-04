@@ -63,14 +63,15 @@ class SharedModelFolderTest {
             arrayOf<Any?>("model/whisper/es", "ggml-medium-es.bin", 300_000_000L, bin)),
     )
 
-    @Test fun theFolderListsChatVoiceAndVoskModelsWhereTheyAre() {
+    @Test fun theFolderListsChatAndVoiceModelsWhereTheyAre() {
         provider("shared.models.test", shared)
         val tree = DocumentsContract.buildTreeDocumentUri("shared.models.test", "model")
         val folder = scanModelFolder(RuntimeEnvironment.getApplication().contentResolver, tree)
         assertEquals(listOf("Qwen3-4B-Q4_K_M.gguf"), folder.models.map { it.name })
         // The truncated file is too small to be a model; the one in «whisper/» is found one level down.
         assertEquals(listOf("ggml-large-v3-turbo-q5_0.bin", "ggml-medium-es.bin", "ggml-small-q8_0.bin"), folder.voices.map { it.name }.sorted())
-        assertEquals(listOf("vosk-model-es-0.42"), folder.vosk.map { it.name })
+        // An old Vosk folder left there is not a model of Arka any more: nothing in it is listed.
+        assertTrue(folder.voices.none { it.uri.contains("vosk") } && folder.models.none { it.uri.contains("vosk") })
         assertEquals("model/", folder.path)
     }
 
@@ -96,15 +97,13 @@ class SharedModelFolderTest {
         if (models.supported) assertEquals(DictationMode.TURBO_Q5, models.selected)
     }
 
-    @Test fun pathsReadInSpanishAndVoskNeedsItsThreeFolders() {
+    @Test fun pathsReadInSpanishAndPresetsMatchExactly() {
         val external = "com.android.externalstorage.documents"
         assertEquals("Descargas/model/", SharedFolder.displayPath(external, "primary:Download/model", "model"))
         assertEquals("Documentos/IA/voz/", SharedFolder.displayPath(external, "primary:Documents/IA/voz", "voz"))
         assertEquals("Almacenamiento interno/", SharedFolder.displayPath(external, "primary:", "0"))
         assertEquals("1A2B-3C4D/model/", SharedFolder.displayPath(external, "1A2B-3C4D:model", "model"))
         assertEquals("model/", SharedFolder.displayPath("com.android.providers.downloads.documents", "msf:42", "model"))
-        assertTrue(SharedFolder.isVoskModel(listOf("AM", "conf", "graph", "ivector")))
-        assertFalse(SharedFolder.isVoskModel(listOf("am", "conf")))
         assertTrue(WhisperModel.TURBO_Q5.matches("GGML-LARGE-V3-TURBO-Q5_0.bin", WhisperModel.TURBO_Q5.bytes))
         assertFalse(WhisperModel.TURBO_Q5.matches("ggml-large-v3-turbo-q5_0.bin", WhisperModel.TURBO_Q5.bytes - 1))
     }

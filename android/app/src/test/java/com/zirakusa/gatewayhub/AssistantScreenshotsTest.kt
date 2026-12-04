@@ -79,7 +79,6 @@ class AssistantScreenshotsTest {
         val state = AssistantState(Brain(FakeHands()))
         state.speechModels = models
         state.name = com.zirakusa.gatewayhub.assistant.WakeName.MOCOS
-        state.modelReady = true
         state.openSettings()
         compose.setContent { HubTheme { AssistantScreen(state) } }
         // Configuración: the featured card, one grouped list and the pill search at the bottom.
@@ -88,7 +87,7 @@ class AssistantScreenshotsTest {
             "Almacenamiento y permisos SAF", "Seguridad y apps conectadas", "Buscar en Configuración").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onRoot().captureRoboImage("build/screenshots/settings-top.png")
         compose.onNodeWithText("Personalizar asistente").performClick()
-        compose.onNodeWithText("Escuchar «Mocos»").assertExists()
+        compose.onNodeWithText("Escuchar «Mocos»").assertDoesNotExist()                 // no «Oye Mocos» in the background
         compose.onNodeWithText("Se llama Mocos: di «Mocos» y luego la orden.").assertExists()   // one name only, no picker
         compose.onRoot().captureRoboImage("build/screenshots/settings-assistant.png")
         compose.onNodeWithContentDescription("Atrás").performClick()

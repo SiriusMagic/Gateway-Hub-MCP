@@ -5,10 +5,10 @@ import java.io.File
 import java.net.URI
 
 /**
- * Which model turns the voice into text. [BASIC] is not offered: it is what runs while no Whisper model is installed
- * (or on 32-bit phones), with the small recognizer inside the app that also hears «Oye Lucía».
+ * Which model turns the voice into text. [NONE] is not offered: it means no Whisper model is installed yet, and Lucía
+ * asks to download one (there is no recognizer inside the app).
  */
-internal enum class DictationMode { BASIC, SMALL_Q8, TURBO_Q5, TURBO_Q8, LARGE_Q5, IMPORTED }
+internal enum class DictationMode { NONE, SMALL_Q8, TURBO_Q5, TURBO_Q8, LARGE_Q5, IMPORTED }
 
 /**
  * The four Whisper levels (ggerganov/whisper.cpp on Hugging Face, pinned revision, SHA-256 checked), sized to leave
