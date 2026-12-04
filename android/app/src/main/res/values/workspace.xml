@@ -26,7 +26,13 @@
     <string name="cfg_models">Modelos y Voz</string>
     <string name="cfg_models_hint">Descargas/model/, Vosk, Whisper y modelo local</string>
     <string name="cfg_intents">Reconocimiento de intenciones y Harness</string>
-    <string name="cfg_intents_hint">Reglas, Node, motor, aprendizaje y conexión con el hub</string>
+    <string name="cfg_intents_hint">Reglas, Node, motor, aprendizaje, acceso MCP y hub</string>
+    <string name="cfg_mcp">Acceso MCP de los chats</string>
+    <string name="cfg_mcp_model">MCP para el modelo local</string>
+    <string name="cfg_mcp_model_hint">El chat Modelo usa las apps de la familia; nada sale del teléfono.</string>
+    <string name="cfg_mcp_api">MCP para la API</string>
+    <string name="cfg_mcp_api_hint">El chat API usa las apps de la familia; lo que leen va a la API.</string>
+    <string name="cfg_mcp_hint">Leer se hace al momento; cambiar algo pide tu «Confirmar».</string>
     <string name="cfg_intents_open">Reglas, categorías y variantes</string>
     <string name="cfg_api">API externa y límites</string>
     <string name="cfg_api_hint">DeepSeek, servidor propio, Rellenado y cuotas</string>

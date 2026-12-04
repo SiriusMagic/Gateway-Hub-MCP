@@ -41,6 +41,29 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
     }
 
     /**
+     * «Modelo» with Harness › «MCP para el modelo local»: one of the family's tools when one fits (a card first if it
+     * changes something), otherwise the model talks. Nothing goes to «No reconocidas»: this is a chat.
+     */
+    fun chatOrTools(assistant: LocalAssistant, heard: String, byVoice: Boolean) {
+        val start = SystemClock.elapsedRealtime()
+        assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, message(it), false)) }) {
+            val call = assistant.mcpPlan(heard)
+            when {
+                call == null -> complete(generated(heard, byVoice, Action.CHAT, start, assistant.chat(heard)))
+                call.readOnly -> complete(generated(heard, byVoice, Action.PHONE_MCP, start, assistant.execute(call).ifBlank { message(R.string.local_hub_done) }))
+                else -> { reviewTurn = generated(heard, byVoice, Action.PHONE_MCP, start, message(R.string.local_hub_review), false); assistant.review(call) }
+            }
+        }
+    }
+
+    /** A change another chat (the API) chose: the same card; [run] only after «Confirmar». */
+    fun review(assistant: LocalAssistant, turn: Turn, title: String, arguments: String, run: suspend () -> String) {
+        if (assistant.pending != null) return
+        reviewTurn = turn
+        assistant.review(LocalAssistant.Pending(title, arguments, false, run))
+    }
+
+    /**
      * What the model makes of [heard], by the chosen [interpreter]: Lucía's orders ([run]), one family MCP tool (a card
      * first if it changes something), or, when nothing fits, a conversation.
      */

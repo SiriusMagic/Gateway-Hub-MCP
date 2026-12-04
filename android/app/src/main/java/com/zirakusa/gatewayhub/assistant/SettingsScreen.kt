@@ -265,6 +265,11 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                     Hint(stringResource(R.string.cfg_engine_hint))
                     SettingSwitch(stringResource(R.string.rs_learn), stringResource(R.string.rs_learn_hint), state.learnIntents, state::setLearn)
                 }
+                SettingsCard(stringResource(R.string.cfg_mcp)) {
+                    SettingSwitch(stringResource(R.string.cfg_mcp_model), stringResource(R.string.cfg_mcp_model_hint), state.modelMcp) { state.setMcp(model = it) }
+                    SettingSwitch(stringResource(R.string.cfg_mcp_api), stringResource(R.string.cfg_mcp_api_hint), state.apiMcp) { state.setMcp(api = it) }
+                    Hint(stringResource(R.string.cfg_mcp_hint))
+                }
                 state.local?.takeIf { it.models.supported }?.let { local -> HubCard { HubConnectionSettings(local) } }
             }
             SettingsSection.API -> {

@@ -1,3 +1,14 @@
+# Arka 0.8.2: acceso MCP para el modelo local y la API; menú sin Configuración repetida
+
+- **Acceso MCP de los chats** (Configuración › Reconocimiento de intenciones y Harness): dos interruptores.
+  - **MCP para el modelo local** (encendido): el chat **Modelo** usa las herramientas de las apps de la familia en el
+    teléfono («¿qué notas tengo de viaje?», «¿qué suena en Stone?»); si ninguna sirve, conversa. Nada sale del teléfono.
+  - **MCP para la API** (apagado de fábrica): el chat **API** (DeepSeek o tu servidor) recibe las herramientas que
+    encajan con lo que pides (hasta 16) y las llama; **lo que leen se envía a la API**, por eso lo enciendes tú.
+  - En los dos, lo que solo lee se hace al momento (hasta 4 pasos seguidos); lo que **cambia algo** muestra la tarjeta
+    de siempre y espera tu **«Confirmar»**. Encender uno enciende también «Permitir MCP local».
+- **Menú lateral:** «Configuración» ya no sale dos veces; queda el engranaje de abajo, junto a «Nuevo chat».
+
 # Arka 0.8.1: «Empezar ahora» en Rellenado
 
 - **Empezar ahora:** en Configuración › API externa y límites › Rellenado, un botón dorado rellena ya, **esté el teléfono

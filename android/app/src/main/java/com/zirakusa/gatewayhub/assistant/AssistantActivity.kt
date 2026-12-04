@@ -126,7 +126,18 @@ class AssistantActivity : ComponentActivity() {
             failed = { runOnUiThread { countOff(); failed(it) } }, ended = { runOnUiThread { countOff() } })
         state.voiceAnswers = prefs.voiceAnswers; state.wake = prefs.wake; state.name = prefs.name; state.onlyCharging = prefs.onlyCharging
         state.floating = prefs.floating
-        state.api = ApiChat(this, lifecycleScope)
+        state.api = ApiChat(this, lifecycleScope, object : ApiTools {
+            override val on get() = prefs.apiMcp && prefs.localMcp
+            override suspend fun list() = local.phoneMcp.allTools()
+            override suspend fun call(tool: com.zirakusa.gatewayhub.assistant.local.PhoneTool, arguments: org.json.JSONObject) =
+                local.phoneMcp.callFamily(tool, arguments)
+        })
+        state.onMcp = { model, api ->
+            prefs.modelMcp = model; prefs.apiMcp = api
+            // Using the tools needs «Permitir MCP local»: turning one on turns it on (turning off leaves it as it was).
+            if (model || api) prefs.localMcp = true
+        }
+        state.setMcp(prefs.modelMcp, prefs.apiMcp)
         state.pauseModel(prefs.modelPaused); state.onPause = { prefs.modelPaused = it }
         state.setLearn(prefs.learnIntents); state.onLearn = { prefs.learnIntents = it }
         // «Recientes»: the conversations, only inside Arka; read once, written in the background in order.

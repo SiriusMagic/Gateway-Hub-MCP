@@ -149,7 +149,8 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
             }
         }
         val q = Words.normalize(query).trim()
-        val pages = AssistantPage.entries.filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
+        // Configuración is the gear at the bottom only (not twice).
+        val pages = AssistantPage.entries.filter { it != AssistantPage.SETTINGS && (q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q)) }
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             pages.forEach { page ->
                 DrawerRow(page.icon, stringResource(page.label), page.detail?.let { stringResource(it) },

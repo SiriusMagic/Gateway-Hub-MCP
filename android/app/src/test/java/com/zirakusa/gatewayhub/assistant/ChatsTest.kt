@@ -148,7 +148,8 @@ class ChatsTest {
         listOf("Arka", "Chat", "Reconocimiento de intenciones", "Carpeta de modelos", "Descargas/model/", "Apps del ecosistema (MCP)",
             "Recientes", "Nuevo chat").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onAllNodesWithText("qué hora es").assertCountEquals(2)               // the chat and its line in «Recientes»
-        compose.onAllNodesWithText("Configuración").onFirst().assertExists()
+        compose.onAllNodesWithText("Configuración").assertCountEquals(0)              // not in the list: only the gear below
+        compose.onNodeWithContentDescription("Configuración").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-drawer.png")
         // «Nuevo chat»: an empty one; the other stays in «Recientes» and opens again with its turns.
         compose.onNodeWithText("Nuevo chat").performClick()
