@@ -1,3 +1,10 @@
+# Arka 0.10.4: transcribir una grabación ya no cierra Arka
+
+- **«Arka se detuvo» al transcribir desde Grabadora:** la versión optimizada borraba las dos funciones por las que Whisper
+  entrega el texto y el avance (solo las llama el motor nativo, y el optimizador las creyó sin uso). Ahora se conservan,
+  y si alguna faltara la transcripción falla con `WHISPER` en vez de cerrar la app. Grabadora deja de quedarse en
+  «Esperando a Arka…».
+
 # Arka 0.10.3: Whisper vuelve a abrir los modelos de la carpeta; Configuración más clara
 
 - **El micrófono y la transcripción vuelven a funcionar con los modelos de Descargas/model/:** Whisper reabría el archivo
