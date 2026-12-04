@@ -110,6 +110,8 @@ class AllToolsTest {
             "qué monedas puedo convertir" to "calc_currencies",
             "qué unidades puedo convertir" to "calc_units", "qué resistencia necesito para un led azul a 5 voltios" to "calc_led_resistor",
             "caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12" to "calc_voltage_drop",
+            "cuántos metros hay en 8 libras de cable Incablable" to "calc_cable_meters", "qué cables tengo guardados" to "calc_cable_profiles",
+            "historial de mediciones de cable" to "calc_cable_history", "guarda el cable Incablable de 1 libra por metro" to "calc_cable_profile_save",
             "dame el resumen de hoy" to "launcher_today", "qué tarjetas tiene inicio" to "launcher_cards", "oculta la tarjeta de notas" to "launcher_card_set",
             "qué lugares tengo guardados en la brújula" to "compass_points", "mapa de nodos" to "compass_points",
             "la ruta de mis lugares" to "compass_route", "qué distancia hay de casa al coche" to "compass_route_between", "a qué distancia está el coche" to "compass_route_to",
@@ -119,6 +121,10 @@ class AllToolsTest {
         args("caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12").let {
             assertEquals(1500.0, it.getDouble("power_w"), 0.0); assertEquals(30.0, it.getDouble("distance_m"), 0.0); assertEquals(12, it.getInt("gauge_awg"))
         }
+        args("cuántos metros hay en 8 libras de cable Incablable").let {
+            assertEquals(8.0, it.getDouble("weight"), 0.0); assertEquals("lb", it.getString("unit")); assertEquals("incablable", it.getString("brand").lowercase())
+        }
+        args("guarda el cable Incablable de 1 libra por metro").let { assertEquals(1.0, it.getDouble("per_meter"), 0.0); assertEquals("lb", it.getString("unit")) }
         args("qué distancia hay de casa al coche").let { assertEquals("casa", it.getString("from")); assertEquals("coche", it.getString("to")) }
         args("a qué distancia está el coche").let { assertEquals("coche", it.getString("to")); assertFalse(it.has("from")) }
         args("cuánto me falta para el mirador").let { assertEquals("mirador", it.getString("to")) }

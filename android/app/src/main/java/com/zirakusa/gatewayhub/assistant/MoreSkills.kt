@@ -22,6 +22,9 @@ object MoreSkills {
     private fun num(text: String) = text.replace(',', '.').toDouble()
     /** LED colours as said, to Calculadora's presets. */
     private val LED = mapOf("rojo" to "red", "verde" to "green", "amarillo" to "yellow", "blanco" to "white", "azul" to "blue")
+    /** Weights as said (Metros de cable por peso), to lb or kg. */
+    private const val WEIGHT = "libras?|lb|kilos?|kilogramos?|kg"
+    private fun unitOf(said: String) = if (said.startsWith("k")) "kg" else "lb"
     /** «Hoy» cards of Inicio by their everyday name. */
     private val CARDS = mapOf("reloj" to "clock", "alarma" to "clock", "calendario" to "calendar", "agenda" to "calendar", "notas" to "notes",
         "documentos" to "documents", "frecuentes" to "frequent", "apps frecuentes" to "frequent", "recientes" to "recent")
@@ -97,6 +100,21 @@ object MoreSkills {
         Skill("calc_voltage_drop", "calculadora", "Caída de tensión") { s, _ ->
             r("caida de tension (?:de|para) $NUM (?:vatios|watts|w) (?:a|en) $NUM (?:voltios|volts|v) (?:en|a|con) $NUM metros (?:con |en )?(?:cable )?(?:calibre |awg |numero )?(\\d{1,2})").find(s.t)?.let { m ->
                 Args().put("power_w", num(m.groupValues[1])).put("voltage_v", num(m.groupValues[2])).put("distance_m", num(m.groupValues[3])).put("gauge_awg", m.groupValues[4].toInt())
+            }
+        },
+        // Calculadora › Metros de cable por peso: the saved cables, the metres on a roll, the measurements; saving a cable asks first.
+        Skill("calc_cable_meters", "calculadora", "Metros de cable por peso") { s, _ ->
+            r("cuantos metros (?:de cable )?(?:hay|tiene|quedan|salen|son) (?:en |con )?(?:un rollo de |el rollo de )?$NUM ($WEIGHT) de (?:cable )?(.+)").find(s.t)?.let { m ->
+                Args().put("weight", num(m.groupValues[1])).put("unit", unitOf(m.groupValues[2])).put("brand", s.group(m, 3))
+            }
+        },
+        Skill("calc_cable_profiles", "calculadora", "Cables guardados", read = whole("(?:que|cuales) cables (?:tengo|hay) guardados", "(?:mis )?cables guardados")),
+        Skill("calc_cable_history", "calculadora", "Mediciones de cable", read = whole("(?:el )?historial de (?:mediciones de )?cables?", "(?:mis )?mediciones de cable")),
+        Skill("calc_cable_profile_save", "calculadora", "Guardar cable", confirm = "¿Guardo el cable {brand} con {per_meter} {_unit} por metro?",
+            done = "Cable {brand} guardado en la calculadora.") { s, _ ->
+            r("guarda (?:el )?cable (.+?) (?:de|con) $NUM ($WEIGHT) por metro").find(s.t)?.let { m ->
+                Args().put("brand", s.group(m, 1)).put("per_meter", num(m.groupValues[2])).put("unit", unitOf(m.groupValues[3]))
+                    .put("_unit", if (unitOf(m.groupValues[3]) == "kg") "kg" else "libras")
             }
         },
         // Inicio: «Hoy» and its cards.

@@ -20,6 +20,10 @@ object Examples {
     val tools: Map<String, String> = mapOf(
         "appearance_set_accent" to "cambia el color a rosa",
         "appearance_set_theme" to "cambia el tema a negro",
+        "calc_cable_history" to "historial de mediciones de cable",
+        "calc_cable_meters" to "cuántos metros hay en 8 libras de cable Incablable",
+        "calc_cable_profile_save" to "guarda el cable Incablable de 1 libra por metro",
+        "calc_cable_profiles" to "qué cables tengo guardados",
         "calc_convert_currency" to "convierte 20 dolares a euros",
         "calc_convert_units" to "convierte 5 kilómetros a millas",
         "calc_currencies" to "qué monedas puedo convertir",
