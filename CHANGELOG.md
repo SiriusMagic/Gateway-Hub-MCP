@@ -1,3 +1,9 @@
+# Sin publicar
+
+- **Intenciones de Calculadora › Metros de cable por peso:** «cuántos metros hay en 8 libras de cable Incablable»
+  (`calc_cable_meters`), «qué cables tengo guardados» (`calc_cable_profiles`), «historial de mediciones de cable»
+  (`calc_cable_history`) y «guarda el cable Incablable de 1 libra por metro» (`calc_cable_profile_save`, pregunta antes).
+
 # Arka 0.8.3: el menú lateral solo con Chat; Puertos en Configuración
 
 - **Menú lateral:** solo **Chat**, tus conversaciones recientes, «Nuevo chat» y el engranaje de Configuración.
