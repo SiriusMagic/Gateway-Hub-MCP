@@ -67,16 +67,16 @@ internal class SpeechModels(private val context: Context, private val scope: Cor
     val selectedChoice get() = custom.firstOrNull { it.id == chosenId }
     /** The model chosen (Turbo Q5 at first), else another installed level, else the basic recognizer. */
     val selected: DictationMode get() = chosen.takeIf(::available)
-        ?: WhisperModel.entries.firstOrNull { it in installed }?.mode ?: DictationMode.BASIC
+        ?: WhisperModel.entries.firstOrNull { it in installed }?.mode ?: DictationMode.NONE
     /** The level chosen, even before it is downloaded (the chip shows it). */
     val chosenMode get() = chosen
 
-    /** Old choices (Vosk, Whisper Base, Small Q3/Q6, «Comparar») become the default, Turbo Q5. */
-    private fun savedMode() = DictationMode.entries.firstOrNull { it.name == prefs.getString("dictation_mode", null) && it != DictationMode.BASIC }
+    /** Old choices (the old basic recognizer, Whisper Base, Small Q3/Q6, «Comparar») become the default, Turbo Q5. */
+    private fun savedMode() = DictationMode.entries.firstOrNull { it.name == prefs.getString("dictation_mode", null) && it != DictationMode.NONE }
         ?: WhisperModel.DEFAULT.mode
 
     fun available(mode: DictationMode) = when (mode) {
-        DictationMode.BASIC -> true
+        DictationMode.NONE -> true
         DictationMode.IMPORTED -> supported && selectedChoice != null
         else -> supported && installed.any { it.mode == mode }
     }
@@ -109,7 +109,7 @@ internal class SpeechModels(private val context: Context, private val scope: Cor
     /** The engine for live orders (none: the basic recognizer); also writes it down for the bubble ([publish]). */
     fun engines(): List<DictationEngine> {
         val live = if (!supported) null else when (val mode = selected) {
-            DictationMode.BASIC -> null
+            DictationMode.NONE -> null
             DictationMode.IMPORTED -> selectedChoice?.let { VoiceSource(it.id, it.label, it.file?.takeIf(File::isFile)?.absolutePath, it.uri) }
             else -> WhisperModel.of(mode)?.let(::source)
         }

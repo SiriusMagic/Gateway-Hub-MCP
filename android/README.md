@@ -17,8 +17,8 @@ web `/admin`, pero en el teléfono:
 - **Lucía (asistente dentro de Arka; mantén pulsado el icono › «Lucía»):** voz o texto en español, entendido en el teléfono, para abrir apps de la familia,
   reproducir música y recomendaciones en Stone, alarmas y temporizadores, llamar y escribir (con confirmación), clima,
   agenda y «buenos días». Muestra su «cerebro» en nodos que se encienden con cada orden. Ver `assistant/`.
-  La voz se reconoce **sin internet** con Vosk (`vosk-model-small-es-0.42`, licencia Apache 2.0, dentro del APK). Se
-  abre con «Oye Lucía» (opcional), con el gesto de la esquina o el botón de encendido si es el asistente del teléfono.
+  La voz se reconoce **sin internet** con el modelo Whisper que elijas en Ajustes › Modelos (sin modelo, pide
+  descargar uno). Se abre con su icono, con el gesto de la esquina o el botón de encendido si es el asistente del teléfono.
   **Modo conteo** («vamos a contar»): cuenta lo que dices en voz alta y lo guarda como tabla en Notas (carpeta Conteos).
 - **Métricas:** llamadas, errores y tiempo de respuesta en 24 h y 7 días, por agente, por app y por
   herramienta.

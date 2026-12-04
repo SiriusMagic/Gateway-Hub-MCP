@@ -29,7 +29,7 @@ gateway-hub-mcp/
 │       │                   # los accesos directos («Abrir asistente», «Administrar el hub») pasan por un trampolín sin ventana
 │       │                   # ni entrada en recientes que reusa la instancia en marcha (ArkaLaunch)
 │       ├── assistant/local/ModelFolder.kt · ModelFolderAccess.kt · FolderModels.kt  # Carpeta compartida de modelos
-│       │                   # (GGUF, Whisper .bin, Vosk): se lee donde está; las descargas de voz van ahí verificadas
+│       │                   # (GGUF, Whisper .bin): se lee donde está; las descargas de voz van ahí verificadas
 │       ├── assistant/ChatMessages.kt · ChatActions.kt  # Burbujas con popovers (copiar, reintentar, regenerar, origen) y barra superior
 │       ├── assistant/LearnedIntents.kt · local/IntentStore.kt  # Frases que el modelo enseñó a las reglas (lucia-intenciones.json)
 │       ├── assistant/IntentDataset.kt · local/DatasetStore.kt  # Dataset de frases (intents_dataset.lucia): intención
@@ -52,7 +52,7 @@ gateway-hub-mcp/
 │       ├── assistant/MissedIntents.kt · MissedViews.kt · local/MissedStore.kt  # «No reconocidas» (lucia-no-reconocidas.json,
 │       │                   # solo dentro de Arka, sin duplicados) con «Enviar a DeepSeek» y «Analizar todo»
 │       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado: 4 Whisper (DictationModes: tamaño,
-│       │                   # SHA‑256, RamCheck), elegido → VoiceSource en vivo y archivo; Vosk solo por dentro (palabra, conteo)
+│       │                   # SHA‑256, RamCheck), elegido → VoiceSource en vivo y archivo
 │       ├── assistant/WhisperDictation.kt · cpp/lucia_whisper.cpp  # JNI dual sobre un whisper_context (shared_mutex):
 │       │                   # live (greedy, 64 tokens) y fileOpen/fileChunk/fileClose (haz, contexto, segmentos y avance)
 │       ├── assistant/asr/  # AsrRules (núcleos grandes, LiveChunker, Stitch, Pcm, Resampler, Transcript/SRT, FileModel),
@@ -82,10 +82,10 @@ gateway-hub-mcp/
 │       ├── assistant/local/ToolGrammar.kt  # Gramáticas GBNF: el modelo solo escribe JSON con herramientas reales
 │       └── assistant/      # Asistente: Words y Parser (español → orden, puros), Catalog (apps de la familia),
 │                           # Brain (decide y actúa por Hands), Graph (árbol entrada → app → acción), node/ («Node»: lienzo infinito estilo n8n/Figma; NodeMap puro: capas, cámara 0,3–3×, cambios en JSON; NodeMapViewModel con StateFlow; NodeScreen y NodeDialogs pintan), Skills, StoneSkills, FamilySkills y MoreSkills (herramientas MCP de cada app como frases: las reglas de sentimiento, RS) y Speech (sus respuestas en español), AndroidHands (intents),
-│                           # Vosk/VoskEars (voz sin internet, modelo en assets/model-es), Listening (palabra
-│                           # «Mocos», el único nombre; WakeName.strip lo quita antes de la orden; EnergyGate, vocabulario), WakeService (escucha en primer plano; con «Burbuja flotante» muestra overlay/: LuciaOverlay en una ventana TYPE_APPLICATION_OVERLAY, OverlayUi con el orbe y OverlayRules puras),
+│                           # Ears (escucha una orden con el Whisper elegido; sin modelo pide descargar uno), Mic (micrófono
+│                           # 16 kHz y nombres de contactos), Listening (nombre «Mocos»; WakeName.strip lo quita antes de la orden; EnergyGate),
 │                           # Lucia* (asistente predeterminado: gesto de esquina y botón), Voice (TTS),
-│                           # Tally (modo conteo, reglas puras), CountEars (escucha continua), Counting (pantalla) y
+│                           # Tally (modo conteo, reglas puras), CountEars (escucha continua: cada frase a Whisper), Counting (pantalla) y
 │                           # Volume (el volumen dicho dentro de cualquier orden), Brightness (brillo dicho, curva
 │                           # % ↔ valor de Android), SystemActions (accesibilidad: solo bloquear pantalla y captura),
 │                           # Conversation («mejor no» deshace el último cambio; «en vez de X, Y» corrige la orden)

@@ -7,9 +7,6 @@ import android.provider.DocumentsContract
 /** A Whisper .bin found in the shared folder, read where it is through its document (never copied). */
 internal data class FolderVoice(val uri: String, val name: String, val size: Long)
 
-/** A Vosk model directory (am/, conf/, graph/) found in the shared folder. */
-internal data class FolderVosk(val uri: String, val name: String)
-
 /**
  * The shared model folder («Descargas/model/»): Arka and Arka Prueba read the same files, so nothing is downloaded twice.
  * [path] is what the person sees in the path field.
@@ -18,20 +15,16 @@ internal data class ModelFolder(
     val name: String,
     val models: List<LinkedModel>,
     val voices: List<FolderVoice> = emptyList(),
-    val vosk: List<FolderVosk> = emptyList(),
     val path: String = "$name/",
 )
 
-/** Pure rules of the shared folder: what a Vosk model looks like and how its path is written in Spanish. */
+/** Pure rules of the shared folder: how its path is written in Spanish. */
 internal object SharedFolder {
     private const val EXTERNAL = "com.android.externalstorage.documents"
-    private val voskParts = setOf("am", "conf", "graph")
     private val spanish = mapOf(
         "Download" to "Descargas", "Documents" to "Documentos", "Music" to "Música",
         "Movies" to "Películas", "Pictures" to "Imágenes",
     )
-
-    fun isVoskModel(children: Collection<String>) = children.mapTo(HashSet()) { it.lowercase() }.containsAll(voskParts)
 
     /** «primary:Download/model» → «Descargas/model/»; a memory card keeps its volume name; other providers show the name. */
     fun displayPath(authority: String?, treeDocumentId: String, name: String): String {
@@ -66,7 +59,7 @@ private fun children(resolver: ContentResolver, tree: Uri, parent: String): List
 
 /**
  * Reads the chosen directory through its Android tree grant, without moving its files: GGUF and Whisper files at the top,
- * Vosk model directories and Whisper files one level down (where people tend to unzip them).
+ * Whisper files one level down (where people tend to unzip them).
  */
 internal fun scanModelFolder(resolver: ContentResolver, tree: Uri): ModelFolder {
     val root = DocumentsContract.getTreeDocumentId(tree)
@@ -75,7 +68,6 @@ internal fun scanModelFolder(resolver: ContentResolver, tree: Uri): ModelFolder 
         ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: root.substringAfterLast(':').substringAfterLast('/')
     val models = mutableListOf<LinkedModel>()
     val voices = mutableListOf<FolderVoice>()
-    val vosk = mutableListOf<FolderVosk>()
     fun uri(row: Row) = DocumentsContract.buildDocumentUriUsingTree(tree, row.id).toString()
     fun voice(row: Row) {
         if (!row.directory && acceptsVoiceModel(row.name, row.size)) voices += FolderVoice(uri(row), row.name, row.size)
@@ -89,11 +81,10 @@ internal fun scanModelFolder(resolver: ContentResolver, tree: Uri): ModelFolder 
     }
     for (directory in top.filter(Row::directory).take(MAX_SUBFOLDERS)) {
         val inside = runCatching { children(resolver, tree, directory.id) }.getOrDefault(emptyList())
-        if (SharedFolder.isVoskModel(inside.filter(Row::directory).map(Row::name))) vosk += FolderVosk(uri(directory), directory.name)
-        else inside.forEach(::voice)
+        inside.forEach(::voice)
     }
     return ModelFolder(
-        name, models.sortedBy { it.name.lowercase() }, voices.sortedBy { it.name.lowercase() }, vosk.sortedBy { it.name.lowercase() },
+        name, models.sortedBy { it.name.lowercase() }, voices.sortedBy { it.name.lowercase() },
         SharedFolder.displayPath(tree.authority, root, name),
     )
 }

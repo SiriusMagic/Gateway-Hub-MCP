@@ -3,15 +3,11 @@ package com.zirakusa.gatewayhub.assistant
 import android.content.Context
 import androidx.core.content.edit
 
-/** Lucía's settings: listening for «Oye Lucía», the name, only while charging, spoken answers and «Permitir MCP local». */
+/** Lucía's settings: the name, spoken answers, how she answers and «Permitir MCP local». */
 class Prefs(context: Context) {
     private val p = context.applicationContext.getSharedPreferences("assistant", Context.MODE_PRIVATE)
-    var wake: Boolean get() = p.getBoolean("wake", false); set(v) = p.edit { putBoolean("wake", v) }
     /** One name only («Mocos»); an older saved choice reads as it. */
     val name: WakeName get() = WakeName.from(p.getString("name", null))
-    /** «Burbuja flotante»: «Oye Lucía» shows her over the screen instead of opening the app. On by default. */
-    var floating: Boolean get() = p.getBoolean("floating", true); set(v) = p.edit { putBoolean("floating", v) }
-    var onlyCharging: Boolean get() = p.getBoolean("charging", false); set(v) = p.edit { putBoolean("charging", v) }
     /** «Pausar modelo» (⋮ in «Modelo»): the phone's model stays off until resumed. */
     var modelPaused: Boolean get() = p.getBoolean("model_paused", false); set(v) = p.edit { putBoolean("model_paused", v) }
     /** The chat open last («Asistente», «Modelo» or «API»). */

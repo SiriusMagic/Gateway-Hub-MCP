@@ -49,42 +49,6 @@ internal class FolderModels(private val context: Context) {
     fun delete(document: String): Boolean =
         runCatching { DocumentsContract.deleteDocument(resolver, document.toUri()) }.getOrDefault(false)
 
-    /** Vosk needs real files: a model found in the folder is copied once into Arka (no download), then used from there. */
-    suspend fun copyVosk(model: FolderVosk, target: File) = withContext(Dispatchers.IO) {
-        modelTransfers.withLock {
-            val source = model.uri.toUri()
-            val partial = File(target.parentFile, "${target.name}.part")
-            partial.deleteRecursively()
-            try {
-                copyTree(source, DocumentsContract.getDocumentId(source), partial, depth = 0)
-                ensureActive()
-                target.deleteRecursively()
-                if (!partial.renameTo(target)) throw ModelDownloadError.Storage()
-            } finally {
-                partial.deleteRecursively()
-            }
-        }
-    }
-
-    private suspend fun copyTree(tree: Uri, id: String, into: File, depth: Int) {
-        if (depth > 4 || (!into.isDirectory && !into.mkdirs())) throw ModelDownloadError.Storage()
-        val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-            DocumentsContract.Document.COLUMN_MIME_TYPE)
-        val rows = requireNotNull(resolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id), columns, null, null, null)).use { c ->
-            buildList { while (c.moveToNext()) add(Triple(c.getString(0), c.getString(1).orEmpty(), c.getString(2))) }
-        }
-        for ((child, name, mime) in rows) {
-            currentCoroutineContext().ensureActive()
-            if (name.isBlank() || name.startsWith('.') || '/' in name) continue
-            val file = File(into, name)
-            if (mime == DocumentsContract.Document.MIME_TYPE_DIR) copyTree(tree, child, file, depth + 1)
-            else {
-                val input = resolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, child)) ?: throw IOException()
-                input.use { stream -> file.outputStream().use { stream.copyTo(it, 128 * 1024) } }
-            }
-        }
-    }
-
     private suspend fun write(tree: Uri, name: String, replace: Boolean, validate: (File) -> Boolean, body: suspend java.io.OutputStream.() -> Unit) {
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         find(tree, "$name.part")?.let { DocumentsContract.deleteDocument(resolver, it) }

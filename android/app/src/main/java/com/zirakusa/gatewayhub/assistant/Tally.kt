@@ -131,24 +131,6 @@ object TallyWords {
         }
         return listOf(words.joinToString(" ") to 1)
     }
-
-    /** Words the limited recognizer listens for while counting: orders, numbers, the known things and what is in the list. */
-    fun grammar(lines: List<Tallied> = emptyList()): String {
-        val base = """
-            termina terminar listo guarda guardar fin cancela cancelar descarta deshacer borra quita resta menos saca último eso me
-            equivoqué anula cuántos cuántas van llevo hay total lee repite otro otra más el la los las de del y un una uno dos tres
-            cuatro cinco seis siete ocho nueve diez once doce trece catorce quince veinte treinta toma tomas corriente corrientes
-        """.trim().split(Regex("\\s+"))
-        val things = (known.values + lines.map { it.label }).flatMap { clean(it).split(' ') }.filter { it.length >= 2 }
-        val plurals = things.map { w -> if (plain(w).last() in "aeiou") w + "s" else if (w.endsWith("z")) w.dropLast(1) + "ces" else w + "es" }
-        return ((base + things + plurals).distinct().sorted() + "[unk]").joinToString(",", "[", "]") { "\"" + it.replace("\\", "").replace("\"", "") + "\"" }
-    }
-
-    /** While counting, the limited recognizer wins unless it heard something outside its words. */
-    fun pick(limited: String, free: String): String {
-        val l = limited.replace("[unk]", " ").replace(Regex("\\s+"), " ").trim()
-        return if ((l.isEmpty() || "[unk]" in limited) && free.isNotBlank()) free.trim() else l
-    }
 }
 
 /** A count in progress: its lines in the order they were first said, and each change so «borra el último» can undo it. */

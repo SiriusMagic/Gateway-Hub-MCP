@@ -37,10 +37,9 @@ import com.zirakusa.gatewayhub.ui.HubColors
 
 /** What the screen asks of the phone. */
 class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, val makeDefault: () -> Unit = {},
-    val setWake: (Boolean) -> Unit = {}, val setOnlyCharging: (Boolean) -> Unit = {},
-    val allowAppear: () -> Unit = {}, val setVoice: (Boolean) -> Unit = {}, val installVoice: () -> Unit = {},
+    val setVoice: (Boolean) -> Unit = {}, val installVoice: () -> Unit = {},
     val manageHub: () -> Unit = {}, val setMode: (AnswerMode) -> Unit = {}, val setRulesWhenLocked: (Boolean) -> Unit = {},
-    val setInterpreter: (Interpreter) -> Unit = {}, val setFloating: (Boolean) -> Unit = {},
+    val setInterpreter: (Interpreter) -> Unit = {},
     /** The chat just opened («Asistente» or «Modelo»), to open it again next time. */
     val chatChosen: (ChatKind) -> Unit = {})
 

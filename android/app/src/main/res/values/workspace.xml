@@ -24,7 +24,7 @@
     <string name="cfg_general">General</string>
     <string name="cfg_general_hint">Icono de Arka y asistente del teléfono</string>
     <string name="cfg_models">Modelos y Voz</string>
-    <string name="cfg_models_hint">Descargas/model/, Vosk, Whisper y modelo local</string>
+    <string name="cfg_models_hint">Descargas/model/, Whisper y modelo local</string>
     <string name="cfg_intents">Reconocimiento de intenciones y Harness</string>
     <string name="cfg_intents_hint">Reglas, Node, motor, aprendizaje, acceso MCP y hub</string>
     <string name="cfg_mcp">Acceso MCP de los chats</string>
@@ -56,8 +56,6 @@
     <string name="cfg_permissions">Permisos</string>
     <string name="cfg_granted">Activo</string>
     <string name="cfg_not_granted">No activo</string>
-    <string name="cfg_on">Encendido</string>
-    <string name="cfg_off">Apagado</string>
     <string name="cfg_apps">Apps conectadas</string>
     <string name="cfg_apps_hint">Arka solo habla con las apps de la familia firmadas igual que ella.</string>
     <string name="cfg_app_missing">No instalada</string>

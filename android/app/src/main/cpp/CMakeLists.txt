@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(lucia_llama LANGUAGES C CXX)
 
-# Lucía's existing 32-bit build still uses Vosk and Android TTS.
+# llama.cpp and whisper.cpp are built for 64-bit ARM only (the only ABI the APK ships).
 if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
     return()
 endif()

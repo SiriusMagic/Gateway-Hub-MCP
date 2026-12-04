@@ -24,7 +24,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     /**
      * Arka's screen has two chats, each with its own history: «Asistente» (only Lucía's rules answer) and «Modelo» (only
-     * the model). Null where there is no such choice (the floating bubble): [mode] decides.
+     * the model). Null where there is no such choice: [mode] decides.
      */
     var chat by mutableStateOf<ChatKind?>(null)
         private set
@@ -187,14 +187,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     internal var mcpTab by mutableIntStateOf(0)
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
     var brainOpen by mutableStateOf(false)
-    var wake by mutableStateOf(false)
     var name by mutableStateOf(WakeName.MOCOS)
-    var onlyCharging by mutableStateOf(false)
-    /** «Burbuja flotante» (see [Prefs.floating]). */
-    var floating by mutableStateOf(true)
     var isDefault by mutableStateOf(false)
-    var canAppear by mutableStateOf(false)
-    var modelReady by mutableStateOf(false)
     var offlineVoiceReady by mutableStateOf(false)
     /** The count open on screen (null: talking), its lines, what was just heard, and the note it was saved as. */
     var tally by mutableStateOf<Tally?>(null); private set

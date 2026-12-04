@@ -82,8 +82,7 @@ internal enum class SettingsSection(val title: Int, val icon: ImageVector, val h
  */
 internal object SettingsIndex {
     val entries: List<Pair<SettingsSection, Int>> = listOf(
-        SettingsSection.ASSISTANT to R.string.wake_title, SettingsSection.ASSISTANT to R.string.cfg_name,
-        SettingsSection.ASSISTANT to R.string.only_charging, SettingsSection.ASSISTANT to R.string.floating_title,
+        SettingsSection.ASSISTANT to R.string.cfg_name,
         SettingsSection.ASSISTANT to R.string.cfg_personality, SettingsSection.ASSISTANT to R.string.mode_title,
         SettingsSection.ASSISTANT to R.string.interpreter_title, SettingsSection.ASSISTANT to R.string.mode_locked,
         SettingsSection.GENERAL to R.string.arka_icon_title, SettingsSection.GENERAL to R.string.default_title,
@@ -97,7 +96,7 @@ internal object SettingsIndex {
         SettingsSection.API to R.string.refill_provider_custom, SettingsSection.API to R.string.refill_analytics,
         SettingsSection.API to R.string.refill_history,
         SettingsSection.STORAGE to R.string.cfg_folder, SettingsSection.STORAGE to R.string.cfg_files,
-        SettingsSection.STORAGE to R.string.cfg_permissions, SettingsSection.STORAGE to R.string.appear_title,
+        SettingsSection.STORAGE to R.string.cfg_permissions,
         SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.PORTS to R.string.cfg_review,
         SettingsSection.PORTS to R.string.security_ports, SettingsSection.PORTS to R.string.security_access, SettingsSection.PORTS to R.string.security_apps, SettingsSection.PORTS to R.string.security_crashes,
     )
@@ -237,14 +236,6 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                 SettingsCard(stringResource(R.string.cfg_name)) {
                     Text(name, color = HubColors.Gold, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                     Hint(stringResource(R.string.wake_name_only, name))
-                    SettingSwitch(stringResource(R.string.wake_title, name), stringResource(R.string.wake_hint, name), state.wake, actions.setWake)
-                    SettingSwitch(stringResource(R.string.only_charging), stringResource(R.string.only_charging_hint), state.onlyCharging,
-                        actions.setOnlyCharging)
-                    SettingSwitch(stringResource(R.string.floating_title), stringResource(R.string.floating_hint, name), state.floating, actions.setFloating)
-                    if (state.floating && !state.canAppear) {
-                        Hint(stringResource(R.string.floating_needs_appear))
-                        GoldButton(stringResource(R.string.appear_go), actions.allowAppear)
-                    }
                 }
                 SettingsCard(stringResource(R.string.cfg_personality)) {
                     val local = state.local?.takeIf { it.models.supported }
@@ -262,7 +253,6 @@ private fun modeLabel(m: AnswerMode) = when (m) {
             }
             SettingsSection.MODELS -> {
                 SettingsCard(stringResource(R.string.voice_title)) {
-                    Hint(stringResource(if (state.modelReady) R.string.voice_ready else R.string.voice_loading))
                     state.speechModels?.let { DictationSettings(it, state.listening) }
                     if (!state.offlineVoiceReady) {
                         Hint(stringResource(R.string.local_voice_missing))
@@ -306,8 +296,6 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                     Hint(stringResource(R.string.cfg_files_hint))
                 }
                 SettingsCard(stringResource(R.string.cfg_permissions)) {
-                    PermissionLine(stringResource(R.string.appear_title), state.canAppear)
-                    if (!state.canAppear) GoldButton(stringResource(R.string.appear_go), actions.allowAppear)
                     PermissionLine(stringResource(R.string.default_title), state.isDefault)
                     if (!state.isDefault) GoldButton(stringResource(R.string.default_go), actions.makeDefault)
                 }
@@ -390,7 +378,6 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                 if (state.modelPaused) stringResource(R.string.cfg_status_paused, it) else it
             } ?: stringResource(R.string.cfg_status_none))
             StatusLine(stringResource(R.string.cfg_status_voice), stringResource(if (state.offlineVoiceReady) R.string.cfg_granted else R.string.cfg_not_granted))
-            StatusLine(stringResource(R.string.wake_title, state.name.shown), stringResource(if (state.wake) R.string.cfg_on else R.string.cfg_off))
             StatusLine(stringResource(R.string.cfg_status_version), BuildConfig.VERSION_NAME)
         }
     },

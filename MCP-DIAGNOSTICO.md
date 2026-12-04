@@ -54,7 +54,7 @@ los tokens y los comentarios quedan fuera del informe. La pestaña **Analítica*
 ## Dictado
 
 El transcriptor recibe audio PCM a través de `UtteranceTranscriber`. Los modelos se bajan desde Ajustes de
-voz, con revisión fijada y verificación SHA-256. Se conserva la opción de Vosk y la selección guardada.
+voz, con revisión fijada y verificación SHA-256. Sin modelo descargado, Mocos pide descargar uno (ya no hay reconocedor dentro del APK).
 
 | Opción | Variante multilingüe | Tamaño |
 | --- | --- | ---: |
@@ -65,7 +65,7 @@ voz, con revisión fijada y verificación SHA-256. Se conserva la opción de Vos
 Small tiene 1,91 veces el tamaño del archivo de Base. Se verificaron su integridad, carga y transcripción
 con whisper.cpp en Linux. Para comparar en Android, instala las dos variantes, elige **Comparar ambos** y
 dicta el mismo conjunto de títulos. Cada muestra se entrega a ambos motores y Luna ejecuta una vez con
-Base, con respaldo de Vosk. El panel muestra el texto de cada motor y la latencia estimada desde el fin
+Base. El panel muestra el texto de cada motor y la latencia estimada desde el fin
 de voz detectado. La estimación suma la espera del detector y el tiempo de ese motor, y excluye la espera
 causada por ejecutar el otro modelo. Si se elige cada variante por separado, el panel muestra su tiempo directo.
 

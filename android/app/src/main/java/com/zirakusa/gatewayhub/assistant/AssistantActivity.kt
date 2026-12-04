@@ -31,8 +31,8 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Lucía: her own icon, what Android opens with its assistant gestures when she is the phone's assistant, and what
- * «Oye Lucía» opens. Opened by voice or gesture she starts listening at once. Voice is recognised on the phone (Vosk).
+ * Lucía: her own icon and what Android opens with its assistant gestures when she is the phone's assistant. Opened by a
+ * gesture she starts listening at once. Voice is recognised on the phone by the Whisper model chosen in Ajustes › Modelos.
  */
 class AssistantActivity : ComponentActivity() {
     /** One write of `chats.json` at a time, in the order they were asked. */
@@ -41,7 +41,7 @@ class AssistantActivity : ComponentActivity() {
 
     private lateinit var state: AssistantState
     private lateinit var local: LocalAssistant
-    private lateinit var ears: VoskEars
+    private lateinit var ears: Ears
     private lateinit var voice: Voice
     private lateinit var prefs: Prefs
     private lateinit var hands: AndroidHands
@@ -62,9 +62,6 @@ class AssistantActivity : ComponentActivity() {
         if (::state.isInitialized) state.finishCallPermission(granted)
     }
     private val phone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    private val forWake = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r[Manifest.permission.RECORD_AUDIO] == true) setWake(true) else Toast.makeText(this, R.string.wake_needs_mic, Toast.LENGTH_LONG).show()
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,11 +118,10 @@ class AssistantActivity : ComponentActivity() {
             if (t.reply.say == Say.NEED_CALL_PERMISSION) outgoingCall.launch(Manifest.permission.CALL_PHONE)
             else if (t.byVoice || t.reply.say == Say.NEED_CONTACTS) afterTurn()
         }
-        count = CountEars(this, grammar = { TallyWords.grammar(state.tallyLines) }, heard = { runOnUiThread { counted(it) } },
+        count = CountEars(engine = { state.speechModels?.engines()?.firstOrNull() }, heard = { runOnUiThread { counted(it) } },
             partial = { runOnUiThread { state.partial = it } }, level = { runOnUiThread { state.level = it } },
             failed = { runOnUiThread { countOff(); failed(it) } }, ended = { runOnUiThread { countOff() } })
-        state.voiceAnswers = prefs.voiceAnswers; state.wake = prefs.wake; state.name = prefs.name; state.onlyCharging = prefs.onlyCharging
-        state.floating = prefs.floating
+        state.voiceAnswers = prefs.voiceAnswers; state.name = prefs.name
         state.api = ApiChat(this, lifecycleScope, object : ApiTools {
             override val on get() = prefs.apiMcp && prefs.localMcp
             override suspend fun list() = local.phoneMcp.allTools()
@@ -154,20 +150,17 @@ class AssistantActivity : ComponentActivity() {
             !getSystemService(android.os.PowerManager::class.java).isInteractive ||
                 getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
         }
-        ears = VoskEars(this, heard = { text, final -> runOnUiThread { if (state.listening) state.heard(text, final) } },
+        ears = Ears(this, heard = { text, final -> runOnUiThread { if (state.listening) state.heard(text, final) } },
             level = { runOnUiThread { state.level = it } }, failed = { runOnUiThread { failed(it) } },
-            conversational = { state.modeNow() != AnswerMode.RULES },
             compared = { result -> runOnUiThread { if (state.listening) state.dictationComparison = result } })
-        Vosk.model(this) { m -> runOnUiThread { state.modelReady = m != null } }   // warm up while the screen opens
         setContent {
             HubTheme {
-                AssistantScreen(state, AssistantActions(listen = ::listen, stop = ::stop, makeDefault = ::makeDefault, setWake = ::askWake,
-                    setOnlyCharging = { prefs.onlyCharging = it; state.onlyCharging = it; restartWake() },
-                    allowAppear = ::allowAppear, setVoice = { prefs.voiceAnswers = it; state.voiceAnswers = it },
+                AssistantScreen(state, AssistantActions(listen = ::listen, stop = ::stop, makeDefault = ::makeDefault,
+                    setVoice = { prefs.voiceAnswers = it; state.voiceAnswers = it },
                     installVoice = ::installVoice, setMode = { prefs.mode = it; state.mode = it }, chatChosen = { prefs.chat = it },
                     setRulesWhenLocked = { prefs.rulesWhenLocked = it; state.rulesWhenLocked = it },
                     setInterpreter = { prefs.interpreter = it; state.interpreter = it },
-                    setFloating = { prefs.floating = it; state.floating = it; if (it && !Settings.canDrawOverlays(this)) allowAppear() }, manageHub = {
+                    manageHub = {
                         startActivity(com.zirakusa.gatewayhub.ArkaLaunch.hub(this))
                     }),
                     CountActions(pause = ::countOff, resume = { countOn(greet = false) }, save = ::saveCount, discard = { countOff(); state.endTally() },
@@ -175,27 +168,19 @@ class AssistantActivity : ComponentActivity() {
             }
         }
         if (savedInstanceState == null && wantsListening(intent)) listen()
-        if (savedInstanceState == null) said(intent)
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen(); said(intent) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen() }
 
-    /** The bubble handed over these words: they go in as if said now. */
-    private fun said(i: Intent?) {
-        if (i?.action != SAY) return
-        val words = handOver.also { handOver = null }
-        words?.trim()?.takeIf { it.isNotEmpty() }?.take(500)?.let { state.send(it, byVoice = true) }
-        i.action = null
-    }
     override fun onStart() {
-        super.onStart(); WakeService.paused = true                                   // Lucía takes the microphone while open
+        super.onStart()
         if (resumeCount && state.tally != null) countOn(greet = false)
         resumeCount = false
     }
-    override fun onResume() { super.onResume(); voice.refresh(); state.isDefault = isDefault(); state.canAppear = Settings.canDrawOverlays(this) }
+    override fun onResume() { super.onResume(); voice.refresh(); state.isDefault = isDefault() }
     override fun onStop() {
         resumeCount = state.tallyListening
-        local.leave(); stop(); countOff(); voice.quiet(); WakeService.paused = false; super.onStop()
+        local.leave(); stop(); countOff(); voice.quiet(); super.onStop()
     }
     override fun onDestroy() { local.close(); ears.stop(); count.stop(); voice.close(); beeper?.release(); super.onDestroy() }
 
@@ -204,7 +189,7 @@ class AssistantActivity : ComponentActivity() {
     private fun listen() {
         callPrompt = null
         if (local.busy || local.pending != null || state.listening || state.executingStone) return
-        if (!Vosk.canListen(this)) return mic.launch(Manifest.permission.RECORD_AUDIO)
+        if (!Mic.canListen(this)) return mic.launch(Manifest.permission.RECORD_AUDIO)
         voice.quiet()
         startRecording(confirmCall = state.askingToCall)
     }
@@ -221,7 +206,7 @@ class AssistantActivity : ComponentActivity() {
         if (callPrompt !== prompt) return
         callPrompt = null
         if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) ||
-            state.listening || state.last?.reply !== prompt || !(state.askingToCall || state.askingCallName) || !Vosk.canListen(this)) return
+            state.listening || state.last?.reply !== prompt || !(state.askingToCall || state.askingCallName) || !Mic.canListen(this)) return
         startRecording(confirmCall = state.askingToCall)
     }
 
@@ -230,8 +215,7 @@ class AssistantActivity : ComponentActivity() {
         state.listening = true
         state.dictationComparison = null
         val models = state.speechModels
-        ears.start(confirmCall, contactName = state.askingCallName, engines = models?.engines().orEmpty(),
-            mode = models?.selected ?: DictationMode.BASIC)
+        ears.start(confirmCall, contactName = state.askingCallName, engines = models?.engines().orEmpty())
     }
 
     private fun stop() {
@@ -245,7 +229,7 @@ class AssistantActivity : ComponentActivity() {
 
     /** Listens without stopping while the count is open; the screen stays on meanwhile. */
     private fun countOn(greet: Boolean) {
-        if (!Vosk.canListen(this)) return mic.launch(Manifest.permission.RECORD_AUDIO)
+        if (!Mic.canListen(this)) return mic.launch(Manifest.permission.RECORD_AUDIO)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         state.tallyListening = true
         count.start()
@@ -271,7 +255,7 @@ class AssistantActivity : ComponentActivity() {
     private fun counted(text: String) {
         val o = state.hearTally(text) ?: return
         when (o.kind) {
-            Tally.Kind.ADDED -> { beep(ToneGenerator.TONE_PROP_BEEP); count.refresh() }
+            Tally.Kind.ADDED -> beep(ToneGenerator.TONE_PROP_BEEP)
             Tally.Kind.REMOVED, Tally.Kind.UNDONE -> beep(ToneGenerator.TONE_PROP_NACK)
             Tally.Kind.READ -> speak(read(o.lines, all = o.lines == state.tallyLines))
             Tally.Kind.NOT_FOUND -> speak(getString(R.string.count_not_found))
@@ -317,23 +301,12 @@ class AssistantActivity : ComponentActivity() {
         else -> Unit
     }
 
+    /** No Whisper model yet: Lucía says so and opens Ajustes › Modelos, where one is downloaded or brought in. */
     private fun failed(error: Int) {
         state.listening = false
-        Toast.makeText(this, if (error == VoskEars.NO_MODEL) R.string.no_model else R.string.no_mic, Toast.LENGTH_LONG).show()
+        Toast.makeText(this, if (error == Ears.NO_MODEL) R.string.no_model else R.string.no_mic, Toast.LENGTH_LONG).show()
+        if (error == Ears.NO_MODEL) state.openSettings(SettingsSection.MODELS)
     }
-
-    /** «Oye Lucía» needs the microphone and, to tell the user it is listening, notifications. */
-    private fun askWake(on: Boolean) {
-        if (!on) return setWake(false)
-        forWake.launch(buildList { add(Manifest.permission.RECORD_AUDIO); if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS) }.toTypedArray())
-    }
-
-    private fun setWake(on: Boolean) {
-        prefs.wake = on; state.wake = on
-        if (on) WakeService.start(this) else WakeService.stop(this)
-    }
-
-    private fun restartWake() { if (prefs.wake) { WakeService.stop(this); WakeService.start(this) } }
 
     private fun isDefault(): Boolean =
         if (Build.VERSION.SDK_INT >= 29) getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
@@ -351,20 +324,7 @@ class AssistantActivity : ComponentActivity() {
         catch (_: ActivityNotFoundException) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
     }
 
-    private fun allowAppear() {
-        try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri())) }
-        catch (_: ActivityNotFoundException) { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) }
-    }
-
     companion object {
         const val LISTEN = "com.zirakusa.gatewayhub.assistant.LISTEN"
-        /** From the floating bubble: its words ([handOver]) as if just said, for what needs the full screen. */
-        const val SAY = "com.zirakusa.gatewayhub.assistant.SAY"
-        /** MCP's «Puertos» tab. */
-        /**
-         * The words the bubble hands over, kept in memory inside Arka: this screen is open to other apps (the assistant
-         * button), so words in an intent's extras would let any app give Lucía orders. Taken once.
-         */
-        @Volatile var handOver: String? = null
     }
 }
