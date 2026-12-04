@@ -138,6 +138,12 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     internal var onLearn: (Boolean) -> Unit = {}
     fun setLearn(on: Boolean) { learnIntents = on; onLearn(on) }
 
+    /** Harness › MCP: whether «Modelo» and «API» may use the family's tools (each [onMcp] saves it). */
+    var modelMcp by mutableStateOf(true); private set
+    var apiMcp by mutableStateOf(false); private set
+    internal var onMcp: (model: Boolean, api: Boolean) -> Unit = { _, _ -> }
+    fun setMcp(model: Boolean = modelMcp, api: Boolean = apiMcp) { modelMcp = model; apiMcp = api; onMcp(model, api) }
+
     /** Lucía's phrase dataset (`intents_dataset.lucia`): other words, idioms and languages for the same orders. */
     internal var dataset: DatasetControls? = null
     /** The rules kept from DeepSeek or the local model, and the category changes (`learned_intents.lucia`). */
@@ -299,7 +305,10 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     private fun talkToModel(assistant: LocalAssistant?, heard: String, byVoice: Boolean) = when {
         modelPaused -> note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_model_paused), TurnSource.LOCAL_MODEL)
         assistant == null || !chatModelReady -> note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_model_needed), TurnSource.LOCAL_MODEL)
-        else -> { brain.cancelOutgoingCall(); localTurns.chat(assistant, heard, heard, byVoice) }
+        else -> {
+            brain.cancelOutgoingCall()
+            if (modelMcp) localTurns.chatOrTools(assistant, heard, byVoice) else localTurns.chat(assistant, heard, heard, byVoice)
+        }
     }
 
     /** «API»: DeepSeek (or the person's own server) answers; nothing runs on the phone. */
@@ -308,10 +317,15 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         if (talk == null || !talk.ready) return note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_api_needed), TurnSource.API)
         val start = System.currentTimeMillis()
         val name = talk.name
-        talk.ask(heard) { answer, why ->
-            complete(Turn(heard, byVoice, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf(answer ?: message(why))), answer != null,
-                System.currentTimeMillis() - start, source = TurnSource.API, model = name))
-        }
+        fun turn(text: String, ok: Boolean, action: Action = Action.CHAT) = Turn(heard, byVoice, Command(action), null,
+            Reply(Say.GENERATED, listOf(text)), ok, System.currentTimeMillis() - start, source = TurnSource.API, model = name)
+        talk.ask(heard, review = { change ->
+            // A family tool that changes something: the same card as the model's, and nothing runs without «Confirmar».
+            val assistant = local
+            if (assistant == null) complete(turn(message(com.zirakusa.gatewayhub.R.string.chat_api_failed), false))
+            else localTurns.review(assistant, turn(message(com.zirakusa.gatewayhub.R.string.local_hub_review), false, Action.PHONE_MCP),
+                change.title, change.arguments, change.run)
+        }) { answer, why -> complete(turn(answer ?: message(why), answer != null)) }
     }
 
     /** The model turns [heard] into Lucía's orders; those it found for a sentence the rules didn't know are learned. */

@@ -24,4 +24,8 @@ class Prefs(context: Context) {
     var voiceAnswers: Boolean get() = p.getBoolean("voice", true); set(v) = p.edit { putBoolean("voice", v) }
     /** Arka › MCP › «Permitir MCP local»: Lucía may run the family apps' tools on the phone. Off by default. */
     var localMcp: Boolean get() = p.getBoolean("local_mcp", false); set(v) = p.edit { putBoolean("local_mcp", v) }
+    /** Harness › «MCP para el modelo local»: the «Modelo» chat may use the family's tools (on the phone). On by default. */
+    var modelMcp: Boolean get() = p.getBoolean("model_mcp", true); set(v) = p.edit { putBoolean("model_mcp", v) }
+    /** Harness › «MCP para la API»: the «API» chat may use them; what they read goes to the API. Off by default. */
+    var apiMcp: Boolean get() = p.getBoolean("api_mcp", false); set(v) = p.edit { putBoolean("api_mcp", v) }
 }
