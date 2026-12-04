@@ -65,9 +65,9 @@ internal class PhoneMcp(private val context: Context) {
     }
 
     /** Runs one family tool through its app's hub link; its structuredContent. Arguments are checked against its schema. */
-    suspend fun callFamily(target: PhoneTool, arguments: JSONObject): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun callFamily(target: PhoneTool, arguments: JSONObject, origin: IpcOrigin = IpcOrigin.CHAT): JSONObject = withContext(Dispatchers.IO) {
         require(McpArguments.valid(target.tool.schema, arguments))
-        run(target.app, target.tool.name, arguments)
+        run(target.app, target.tool.name, arguments, origin)
     }
 
     /** The local model asks Stone: only its two read-only tools. */
@@ -80,7 +80,9 @@ internal class PhoneMcp(private val context: Context) {
 
     /** «Activar MCP» for one app: its public link on or off. The new state, or null when the app is too old to do it. */
     suspend fun setRemote(app: LocalApp, on: Boolean): Boolean? = withContext(Dispatchers.IO) {
-        val answer = ask(app, if (on) "connect" else "disconnect") ?: return@withContext null
+        val answer = ask(app, if (on) "connect" else "disconnect")
+        app.linkAuthority?.let { IpcClient.record(context, it, if (on) "connect" else "disconnect", answer != null) }
+        if (answer == null) return@withContext null
         when {
             answer.containsKey("remote") -> answer.getBoolean("remote")
             answer.getString("link") != null -> true
@@ -123,20 +125,23 @@ internal class PhoneMcp(private val context: Context) {
         PhoneMcpApp(app, error.status)
     }
 
-    private fun run(app: LocalApp, name: String, arguments: JSONObject): JSONObject {
+    private fun run(app: LocalApp, name: String, arguments: JSONObject, origin: IpcOrigin = IpcOrigin.CHAT): JSONObject {
         if (!prefs.localMcp) throw PhoneMcpError(PhoneMcpStatus.OFF)
         val result = rpc(app, JSONObject().put("jsonrpc", "2.0").put("id", 1).put("method", "tools/call")
-            .put("params", JSONObject().put("name", name).put("arguments", arguments)))
+            .put("params", JSONObject().put("name", name).put("arguments", arguments)), origin)
         if (result.optBoolean("isError")) throw PhoneMcpError(PhoneMcpStatus.UNAVAILABLE)
         return result.optJSONObject("structuredContent") ?: JSONObject()
     }
 
-    private fun rpc(app: LocalApp, request: JSONObject): JSONObject {
-        val bundle = ask(app, "tool", Bundle().apply { putString("request", request.toString()) }) ?: throw PhoneMcpError(PhoneMcpStatus.DECLARED)
+    private fun rpc(app: LocalApp, request: JSONObject, origin: IpcOrigin = IpcOrigin.HUB): JSONObject {
+        val authority = app.linkAuthority ?: throw PhoneMcpError(PhoneMcpStatus.DECLARED)
+        if (!app.sameDeveloper) throw PhoneMcpError(PhoneMcpStatus.SIGNATURE)
+        val bundle = try { IpcClient.tool(context, authority, request.toString(), origin) } catch (_: SecurityException) { throw PhoneMcpError(PhoneMcpStatus.SIGNATURE) }
+            ?: throw PhoneMcpError(PhoneMcpStatus.DECLARED)
         when (bundle.getString("error")) {
             null -> Unit
             "LOCAL_DISABLED" -> throw PhoneMcpError(PhoneMcpStatus.OFF)
-            "REDIRECT_OFF" -> throw PhoneMcpError(PhoneMcpStatus.LINK_OFF)
+            "REDIRECT_OFF", "IPC_OFF" -> throw PhoneMcpError(PhoneMcpStatus.LINK_OFF)
             "NOT_SAME_DEVELOPER" -> throw PhoneMcpError(PhoneMcpStatus.SIGNATURE)
             else -> throw PhoneMcpError(PhoneMcpStatus.UNAVAILABLE)
         }
