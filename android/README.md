@@ -35,7 +35,7 @@ Al abrir Gateway Hub aparece el **Chat**. Desde el menú lateral abre **Modelos*
    sonando?». Puedes hacerlo en modo avión.
 3. En **MCP › Crear token**, usa el acceso de propietario para entrar a **Agentes**, elegir
    permisos y copiar el enlace del agente. Para que Lucía consulte un Hub remoto, pega un enlace de agente
-   en **Ajustes › Avanzado** y usa una petición como «busca mis notas de viaje en el Hub». Los cambios en
+   en **Configuración › Reconocimiento de intenciones y Harness** y usa una petición como «busca mis notas de viaje en el Hub». Los cambios en
    el Hub requieren confirmación en pantalla.
 
 

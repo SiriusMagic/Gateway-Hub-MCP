@@ -70,7 +70,7 @@ private const val MODELS = "models"
     val needsModel = state.chat == ChatKind.MODEL && !state.chatModelReady
     val needsApi = state.chat == ChatKind.API && !state.chatApiReady
     val needs = needsModel || needsApi
-    fun setUp() { state.page = if (needsModel) AssistantPage.MODELS else AssistantPage.SETTINGS }
+    fun setUp() { if (needsModel) state.page = AssistantPage.MODELS else state.openSettings(SettingsSection.API) }
     fun send() { if (needs) setUp() else if (state.typed.isNotBlank()) state.sendTyped() }
     Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(24.dp)).background(HubColors.Card).padding(8.dp)) {
         OutlinedTextField(state.typed, { state.typed = it.take(200) }, Modifier.fillMaxWidth(), maxLines = 4, enabled = !busy && !listening,
@@ -116,7 +116,7 @@ private const val MODELS = "models"
     }
     ChatPopover(menus.open == MODELS, menus::close) {
         if (state.chat == ChatKind.API) {
-            PopoverItem(stringResource(R.string.chat_api_setup), Icons.Default.Apps, menus) { state.page = AssistantPage.SETTINGS }
+            PopoverItem(stringResource(R.string.chat_api_setup), Icons.Default.Apps, menus) { state.openSettings(SettingsSection.API) }
             return@ChatPopover
         }
         models?.takeIf { it.supported }?.choices().orEmpty().forEach { m ->

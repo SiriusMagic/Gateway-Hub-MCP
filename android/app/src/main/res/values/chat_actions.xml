@@ -48,6 +48,4 @@
     <string name="chat_model_pause_hint">Deja de responder y libera memoria</string>
     <string name="chat_model_paused_hint">El modelo está en pausa</string>
     <string name="chat_model_paused">El modelo está en pausa: ⋮ › Reanudar modelo.</string>
-    <string name="drawer_chat">Chat</string>
-    <string name="drawer_profile">Perfil: %1$s</string>
 </resources>

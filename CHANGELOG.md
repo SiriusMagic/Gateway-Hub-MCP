@@ -1,3 +1,26 @@
+# Arka 0.8.0: menú lateral, Configuración y Reconocimiento de intenciones rediseñados
+
+- **Menú lateral nuevo.** Arriba «Arka» y un botón redondo de búsqueda; debajo, con iconos de línea: Chat,
+  Reconocimiento de intenciones, Carpeta de modelos (Descargas/model/), Apps del ecosistema (MCP) y Configuración.
+  Tras un divisor, **Recientes**: tus conversaciones en una línea («…» si no caben); un toque la reabre y una pulsación
+  larga la elimina. Abajo, fijos, la píldora dorada **«Nuevo chat»** y el acceso a Configuración. Las conversaciones se
+  guardan solo dentro de Arka (`chats.json`, las 30 últimas, fuera de copias).
+- **Configuración con subpantallas.** Barra con ←, título centrado y ⓘ (estado de Arka: motor, carpeta, modelo, voz,
+  palabra y versión). Arriba la tarjeta **«Personalizar asistente»** (nombre Mocos, personalidad = tono del modelo y
+  modo de respuesta). Debajo, un solo grupo: General · Modelos y Voz · Reconocimiento de intenciones y Harness · API
+  externa y límites · Almacenamiento y permisos SAF · Seguridad y apps conectadas (qué apps de la familia están
+  instaladas y si tienen la misma firma). Abajo, **«Buscar en Configuración»** filtra ajustes y secciones al escribir.
+  La antigua página «Avanzado» se repartió entre esas secciones.
+- **Reconocimiento de intenciones más limpio.** Barra con ☰ y ⓘ (Automático / Local / DeepSeek / Solo reglas y la ruta
+  en Descargas/model/). Tarjeta con **reglas base, variantes y pendientes**, el interruptor **«Aprender intenciones
+  nuevas»** y **«Ampliar todas las categorías»** con progreso por lote («lote 2 de 9») y **Cancelar** (se queda lo ya
+  añadido). Las categorías van en un grupo con su contador «reglas · variantes» y **No reconocidas / Pendientes** al
+  final; **«Buscar frase o intención…»** busca en todas.
+- **Subpantalla por categoría.** «Ampliar con IA» solo para esa categoría, chips **Todas / ES / EN / Con variables**, la
+  frase de cada intención con **{contacto}** y **{cuerpo}** resaltados, el contador de variantes que se despliega al
+  tocarlo y un menú ⋮ con **Reasignar categoría**, **Regenerar variantes** y **Eliminar variantes** (pide confirmar; la
+  regla base no se borra). Todo se guarda al momento en Descargas/model/.
+
 # Arka 0.7.0: el asistente se llama Mocos, tres chats estrictos y Rellenado con analítica
 
 - **Un solo nombre: Mocos.** Se acabaron Lucía, Luna y los demás nombres: ahora se dice **«Mocos»** seguido de la orden

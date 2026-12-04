@@ -68,7 +68,7 @@ private sealed interface Removal {
  * «Reconocimiento de voz»: the shared model folder (path field and «Elegir carpeta»), the model chips and one
  * «Gestionar modelos» menu (importar, Hugging Face, descargar, eliminar con confirmación, Vosk de la carpeta).
  */
-@Composable internal fun DictationSettings(models: SpeechModels, listening: Boolean) {
+@Composable internal fun DictationSettings(models: SpeechModels, listening: Boolean, showFolder: Boolean = true) {
     val folder = models.folder
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(models::importFile) }
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(folder::choose) }
@@ -78,7 +78,7 @@ private sealed interface Removal {
     var huggingFace by remember { mutableStateOf(false) }
     var offer by remember { mutableStateOf<WhisperModel?>(null) }
 
-    SharedFolderField(folder, models, canChange) { pickFolder.launch(folder.uri ?: suggestedFolder) }
+    if (showFolder) SharedFolderField(folder, models, canChange) { pickFolder.launch(folder.uri ?: suggestedFolder) }
     Text(stringResource(R.string.dictation_model), color = HubColors.Muted, fontSize = 14.sp)
     // The four levels in a 2 × 2 grid; a level not downloaded yet asks first (and warns when the phone has little RAM).
     val chips = buildList {
@@ -147,6 +147,14 @@ private sealed interface Removal {
 }
 
 /** The path field (read only: Android grants folders through its own picker), «Elegir carpeta» and what was found. */
+/** Only the shared folder (Descargas/model/): its path, «Elegir carpeta» (Android's folder picker, SAF) and what is there. */
+@Composable internal fun ModelFolderField(models: SpeechModels, listening: Boolean) {
+    val folder = models.folder
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(folder::choose) }
+    LaunchedEffect(folder) { folder.refresh() }
+    SharedFolderField(folder, models, !listening && !models.downloading && !folder.busy) { pickFolder.launch(folder.uri ?: suggestedFolder) }
+}
+
 @Composable private fun SharedFolderField(folder: ModelFolderAccess, models: SpeechModels, canChange: Boolean, choose: () -> Unit) {
     val found = folder.folder
     OutlinedTextField(found?.path ?: stringResource(R.string.shared_folder_none), {}, Modifier.fillMaxWidth(), readOnly = true,

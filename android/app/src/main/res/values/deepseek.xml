@@ -41,7 +41,6 @@
     <string name="recovery_fail_rejected">Ninguna frase pasó la validación de las reglas. No se guardó nada.</string>
 
     <!-- «No reconocidas» in Reconocimiento de intenciones. -->
-    <string name="missed_chip">No reconocidas (%1$d)</string>
     <string name="missed_title">Frases no reconocidas</string>
     <string name="missed_hint">Lo que Mocos no entendió. Se guarda solo en este teléfono, sin duplicados.</string>
     <string name="missed_empty">Nada por ahora: Mocos entendió todo lo que le dijiste.</string>

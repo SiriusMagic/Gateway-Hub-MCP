@@ -1,6 +1,19 @@
 package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,5 +93,82 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
+        }
+    }
+
+/** One elevated dark container for a list of rows, with fine dividers between them (iOS‑style grouped list). */
+@Composable internal fun GroupedCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(HubColors.Card), content = content)
+
+/** The thin line between two rows of a [GroupedCard], starting after the icon. */
+@Composable internal fun GroupDivider() =
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 56.dp), thickness = 0.5.dp, color = HubColors.Line)
+
+/**
+ * A row of a [GroupedCard]: outlined icon, title (and an optional one-line [subtitle]), an optional compact [count] and
+ * the chevron (>) that opens its own page.
+ */
+@Composable internal fun GroupRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String? = null,
+    count: String? = null, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(icon, null, Modifier.size(22.dp), tint = HubColors.Gold)
+        Column(Modifier.weight(1f).padding(start = 18.dp, end = 8.dp)) {
+            Text(title, color = HubColors.Text, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            subtitle?.let { Text(it, color = HubColors.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        count?.let { Text(it, Modifier.padding(end = 4.dp), color = HubColors.Muted, fontSize = 13.sp, maxLines = 1) }
+        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
+            tint = HubColors.Muted)
+    }
+
+/** A round icon button on a soft disc (search, ⓘ, settings). */
+@Composable internal fun CircleButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String,
+    selected: Boolean = false, size: androidx.compose.ui.unit.Dp = 40.dp, onClick: () -> Unit) =
+    androidx.compose.foundation.layout.Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape)
+        .background(if (selected) HubColors.Gold else HubColors.Line.copy(alpha = 0.6f))
+        .clickable(onClickLabel = description, onClick = onClick)
+        .semantics { contentDescription = description; role = Role.Button }, contentAlignment = Alignment.Center) {
+        androidx.compose.material3.Icon(icon, null, Modifier.size(20.dp), tint = if (selected) HubColors.Background else HubColors.Text)
+    }
+
+/**
+ * A page's top bar: one button on the left (☰ or ←), the title centered, and the round ⓘ on the right.
+ */
+@Composable internal fun CenteredTopBar(title: String, navIcon: androidx.compose.ui.graphics.vector.ImageVector, navDescription: String,
+    onNav: () -> Unit, info: String? = null, onInfo: () -> Unit = {}) =
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp)) {
+        androidx.compose.material3.IconButton(onNav, Modifier.align(Alignment.CenterStart)) {
+            androidx.compose.material3.Icon(navIcon, navDescription, tint = HubColors.Text)
+        }
+        Text(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() }, color = HubColors.Text,
+            fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        info?.let { d ->
+            androidx.compose.foundation.layout.Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) {
+                CircleButton(androidx.compose.material.icons.Icons.Outlined.Info, d, onClick = onInfo)
+            }
+        }
+    }
+
+/**
+ * The pill search field fixed at the bottom of a page («Buscar en Configuración»): a magnifier, the words and ✕ to clear.
+ * It filters as one types.
+ */
+@Composable internal fun PillSearch(query: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier,
+    inset: Boolean = true) =
+    Row(modifier.fillMaxWidth().padding(horizontal = if (inset) 16.dp else 0.dp, vertical = if (inset) 10.dp else 0.dp).padding(end = if (inset) 0.dp else 8.dp).clip(RoundedCornerShape(50))
+        .background(HubColors.Card).border(1.dp, HubColors.Line, RoundedCornerShape(50)).padding(start = 16.dp, end = 6.dp)
+        .height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search, null, Modifier.size(20.dp), tint = HubColors.Muted)
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+            if (query.isEmpty()) Text(placeholder, color = HubColors.Muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            androidx.compose.foundation.text.BasicTextField(query, { onChange(it.take(60)) }, Modifier.fillMaxWidth()
+                .semantics { contentDescription = placeholder }, singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = HubColors.Text, fontSize = 15.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(HubColors.Gold))
+        }
+        if (query.isNotEmpty()) androidx.compose.material3.IconButton({ onChange("") }) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Close,
+                androidx.compose.ui.res.stringResource(com.zirakusa.gatewayhub.R.string.search_clear), tint = HubColors.Muted)
         }
     }

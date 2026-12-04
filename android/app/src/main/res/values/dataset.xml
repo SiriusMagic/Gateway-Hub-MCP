@@ -1,17 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lucía's dataset of phrases (intents_dataset.lucia) and «Ampliar con IA» (DeepSeek) in RS. -->
 <resources>
-    <string name="dataset_title">Ampliar reglas con IA</string>
-    <string name="dataset_hint">Otras palabras, modismos e idiomas para las mismas acciones. Se usan sin internet.</string>
     <string name="dataset_where">Guardado en %1$s</string>
     <string name="dataset_private">Solo dentro de Arka. Vincula «Descargas/model/» en Ajustes para compartirlo y no perderlo.</string>
-    <plurals name="dataset_total">
-        <item quantity="one">%1$d frase ampliada</item>
-        <item quantity="many">%1$d frases ampliadas</item>
-        <item quantity="other">%1$d frases ampliadas</item>
-    </plurals>
-    <string name="dataset_key_ready">DeepSeek: clave guardada y cifrada en este teléfono</string>
-    <string name="dataset_key_missing">DeepSeek: sin clave todavía</string>
     <string name="dataset_key">Clave de DeepSeek</string>
     <string name="dataset_import">Importar .lucia</string>
     <string name="dataset_expand">Ampliar con IA</string>
@@ -19,14 +10,8 @@
     <string name="dataset_expand_all">Ampliar todas las categorías</string>
     <string name="dataset_added_local">%1$s: las escribió el modelo local «%2$s».</string>
     <string name="dataset_remove">Quitar frase</string>
-    <string name="dataset_generated">Solo las generadas por IA</string>
     <string name="dataset_all">Todas</string>
     <string name="dataset_generated_badge">Generada por IA</string>
-    <plurals name="dataset_group_extra">
-        <item quantity="one">%1$d ampliada</item>
-        <item quantity="many">%1$d ampliadas</item>
-        <item quantity="other">%1$d ampliadas</item>
-    </plurals>
     <!-- Results -->
     <plurals name="dataset_added">
         <item quantity="one">Añadida %1$d frase (descartadas o repetidas: %2$d).</item>
