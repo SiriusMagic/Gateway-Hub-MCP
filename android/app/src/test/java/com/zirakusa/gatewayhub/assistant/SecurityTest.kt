@@ -98,24 +98,26 @@ class SecurityTest {
 
     @Test fun eachAppItsWaysInAndWhatToLookAt() {
         val notas = app("Notas", "com.zirakusa.notas", { it.copy(summary = true) })
-        val stone = app("Stone", "com.zirakusa.stone", { it.copy(remote = true, sensitive = setOf(Sensitive.MICROPHONE)) })
+        val stone = app("Stone Video", "com.zirakusa.stone.video", { it.copy(remote = true, sensitive = setOf(Sensitive.MICROPHONE)) })
         val odd = app("Rara", "com.example.rara", { it.copy(sameDeveloper = false, cleartext = true, allowBackup = true,
             openComponents = listOf(OpenComponent(OpenComponent.Kind.PROVIDER, ".Data"), OpenComponent(OpenComponent.Kind.ACTIVITY, ".Share"))) })
-        val scan = Ports.findings(listOf(8765), listOf(8765))
+        val scan = Ports.findings(listOf(8766), listOf(8766))
         val reports = AppAudit.reports(listOf(notas, stone, odd), scan)
-        assertEquals(listOf("Rara", "Stone", "Notas"), reports.map { it.facts.label })     // the riskiest first
+        assertEquals(listOf("Rara", "Stone Video", "Notas"), reports.map { it.facts.label })     // the riskiest first
         assertEquals(Risk.OK, reports.last().risk)
         assertEquals(listOf(Channel.HUB_LINK, Channel.SUMMARY), reports.last().channels.map { it.first })
         val s = reports[1]
         assertEquals(listOf(Channel.RELAY, Channel.LOCAL_PORT, Channel.HUB_LINK), s.channels.map { it.first })
-        assertEquals("127.0.0.1:8765", s.channels[1].second)
+        assertEquals("127.0.0.1:8766", s.channels[1].second)
         assertEquals(listOf("PORT_ON_NETWORK", "REMOTE_ON"), s.issues.map { it.code }); assertEquals(Risk.HIGH, s.risk)
         assertEquals("micrófono", s.issues.last().detail)
         val r = reports.first()
         assertEquals(listOf("OTHER_SIGNATURE", "CLEARTEXT", "BACKUP", "OPEN_PROVIDER", "OPEN_COMPONENT"), r.issues.map { it.code })
         assertEquals(Risk.OK, r.issues.last().risk)                                          // an open share screen is usual
-        // Stone on 127.0.0.1 only and its link off: nothing to look at.
-        assertEquals(Risk.OK, AppAudit.report(app("Stone", "com.zirakusa.stone"), Ports.findings(listOf(8765), emptyList())).risk)
+        // Stone Video on 127.0.0.1 only and its link off: nothing to look at.
+        assertEquals(Risk.OK, AppAudit.report(app("Stone Video", "com.zirakusa.stone.video"), Ports.findings(listOf(8766), emptyList())).risk)
+        // Stone 1.8.0 has no port: only its signed link.
+        assertEquals(listOf(Channel.HUB_LINK), AppAudit.report(app("Stone", "com.zirakusa.stone"), scan).channels.map { it.first })
         assertEquals(setOf(Sensitive.CAMERA, Sensitive.SMS), Sensitive.of(listOf("android.permission.CAMERA", "android.permission.SEND_SMS", "x")))
         val check = SecurityCheck.of(scan, reports, null)
         assertFalse(check.ok); assertEquals(1, check.network); assertEquals(2, check.appsToWatch)

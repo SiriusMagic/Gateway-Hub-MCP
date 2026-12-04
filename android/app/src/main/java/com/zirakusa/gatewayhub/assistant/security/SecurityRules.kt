@@ -30,7 +30,7 @@ data class PortFinding(val port: Int, val exposure: Exposure, val known: KnownPo
 
 object Ports {
     val KNOWN = listOf(
-        KnownPort(8765, "Stone · Modo MCP", family = true), KnownPort(8766, "Stone Video · Modo MCP", family = true),
+        KnownPort(8765, "Stone antiguo (antes de 1.8.0) · Modo MCP", family = true), KnownPort(8766, "Stone Video · Modo MCP", family = true),
         KnownPort(5555, "ADB por Wi‑Fi (depuración)"), KnownPort(5037, "Servidor ADB"), KnownPort(22, "SSH"), KnownPort(8022, "SSH (Termux)"),
         KnownPort(21, "FTP"), KnownPort(23, "Telnet"), KnownPort(80, "Web (http)"), KnownPort(443, "Web (https)"),
         KnownPort(139, "Compartir archivos (NetBIOS)"), KnownPort(445, "Compartir archivos (SMB)"), KnownPort(53, "DNS"),

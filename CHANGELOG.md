@@ -1,4 +1,8 @@
-# Sin publicar
+# Arka 0.9.0: canal IPC firmado con las apps
+
+- **Stone 1.8.0 por IPC:** Arka habla con Stone solo por su enlace firmado (`hublink`), sin puerto 8765 ni relay. Para
+  probarlo: en Stone, Ajustes › «Conexión IPC con Gateway Hub» › encender; luego pide a Lucía «pon música» o «busca
+  Adele». Cada llamada aparece en la actividad de Stone y en la de Arka. En «Seguridad», Stone ya no muestra puerto local.
 
 - **Refuerzo humano en «No reconocidas / Pendientes»:**
   - Cuando DeepSeek o el modelo local proponen una herramienta, las variantes son chips que tocas para confirmarlas y
