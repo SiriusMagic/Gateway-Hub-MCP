@@ -3,9 +3,7 @@
 import type { HubContext, HubModule } from "../modules/types.ts";
 import { ADMIN_HEADERS } from "./layout.ts";
 import { type PanelData, loginPage, panelPage } from "./views.ts";
-import { type AdminStore, DAY, createAgent, linkStone, setPaused, unlinkStone } from "./service.ts";
-import { musicModule, savedLink } from "../modules/music/index.ts";
-import { REMOTE_APPS, linkRemote, remoteLink, unlinkRemote } from "../modules/remote/index.ts";
+import { type AdminStore, DAY, OWNER_LAST_USED, createAgent, isLocked, pauseAll, setLockdown, setPaused } from "./service.ts";
 
 /** Accepts the access as people paste it: "https://hub#hub_…", "…?token=hub_…" or only the token. */
 export function ownerTokenFrom(pasted: string): string {
@@ -22,24 +20,21 @@ export interface AdminDeps {
 }
 
 export async function handleAdmin(request: Request, url: URL, deps: AdminDeps): Promise<Response> {
-  const { store, ctx, modules, security } = deps;
+  const { store, modules, security } = deps;
   if (request.method === "GET") return html(200, loginPage(), security);
   if (request.method !== "POST") return html(405, loginPage("Método no permitido."), security);
   const form = await request.formData();
   const pasted = String(form.get("token") ?? "");
-  // A Stone link/token opens Stone, not the hub: say so instead of counting a wrong token.
+  // An old app link (the relay of Stone, Luma…) is not the owner token: say so instead of counting a wrong token.
   if (/(stn|lum)_[A-Za-z0-9_-]{10,}|\/d\/[a-z0-9]{12,40}\/mcp/.test(pasted))
-    return html(400, loginPage("Eso es un enlace de una app (Stone, Luma…). Aquí va el token del propietario (hub_…); el enlace de la app se pega luego en Apps."), security);
+    return html(400, loginPage("Eso es un enlace antiguo de una app (Stone, Luma…). Aquí va el token del propietario (hub_…)."), security);
   const token = ownerTokenFrom(pasted);
   if (!await deps.isOwner(token)) return html(401, loginPage("Token del propietario incorrecto."), security);
 
   const view = async (extra: Partial<PanelData> = {}, status = 200) => {
     const now = Date.now();
-    const data: PanelData = { token, origin: url.origin, modules, stoneLinked: !!await savedLink(ctx),
-      stoneDetail: await musicModule.status?.(ctx).then((st) => st.detail).catch(() => undefined),
-      remote: await Promise.all(REMOTE_APPS.map(async (app) => ({ app, linked: !!await remoteLink(ctx, app.prefix),
-        detail: await modules.find((m) => m.prefix === app.prefix)?.status?.(ctx).then((st) => st.detail).catch(() => undefined) }))),
-      agents: await store.agentsList(), day: await store.metricsSummary(now - DAY), week: await store.metricsSummary(now - 7 * DAY), ...extra };
+    const data: PanelData = { token, origin: url.origin, modules, now, lockdown: await isLocked(store),
+      ownerLastUsed: Number(await store.getConfig(OWNER_LAST_USED) ?? 0), agents: await store.agentsList(), day: await store.metricsSummary(now - DAY), week: await store.metricsSummary(now - 7 * DAY), ...extra };
     return html(status, panelPage(data), security);
   };
   const fail = (text: string) => view({ notice: { text, error: true } }, 400);
@@ -48,14 +43,10 @@ export async function handleAdmin(request: Request, url: URL, deps: AdminDeps): 
   try {
     switch (field("action")) {
       case "login": return view();
-      case "link_stone": return view({ notice: { text: await linkStone(store, ctx, field("link")) } });
-      case "unlink_stone": await unlinkStone(store); return view({ notice: { text: "Stone desvinculado." } });
-      case "link_app": case "unlink_app": {
-        const app = REMOTE_APPS.find((a) => a.prefix === field("prefix"));
-        if (!app) return fail("Esa app no está en este hub.");
-        if (field("action") === "unlink_app") { await unlinkRemote(ctx, app.prefix); return view({ notice: { text: `${app.label} desvinculada.` } }); }
-        return view({ notice: { text: await linkRemote(ctx, app, field("link")) } });
-      }
+      case "lockdown_on": await setLockdown(store, true);
+        return view({ notice: { text: "Hub cerrado: ninguna IA puede usarlo, ni con el token del propietario." } });
+      case "lockdown_off": await setLockdown(store, false); return view({ notice: { text: "Hub abierto de nuevo." } });
+      case "agent_pause_all": return view({ notice: { text: `Enlaces pausados: ${await pauseAll(store)}.` } });
       case "agent_create": {
         const made = await createAgent(store, modules, url.origin,
           { name: field("name"), apps: form.getAll("apps").map(String), readOnly: form.get("readonly") === "1", days: Number(field("days")) });

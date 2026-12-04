@@ -24,21 +24,21 @@ internal enum class PhoneMcpStatus(val label: Int) {
     MISSING(R.string.phone_mcp_stone_missing),
     /** A family app answered with its tools (through its hub link). */
     LISTED(R.string.phone_mcp_ready),
-    /** An app from before Arka ran its Modo MCP: it only answers with «Redireccionar a Hub» on. */
-    LINK_OFF(R.string.phone_mcp_link_off)
+    /** Its «Conexión IPC con Gateway Hub» is off: it answers no one, Arka included. */
+    IPC_OFF(R.string.phone_mcp_link_off)
 }
 
-/** [remote]: its public link (the Modo MCP through the hub) is on; null when the app is too old to say. */
-internal data class PhoneMcpApp(val app: LocalApp, val status: PhoneMcpStatus, val tools: List<McpTool> = emptyList(), val remote: Boolean? = null)
+/** [ipc]: its «Conexión IPC con Gateway Hub» switch is on; null when the app does not say. */
+internal data class PhoneMcpApp(val app: LocalApp, val status: PhoneMcpStatus, val tools: List<McpTool> = emptyList(), val ipc: Boolean? = null)
 /** One tool of a family app on this phone; [key] names the app («video», «reloj»…). */
 internal data class PhoneTool(val app: LocalApp, val key: String, val tool: McpTool)
 
 internal class PhoneMcpError(val status: PhoneMcpStatus) : Exception()
 
 /**
- * Arka runs the family's Modo MCP over Android IPC, through each app's hub link (signature-protected): it lists and calls
- * tools for Lucía (only with «Permitir MCP local» on) and turns each app's public link on or off («Activar MCP»).
- * This client has no URL, relay or hub credential.
+ * Arka runs the family's tools over signed Android IPC (FAMILIA.md §3), through each app's channel: it lists and calls
+ * tools for Lucía (only with «Permitir MCP local» on) and turns each app's «Conexión IPC con Gateway Hub» on or off.
+ * Apps have no link on the internet; this client has no URL, relay or hub credential.
  */
 internal class PhoneMcp(private val context: Context) {
     private val scanner = PackageScanner(context)
@@ -78,21 +78,21 @@ internal class PhoneMcp(private val context: Context) {
         run(app.app, tool.name, selection.arguments)
     }
 
-    /** «Activar MCP» for one app: its public link on or off. The new state, or null when the app is too old to do it. */
-    suspend fun setRemote(app: LocalApp, on: Boolean): Boolean? = withContext(Dispatchers.IO) {
+    /** One app's «Conexión IPC con Gateway Hub» on or off. The new state, or null when the app did not answer. */
+    suspend fun setIpc(app: LocalApp, on: Boolean): Boolean? = withContext(Dispatchers.IO) {
         val answer = ask(app, if (on) "connect" else "disconnect")
         app.linkAuthority?.let { IpcClient.record(context, it, if (on) "connect" else "disconnect", answer != null) }
         if (answer == null) return@withContext null
         when {
+            answer.containsKey("enabled") -> answer.getBoolean("enabled")
             answer.containsKey("remote") -> answer.getBoolean("remote")
-            answer.getString("link") != null -> true
             else -> null
         }
     }
 
     /**
-     * «Puertos y accesos»: each family app's record of who reached its Modo MCP (through its hub link, signature-checked);
-     * apps too old to keep one are left out.
+     * «Puertos y accesos»: each family app's record of who reached its IPC channel (signature-checked); apps that keep
+     * none are left out.
      */
     suspend fun accessLogs(): List<com.zirakusa.gatewayhub.assistant.security.AccessEntry> = withContext(Dispatchers.IO) {
         family().flatMap { app ->
@@ -101,18 +101,18 @@ internal class PhoneMcp(private val context: Context) {
         }.sortedByDescending { it.at }
     }
 
-    /** «Activar MCP» for the whole family: how many apps did it (the rest are too old or not ours). */
-    suspend fun setRemoteAll(on: Boolean): Int = withContext(Dispatchers.IO) { family().count { setRemote(it, on) == on } }
+    /** «Apagar IPC en todas» / «Encender»: how many apps did it (the rest did not answer). */
+    suspend fun setIpcAll(on: Boolean): Int = withContext(Dispatchers.IO) { family().count { setIpc(it, on) == on } }
 
     private fun isStone(app: LocalApp) = app.prefix == "music_" && app.packageName in Catalog.stoneMcpPackages
 
     private fun inspect(app: LocalApp): PhoneMcpApp {
         if (!app.sameDeveloper) return PhoneMcpApp(app, PhoneMcpStatus.SIGNATURE)
         val listed = list(app)
-        val remote = ask(app, "status")?.takeIf { it.containsKey("remote") }?.getBoolean("remote")
-        if (!isStone(app) || listed.status != PhoneMcpStatus.LISTED) return listed.copy(remote = remote)
+        val ipc = ask(app, "status")?.let { if (it.containsKey("enabled")) it.getBoolean("enabled") else if (it.containsKey("remote")) it.getBoolean("remote") else null }
+        if (!isStone(app) || listed.status != PhoneMcpStatus.LISTED) return listed.copy(ipc = ipc)
         val tools = listed.tools.filter { it.readOnly && it.name in STONE_TOOLS }
-        return PhoneMcpApp(app, if (tools.isEmpty()) PhoneMcpStatus.UNAVAILABLE else PhoneMcpStatus.READY, tools, remote)
+        return PhoneMcpApp(app, if (tools.isEmpty()) PhoneMcpStatus.UNAVAILABLE else PhoneMcpStatus.READY, tools, ipc)
     }
 
     /** A family app's tools as it lists them through its hub link, the same channel Lucía uses on the phone. */
@@ -141,7 +141,7 @@ internal class PhoneMcp(private val context: Context) {
         when (bundle.getString("error")) {
             null -> Unit
             "LOCAL_DISABLED" -> throw PhoneMcpError(PhoneMcpStatus.OFF)
-            "REDIRECT_OFF", "IPC_OFF" -> throw PhoneMcpError(PhoneMcpStatus.LINK_OFF)
+            "IPC_OFF" -> throw PhoneMcpError(PhoneMcpStatus.IPC_OFF)
             "NOT_SAME_DEVELOPER" -> throw PhoneMcpError(PhoneMcpStatus.SIGNATURE)
             else -> throw PhoneMcpError(PhoneMcpStatus.UNAVAILABLE)
         }
@@ -150,7 +150,7 @@ internal class PhoneMcp(private val context: Context) {
         return response.optJSONObject("result") ?: throw PhoneMcpError(PhoneMcpStatus.UNAVAILABLE)
     }
 
-    /** One call to the app's hub link; null when it has none or answered nothing (too old). */
+    /** One call to the app's IPC channel; null when it has none or answered nothing. */
     private fun ask(app: LocalApp, method: String, extras: Bundle? = null): Bundle? {
         val authority = app.linkAuthority ?: return null
         if (!app.sameDeveloper) throw PhoneMcpError(PhoneMcpStatus.SIGNATURE)

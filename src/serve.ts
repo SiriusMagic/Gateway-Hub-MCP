@@ -8,8 +8,9 @@ import { createRouter } from "./router.ts";
 import { modules } from "./modules/index.ts";
 import { handleAdmin } from "./admin/actions.ts";
 import { handleAdminApi } from "./admin/api.ts";
+import { OWNER_LAST_USED, isLocked } from "./admin/service.ts";
 
-export const VERSION = "0.0.3";
+export const VERSION = "0.1.0";
 const MAX_BODY = 1 << 20;
 export const SECURITY = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains", "X-Content-Type-Options": "nosniff",
@@ -29,7 +30,13 @@ export function json(status: number, body: unknown, extra: Record<string, string
 const rpcError = (status: number, message: string, extra: Record<string, string> = {}) =>
   json(status, { jsonrpc: "2.0", id: null, error: { code: -32001, message } }, extra);
 
-export interface Limits { requests: Limiter; failures: Limiter }
+/**
+ * [requests]: per caller and minute. [failures]: wrong tokens per caller and minute. [global]: every caller together on
+ * /mcp and /admin, so many addresses at once (a DoS) cannot run the hub's work or its bill; the owner API is left out,
+ * so Arka can still close the hub during an attack.
+ */
+export interface Limits { requests: Limiter; failures: Limiter; global: Limiter }
+export const GLOBAL_PER_MINUTE = 600;
 export type ServeStore = HubStoreApi & HubAdminStore & Limits;
 
 function rejected(store: ServeStore, caller: string, missing: boolean) {
@@ -56,8 +63,14 @@ export async function serve(request: Request, env: HubEnv, store: ServeStore, fe
   if (store.failures.blocked(caller)) return rpcError(429, "Gateway Hub: too many wrong tokens. Wait a minute.", { "Retry-After": "60" });
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return rpcError(413, "Gateway Hub: body larger than 1 MiB.");
   const ctx: HubContext = { store, env, fetch: (input, init) => fetcher(input, init) };
+  if ((url.pathname === "/mcp" || url.pathname === "/admin" || url.pathname === "/setup") && store.global.hit("all")) {
+    console.warn(JSON.stringify({ event: "global_limited", caller }));
+    return rpcError(503, "Gateway Hub: too busy. Try again in a minute.", { "Retry-After": "60" });
+  }
 
   if (url.pathname === "/mcp") {
+    // «Cerrar el hub» (Arka or /admin): nobody is served, not even the owner token, and no token is even checked.
+    if (await isLocked(store)) return rpcError(503, "Gateway Hub: closed by its owner.", { "Retry-After": "3600" });
     if (request.method === "DELETE") return json(200, null);
     if (request.method !== "POST") return rpcError(405, "Gateway Hub: send MCP requests with POST.", { Allow: "POST, DELETE" });
     const token = givenToken(request, url);
@@ -65,6 +78,10 @@ export async function serve(request: Request, env: HubEnv, store: ServeStore, fe
     if (!principal) {
       rejected(store, caller, !token);
       return rpcError(401, "Gateway Hub: missing, wrong, paused or expired link.", { "WWW-Authenticate": "Bearer" });
+    }
+    if (principal.id === "owner") {
+      const now = Date.now();
+      if (now - Number(await store.getConfig(OWNER_LAST_USED) ?? 0) > 60_000) await store.setConfig(OWNER_LAST_USED, String(now));
     }
     const body = await request.text();
     if (body.length > MAX_BODY) return rpcError(413, "Gateway Hub: body larger than 1 MiB.");

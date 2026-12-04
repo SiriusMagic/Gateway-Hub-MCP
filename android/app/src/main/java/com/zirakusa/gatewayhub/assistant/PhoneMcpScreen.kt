@@ -73,7 +73,7 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
                     val rows = phone?.inventory()
                     val apps = rows?.map { it.app } ?: PackageScanner(context).installed()
                     com.zirakusa.gatewayhub.assistant.security.AppInspector(context)
-                        .facts(apps, rows.orEmpty().associate { it.app.packageName to it.remote })
+                        .facts(apps, rows.orEmpty().associate { it.app.packageName to it.ipc })
                 }
             },
             crashes = { com.zirakusa.gatewayhub.assistant.security.CrashLog.read(context) },
@@ -95,8 +95,8 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
     val phone = local?.phoneMcp
     LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
-            PhoneMcpControls(inventory.orEmpty().any { it.remote == true }, { on ->
-                scope.launch { switched = phone?.setRemoteAll(on); refresh++ }
+            PhoneMcpControls(inventory.orEmpty().any { it.ipc == true }, { on ->
+                scope.launch { switched = phone?.setIpcAll(on); refresh++ }
             }, localOn, { prefs.localMcp = it; localOn = it; refresh++ }, connectExternal, switched)
         }
         item {
@@ -109,7 +109,7 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
             inventory == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             inventory.isEmpty() -> item { Text(stringResource(R.string.scanner_none), color = HubColors.Muted) }
             else -> items(inventory, key = { it.app.packageName }) { row ->
-                PhoneMcpCard(row) { on -> scope.launch { phone?.setRemote(row.app, on); refresh++ } }
+                PhoneMcpCard(row) { on -> scope.launch { phone?.setIpc(row.app, on); refresh++ } }
             }
         }
         // «Sentimientos», one more app in the list (Lucía's rules), with the same card as the others.
@@ -117,7 +117,7 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
     }
 }
 
-@Composable private fun PhoneMcpCard(row: PhoneMcpApp, onRemote: (Boolean) -> Unit) {
+@Composable private fun PhoneMcpCard(row: PhoneMcpApp, onIpc: (Boolean) -> Unit) {
     val context = LocalContext.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     var openFailed by remember { mutableStateOf(false) }
@@ -126,11 +126,11 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
     HubCard {
         Text(row.app.label, color = HubColors.Text, fontSize = 18.sp)
         row.app.version.takeIf { it.isNotBlank() }?.let { Text(it, color = HubColors.Muted) }
-        // «Activar MCP» for this app alone (apps from before Arka ran it cannot say, so no switch).
-        row.remote?.let { on ->
+        // «Conexión IPC con Gateway Hub» for this app alone (an app that does not say has no switch here).
+        row.ipc?.let { on ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.phone_mcp_app_remote), Modifier.weight(1f), color = HubColors.Text)
-                Switch(on, onRemote)
+                Switch(on, onIpc)
             }
         }
         Text(if (row.status == PhoneMcpStatus.LISTED) pluralStringResource(R.plurals.phone_mcp_listed, row.tools.size, row.tools.size) else stringResource(row.status.label),

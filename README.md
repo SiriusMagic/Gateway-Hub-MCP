@@ -6,51 +6,51 @@ conectarlas una por una. Cada herramienta lleva el prefijo de su app, y el enrut
 
 | Prefijo | App | Qué hace |
 |---|---|---|
-| `music_` | [Stone](https://github.com/SiriusMagic/Stone) (en el teléfono) | Todas las herramientas de Stone, a través de su relay |
 | `notes_` | Notas | Crear, buscar, leer, editar y borrar |
-| `gallery_` | [Luma](https://github.com/SiriusMagic/Galer-a-mcp) (en el teléfono) | Buscar fotos sin verlas, álbumes, fechas, favoritas |
-| `calc_` | [Calculadora](https://github.com/SiriusMagic/Calculadora.mcp) (en el teléfono) | Cálculo exacto y científico, historial, divisas y unidades |
 | `utils_` | Utilidades | Hora en cualquier zona horaria y números al azar |
+
+**El hub nunca llega al teléfono.** Las apps de la familia (Stone, Luma, Calculadora, Teléfono, SMS…) ya no tienen relay
+ni enlace público: solo responden a Arka en el propio teléfono, por IPC firmado (`FAMILIA.md` §3). Un ataque a la
+dirección pública del hub no puede alcanzar ninguna app.
 
 ```text
 Claude / ChatGPT ──https──▶ Gateway Hub (Cloudflare Worker, TypeScript)
    (un enlace por agente)     │ enlace del agente → apps permitidas · lectura/escritura · caducidad
                               │ 120/min · 1 MiB · validación de argumentos · métricas
                               ▼
-                          router.ts ── prefijo ──▶ notes_ · utils_   (dentro del hub)
-                              ├── gallery_ · calc_ ──https──▶ relay ──wss──▶ Luma · Calculadora (teléfono)
-                              └── music_ ──https──▶ relay de Stone ──wss──▶ Stone (teléfono)
+                          router.ts ── prefijo ──▶ notes_ · utils_   (dentro del hub; sin salida a internet)
+
+Arka (teléfono) ──IPC firmado──▶ Stone · Luma · Calculadora · Teléfono · SMS…   (nunca por el hub)
 ```
 
 ## Quién hace qué
 
-| | Gateway Hub (este repo) | Cada app (p. ej. Stone) |
+| | Gateway Hub (este repo) | Arka y cada app (en el teléfono) |
 |---|---|---|
-| Enlaces para las IA | ✅ Genera uno por agente, con apps permitidas, solo lectura y caducidad | Un token solo para el hub |
+| Enlaces para las IA | ✅ Uno por agente, con apps permitidas, solo lectura y caducidad | Sin enlaces: solo Arka, por IPC firmado |
+| Quién está conectado | ✅ «Conectados ahora» (últimos 5 min, también el token del propietario) | Historial de accesos de cada app |
+| Apagar | Pausar o revocar un enlace, **pausar todos** o **cerrar el hub** | ✅ **Interruptor en cada app** (o todas a la vez desde Arka) |
 | Métricas | ✅ Llamadas, errores y latencia por agente, app y herramienta | Las suyas, locales |
-| Activar o apagar | Pausar o revocar agentes | ✅ **Interruptor en la propia app**: la app decide siempre |
-| Permisos finales | Filtro previo por app y por solo lectura | ✅ **Siempre comprueba su token** y pide confirmación para lo crítico |
-
-La seguridad final vive en cada app: aunque el hub fallara o lo atacaran, Stone seguiría
-comprobando su propio token y pidiendo confirmación en el teléfono.
 
 ## App Android
 
 La app del teléfono se llama **Arka** (antes Gateway Hub): el hub y **Mocos**, el asistente (antes Lucía/Luna), en **una sola app** con un solo
-icono. [Descarga Arka 0.9.1](android/Arka-0.9.1.apk): se instala encima de Gateway Hub (mismo paquete
+icono. [Descarga Arka 0.10.0](android/Arka-0.10.0.apk): se instala encima de Gateway Hub (mismo paquete
 `com.zirakusa.gatewayhub` y misma firma que el resto de la familia). Ya no hay «Lucía Prueba» aparte. Consulta las
 instrucciones en [Arka para Android](android/README.md).
 
 ## Uso (desde el teléfono, sin pegar tokens en ningún chat)
 
 1. Abre **`https://<hub>/admin`** (o la app) y pega tu **acceso**: `https://<hub>#hub_…`, o solo el token del
-   propietario. Los tokens de Stone (`stn_…`) y de agente (`gw_…`) no sirven para entrar.
-2. **Vincula Stone:** en Stone › Ajustes › Modo MCP, toca **Copiar**. Eso copia un
-   enlace solo para el hub. Pégalo en *Apps*.
-3. **Crea un enlace por IA:** pon un nombre, elige las apps, si es solo lectura y cuántos días
+   propietario. Los enlaces antiguos de las apps (`stn_…`) y los de agente (`gw_…`) no sirven para entrar.
+2. **Crea un enlace por IA:** pon un nombre, elige las apps, si es solo lectura y cuántos días
    dura. El panel muestra el enlace **una sola vez**: pégalo en Claude o ChatGPT como conector
    personalizado.
-4. Desde el panel puedes **pausar o revocar** cada enlace y ver sus **métricas** de 24 h y 7 días.
+3. En **Conectados** (Arka) o arriba del panel ves quién lo usó en los últimos 5 minutos y cuántas llamadas hizo en la
+   última hora. Puedes **pausar o revocar** cada enlace, **pausar todos** y **cerrar el hub**: cerrado, no responde a
+   nadie, ni siquiera al token del propietario, hasta que lo abras. Si el token del propietario se filtró, cierra el hub y
+   cámbialo: `openssl rand -base64 32 | npx wrangler secret put HUB_TOKEN`.
+4. Las **métricas** de 24 h y 7 días siguen en su pestaña.
 
 ## Seguridad
 
@@ -63,12 +63,13 @@ instrucciones en [Arka para Android](android/README.md).
   SHA-256.
 - **Permisos:** un agente solo **ve y llama** las herramientas de sus apps. En solo lectura, solo las
   que leen (`readOnlyHint`).
-- **Límites:** 120 peticiones por minuto por cliente; tras 20 tokens erróneos, bloqueo de un minuto;
-  cuerpo de 1 MiB como máximo; lotes de 20.
+- **Límites:** 120 peticiones por minuto por cliente; 600 por minuto entre todos los clientes en `/mcp` y `/admin`
+  (contra ataques desde muchas direcciones; la API del propietario queda fuera para poder cerrar el hub en pleno ataque);
+  tras 20 tokens erróneos, bloqueo de un minuto; cuerpo de 1 MiB como máximo; lotes de 20.
+- **Cerrar el hub:** con un toque en Arka (o en `/admin`), `/mcp` responde 503 a todos sin mirar el token.
 - **Datos:** argumentos validados en el servidor con el esquema de cada herramienta, SQL siempre
   parametrizado, HTML siempre escapado y sin cookies (sin riesgo de CSRF).
-- **Red:** el módulo de música solo acepta enlaces del relay configurado (`STONE_RELAY_HOST`), así que
-  el hub no puede usarse para llamar a otras webs. El token de Stone viaja en la cabecera.
+- **Red:** el hub no hace ninguna petición a internet (ni a un relay ni a otra web): no puede usarse para llamar a nada.
 - **Aislamiento:** un módulo que falla no tumba a los demás.
 - **Sin dependencias en ejecución:** MCP, validación y calculadora están escritos a mano; `wrangler`
   solo sirve para publicar.
@@ -77,7 +78,7 @@ instrucciones en [Arka para Android](android/README.md).
 
 ```sh
 npm ci
-npm test                 # 30 pruebas en Node (enrutador, módulos, agentes, métricas, panel)
+npm test                 # 29 pruebas en Node (enrutador, módulos, agentes, cierre, límites, panel)
 npm run dev              # http://127.0.0.1:8790 (secretos locales en .dev.vars, ignorado por Git)
 openssl rand -base64 32 | npx wrangler secret put HUB_TOKEN   # 32+ caracteres aleatorios
 npx wrangler deploy

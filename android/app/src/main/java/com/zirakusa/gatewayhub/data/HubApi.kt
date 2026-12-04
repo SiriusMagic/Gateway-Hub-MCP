@@ -26,19 +26,10 @@ class HubApi(baseUrl: String, private val token: String, private val transport: 
             .put("readOnly", readOnly).put("days", days)))
     suspend fun setPaused(id: String, paused: Boolean) { call("POST", "/agents/$id/${if (paused) "pause" else "resume"}", JSONObject()) }
     suspend fun revoke(id: String) { call("DELETE", "/agents/$id") }
-    suspend fun linkStone(link: String): String = JSONObject(call("POST", "/stone", JSONObject().put("link", link.trim()))).getString("message")
-    /** Other apps with Modo MCP (Luma: gallery_). */
-    suspend fun linkApp(prefix: String, link: String): String =
-        JSONObject(call("POST", "/apps/$prefix", JSONObject().put("link", link.trim()))).getString("message")
-    /** Read-only: the hub asks each remote app whether it is linked and online. */
-    suspend fun scan(): List<RemoteStatus> = HubJson.scan(call("GET", "/scan"))
-
-    suspend fun probeMcp(id: String, app: String) {
-        val path = if (app == "music_") "/stone" else "/check/$app"
-        val reply = JSONObject(call("POST", "/mcp-diagnostics$path", JSONObject().put("id", id)))
-        if (reply.optString("id") != id || !reply.optBoolean("ok"))
-            throw HubException("RESULT_UNCONFIRMED", "El Hub no confirmó el resultado de Stone.")
-    }
+    /** «Pausar todos»: every AI link stops now; how many were paused. */
+    suspend fun pauseAll(): Int = JSONObject(call("POST", "/agents/pause-all", JSONObject())).getInt("paused")
+    /** «Cerrar el hub» (on) / «Abrir el hub» (off): while closed no AI is served, not even with the owner token. */
+    suspend fun setLockdown(on: Boolean): Boolean = JSONObject(call("POST", "/lockdown", JSONObject().put("on", on))).getBoolean("lockdown")
     suspend fun reportMcpFailure(report: JSONObject) {
         val reply = JSONObject(call("POST", "/mcp-diagnostics", report))
         if (reply.optString("id") != report.getString("id"))

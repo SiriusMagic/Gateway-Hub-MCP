@@ -56,7 +56,7 @@ export interface HubAdminStore {
   metricsSummary(since: number): Promise<MetricsSummary>;
 }
 
-export interface HubEnv { STONE_RELAY_HOST: string; HUB_TOKEN?: string }
+export interface HubEnv { HUB_TOKEN?: string }
 
 export interface HubContext {
   traceId?: string;
@@ -72,33 +72,10 @@ export interface HubModule {
   title: string;
   /** One line for the LLM: what this module is for. */
   summary: string;
-  /** Android package of the app behind this module, so the hub app's scanner can match it (e.g. Stone). */
-  androidPackage?: string;
-  /**
-   * Read-only check of a remote app: linked to the hub, answering now. Never turns anything on.
-   * Built-in modules leave it out (always ready).
-   */
-  status?(ctx: HubContext): Promise<ModuleStatus>;
-  /** true when the module checks its own arguments (e.g. a remote app); otherwise the router does. */
+  /** true when the module checks its own arguments; otherwise the router does. */
   validatesOwnArgs?: boolean;
   tools(ctx: HubContext): Promise<Tool[]>;
   call(name: string, args: Record<string, unknown>, ctx: HubContext): Promise<ToolResult>;
-}
-
-/** What a remote app says about the token the hub uses (Stone: initialize › _meta), never the secret. */
-export interface LinkedToken {
-  name: string;
-  /** "llm" or "hub": the app keeps the permissions (the hub is a bridge). "redirect": the hub manages them. */
-  kind: string;
-  usage: string;
-  mode: string;
-}
-
-export interface ModuleStatus {
-  linked: boolean; online: boolean; tools: number; detail: string;
-  token?: LinkedToken;
-  /** Who decides permissions for this app: the app itself ("app") or the hub ("hub", the Modo MCP that Arka turns on). */
-  managedBy?: "app" | "hub";
 }
 
 /** An expected failure with a stable code the LLM can read and act on. */

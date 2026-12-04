@@ -3,17 +3,17 @@
 App nativa (Kotlin, Jetpack Compose) del **propietario** del Gateway Hub. Hace lo mismo que el panel
 web `/admin`, pero en el teléfono:
 
+- **Conectados (primera pestaña):** quién usó el hub en los últimos 5 minutos (también el token del propietario) y
+  cuántas llamadas hizo en la última hora; «Pausar» cada uno, «Pausar todos los enlaces» y **«Cerrar el hub»**:
+  cerrado, no responde a ninguna IA, ni con el token del propietario, hasta que lo abras.
 - **Agentes:** crear un enlace por IA (apps permitidas, solo lectura, duración), copiarlo una sola
   vez, y pausar, reanudar o revocar.
-- **Acceso en un solo pegado:** `https://<hub>#hub_…` o solo el token. Si pegas algo de Stone o de un
-  agente, la app explica qué es.
-- **Modo MCP de toda la familia (Lucía › MCP):** ninguna app tiene ya su propia pantalla de Modo MCP. Aquí se
-  **activa** (el enlace público de cada app, todas o una a una), se **permite en local** (Lucía y sus reglas de
-  sentimiento usan las herramientas de las apps en el teléfono, sin internet) y se **crean los tokens** de cada IA
-  (Agentes del hub). Arka habla con cada app por su canal con firma (`content://<app>.hublink`: `link`, `connect`,
-  `disconnect`, `status`, `tool`).
-- **Escáner (primera pestaña):** encuentra las apps compatibles instaladas, verifica que sean del mismo desarrollador y
-  muestra su estado en el hub (sin vincular, apagada, en línea). Solo lee, no activa nada.
+- **Acceso en un solo pegado:** `https://<hub>#hub_…` o solo el token. Si pegas un enlace antiguo de
+  una app o de un agente, la app explica qué es.
+- **Conexión IPC de la familia (MCP):** las apps no tienen relay ni enlace público; solo responden a Arka en el teléfono
+  por IPC firmado (`content://<app>.hublink`, `FAMILIA.md` §3). Aquí se enciende o apaga su «Conexión IPC con Gateway
+  Hub» (todas o una a una), se **permite en local** (Mocos y sus reglas usan las herramientas sin internet) y se **crean
+  los tokens** de cada IA (Agentes del hub, que nunca llegan al teléfono).
 - **Lucía (asistente dentro de Arka; mantén pulsado el icono › «Lucía»):** voz o texto en español, entendido en el teléfono, para abrir apps de la familia,
   reproducir música y recomendaciones en Stone, alarmas y temporizadores, llamar y escribir (con confirmación), clima,
   agenda y «buenos días». Muestra su «cerebro» en nodos que se encienden con cada orden. Ver `assistant/`.

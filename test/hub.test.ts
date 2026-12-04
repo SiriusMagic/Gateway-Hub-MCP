@@ -1,7 +1,7 @@
-// End to end through serve(): auth, limits, MCP protocol, every module, Stone link and /setup.
+// End to end through serve(): auth, limits, MCP protocol, every module, closing the hub and /setup.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RELAY, STONE_LINK, TOKEN, MemoryStore, fakeStone, hub } from "./helpers.ts";
+import { TOKEN, MemoryStore, hub } from "./helpers.ts";
 
 test("token required, compared exactly, and wrong tokens throttled", async () => {
   const h = hub();
@@ -24,7 +24,8 @@ test("initialize names every module; notifications get 202", async () => {
   const h = hub();
   const init = await h.rpc("initialize", { protocolVersion: "2025-06-18" });
   assert.equal(init.body.result.protocolVersion, "2025-06-18");
-  for (const p of ["music_", "notes_", "calc_", "utils_"]) assert.match(init.body.result.instructions, new RegExp(p));
+  for (const p of ["notes_", "utils_"]) assert.match(init.body.result.instructions, new RegExp(p));
+  for (const p of ["music_", "calc_", "phone_", "sms_"]) assert.doesNotMatch(init.body.result.instructions, new RegExp(p));
   assert.ok(init.response.headers.get("mcp-session-id"));
   assert.equal(init.response.headers.get("x-content-type-options"), "nosniff");
 });
@@ -36,8 +37,8 @@ test("utils through MCP, with server-side validation", async () => {
   assert.equal(bad.body.result.structuredContent.error.code, "INVALID_ARGUMENT");
   const extra = await h.rpc("tools/call", { name: "utils_random", arguments: { min: 1, max: 6, evil: 1 } });
   assert.equal(extra.body.result.structuredContent.error.code, "INVALID_ARGUMENT");
-  const unlinked = await h.rpc("tools/call", { name: "calc_evaluate", arguments: { expression: "1+1" } });
-  assert.equal(unlinked.body.result.structuredContent.error.code, "NOT_LINKED");   // calc_ is the phone's Calculadora now
+  const phone = await h.rpc("tools/call", { name: "calc_evaluate", arguments: { expression: "1+1" } });
+  assert.equal(phone.body.result.structuredContent.error.code, "UNKNOWN_TOOL");      // the phone's apps never go through the hub
   const tz = await h.rpc("tools/call", { name: "utils_time", arguments: { timezone: "Not/AZone" } });
   assert.equal(tz.body.result.isError, true);
   const r = await h.rpc("tools/call", { name: "utils_random", arguments: { min: 1, max: 6 } });
@@ -59,32 +60,43 @@ test("notes: create, search, update, delete", async () => {
   assert.equal(long.body.result.structuredContent.error.code, "INVALID_ARGUMENT");
 });
 
-test("music: Stone tools appear as music_* and calls go to Stone with the token in the header", async () => {
-  const stone = fakeStone();
-  const h = hub(new MemoryStore(), stone.fetcher);
-  const before = await h.rpc("tools/list");
-  assert.deepEqual(before.body.result.tools.filter((t: any) => t.name.startsWith("music_")).map((t: any) => t.name), ["music_status"]);
-  assert.match((await h.admin({ token: TOKEN, action: "link_stone", link: STONE_LINK })).html, /vinculado y en línea/);
+test("the hub never reaches a phone: no relay module, no outgoing request", async () => {
+  let fetched = 0;
+  const h = hub(new MemoryStore(), (async () => { fetched++; return new Response("{}"); }) as typeof fetch);
   const names = (await h.rpc("tools/list")).body.result.tools.map((t: any) => t.name);
-  assert.ok(names.includes("music_player_state") && names.includes("music_playlist_delete"));
-  const played = await h.rpc("tools/call", { name: "music_player_state", arguments: {} });
-  assert.equal(played.body.result.content[0].text, "ran player_state");
-  const last = stone.calls.at(-1)!;
-  assert.equal(last.url, `https://${RELAY}/d/abcdefghijkl12/mcp`);            // no token in the URL
-  assert.equal(last.auth, "Bearer stn_ABCDEFGHIJKLMNOPQRSTUVWXYZ012345");
+  assert.ok(names.length > 0 && names.every((n: string) => n.startsWith("notes_") || n.startsWith("utils_")));
+  for (const name of ["music_player_state", "phone_calls_recent", "sms_list", "gallery_search"]) {
+    assert.equal((await h.rpc("tools/call", { name, arguments: {} })).body.result.structuredContent.error.code, "UNKNOWN_TOOL");
+  }
+  assert.equal((await h.admin({ token: TOKEN, action: "link_stone", link: "https://x.example/d/abcdefghijkl12/mcp" })).status, 400);
+  assert.equal(fetched, 0);
 });
 
-test("admin: needs the hub token, accepts only links of the relay, refuses tokens Stone rejects", async () => {
+test("«Cerrar el hub» refuses every MCP call, the owner token included, until it is opened", async () => {
   const h = hub();
-  assert.equal((await h.admin({ token: "wrong", action: "link_stone", link: STONE_LINK })).status, 401);
-  for (const link of ["https://evil.example/d/abcdefghijkl12/mcp?token=stn_ABCDEFGHIJKLMNOPQRSTUVWXYZ012345",
-    `http://${RELAY}/d/abcdefghijkl12/mcp?token=stn_ABCDEFGHIJKLMNOPQRSTUVWXYZ012345`,
-    `https://${RELAY}/d/abcdefghijkl12/mcp`, `https://${RELAY}/admin?token=stn_ABCDEFGHIJKLMNOPQRSTUVWXYZ012345`]) {
-    assert.equal((await h.admin({ token: TOKEN, action: "link_stone", link })).status, 400, link);
+  const made = await h.api("POST", "/agents", { name: "Claude", apps: ["utils_"], days: 0 });
+  assert.equal((await h.api("POST", "/lockdown", { on: true })).body.lockdown, true);
+  for (const token of [TOKEN, made.body.token, "nope", null]) {
+    const r = await h.rpc("ping", {}, token, "2.2.2.2");
+    assert.equal(r.status, 503);
+    assert.match(r.body.error.message, /closed/);
   }
-  const rejected = hub(new MemoryStore(), fakeStone({ status: 401 }).fetcher);
-  assert.equal((await rejected.admin({ token: TOKEN, action: "link_stone", link: STONE_LINK })).status, 400);
-  assert.equal(await rejected.store.getConfig("music.link"), null);
+  assert.equal(h.store.failures.blocked("2.2.2.2"), false);            // closed: no token is even checked
+  assert.equal((await h.api("GET", "/state")).body.lockdown, true);     // the owner API still works
+  assert.match((await h.admin({ token: TOKEN, action: "lockdown_off" })).html, /Hub abierto/);
+  assert.equal((await h.rpc("ping")).status, 200);
+  assert.equal((await h.rpc("ping", {}, made.body.token)).status, 200);
+  assert.match((await h.admin({ token: TOKEN, action: "lockdown_on" })).html, /Hub cerrado/);
+  assert.equal((await h.rpc("ping")).status, 503);
+});
+
+test("global limit: many addresses together cannot flood /mcp, but the owner API still answers", async () => {
+  const h = hub();
+  let last = 0;
+  for (let i = 0; i < 601; i++) last = (await h.rpc("ping", {}, TOKEN, `10.0.${i >> 8}.${i & 255}`)).status;
+  assert.equal(last, 503);
+  assert.equal((await h.rpc("ping", {}, TOKEN, "10.9.9.9")).status, 503);
+  assert.equal((await h.api("POST", "/lockdown", { on: true }, TOKEN, "10.9.9.9")).status, 200);
 });
 
 test("admin panel escapes what it shows", async () => {
@@ -103,11 +115,11 @@ test("a weak owner token closes the hub until it is replaced", async () => {
   const { serve } = await import("../src/serve.ts");
   const h = hub();
   const weak = await serve(new Request("https://hub.example/mcp", { method: "POST", headers: { authorization: "Bearer password123" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) }), { HUB_TOKEN: "password123", STONE_RELAY_HOST: RELAY }, h.store);
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }) }), { HUB_TOKEN: "password123" }, h.store);
   assert.equal(weak.status, 503);
   const text = await weak.text();
   assert.match(text, /too weak \(SHORT\)/);
   assert.doesNotMatch(text, /password123/);
-  const admin = await serve(new Request("https://hub.example/admin"), { HUB_TOKEN: "password123", STONE_RELAY_HOST: RELAY }, h.store);
+  const admin = await serve(new Request("https://hub.example/admin"), { HUB_TOKEN: "password123" }, h.store);
   assert.equal(admin.status, 503);
 });

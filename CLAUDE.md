@@ -1,7 +1,7 @@
 # Gateway Hub MCP: reglas para agentes
 
 Dos partes: **Arka** (`android/`, la app del teléfono y única puerta de la familia hacia fuera) y el **hub** (`src/`, el
-Worker de Cloudflare que aún usan las apps con Modo MCP por relay). Contrato común: `laucher-mcp/FAMILIA.md` (§3 IPC).
+Worker de Cloudflare: enlaces de las IA para sus propias apps, `notes_` y `utils_`; nunca llega al teléfono). Contrato común: `laucher-mcp/FAMILIA.md` (§3 IPC).
 
 - Lee `ARQUITECTURA.md` y, para crear un módulo del hub, `MODULES.md`. Abre solo los archivos que necesites.
 - Pruebas (debe pasar todo; nunca desactives ni saltes una prueba; lint sin avisos nuevos):
@@ -9,9 +9,8 @@ Worker de Cloudflare que aún usan las apps con Modo MCP por relay). Contrato co
   - Arka: `cd android && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assemblePreview`.
 - Cada versión de Arka: sube `versionCode` y `versionName`, copia el APK a `android/Arka-<versión>.apk` (borra el
   anterior) y anótalo en `CHANGELOG.md` (las novedades esperan en «Sin publicar» hasta entonces).
-- Arka habla con las apps solo por IPC nativo firmado (`IpcClient`: `handshake`, HMAC-SHA256, respuesta firmada); las
-  apps aún sin migrar siguen por su canal con firma (`PhoneMcp`); Stone y Stone Video, por su puerto local (8765 y 8766).
-  `IpcActivity` nunca guarda argumentos ni respuestas.
+- Arka habla con las apps solo por IPC nativo firmado (`IpcClient`: `handshake`, HMAC-SHA256, respuesta firmada; `PhoneMcp`).
+  Ninguna app tiene ya relay, puerto ni enlace público, y el hub nunca llega al teléfono: no lo vuelvas a abrir. `IpcActivity` nunca guarda argumentos ni respuestas.
 - Carpeta compartida `Descargas/model/`: modelos (GGUF, Whisper `.bin`) y datos de Lucía (`learned_intents.lucia`,
   `intents_dataset.lucia`). Se leen donde están; se escribe con `.part` y renombrar, con respaldo interno. Nunca borres ni
   muevas lo que la persona puso ahí.

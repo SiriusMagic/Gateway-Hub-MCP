@@ -7,8 +7,6 @@ package com.zirakusa.gatewayhub.assistant.security
 
 /** A way into an app, with the protocol it speaks. */
 enum class Channel(val protocol: String) {
-    /** The public link of its Modo MCP: an outgoing WebSocket to the relay (wss), JSON-RPC over https from the hub. */
-    RELAY("wss · https"),
     /** A TCP port on 127.0.0.1 (only old versions: Stone before 1.8.0 used 8765, Stone Video before 0.8.0 used 8766). */
     LOCAL_PORT("http · tcp"),
     /** `content://<id>.hublink`: Arka and Lucía, with the family's signature (FAMILIA.md §3). */
@@ -46,12 +44,12 @@ data class OpenComponent(val kind: Kind, val name: String) {
 /**
  * What Android says about one app. [openComponents]: exported components that ask no permission (the launcher's own
  * entry, where the family's discovery entry also lives, is expected and left out by [AppInspector]).
- * [remote]: its Modo MCP's public link (null when the app is too old to say). [ports]: the TCP ports it is known to open.
+ * [ipc]: its «Conexión IPC con Gateway Hub» switch is on (null when the app does not say). [ports]: the TCP ports it is known to open.
  */
 data class AppFacts(
     val label: String, val packageName: String, val sameDeveloper: Boolean, val internet: Boolean, val cleartext: Boolean,
     val debuggable: Boolean, val allowBackup: Boolean, val sensitive: Set<Sensitive>, val openComponents: List<OpenComponent>,
-    val hubLink: Boolean, val summary: Boolean, val remote: Boolean?, val ports: List<Int> = emptyList(),
+    val hubLink: Boolean, val summary: Boolean, val ipc: Boolean?, val ports: List<Int> = emptyList(),
 )
 
 /** Something to look at in one app, and how much it matters. [detail]: a port, a component, a permission… */
@@ -73,7 +71,6 @@ object AppAudit {
      */
     fun report(f: AppFacts, scan: List<PortFinding>?): AppReport {
         val channels = buildList {
-            if (f.remote == true) add(Channel.RELAY to "")
             f.ports.forEach { add(Channel.LOCAL_PORT to "127.0.0.1:$it") }
             if (f.hubLink) add(Channel.HUB_LINK to "${f.packageName}.hublink")
             if (f.summary) add(Channel.SUMMARY to "${f.packageName}.summary")
@@ -91,10 +88,6 @@ object AppAudit {
             // A provider anyone can read is data out of the app; an open screen or service is usual (sharing, media).
             f.openComponents.forEach { add(AppIssue(if (it.kind == OpenComponent.Kind.PROVIDER) "OPEN_PROVIDER" else "OPEN_COMPONENT",
                 if (it.kind == OpenComponent.Kind.PROVIDER) Risk.WATCH else Risk.OK, it.name)) }
-            // Its Modo MCP on the internet, while it can see the camera, the microphone, messages…: fine if it was meant.
-            if (f.remote == true) add(AppIssue("REMOTE_ON", if (f.sensitive.isEmpty()) Risk.OK else Risk.WATCH,
-                f.sensitive.joinToString(", ") { it.label }))
-            if (f.remote == true && !f.internet) add(AppIssue("REMOTE_NO_INTERNET", Risk.OK))
         }
         return AppReport(f, channels, issues.sortedByDescending { it.risk.ordinal })
     }

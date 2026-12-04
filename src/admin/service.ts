@@ -1,58 +1,38 @@
 // What the owner can do, shared by the HTML panel (actions.ts) and the JSON API (api.ts) used by
 // the Android app. Validation lives here, once.
-import { type Agent, type HubAdminStore, type HubContext, type HubModule, type HubStoreApi, ToolError } from "../modules/types.ts";
+import { type Agent, type HubAdminStore, type HubModule, type HubStoreApi, ToolError } from "../modules/types.ts";
 import { MAX_AGENTS, agentStatus, newAgentToken, newId, sha256Hex } from "../agents.ts";
-import { parseStoneLink, stoneRpc } from "../modules/music/stone.ts";
-import { describe, savedLink, tokenInfo } from "../modules/music/index.ts";
 
 export type AdminStore = HubStoreApi & HubAdminStore;
 export const DAY = 86_400_000;
+/** A link used in the last 5 minutes counts as connected now (lastUsed is saved at most once a minute). */
+export const ONLINE_MS = 5 * 60_000;
+/** «Cerrar el hub»: while on, /mcp answers no one, not even the owner token. The owner API keeps working. */
+export const LOCKDOWN = "hub.lockdown";
+/** When the owner token was last used on /mcp (an AI connected with it). */
+export const OWNER_LAST_USED = "owner.last_used";
 
-/** An agent as the owner sees it: never its token hash. */
-export const publicAgent = (a: Agent) => ({ id: a.id, name: a.name, modules: a.modules, readOnly: a.readOnly,
-  paused: a.paused, status: agentStatus(a), expiresAt: a.expiresAt, created: a.created, lastUsed: a.lastUsed });
+export const isLocked = async (store: HubStoreApi) => (await store.getConfig(LOCKDOWN)) === "1";
 
-export async function overview(store: AdminStore, ctx: HubContext, modules: HubModule[], version: string) {
+export async function setLockdown(store: HubStoreApi, on: boolean) { await store.setConfig(LOCKDOWN, on ? "1" : null); }
+
+/** An agent as the owner sees it: never its token hash. [online]: it called in the last 5 minutes. */
+export const publicAgent = (a: Agent, now = Date.now(), callsHour = 0) => ({ id: a.id, name: a.name, modules: a.modules,
+  readOnly: a.readOnly, paused: a.paused, status: agentStatus(a, now), expiresAt: a.expiresAt, created: a.created,
+  lastUsed: a.lastUsed, online: !a.paused && a.lastUsed > 0 && now - a.lastUsed <= ONLINE_MS, callsHour });
+
+export async function overview(store: AdminStore, modules: HubModule[], version: string) {
   const now = Date.now();
+  const hour = new Map((await store.metricsSummary(now - 3_600_000)).byAgent.map((s) => [s.name, s.calls]));
+  const ownerLast = Number(await store.getConfig(OWNER_LAST_USED) ?? 0);
   return {
     version,
-    modules: modules.map((m) => ({ prefix: m.prefix, title: m.title, summary: m.summary, androidPackage: m.androidPackage ?? null })),
-    stoneLinked: !!await savedLink(ctx),
-    agents: (await store.agentsList()).map(publicAgent),
+    lockdown: await isLocked(store),
+    modules: modules.map((m) => ({ prefix: m.prefix, title: m.title, summary: m.summary })),
+    owner: { lastUsed: ownerLast, online: ownerLast > 0 && now - ownerLast <= ONLINE_MS, callsHour: hour.get("owner") ?? 0 },
+    agents: (await store.agentsList()).map((a) => publicAgent(a, now, hour.get(a.id) ?? 0)),
     metrics: { day: await store.metricsSummary(now - DAY), week: await store.metricsSummary(now - 7 * DAY) },
   };
-}
-
-/**
- * Read-only scan of every app: built-in ones are always ready; remote ones (Stone) get one harmless
- * requests (initialize and tools/list) in parallel. Nothing is turned on or changed.
- */
-export async function scan(ctx: HubContext, modules: HubModule[]) {
-  const results = await Promise.all(modules.map(async (m) => {
-    const status = m.status ? await m.status(ctx).catch((e) => ({ linked: false, online: false, tools: 0, detail: String(e) }))
-      : { linked: true, online: true, tools: (await m.tools(ctx)).length, detail: "Integrada en el hub." };
-    return { prefix: m.prefix, title: m.title, androidPackage: m.androidPackage ?? null, remote: !!m.status, ...status };
-  }));
-  return { scannedAt: Date.now(), apps: results };
-}
-
-/** Saves Stone's link after checking it; a token Stone rejects is never saved. Returns a note for the owner. */
-export async function linkStone(store: AdminStore, ctx: HubContext, raw: string): Promise<string> {
-  const link = parseStoneLink(raw, ctx.env.STONE_RELAY_HOST);
-  let note = "Stone vinculado y en línea.";
-  try {
-    const token = tokenInfo(await stoneRpc(ctx, link, "initialize", { protocolVersion: "2025-06-18" }, 8_000));
-    if (token) note = "Stone vinculado. " + describe(token);
-  } catch (error) {
-    if ((error as ToolError).code === "STONE_TOKEN") throw error;
-    note = "Stone vinculado. Ahora no responde: abre Stone con el Modo MCP activado.";
-  }
-  await store.setConfig("music.link", JSON.stringify(link)); await store.setConfig("music.tools", null);
-  return note;
-}
-
-export async function unlinkStone(store: AdminStore) {
-  await store.setConfig("music.link", null); await store.setConfig("music.tools", null);
 }
 
 export interface NewAgent { name: string; apps: string[]; readOnly: boolean; days: number }
@@ -70,11 +50,18 @@ export async function createAgent(store: AdminStore, modules: HubModule[], origi
   const agent: Agent = { id: newId(), name, tokenHash: await sha256Hex(secret), modules: apps.length === known.size ? ["*"] : apps,
     readOnly: input.readOnly === true, paused: false, expiresAt: days ? now + days * DAY : 0, created: now, lastUsed: 0 };
   await store.agentsCreate(agent);
-  return { agent: publicAgent(agent), token: secret, url: `${origin}/mcp?token=${secret}` };
+  return { agent: publicAgent(agent, now), token: secret, url: `${origin}/mcp?token=${secret}` };
 }
 
 export async function setPaused(store: AdminStore, id: string, paused: boolean): Promise<boolean> {
   if (!(await store.agentsList()).some((a) => a.id === id)) return false;
   await store.agentsSet(id, { paused });
   return true;
+}
+
+/** «Pausar todos»: every agent link stops at once (each can be resumed later). How many were paused now. */
+export async function pauseAll(store: AdminStore): Promise<number> {
+  const active = (await store.agentsList()).filter((a) => !a.paused);
+  for (const a of active) await store.agentsSet(a.id, { paused: true });
+  return active.length;
 }

@@ -4,27 +4,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 
-/** An app on this phone that declares support for the Gateway Hub (only what it declares; nothing is started). */
+/** An app on this phone that declares support for Arka (only what it declares; nothing is started). */
 data class LocalApp(val packageName: String, val label: String, val version: String, val prefix: String?, val sameDeveloper: Boolean,
-    /** content:// authority through which Arka runs the app's Modo MCP (link, connect, disconnect, status, tool); null when none. */
+    /** content:// authority of the app's signed IPC channel (FAMILIA.md §3); null when none. */
     val linkAuthority: String? = null)
-
-/** What the hub says about one app (from /api/admin/scan). */
-data class RemoteStatus(val prefix: String, val title: String, val androidPackage: String?, val remote: Boolean,
-    val linked: Boolean, val online: Boolean, val tools: Int, val detail: String)
-
-/** One row of the scanner: the app on the phone and/or the hub's module. */
-data class ScannedApp(val title: String, val prefix: String?, val local: LocalApp?, val remote: RemoteStatus?)
-
-fun interface LocalAppSource { fun installed(): List<LocalApp> }
 
 /**
  * Finds compatible apps with one targeted query (the ACTION intent declared in <queries>), without
  * the "see all apps" permission. An app is "same developer" only when Android confirms it is signed
  * with the same key as this app: a look-alike cannot pass for Stone.
  */
-class PackageScanner(private val context: Context) : LocalAppSource {
-    override fun installed(): List<LocalApp> {
+class PackageScanner(private val context: Context) {
+    fun installed(): List<LocalApp> {
         val pm = context.packageManager
         val found = pm.queryIntentActivities(Intent(ACTION).addCategory(Intent.CATEGORY_DEFAULT), PackageManager.GET_META_DATA)
         return found.mapNotNull { it.activityInfo }.distinctBy { it.packageName }.map { info ->
@@ -46,15 +37,3 @@ class PackageScanner(private val context: Context) : LocalAppSource {
     }
 }
 
-/** Joins phone apps and hub modules by package (or prefix): installed-only, hub-only, or both. */
-object ScanMerge {
-    fun merge(local: List<LocalApp>, remote: List<RemoteStatus>): List<ScannedApp> {
-        val used = mutableSetOf<String>()
-        val rows = remote.map { r ->
-            val app = local.firstOrNull { it.packageName == r.androidPackage } ?: local.firstOrNull { it.prefix != null && it.prefix == r.prefix }
-            app?.let { used += it.packageName }
-            ScannedApp(r.title, r.prefix, app, r)
-        }
-        return rows + local.filter { it.packageName !in used }.map { ScannedApp(it.label, it.prefix, it, null) }
-    }
-}

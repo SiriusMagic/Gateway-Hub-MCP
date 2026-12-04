@@ -39,7 +39,6 @@ import org.json.JSONObject
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var local by remember { mutableStateOf<McpOrder?>(null) }
-    var hub by remember { mutableStateOf<McpOrder?>(null) }
     var testing by remember { mutableStateOf(false) }
     var chooser by remember { mutableStateOf(false) }
     var apps by remember { mutableStateOf(emptyList<LocalApp>()) }
@@ -57,26 +56,19 @@ import org.json.JSONObject
                 TextButton({ chooser = true }, enabled = !testing) { Text(app.name) }
                 DropdownMenu(chooser, onDismissRequest = { chooser = false }) {
                     DropdownMenuItem(text = { Text("Stone") }, onClick = {
-                        selected = null; chooser = false; local = null; hub = null
+                        selected = null; chooser = false; local = null
                     })
                     apps.forEach { target ->
                         DropdownMenuItem(text = { Text(target.label) }, onClick = {
-                            selected = target; chooser = false; local = null; hub = null
+                            selected = target; chooser = false; local = null
                         })
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({
-                        testing = true
-                        scope.launch { try { local = diagnostics.probe(false, app, prefix) } finally { testing = false } }
-                    }, enabled = !testing) { Text(stringResource(R.string.mcp_probe_local)) }
-                    OutlinedButton({
-                        testing = true
-                        scope.launch { try { hub = diagnostics.probe(true, app, prefix) } finally { testing = false } }
-                    }, enabled = !testing) { Text(stringResource(R.string.mcp_probe_hub)) }
-                }
+                OutlinedButton({
+                    testing = true
+                    scope.launch { try { local = diagnostics.probe(app, prefix) } finally { testing = false } }
+                }, enabled = !testing) { Text(stringResource(R.string.mcp_probe_local)) }
                 local?.let { TraceLine(it, stringResource(R.string.mcp_probe_local)) }
-                hub?.let { TraceLine(it, stringResource(R.string.mcp_probe_hub)) }
             }
         }
         state.lastTranscript?.let { transcript ->

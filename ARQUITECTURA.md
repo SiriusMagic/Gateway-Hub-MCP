@@ -12,19 +12,19 @@ gateway-hub-mcp/
 │   ├── router.ts           # Discriminador: prefijo → módulo; aísla fallos de cada módulo
 │   ├── validate.ts         # Validación de argumentos con el esquema de la herramienta
 │   ├── admin/              # Lo que puede hacer el propietario
-│   │   ├── service.ts      # Lógica compartida (validación una sola vez)
+│   │   ├── service.ts      # Lógica compartida (validación una sola vez): conectados, pausar todos, cerrar el hub
 │   │   ├── layout.ts · views.ts · actions.ts   # Panel HTML /admin (sin JavaScript, sin cookies)
 │   │   └── api.ts          # API JSON /api/admin/* para la app Android (token solo en cabecera, sin CORS)
 │   └── modules/            # UNA CARPETA POR APP
 │       ├── types.ts        # Contrato HubModule (lo único que un módulo necesita conocer)
 │       ├── index.ts        # Lista de apps: añadir una = una línea
-│       ├── music/          # Stone a través de su relay
-│       ├── notes/ · calculator/ · utils/
+│       ├── notes/ · utils/ # Las apps del teléfono NO están aquí: solo hablan con Arka por IPC firmado
 ├── test/                   # node --test (sin dependencias)
 ├── android/                # App Android del propietario (Kotlin + Compose) → android/README.md
 │   └── app/src/main/java/com/zirakusa/gatewayhub/
 │       ├── data/           # HubApi (HTTPS), modelos, SessionStore cifrado con el Keystore
-│       ├── ui/             # HubViewModel (único dueño del estado) y pantallas
+│       ├── ui/             # HubViewModel (único dueño del estado) y pantallas: Conectados (quién usó el hub en
+│       │                   # 5 min, pausar todos, cerrar el hub), Agentes y Métricas
 │       ├── MainActivity.kt · ShortcutActivity.kt  # Una sola tarea: el icono abre el asistente (singleTask, misma afinidad);
 │       │                   # los accesos directos («Abrir asistente», «Administrar el hub») pasan por un trampolín sin ventana
 │       │                   # ni entrada en recientes que reusa la instancia en marcha (ArkaLaunch)
@@ -77,8 +77,8 @@ gateway-hub-mcp/
 │       │                   # límite y cancel), TextRequest (lectura estricta), TextRules/TextUnits (listas de cantidades,
 │       │                   # suma solo lo mismo en la misma unidad), TextIntegrity (sin números nuevos ni unidades o
 │       │                   # marcadores perdidos), TextPrompt (texto como datos) y TextLog (sin texto, últimas 50)
-│       ├── assistant/local/PhoneMcp.kt  # El Modo MCP de la familia: canal con firma de cada app (link, connect, disconnect, status, tool)
-│       │                   # y PhoneMcpControls (Activar MCP, Permitir MCP local, Crear token)
+│       ├── assistant/local/PhoneMcp.kt  # Las herramientas de la familia por IPC firmado (status, connect/disconnect = su
+│       │                   # interruptor IPC, access_log, tool) y PhoneMcpControls (Conexión IPC en todas, Permitir MCP local, Crear token)
 │       ├── assistant/Meaning.kt  # Capa 2: la frase dicha de otra manera → palabras de Lucía; ejemplos por parecido
 │       ├── assistant/local/Planner.kt  # Capa 3: el modelo encadena hasta 3 herramientas (lee al momento, cambia con «sí»)
 │       ├── assistant/local/ToolGrammar.kt  # Gramáticas GBNF: el modelo solo escribe JSON con herramientas reales
@@ -100,8 +100,8 @@ gateway-hub-mcp/
 
 1. **Dependencias en una sola dirección:** `serve` → `mcp` → `router` → `modules/*`. Un módulo solo
    importa `modules/types.ts` y sus propios archivos; nunca otro módulo ni `serve`.
-2. **Apps remotas** (como Stone) se conectan por HTTPS a un host fijo y validado. La app sigue
-   comprobando su token y sus permisos.
+2. **El hub nunca llega al teléfono:** no hay módulos de apps remotas ni relay. Las apps solo hablan con Arka por IPC
+   firmado (`FAMILIA.md` §3). El hub no hace ninguna petición a internet.
 3. **Nada de código oculto:** cada función se usa desde el panel o desde una herramienta.
 4. **Sin secretos en el código:** van en `wrangler secret` o en el panel.
 5. Archivos cerca de 100 líneas; divídelos antes de 150.

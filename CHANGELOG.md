@@ -1,3 +1,21 @@
+# Arka 0.10.0: ver y apagar a quien se conecta
+
+- **Pestaña «Conectados» (la primera del hub):** quién usó el hub en los últimos 5 minutos, también el token del
+  propietario, y cuántas llamadas hizo en la última hora (un ataque se ve aquí). Cada enlace tiene «Pausar», y abajo
+  **«Pausar todos los enlaces»**.
+- **«Cerrar el hub»:** con un toque (pide confirmar) el hub deja de responder a cualquier IA, **ni siquiera con el token
+  del propietario**, hasta que tocas «Abrir el hub». Arka sigue pudiendo administrarlo. Si el token del propietario se
+  filtró: ciérralo y cámbialo (`openssl rand -base64 32 | npx wrangler secret put HUB_TOKEN`).
+- **El hub ya no llega al teléfono:** se borran de su código los módulos que reenviaban al relay (Stone, Luma,
+  Calculadora, Teléfono, SMS…), y de Arka el «Escáner», «Vincular con token» y «Conectar todas las apps». Nada del
+  teléfono se alcanza desde la dirección pública del hub.
+- **Límite global en el hub:** 600 peticiones por minuto entre todos, aparte de las 120 por dirección; la API del
+  propietario queda fuera, para poder cerrar el hub en pleno ataque.
+- **MCP › «Conexión IPC en todas las apps»** (antes «Redireccionar apps a Hub»): enciende o apaga de golpe el interruptor
+  IPC de cada app. Apagado, ninguna responde, ni siquiera a Arka. En «Seguridad» ya no aparecen el relay ni el «Modo MCP
+  en internet»; el historial de accesos muestra qué app del teléfono llamó.
+- Diagnóstico MCP: se quita la prueba «Por Hub» (el hub ya no llega a las apps).
+
 # Arka 0.9.1: toda la familia por IPC
 
 - **Toda la familia por IPC:** Stone Video 0.8.0 y el resto de apps ya no abren puertos ni usan el relay. En «Seguridad»,

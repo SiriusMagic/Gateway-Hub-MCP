@@ -53,15 +53,13 @@ object Ports {
             .sortedWith(compareBy({ -it.risk.ordinal }, { it.port }))
 }
 
-/** How a request reached an app: the internet relay (the hub, or anyone with the link) or this phone (Lucía, Arka). */
-enum class AccessVia { RELAY, PHONE }
-
 /**
- * One request to an app's Modo MCP, as the app wrote it down: when, how, from where (the address Cloudflare saw, for
- * the relay), the HTTP answer and what was asked («tools/call rec_list»). Never the token or the arguments.
+ * One request to an app's signed IPC channel, as the app wrote it down (`access_log`): when, who called (a package on
+ * this phone), the answer and what was asked («tools/call rec_list»). Never the arguments or the answer. Apps no longer
+ * have a link on the internet, so every entry comes from this phone.
  */
-data class AccessEntry(val app: String, val at: Long, val via: AccessVia, val from: String, val status: Int, val what: String) {
-    /** Turned away: no or wrong token, too many, too big, not from the hub. */
+data class AccessEntry(val app: String, val at: Long, val from: String, val status: Int, val what: String) {
+    /** Turned away: wrong signature, channel off, bad session, too many, too big. */
     val refused get() = status == 401 || status == 403 || status == 429 || status == 413
     val reason get() = when (status) {
         401 -> "WRONG_TOKEN"; 403 -> "HUB_ONLY"; 429 -> "TOO_MANY"; 413 -> "TOO_BIG"
@@ -77,14 +75,13 @@ object AccessLogs {
         val a = JSONObject(text ?: return emptyList()).getJSONArray("log")
         (0 until minOf(a.length(), MAX)).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null
-            val via = if (o.optString("via") == "relay") AccessVia.RELAY else AccessVia.PHONE
             val at = o.optLong("at").takeIf { it > 0 } ?: return@mapNotNull null
-            AccessEntry(app, at, via, clean(o.optString("from")), o.optInt("status"), o.optString("what").take(80))
+            AccessEntry(app, at, clean(o.optString("from")), o.optInt("status"), o.optString("what").take(80))
         }
     }.getOrDefault(emptyList())
 
-    /** Only an IPv4/IPv6 literal (or «local») is shown as the origin. */
-    fun clean(from: String) = from.trim().takeIf { it.length in 2..45 && it.all { c -> c.isLetterOrDigit() || c == '.' || c == ':' } } ?: "?"
+    /** Only a package name, an address literal or «local» is shown as the origin. */
+    fun clean(from: String) = from.trim().takeIf { it.length in 2..100 && it.all { c -> c.isLetterOrDigit() || c == '.' || c == ':' || c == '_' } } ?: "?"
 }
 
 /** The picture of who tried to get in: refusals in the last day, and the origins that keep failing. */
@@ -97,7 +94,7 @@ data class AccessStats(val total: Int, val refused: Int, val refusedToday: Int, 
 
         fun of(entries: List<AccessEntry>, now: Long): AccessStats {
             val refused = entries.filter { it.refused }
-            val suspects = refused.filter { it.via == AccessVia.RELAY }.groupingBy { it.from }.eachCount()
+            val suspects = refused.groupingBy { it.from }.eachCount()
                 .filter { it.value >= SUSPECT }.toList().sortedByDescending { it.second }
             return AccessStats(entries.size, refused.size, refused.count { now - it.at <= 24 * 3_600_000L }, suspects, refused.maxByOrNull { it.at })
         }

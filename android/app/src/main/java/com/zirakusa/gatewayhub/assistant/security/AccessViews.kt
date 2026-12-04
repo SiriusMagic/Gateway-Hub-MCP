@@ -28,7 +28,6 @@ import com.zirakusa.gatewayhub.ui.HubColors
         Text(e.app, Modifier.weight(1f), color = HubColors.Text, fontSize = 15.sp)
         Text(DateUtils.getRelativeTimeSpanString(e.at).toString(), color = HubColors.Muted, fontSize = 12.sp)
     }
-    Text(stringResource(R.string.security_access_line, if (e.via == AccessVia.RELAY) stringResource(R.string.security_via_relay, e.from)
-        else stringResource(R.string.security_via_phone), e.status, e.what.ifBlank { "—" }),
+    Text(stringResource(R.string.security_access_line, e.from.takeIf { it != "?" && it != "local" } ?: stringResource(R.string.security_via_phone), e.status, e.what.ifBlank { "—" }),
         color = if (e.refused) HubColors.Bad else HubColors.Muted, fontSize = 13.sp)
 }
