@@ -45,30 +45,24 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun PhoneMcpScreen(state: AssistantState, connectExternal: () -> Unit, openRs: () -> Unit = {}) {
-    // Kept in the state: Lucía's «revisa la seguridad» opens the «Puertos» tab.
-    val tab = state.mcpTab
+    // «Puertos» is its own section of Configuración now.
+    val tab = state.mcpTab.coerceIn(0, 2)
     Column {
         PrimaryTabRow(selectedTabIndex = tab) {
-            listOf(R.string.mcp_tab_general, R.string.mcp_tab_analytics, R.string.mcp_tab_diagnostics, R.string.mcp_tab_security).forEachIndexed { index, label ->
+            listOf(R.string.mcp_tab_general, R.string.mcp_tab_analytics, R.string.mcp_tab_diagnostics).forEachIndexed { index, label ->
                 Tab(selected = index == tab, onClick = { state.mcpTab = index }, text = { Text(stringResource(label)) })
             }
         }
         when (tab) {
             0 -> GeneralMcp(state, connectExternal, openRs)
             1 -> McpAnalytics(state.diagnostics)
-            2 -> McpDiagnosis(state, connectExternal)
-            else -> {
-                val phone = state.local?.phoneMcp
-                val context = LocalContext.current
-                val source = remember(phone) { securitySource(context, phone) }
-                com.zirakusa.gatewayhub.assistant.security.SecurityScreen(source)
-            }
+            else -> McpDiagnosis(state, connectExternal)
         }
     }
 }
 
 /** «Puertos»: this phone's ports, the family's access logs and each family app's ways in (read from Android). */
-private fun securitySource(context: android.content.Context, phone: com.zirakusa.gatewayhub.assistant.local.PhoneMcp?) =
+internal fun securitySource(context: android.content.Context, phone: com.zirakusa.gatewayhub.assistant.local.PhoneMcp?) =
     com.zirakusa.gatewayhub.assistant.security.PortScanner().let { scanner ->
         com.zirakusa.gatewayhub.assistant.security.SecuritySource(
             scan = { full, progress -> scanner.scan(if (full) com.zirakusa.gatewayhub.assistant.security.Ports.FULL

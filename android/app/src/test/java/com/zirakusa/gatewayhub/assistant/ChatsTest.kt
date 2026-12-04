@@ -145,8 +145,9 @@ class ChatsTest {
         assertEquals(2, state.history.single().turns.size)
         compose.setContent { HubTheme { AssistantScreen(state, AssistantActions()) } }
         compose.onNodeWithContentDescription("Abrir menú").performClick()
-        listOf("Arka", "Chat", "Reconocimiento de intenciones", "Carpeta de modelos", "Descargas/model/", "Apps del ecosistema (MCP)",
-            "Recientes", "Nuevo chat").forEach { compose.onNodeWithText(it).assertExists() }
+        listOf("Arka", "Chat", "Recientes", "Nuevo chat").forEach { compose.onNodeWithText(it).assertExists() }
+        // Only «Chat»: the other pages live in Configuración.
+        listOf("Reconocimiento de intenciones", "Carpeta de modelos", "Apps del ecosistema (MCP)").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
         compose.onAllNodesWithText("qué hora es").assertCountEquals(2)               // the chat and its line in «Recientes»
         compose.onAllNodesWithText("Configuración").assertCountEquals(0)              // not in the list: only the gear below
         compose.onNodeWithContentDescription("Configuración").assertExists()

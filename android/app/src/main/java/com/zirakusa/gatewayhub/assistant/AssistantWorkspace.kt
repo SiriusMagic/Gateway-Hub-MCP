@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Cloud
@@ -74,7 +75,7 @@ import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.launch
 
-/** Arka's pages, in the side menu's order. */
+/** Arka's pages. The side menu only has «Chat»; the others open from Configuración (← goes back there). */
 internal enum class AssistantPage(val label: Int, val icon: ImageVector, val detail: Int? = null) {
     CHAT(R.string.assistant_chat_tab, Icons.AutoMirrored.Outlined.Chat),
     /** «Reconocimiento de intenciones» (it was «RS», Regla de Sentimiento): its own page, apart from MCP. */
@@ -102,6 +103,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
             drawer.isOpen -> scope.launch { drawer.close() }
             state.page == AssistantPage.SETTINGS && state.settingsSection != null -> state.settingsSection = null
             state.page == AssistantPage.RS && state.rsCategory != null -> state.rsCategory = null
+            state.page in FROM_SETTINGS -> state.openSettings()
             else -> state.page = AssistantPage.CHAT
         }
     }
@@ -118,9 +120,9 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
             when (state.page) {
                 AssistantPage.CHAT -> chat(openMenu)
                 AssistantPage.SETTINGS -> SettingsScreen(state, actions)
-                AssistantPage.RS -> IntentsScreen(state, openMenu)
+                AssistantPage.RS -> IntentsScreen(state) { state.openSettings() }
                 else -> Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
-                    CenteredTopBar(stringResource(state.page.label), Icons.Default.Menu, stringResource(R.string.assistant_menu), openMenu)
+                    CenteredTopBar(stringResource(state.page.label), Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cfg_back), onNav = { state.openSettings() })
                     when (state.page) {
                         AssistantPage.MODELS -> ModelPage(state)
                         AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
@@ -149,8 +151,8 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
             }
         }
         val q = Words.normalize(query).trim()
-        // Configuración is the gear at the bottom only (not twice).
-        val pages = AssistantPage.entries.filter { it != AssistantPage.SETTINGS && (q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q)) }
+        // Only «Chat»: everything else lives in Configuración (the gear at the bottom).
+        val pages = listOf(AssistantPage.CHAT).filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             pages.forEach { page ->
                 DrawerRow(page.icon, stringResource(page.label), page.detail?.let { stringResource(it) },
@@ -236,9 +238,12 @@ internal fun chatIcon(kind: ChatKind) = when (kind) {
 }
 
 /** «Reconocimiento de intenciones» inside Arka: its ⓘ is Arka's state, and its switch the real one. */
-@Composable internal fun IntentsScreen(state: AssistantState, openMenu: () -> Unit) =
+/** The pages opened from Configuración: their ← and the back gesture return there. */
+internal val FROM_SETTINGS = setOf(AssistantPage.RS, AssistantPage.MODELS, AssistantPage.MCP)
+
+@Composable internal fun IntentsScreen(state: AssistantState, back: () -> Unit) =
     Box(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
         RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery, learned = state.learned,
-            learn = state.learnIntents, setLearn = state::setLearn, nav = state.rsNav, openMenu = openMenu,
+            learn = state.learnIntents, setLearn = state::setLearn, nav = state.rsNav, openMenu = back, back = true,
             info = { close -> StatusDialog(state, close) })
     }

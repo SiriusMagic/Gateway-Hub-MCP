@@ -222,6 +222,8 @@ internal fun categoryIcon(c: String): ImageVector = when (c) {
 @Composable internal fun RsScreen(interpreter: Interpreter, data: DatasetControls? = null, missed: MissedLog? = null,
     recovery: RecoveryControls? = null, learned: LearnedControls? = null, learn: Boolean = true, setLearn: ((Boolean) -> Unit)? = null,
     nav: RsNav = remember { RsNav() }, openMenu: () -> Unit = {}, info: (@Composable (() -> Unit) -> Unit)? = null,
+    /** Opened from Configuración: ← (to [openMenu]) instead of ☰. */
+    back: Boolean = false,
     openApp: ((FamilyApp) -> Boolean)? = null) {
     val context = LocalContext.current
     val open = openApp ?: remember(context) { AndroidHands(context)::open }
@@ -233,8 +235,8 @@ internal fun categoryIcon(c: String): ImageVector = when (c) {
     Column(Modifier.fillMaxSize().background(HubColors.Background).imePadding()) {
         CenteredTopBar(
             title = category?.let { if (it == RS_PENDING) stringResource(R.string.rs_pending) else categoryRowName(it) } ?: stringResource(R.string.rs_title),
-            navIcon = if (category == null) Icons.Default.Menu else Icons.AutoMirrored.Filled.ArrowBack,
-            navDescription = stringResource(if (category == null) R.string.assistant_menu else R.string.cfg_back),
+            navIcon = if (category == null && !back) Icons.Default.Menu else Icons.AutoMirrored.Filled.ArrowBack,
+            navDescription = stringResource(if (category == null && !back) R.string.assistant_menu else R.string.cfg_back),
             onNav = { if (category == null) openMenu() else nav.category = null },
             info = stringResource(R.string.rs_info), onInfo = { showInfo = true })
         Box(Modifier.weight(1f)) {
