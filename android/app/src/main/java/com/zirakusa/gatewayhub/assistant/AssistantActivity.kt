@@ -81,7 +81,11 @@ class AssistantActivity : ComponentActivity() {
         state.learned = learned
         state.missed = com.zirakusa.gatewayhub.assistant.local.MissedStore(this, lifecycleScope)
         val recovery = RecoveryStore(dataset::apiKey, { dataset.hasKey }, learned::verify, learned::keep, { state.missed },
-            lifecycleScope, local = { local.fallback }, keepValid = learned::keepValid)
+            lifecycleScope, local = { local.fallback }, keepValid = learned::keepValid, keepHuman = learned::keepHuman,
+            reinforced = { intent ->
+                com.zirakusa.gatewayhub.assistant.local.IpcActivity.add(this, IntentRecovery.appOf(intent), "human_feedback $intent", 0,
+                    com.zirakusa.gatewayhub.assistant.local.IpcOrigin.HUMAN, com.zirakusa.gatewayhub.assistant.local.IpcResult.SUCCESS, null)
+            })
         state.recovery = recovery
         // «Rellenado»: the rules found while charging are checked again and saved, once the saved ones are in memory.
         lifecycleScope.launch {

@@ -64,4 +64,12 @@
     <string name="api_key_saved">Guardada y cifrada con el Keystore ••••••••</string>
     <string name="api_key_none">Sin clave</string>
     <string name="api_key_saved_now">Clave guardada.</string>
+    <!-- Refuerzo humano en «No reconocidas / Pendientes» -->
+    <string name="human_approve">Aprobar y guardar</string>
+    <string name="human_approve_hint">Toca las variantes para confirmarlas. Tu aprobación la guarda aunque la validación automática la rechazara.</string>
+    <string name="human_learned">Regla aprendida por refuerzo humano</string>
+    <string name="human_assign">Asignar herramienta</string>
+    <string name="human_pick_title">¿Qué hace «%1$s»?</string>
+    <string name="human_pick_hint">Elige la herramienta: la frase se guarda al momento como regla verificada por ti, sin gastar tokens.</string>
+    <string name="human_pick_all">Todas</string>
 </resources>

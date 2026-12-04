@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zirakusa.gatewayhub.FakeHands
@@ -39,7 +40,7 @@ class DeepSeekScreensTest {
     private val time = RecoveredIntent("me dices la horita", "lucia.time_now", "lucia", "qué hora es",
         listOf("dime la hora porfa", "qué horas son ya"), 0.92)
 
-    private class Recoveries(var key: Boolean = true) : RecoveryControls {
+    private inner class Recoveries(var key: Boolean = true) : RecoveryControls {
         val results = mutableStateMapOf<String, Recovery>()
         val asked = mutableListOf<List<String>>()
         val saved = mutableListOf<String>()
@@ -53,6 +54,12 @@ class DeepSeekScreensTest {
             saved += said
             val found = (results[IntentDataset.key(said)] as? Recovery.Found)?.intent ?: return
             results[IntentDataset.key(said)] = Recovery.Saved(found, 3, "Descargas/model/").also { lastSaved = it }
+        }
+        val approved = mutableListOf<Triple<String, String, List<String>>>()
+        override fun approve(said: String, intent: String, variants: List<String>) {
+            approved += Triple(said, intent, variants)
+            val found = (results[IntentDataset.key(said)]?.let(::proposal) ?: time.copy(said = said, intentId = intent)).copy(variants = variants)
+            results[IntentDataset.key(said)] = Recovery.Saved(found, variants.size + 1, "Descargas/model/", human = true).also { lastSaved = it }
         }
         val savedValid = mutableListOf<String>()
         override fun saveValid(said: String) {
@@ -173,16 +180,39 @@ class DeepSeekScreensTest {
         compose.onRoot().captureRoboImage("build/screenshots/rs-no-reconocidas.png")
         compose.onNodeWithText("Analizar todo con DeepSeek").performClick()
         assertEquals(listOf(listOf("lanza los cohetes", "Me dices la horita", "ponme algo pa' bailar")), recovery.asked)
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Guardar en reglas"))
+        // «Refuerzo humano»: the proposal's chips are confirmed with a tap and «Aprobar y guardar» keeps them.
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Aprobar y guardar"))
+        compose.onNodeWithText("Guardar en reglas").assertDoesNotExist()
         compose.onRoot().captureRoboImage("build/screenshots/rs-no-reconocidas-deepseek.png")
-        compose.onNodeWithText("Guardar en reglas").performClick()
-        assertEquals(listOf("Me dices la horita"), recovery.saved)
+        compose.onNodeWithText("✓ qué horas son ya").performClick()                      // left out by the person
+        compose.onNodeWithText("qué horas son ya").assertExists()
+        compose.onNodeWithText("Aprobar y guardar").performClick()
+        assertEquals(listOf(Triple("Me dices la horita", "lucia.time_now", listOf("dime la hora porfa"))), recovery.approved)
+        compose.onAllNodesWithText("Regla aprendida por refuerzo humano").onFirst().assertExists()
         compose.onAllNodesWithText("Eliminar")[0].performClick()
         assertEquals(listOf("Me dices la horita", "ponme algo pa' bailar"), log.items.map { it.said })
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("ninguna acción", substring = true))   // its card's buttons on screen
         compose.onAllNodesWithText("Enviar a DeepSeek").onLast().performScrollTo().performClick()
         assertEquals(listOf("ponme algo pa' bailar"), recovery.asked.last())
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("ninguna acción", substring = true))
+    }
+
+    /** Tapping a card opens the chooser in Spanish; the chosen tool is learned without asking DeepSeek. */
+    @Test fun aTapOnAPendingCardAssignsATool() {
+        val log = Log().apply { add("apagar la pantalla", MissReason.NO_MATCH) }
+        val recovery = Recoveries()
+        compose.setContent { HubTheme { MissedCard(log.items.single(), log, recovery) } }
+        compose.onNodeWithText("«apagar la pantalla»").performClick()
+        compose.onNodeWithText("¿Qué hace «apagar la pantalla»?").assertExists()
+        compose.onAllNodesWithText("Sistema").onFirst().assertExists()                  // the app chip and its heading
+        compose.onAllNodesWithText("Calculadora").onFirst().performScrollTo().performClick()                              // only that app's tools
+        compose.onNodeWithText("Apaga la pantalla").assertDoesNotExist()
+        compose.onAllNodesWithText("Sistema").onFirst().performScrollTo().performClick()
+        compose.onRoot().captureRoboImage("build/screenshots/rs-no-reconocidas-asignar.png")
+        compose.onNodeWithText("Apaga la pantalla").performScrollTo().performClick()
+        assertEquals(listOf(Triple("apagar la pantalla", "lucia.screen_off", emptyList<String>())), recovery.approved)
+        assertTrue(recovery.asked.isEmpty())                                               // no tokens spent
+        compose.onNodeWithText("Regla aprendida por refuerzo humano").assertExists()
     }
 
     private class Data : DatasetControls {

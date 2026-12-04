@@ -14,8 +14,11 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-/** Who asked Arka for a tool: Lucía's voice rules, a chat (local model or API), the external bridge, or Arka's own screens. */
-enum class IpcOrigin(val key: String) { VOICE("voz"), CHAT("chat"), BRIDGE("puente"), HUB("hub") }
+/**
+ * Who asked Arka for a tool: Lucía's voice rules, a chat (local model or API), the external bridge, Arka's own screens, or
+ * the person teaching a rule with a tap («refuerzo humano», `human_feedback`, written as verified).
+ */
+enum class IpcOrigin(val key: String) { VOICE("voz"), CHAT("chat"), BRIDGE("puente"), HUB("hub"), HUMAN("refuerzo humano") }
 
 /** How a call ended, for «Analítica y actividad IPC». */
 enum class IpcResult { SUCCESS, DENIED, ERROR }

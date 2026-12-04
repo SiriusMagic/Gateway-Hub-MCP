@@ -94,6 +94,7 @@ internal class ChatMenus {
     TurnSource.API -> stringResource(R.string.origin_api, turn.model ?: "API")
     TurnSource.SAVED -> datasetIn?.let { stringResource(R.string.origin_saved_shared, it + LearnedRules.FILE) }
         ?: stringResource(R.string.origin_saved_private, LearnedRules.FILE)
+    TurnSource.HUMAN -> stringResource(R.string.origin_human, (datasetIn ?: "") + LearnedRules.FILE)
 }
 
 /** Copies [text] (marked as chat text); Android 13+ shows its own confirmation. */

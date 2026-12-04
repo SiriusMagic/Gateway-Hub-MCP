@@ -1,6 +1,10 @@
 package com.zirakusa.gatewayhub.assistant
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
@@ -8,12 +12,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,14 +60,28 @@ private val WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLa
     }
 }
 
-/** One phrase Lucía did not understand: its date and reason, «Enviar a DeepSeek», «Eliminar» and DeepSeek's result. */
+/**
+ * One phrase Lucía did not understand: its date and reason, «Enviar a DeepSeek», «Eliminar» and DeepSeek's result. A tap
+ * on the card (or «Asignar herramienta») opens the [ToolPicker]: the chosen tool is learned at once, without tokens; a
+ * proposal can be approved with «Aprobar y guardar» («refuerzo humano»).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun MissedCard(item: Missed, missed: MissedLog, recovery: RecoveryControls?) = HubCard {
-    Text("«${item.said}»", color = HubColors.Text, fontSize = 16.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-    val date = WHEN.format(Instant.ofEpochMilli(item.at).atZone(ZoneId.systemDefault()))
-    val times = if (item.times > 1) pluralStringResource(R.plurals.missed_times, item.times, item.times) else null
-    Text(listOfNotNull(date, reasonText(item.reason), times).joinToString(" · "), color = HubColors.Muted, fontSize = 12.sp)
-    recovery?.let { RecoveryResult(item.said, it) }
+    var picking by rememberSaveable(item.said) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val learned = stringResource(R.string.human_learned)
+    Column(Modifier.fillMaxWidth().then(if (recovery != null) Modifier.clickable(onClickLabel = stringResource(R.string.human_assign)) { picking = true } else Modifier)) {
+        Text("«${item.said}»", color = HubColors.Text, fontSize = 16.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        val date = WHEN.format(Instant.ofEpochMilli(item.at).atZone(ZoneId.systemDefault()))
+        val times = if (item.times > 1) pluralStringResource(R.plurals.missed_times, item.times, item.times) else null
+        Text(listOfNotNull(date, reasonText(item.reason), times).joinToString(" · "), color = HubColors.Muted, fontSize = 12.sp)
+    }
+    recovery?.let { RecoveryResult(item.said, it, approve = true) }
+    if (picking && recovery != null) ToolPicker(item.said, pick = { c ->
+        picking = false
+        recovery.approve(item.said, c.intent)
+        if ((recovery.of(item.said) as? Recovery.Saved)?.human == true) Toast.makeText(context, learned, Toast.LENGTH_SHORT).show()
+    }, dismiss = { picking = false })
     FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         recovery?.let { r ->
             val busy = r.of(item.said) is Recovery.Working
@@ -65,6 +89,10 @@ private val WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLa
                 Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp), tint = HubColors.Gold)
                 Text(stringResource(R.string.missed_send), Modifier.padding(start = 6.dp))
             }
+        }
+        if (recovery != null) TextButton({ picking = true }) {
+            Icon(Icons.Default.TouchApp, null, Modifier.size(18.dp), tint = HubColors.Gold)
+            Text(stringResource(R.string.human_assign), Modifier.padding(start = 6.dp), color = HubColors.Gold)
         }
         TextButton({ missed.remove(item.said) }) {
             Icon(Icons.Default.Delete, null, Modifier.size(18.dp), tint = HubColors.Muted)

@@ -43,5 +43,6 @@
     <string name="origin_dataset_shared">Frase ampliada del dataset, en %1$s</string>
     <string name="origin_dataset_private">Frase ampliada del dataset (%1$s, dentro de Arka)</string>
     <string name="origin_saved_shared">Regla guardada desde DeepSeek, en %1$s</string>
+    <string name="origin_human">Regla verificada por ti (refuerzo humano), en %1$s</string>
     <string name="origin_saved_private">Regla guardada desde DeepSeek (%1$s, dentro de Arka)</string>
 </resources>

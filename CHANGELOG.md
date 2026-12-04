@@ -1,5 +1,20 @@
 # Sin publicar
 
+- **Refuerzo humano en «No reconocidas / Pendientes»:**
+  - Cuando DeepSeek o el modelo local proponen una herramienta, las variantes son chips que tocas para confirmarlas y
+    **«Aprobar y guardar»** (dorado) guarda la regla aunque el validador estricto la hubiera rechazado (p. ej.
+    «8por 78» → `calc_evaluate`).
+  - Tocar cualquier tarjeta (o **«Asignar herramienta»**) abre un selector en español con las herramientas de la
+    familia por app (Sistema, Stone, Calculadora…). Elegir una guarda la frase al momento, sin gastar tokens, y avisa
+    «Regla aprendida por refuerzo humano».
+  - La regla va a `learned_intents.lucia` en Descargas/model/, con `source = "human_feedback"` y `human_verified = true`.
+    Se comprueba antes que todo lo demás (también antes del modelo), y los números se trasladan por posición: con
+    «8 por 78» aprendido, «3 por 5» calcula 3 × 5. La frase deja cualquier otra regla, así nunca es ambigua.
+  - Cada aprendizaje se anota en «Analítica y actividad IPC» con origen «refuerzo humano»: solo la intención, nunca la
+    frase.
+  - En el chat, el origen de la respuesta dice «Regla verificada por ti».
+  - Las intenciones con nombre o mensaje variable («llama a {contacto}») no se pueden asignar a mano.
+
 - **Adiós a Vosk:** se quitan Vosk, JNA y su modelo de 58 MB (`assets/model-es`). Whisper (el modelo elegido en Ajustes ›
   Modelos) escucha las órdenes, el modo conteo (frase a frase) y el reconocedor de voz que Android pide al asistente. Sin
   ningún modelo, Mocos avisa y abre Ajustes › Modelos para descargar uno. Con Vosk se van «Oye Lucía» (escucha en
