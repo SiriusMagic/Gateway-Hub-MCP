@@ -3,12 +3,7 @@ package com.zirakusa.gatewayhub
 import com.zirakusa.gatewayhub.data.Access
 import com.zirakusa.gatewayhub.data.AccessParser
 import com.zirakusa.gatewayhub.data.HubException
-import com.zirakusa.gatewayhub.data.HubJson
-import com.zirakusa.gatewayhub.data.LocalApp
-import com.zirakusa.gatewayhub.data.ScanMerge
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,15 +34,4 @@ class AccessAndScanTest {
         try { AccessParser.parse("http://hub.example#$owner", default); fail() } catch (e: HubException) { assertEquals("INVALID_URL", e.code) }
     }
 
-    @Test fun scanJoinsPhoneAppsWithHubModules() {
-        val remote = HubJson.scan(SCAN_JSON)
-        val stone = LocalApp("com.zirakusa.stone.kotlin.preview", "Stone", "1.7.12", "music_", true)
-        val stranger = LocalApp("com.example.other", "Other", "1", "other_", false)
-        val rows = ScanMerge.merge(listOf(stone, stranger), remote)
-        assertEquals(4, rows.size)
-        assertEquals(stone, rows.first { it.prefix == "music_" }.local)
-        assertTrue(rows.first { it.prefix == "music_" }.remote!!.linked)
-        assertNull(rows.first { it.prefix == "notes_" }.local)
-        assertNull(rows.first { it.local == stranger }.remote) // installed, not in the hub yet
-    }
 }

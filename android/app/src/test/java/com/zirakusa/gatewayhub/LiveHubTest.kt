@@ -20,9 +20,9 @@ class LiveHubTest {
         assumeTrue("GATEWAY_HUB_URL / GATEWAY_HUB_TOKEN not set", url.isNotBlank() && token.isNotBlank())
         val api = HubApi(url, token)
         assertTrue(api.state().version.isNotBlank())
-        // The scan only reads: every app answers with its state, nothing is turned on.
-        assertTrue(api.scan().any { it.prefix == "calc_" && it.online })
-        val created = api.createAgent("Prueba app Android", listOf("calc_"), readOnly = true, days = 1)
+        // The phone's apps never go through the hub.
+        assertTrue(api.state().modules.none { it.prefix == "calc_" || it.prefix == "music_" })
+        val created = api.createAgent("Prueba app Android", listOf("utils_"), readOnly = true, days = 1)
         try {
             assertTrue(created.url.startsWith("https://") && created.token.startsWith("gw_"))
             api.setPaused(created.agent.id, true)

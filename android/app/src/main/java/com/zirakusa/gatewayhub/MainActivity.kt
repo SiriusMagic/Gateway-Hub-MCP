@@ -11,8 +11,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zirakusa.gatewayhub.data.KeystoreSessionStore
-import com.zirakusa.gatewayhub.data.PackageScanner
-import com.zirakusa.gatewayhub.data.ProviderLinker
 import com.zirakusa.gatewayhub.ui.HomeScreen
 import com.zirakusa.gatewayhub.ui.HubTab
 import com.zirakusa.gatewayhub.ui.HubTheme
@@ -25,7 +23,7 @@ class MainActivity : ComponentActivity() {
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                HubViewModel(KeystoreSessionStore(applicationContext), BuildConfig.DEFAULT_HUB_URL, PackageScanner(applicationContext), ProviderLinker(applicationContext)) as T
+                HubViewModel(KeystoreSessionStore(applicationContext), BuildConfig.DEFAULT_HUB_URL) as T
         }
     }
 
@@ -42,7 +40,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HubTheme {
                 val state by vm.state.collectAsStateWithLifecycle()
-                if (state.connected) HomeScreen(state, vm, HubTab.AGENTS)
+                if (state.connected) HomeScreen(state, vm, HubTab.CONNECTED)
                 else LoginScreen(state, vm::connect)
             }
         }

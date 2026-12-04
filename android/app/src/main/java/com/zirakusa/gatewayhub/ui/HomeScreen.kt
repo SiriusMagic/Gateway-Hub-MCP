@@ -17,12 +17,12 @@ import com.zirakusa.gatewayhub.R
 
 /** Everything the owner does once connected; [vm] actions are passed down as callbacks. */
 enum class HubTab(val label: Int, val icon: ImageVector) {
-    SCANNER(R.string.tab_scanner, Icons.Default.Radar), AGENTS(R.string.tab_agents, Icons.Default.Key),
+    CONNECTED(R.string.tab_connected, Icons.Default.Shield), AGENTS(R.string.tab_agents, Icons.Default.Key),
     METRICS(R.string.tab_metrics, Icons.Default.Insights)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun HomeScreen(state: UiState, vm: HubActions, initialTab: HubTab = HubTab.SCANNER) {
+@Composable fun HomeScreen(state: UiState, vm: HubActions, initialTab: HubTab = HubTab.CONNECTED) {
     var tab by remember { mutableStateOf(initialTab) }
     var creating by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
@@ -57,10 +57,7 @@ enum class HubTab(val label: Int, val icon: ImageVector) {
             if (hub == null) { if (!state.loading) Text(state.error ?: "", Modifier.padding(16.dp), color = HubColors.Bad); return@Column }
             when (tab) {
                 HubTab.AGENTS -> AgentsList(hub.agents, hub.modules, vm::setPaused, vm::revoke)
-                HubTab.SCANNER -> {
-                    TokenCard(state.loading, vm::linkToken)
-                    ScannerList(state.scan, state.loading, state.autoSync, vm::scan, vm::setAutoSync, vm::autoLink, vm::connectAll)
-                }
+                HubTab.CONNECTED -> ConnectedList(hub, vm::setPaused, vm::pauseAll, vm::setLockdown)
                 HubTab.METRICS -> MetricsList(hub)
             }
             Text(stringResource(R.string.hub_version, hub.version), Modifier.padding(vertical = 16.dp), color = HubColors.Muted, fontSize = 12.sp)
@@ -81,10 +78,10 @@ interface HubActions {
     fun refresh(); fun logout(); fun dismissMessage(); fun dismissCreated()
     fun setPaused(id: String, paused: Boolean); fun revoke(id: String)
     fun createAgent(name: String, apps: List<String>, readOnly: Boolean, days: Int)
-    fun linkToken(link: String)
-    fun scan(); fun autoLink(packageName: String); fun setAutoSync(on: Boolean)
-    /** «Conectar todas las apps». */
-    fun connectAll()
+    /** «Pausar todos los enlaces». */
+    fun pauseAll()
+    /** «Cerrar el hub» (true) / «Abrir el hub» (false). */
+    fun setLockdown(on: Boolean)
 }
 
 /** The assistant works without the hub: she lives in this app, in its one task (the running instance comes back). */

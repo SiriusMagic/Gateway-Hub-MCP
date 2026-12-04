@@ -6,11 +6,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zirakusa.gatewayhub.assistant.security.AccessEntry
 import com.zirakusa.gatewayhub.assistant.security.AccessLogs
 import com.zirakusa.gatewayhub.assistant.security.AccessStats
-import com.zirakusa.gatewayhub.assistant.security.AccessVia
 import com.zirakusa.gatewayhub.assistant.security.AppAudit
 import com.zirakusa.gatewayhub.assistant.security.AppFacts
 import com.zirakusa.gatewayhub.assistant.security.Channel
@@ -94,11 +95,11 @@ class SecurityTest {
 
     private fun app(label: String, pkg: String, vararg change: (AppFacts) -> AppFacts) = change.fold(AppFacts(label, pkg, sameDeveloper = true,
         internet = true, cleartext = false, debuggable = false, allowBackup = false, sensitive = emptySet(), openComponents = emptyList(),
-        hubLink = true, summary = false, remote = false, ports = AppAudit.portsOf(pkg))) { f, c -> c(f) }
+        hubLink = true, summary = false, ipc = false, ports = AppAudit.portsOf(pkg))) { f, c -> c(f) }
 
     @Test fun eachAppItsWaysInAndWhatToLookAt() {
         val notas = app("Notas", "com.zirakusa.notas", { it.copy(summary = true) })
-        val stone = app("Stone Video", "com.zirakusa.stone.video", { it.copy(remote = true, ports = listOf(8766), sensitive = setOf(Sensitive.MICROPHONE)) })
+        val stone = app("Stone Video", "com.zirakusa.stone.video", { it.copy(ipc = true, ports = listOf(8766), sensitive = setOf(Sensitive.MICROPHONE)) })
         val odd = app("Rara", "com.example.rara", { it.copy(sameDeveloper = false, cleartext = true, allowBackup = true,
             openComponents = listOf(OpenComponent(OpenComponent.Kind.PROVIDER, ".Data"), OpenComponent(OpenComponent.Kind.ACTIVITY, ".Share"))) })
         val scan = Ports.findings(listOf(8766), listOf(8766))
@@ -107,10 +108,10 @@ class SecurityTest {
         assertEquals(Risk.OK, reports.last().risk)
         assertEquals(listOf(Channel.HUB_LINK, Channel.SUMMARY), reports.last().channels.map { it.first })
         val s = reports[1]
-        assertEquals(listOf(Channel.RELAY, Channel.LOCAL_PORT, Channel.HUB_LINK), s.channels.map { it.first })
-        assertEquals("127.0.0.1:8766", s.channels[1].second)
-        assertEquals(listOf("PORT_ON_NETWORK", "REMOTE_ON"), s.issues.map { it.code }); assertEquals(Risk.HIGH, s.risk)
-        assertEquals("micrófono", s.issues.last().detail)
+        // No app has a link on the internet any more: IPC on is the signed channel with Arka, not a way in from outside.
+        assertEquals(listOf(Channel.LOCAL_PORT, Channel.HUB_LINK), s.channels.map { it.first })
+        assertEquals("127.0.0.1:8766", s.channels[0].second)
+        assertEquals(listOf("PORT_ON_NETWORK"), s.issues.map { it.code }); assertEquals(Risk.HIGH, s.risk)
         val r = reports.first()
         assertEquals(listOf("OTHER_SIGNATURE", "CLEARTEXT", "BACKUP", "OPEN_PROVIDER", "OPEN_COMPONENT"), r.issues.map { it.code })
         assertEquals(Risk.OK, r.issues.last().risk)                                          // an open share screen is usual
@@ -137,25 +138,25 @@ class SecurityTest {
         ]}"""
         val entries = AccessLogs.parse("Grabadora", json)
         assertEquals(6, entries.size)                                   // the one without a time is dropped
-        assertEquals("?", entries.last().from)                          // only addresses are shown
+        assertEquals("?", entries.last().from)                          // only names and addresses are shown
         val stats = AccessStats.of(entries, now)
         assertEquals(5, stats.refused); assertEquals(5, stats.refusedToday)
         assertEquals(listOf("203.0.113.9" to 3), stats.suspects)
         assertTrue(stats.alarm)
-        assertEquals("HUB_ONLY", entries.first { it.via == AccessVia.PHONE }.reason)
+        assertEquals("HUB_ONLY", entries.first { it.from == "local" }.reason)
         assertTrue(AccessLogs.parse("X", "no").isEmpty())
         assertFalse(AccessStats.of(entries.filter { !it.refused }, now).alarm)
     }
 
     @Test fun screen() {
         val entries = listOf(
-            AccessEntry("Grabadora", now - 60_000, AccessVia.RELAY, "203.0.113.9", 401, "tools/list"),
-            AccessEntry("Grabadora", now - 120_000, AccessVia.RELAY, "203.0.113.9", 401, "tools/list"),
-            AccessEntry("Grabadora", now - 180_000, AccessVia.RELAY, "203.0.113.9", 401, "tools/list"),
-            AccessEntry("Notas", now - 240_000, AccessVia.RELAY, "198.51.100.7", 200, "tools/call notes_list"),
-            AccessEntry("Stone", now - 300_000, AccessVia.PHONE, "local", 403, "tools/list"),
+            AccessEntry("Grabadora", now - 60_000, "203.0.113.9", 401, "tools/list"),
+            AccessEntry("Grabadora", now - 120_000, "203.0.113.9", 401, "tools/list"),
+            AccessEntry("Grabadora", now - 180_000, "203.0.113.9", 401, "tools/list"),
+            AccessEntry("Notas", now - 240_000, "198.51.100.7", 200, "tools/call notes_list"),
+            AccessEntry("Stone", now - 300_000, "local", 403, "tools/list"),
         )
-        val apps = listOf(app("Grabadora", "com.zirakusa.grabadora", { it.copy(remote = true, sensitive = setOf(Sensitive.MICROPHONE)) }),
+        val apps = listOf(app("Grabadora", "com.zirakusa.grabadora", { it.copy(ipc = true, sensitive = setOf(Sensitive.MICROPHONE)) }),
             app("Stone", "com.zirakusa.stone"))
         val source = SecuritySource({ _, progress -> progress(1f); Ports.findings(listOf(8765, 5555), listOf(5555)) }, { entries }, { now }, { apps })
         compose.setContent { HubTheme { SecurityScreen(source) } }
@@ -165,7 +166,10 @@ class SecurityTest {
         compose.onRoot().captureRoboImage("build/screenshots/mcp-security.png")
         // Further down: each app and its ways in, then who tried to get in.
         val list = compose.onNode(hasScrollAction())
-        list.performScrollToNode(hasText("com.zirakusa.grabadora")); compose.onNodeWithText("Su Modo MCP está en internet", substring = true).assertExists()
+        list.performScrollToNode(hasText("com.zirakusa.grabadora"))
+        compose.onAllNodesWithText("Canal con Arka", substring = true).onFirst().assertExists()          // its signed channel
+        compose.onNodeWithText("Modo MCP", substring = true).assertDoesNotExist()                       // no app on the internet
+        compose.onNodeWithText("relay", substring = true, ignoreCase = true).assertDoesNotExist()
         list.performScrollToNode(hasText("Alguien intenta entrar sin permiso."))
         compose.onNodeWithText("Alguien intenta entrar sin permiso.").assertExists()
         compose.onNodeWithText("203.0.113.9 · rechazos: 3").assertExists()

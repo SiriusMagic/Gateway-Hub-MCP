@@ -71,4 +71,17 @@ class HubViewModelTest {
         assertTrue(vm.state.value.error!!.contains("Stone"))
         assertTrue(transport.sent.isEmpty())
     }
+
+    @Test fun closeTheHubAndPauseEveryLinkFromTheApp() {
+        val transport = FakeTransport { when {
+            it.url.endsWith("/lockdown") -> 200 to """{"lockdown":true}"""
+            it.url.endsWith("/agents/pause-all") -> 200 to """{"paused":1}"""
+            else -> 200 to STATE_JSON } }
+        val vm = vm(MemorySessions("https://hub.example" to "owner"), transport); vm.settle()
+        vm.setLockdown(true); vm.settle()
+        assertTrue(vm.state.value.notice!!.contains("cerrado"))
+        assertTrue(transport.sent.any { it.url.endsWith("/api/admin/lockdown") && it.body == """{"on":true}""" })
+        vm.pauseAll(); vm.settle()
+        assertEquals("Enlaces pausados: 1.", vm.state.value.notice)
+    }
 }

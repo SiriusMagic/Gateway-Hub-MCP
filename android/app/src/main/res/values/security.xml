@@ -23,14 +23,12 @@
     <string name="security_suspect">%1$s · rechazos: %2$d</string>
     <string name="security_access_empty">Aún no hay accesos guardados (las apps los anotan desde esta versión).</string>
     <string name="security_access_line">%1$s · %2$d · %3$s</string>
-    <string name="security_via_relay">Internet (%1$s)</string>
     <string name="security_via_phone">Este teléfono</string>
     <string name="security_protocol_heard">Protocolo: %1$s (lo anunció el puerto)</string>
     <string name="security_protocol_usual">Protocolo habitual: %1$s</string>
     <string name="security_apps">Apps y protocolos</string>
     <string name="security_apps_hint">Cada app de la familia (y Arka): por dónde se puede llegar a ella, con qué protocolo, qué permisos delicados tiene y qué conviene revisar. Arka solo lee lo que Android dice de cada app; no abre nada dentro.</string>
     <string name="security_channels_none">Sin entradas abiertas.</string>
-    <string name="security_channel_relay">Modo MCP en internet (relay)</string>
     <string name="security_channel_port">Puerto local</string>
     <string name="security_channel_hublink">Canal con Arka</string>
     <string name="security_channel_summary">Resumen para Inicio</string>
@@ -42,7 +40,6 @@
     <string name="security_issue_debuggable">Es una versión de depuración (otra app con ADB puede inspeccionarla).</string>
     <string name="security_issue_backup">Permite copias de seguridad de sus datos.</string>
     <string name="security_issue_open_provider">Cualquier app puede leer su proveedor %1$s.</string>
-    <string name="security_issue_remote">Su Modo MCP está en internet y tiene acceso a: %1$s. Apágalo si no lo usas.</string>
     <string name="security_issue_other">Revisar.</string>
     <string name="security_check_ok">Todo en orden.</string>
     <string name="security_check_watch">Hay cosas que revisar.</string>

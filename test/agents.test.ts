@@ -76,7 +76,7 @@ test("metrics count every call per agent, app and tool", async () => {
   assert.match(page.html, /Medido/); assert.match(page.html, /utils_random/);
 });
 
-test("the panel accepts the combined access and explains Stone links", async () => {
+test("the panel accepts the combined access and explains old app links", async () => {
   const h = hub();
   assert.equal((await h.admin({ token: `https://hub.example/admin#${TOKEN}`, action: "login" })).status, 200); // address + token in one paste
   const { ownerTokenFrom } = await import("../src/admin/actions.ts");
@@ -84,6 +84,6 @@ test("the panel accepts the combined access and explains Stone links", async () 
   assert.equal(ownerTokenFrom("  plain  "), "plain");
   const stone = await h.admin({ token: "https://relay.example/d/3e6076f88b2ae131ea6e/mcp?token=stn_abcdefghijklmnop", action: "login" });
   assert.equal(stone.status, 400);
-  assert.match(stone.html, /enlace de una app/);
+  assert.match(stone.html, /enlace antiguo de una app/);
   assert.equal(h.store.failures.blocked("1.1.1.1"), false);
 });

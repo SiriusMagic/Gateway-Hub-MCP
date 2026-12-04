@@ -25,39 +25,14 @@ objeto `HubModule` (contrato en `src/modules/types.ts`). El enrutador (`src/rout
 - **Nunca** uses `eval`, `Function()`, `new Function` ni plantillas con código.
 - **Datos:** se guardan solo con `ctx.store`. Las consultas a SQL son siempre parametrizadas
   (`sql.exec("… WHERE id = ?", id)`) y nunca se concatena texto en ellas.
-- **Red:** `ctx.fetch` se usa solo hacia hosts fijos y conocidos, nunca hacia una URL que mande la
-  IA. Si una app necesita una dirección configurable, valídala como hace `music/stone.ts`.
+- **Red:** hoy ningún módulo usa `ctx.fetch`. Si uno lo necesita, solo hacia un host fijo y conocido, nunca hacia una
+  URL que mande la IA.
+- **Nunca un módulo hacia el teléfono:** las apps de la familia ya no tienen relay ni enlace público y solo responden a
+  Arka por IPC firmado (`FAMILIA.md` §3). Un módulo que las alcanzara desde internet abriría de nuevo esa puerta.
 - **Secretos:** nunca en el código. Van con `npx wrangler secret put NOMBRE` o en `/admin`.
 - **Anotaciones:** pon `readOnlyHint: true` en lo que solo lee y `destructiveHint: true` en lo que
   borra.
 - **Tamaño:** un archivo cerca de 100 líneas; divídelo antes de pasar de 150.
-
-## App Android compatible (para el escáner)
-
-Si la app vive en el teléfono, como Stone, la app Gateway Hub la encuentra con su escáner cuando la app
-declara esto en una Activity exportada:
-
-```xml
-<intent-filter>
-    <action android:name="com.zirakusa.gatewayhub.action.APP" />
-    <category android:name="android.intent.category.DEFAULT" />
-</intent-filter>
-<meta-data android:name="com.zirakusa.gatewayhub.module" android:value="weather_" />
-```
-
-- Cuando el usuario toca «Abrir y vincular», la app recibe esa acción. **Solo debe mostrar su pantalla de
-  conexión**: no puede leer extras ni activar nada por sí sola (ver `HubDiscovery.kt` en Stone).
-- En el hub, el módulo declara `androidPackage` y un `status(ctx)` de solo lectura. El escáner lo llama
-  sin cambiar nada.
-- **Vinculación automática (opcional):**
-  - Declara `<meta-data android:name="com.zirakusa.gatewayhub.link" android:value="${applicationId}.hublink"/>`
-    y un `ContentProvider` exportado con `android:permission="com.zirakusa.gatewayhub.permission.LINK"`.
-    Ese permiso se declara también en la app, con `protectionLevel="signature"`.
-  - Su método `call("link")` devuelve `link`, o `error` + `message`.
-  - Antes de responder, la app comprueba la firma de quien llama **y** un interruptor del usuario. Ver
-    `HubLink.kt` en Stone.
-- La app del hub solo marca «Mismo desarrollador» si la firma coincide (`checkSignatures`). Una app de
-  otro desarrollador aparece con «Firma desconocida».
 
 ## Plantilla mínima
 
@@ -81,9 +56,3 @@ export const weatherModule: HubModule = {
 };
 ```
 
-## Apps remotas con Modo MCP (como Luma)
-
-`src/modules/remote/index.ts` crea un módulo para cualquier app del teléfono con Modo MCP (relay + token):
-`remoteModule({ prefix, title, label, androidPackage, summary })` y añadirlo a `REMOTE_APPS` y a `modules`.
-Sus herramientas conservan el nombre si ya llevan el prefijo; si no, se les antepone. La app manda en `initialize`
-`_meta["com.zirakusa/token"]` (nombre, tipo, uso, modo) para que el hub diga quién administra los permisos.

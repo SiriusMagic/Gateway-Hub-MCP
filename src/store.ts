@@ -2,7 +2,7 @@
 // and the request handling for /mcp and /admin.
 import { DurableObject } from "cloudflare:workers";
 import type { Agent, CallStat, HubAdminStore, HubEnv, HubStoreApi, MetricsSummary, Note } from "./modules/types.ts";
-import { serve } from "./serve.ts";
+import { GLOBAL_PER_MINUTE, serve } from "./serve.ts";
 import type { McpFailureGroup, McpReport } from "./admin/mcp-diagnostics.ts";
 import { Limiter } from "./auth.ts";
 
@@ -17,6 +17,7 @@ const like = (q: string) => "%" + q.replace(/[\\%_]/g, (c) => "\\" + c) + "%";
 export class HubStore extends DurableObject<HubEnv> implements HubStoreApi, HubAdminStore {
   requests = new Limiter(120);   // per caller and minute
   failures = new Limiter(20);    // wrong tokens per caller and minute
+  global = new Limiter(GLOBAL_PER_MINUTE);  // every caller together, on /mcp and /admin
   private sql: SqlStorage;
 
   constructor(ctx: DurableObjectState, env: HubEnv) {

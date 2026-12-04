@@ -19,16 +19,16 @@ import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 
 /**
- * Arka › MCP, on top: the family's Modo MCP, which no app shows any more. «Activar MCP» turns every app's public link on
- * or off, «Permitir MCP local» lets Lucía (and the feelings rules) use their tools on the phone, «Crear token» goes to the
- * hub's agents. [switched] is how many apps the last «Activar MCP» changed.
+ * Arka › MCP, on top: the family's signed IPC. «Conexión IPC en todas» turns every app's channel on or off at once (off:
+ * no app answers anyone), «Permitir MCP local» lets Lucía (and the feelings rules) use their tools on the phone, «Crear
+ * token» goes to the hub's agents. [switched] is how many apps the last switch changed.
  */
-@Composable internal fun PhoneMcpControls(remote: Boolean, onRemote: (Boolean) -> Unit, local: Boolean, onLocal: (Boolean) -> Unit,
+@Composable internal fun PhoneMcpControls(ipc: Boolean, onIpc: (Boolean) -> Unit, local: Boolean, onLocal: (Boolean) -> Unit,
     createToken: () -> Unit, switched: Int?) {
     HubCard {
         Text(stringResource(R.string.phone_mcp_control), color = HubColors.Text, fontSize = 18.sp)
         Text(stringResource(R.string.phone_mcp_control_hint), color = HubColors.Muted, fontSize = 13.sp)
-        Toggle(R.string.phone_mcp_enable, R.string.phone_mcp_enable_hint, remote, onRemote)
+        Toggle(R.string.phone_mcp_enable, R.string.phone_mcp_enable_hint, ipc, onIpc)
         switched?.let { Text(pluralStringResource(R.plurals.phone_mcp_switched, it, it), color = HubColors.Good, fontSize = 13.sp) }
         Toggle(R.string.phone_mcp_local, R.string.phone_mcp_local_hint, local, onLocal)
         Text(stringResource(R.string.phone_mcp_token_hint), Modifier.padding(top = 12.dp), color = HubColors.Muted, fontSize = 13.sp)

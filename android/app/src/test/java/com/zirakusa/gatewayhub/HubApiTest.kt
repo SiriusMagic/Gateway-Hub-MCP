@@ -25,9 +25,12 @@ class HubApiTest {
 
     @Test fun readsTheStateTheHubSends() = runBlocking {
         val state = HubApi("https://hub.example", "owner", FakeTransport()).state()
-        assertEquals("0.0.1", state.version)
-        assertEquals(4, state.modules.size)
-        assertTrue(state.stoneLinked)
+        assertEquals("0.1.0", state.version)
+        assertEquals(listOf("notes_", "utils_"), state.modules.map { it.prefix })
+        assertFalse(state.lockdown)
+        assertTrue(state.owner.online && state.owner.callsHour == 3)
+        assertEquals(listOf("Claude"), state.connected.map { it.name })   // the paused one is not connected
+        assertEquals(57, state.agents[0].callsHour)
         assertTrue(state.agents[0].allApps)
         assertTrue(state.agents[1].readOnly && state.agents[1].paused)
         assertEquals(180, state.week.calls)
@@ -62,5 +65,25 @@ class HubApiTest {
         val down = try { HubApi("https://hub.example", "t", { _, _, _, _ -> throw java.io.IOException("x") }).state(); "" }
             catch (e: HubException) { e.code }
         assertEquals("NETWORK", down)
+    }
+
+    @Test fun closeTheHubAndPauseEveryLink() = runBlocking {
+        val transport = FakeTransport { when {
+            it.url.endsWith("/lockdown") -> 200 to """{"lockdown":${it.body!!.contains("true")}}"""
+            it.url.endsWith("/agents/pause-all") -> 200 to """{"paused":2}"""
+            else -> 200 to STATE_JSON } }
+        val api = HubApi("https://hub.example", "owner", transport)
+        assertTrue(api.setLockdown(true))
+        assertEquals("POST" to "https://hub.example/api/admin/lockdown", transport.sent.last().method to transport.sent.last().url)
+        assertEquals("""{"on":true}""", transport.sent.last().body)
+        assertFalse(api.setLockdown(false))
+        assertEquals(2, api.pauseAll())
+        assertTrue(transport.sent.none { "owner" in it.url })
+    }
+
+    @Test fun anOldHubWithoutTheNewFieldsStillReads() = runBlocking {
+        val old = STATE_JSON.replace(""""lockdown":false,""", "").replace(Regex(""""owner":\{[^}]*\},"""), "")
+        val state = HubApi("https://hub.example", "owner", FakeTransport { 200 to old }).state()
+        assertFalse(state.lockdown); assertFalse(state.owner.online)
     }
 }

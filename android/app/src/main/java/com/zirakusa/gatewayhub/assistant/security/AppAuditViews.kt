@@ -53,7 +53,7 @@ internal fun LazyListScope.appsSection(reports: List<AppReport>?) {
 internal fun riskLabel(r: Risk) = when (r) { Risk.OK -> R.string.security_risk_ok; Risk.WATCH -> R.string.security_risk_watch; Risk.HIGH -> R.string.security_risk_high }
 
 private fun channelLabel(c: Channel) = when (c) {
-    Channel.RELAY -> R.string.security_channel_relay; Channel.LOCAL_PORT -> R.string.security_channel_port
+    Channel.LOCAL_PORT -> R.string.security_channel_port
     Channel.HUB_LINK -> R.string.security_channel_hublink; Channel.SUMMARY -> R.string.security_channel_summary
     Channel.OPEN_COMPONENT -> R.string.security_channel_open
 }
@@ -62,6 +62,5 @@ private fun issueLabel(code: String) = when (code) {
     "OTHER_SIGNATURE" -> R.string.security_issue_signature; "PORT_ON_NETWORK" -> R.string.security_issue_port_network
     "CLEARTEXT" -> R.string.security_issue_cleartext; "DEBUGGABLE" -> R.string.security_issue_debuggable
     "BACKUP" -> R.string.security_issue_backup; "OPEN_PROVIDER" -> R.string.security_issue_open_provider
-    "REMOTE_ON" -> R.string.security_issue_remote
     else -> R.string.security_issue_other
 }

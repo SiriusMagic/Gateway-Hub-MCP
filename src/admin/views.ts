@@ -1,15 +1,15 @@
 // Sections of the admin panel. Every value shown goes through esc().
-import type { RemoteApp } from "../modules/remote/index.ts";
 import type { Agent, CallStat, HubModule, MetricsSummary } from "../modules/types.ts";
 import { agentStatus } from "../agents.ts";
+import { ONLINE_MS } from "./service.ts";
 import { esc, form, page } from "./layout.ts";
 
 export interface PanelData {
-  token: string; origin: string; modules: HubModule[]; stoneLinked: boolean;
-  /** Who manages Stone and with which token (from the module's status); shown under its row. */
-  stoneDetail?: string;
-  /** Other apps with Modo MCP (Luma): linked or not, and who manages them. */
-  remote?: { app: RemoteApp; linked: boolean; detail?: string }[];
+  token: string; origin: string; modules: HubModule[]; now: number;
+  /** «Cerrar el hub» is on: /mcp answers no one. */
+  lockdown: boolean;
+  /** Last time an AI used the owner token on /mcp (0 = never). */
+  ownerLastUsed: number;
   agents: Agent[]; day: MetricsSummary; week: MetricsSummary;
   notice?: { text: string; error?: boolean }; newLink?: { name: string; url: string; token: string };
 }
@@ -23,27 +23,28 @@ ${message ? `<p class="bad">${esc(message)}</p>` : ""}
 const date = (ms: number) => ms ? new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "nunca";
 
 function appsCard(d: PanelData): string {
-  const remote = new Map((d.remote ?? []).map((r) => [r.app.prefix, r.linked]));
-  const state = (linked: boolean) => linked ? ' <span class="good">vinculado</span>' : ' <span class="bad">sin vincular</span>';
-  const rows = d.modules.map((m) => `<li><b>${esc(m.title)}</b> <small>${esc(m.prefix)}*</small>${m.prefix === "music_"
-    ? state(d.stoneLinked) + (d.stoneLinked && d.stoneDetail ? `<br><small>${esc(d.stoneDetail)}</small>` : "")
-    : remote.has(m.prefix) ? state(remote.get(m.prefix)!) : ' <span class="good">listo</span>'}</li>`).join("");
-  const stone = form(d.token, "link_stone", `<label for="l">Enlace de Stone</label>
-<input id="l" name="link" type="url" placeholder="https://…/d/…/mcp?token=stn_…" required>
-<small>En la app Arka: Escáner › «Conectar todas las apps» activa el Modo MCP de Stone y la vincula sola.</small><br><button>Vincular Stone</button>`);
-  const unlink = d.stoneLinked ? form(d.token, "unlink_stone", `<button class="ghost">Desvincular Stone</button>`) : "";
-  const others = (d.remote ?? []).map(({ app, linked, detail }) => `<h2>${esc(app.title)}</h2>` +
-    (linked ? `<p><span class="good">vinculada</span>${detail ? `<br><small>${esc(detail)}</small>` : ""}</p>` : "") +
-    form(d.token, "link_app", `<input type="hidden" name="prefix" value="${esc(app.prefix)}"><label for="l-${esc(app.prefix)}">Enlace de ${esc(app.label)}</label>
-<input id="l-${esc(app.prefix)}" name="link" type="url" placeholder="https://…/d/…/mcp?token=…" required>
-<small>En la app Arka: Escáner › «Conectar todas las apps» activa el Modo MCP de ${esc(app.label)} y la vincula sola.</small><br><button>Vincular ${esc(app.label)}</button>`) +
-    (linked ? form(d.token, "unlink_app", `<input type="hidden" name="prefix" value="${esc(app.prefix)}"><button class="ghost">Desvincular ${esc(app.label)}</button>`) : "")).join("");
-  return `<div class="card"><h2>Apps</h2><ul>${rows}</ul>${stone}${unlink}${others}</div>`;
+  const rows = d.modules.map((m) => `<li><b>${esc(m.title)}</b> <small>${esc(m.prefix)}*</small> <span class="good">listo</span></li>`).join("");
+  return `<div class="card"><h2>Apps</h2><ul>${rows}</ul><small>Las apps del teléfono no pasan por el hub: solo responden a Arka en el
+teléfono, por IPC firmado.</small></div>`;
+}
+
+const online = (d: PanelData, last: number) => last > 0 && d.now - last <= ONLINE_MS;
+
+/** Who is connected now and the emergency switches: close the hub, pause every link. */
+function connectedCard(d: PanelData): string {
+  const live = d.agents.filter((a) => !a.paused && online(d, a.lastUsed)).map((a) => esc(a.name));
+  if (online(d, d.ownerLastUsed)) live.unshift("Propietario (token del hub)");
+  const state = d.lockdown ? '<p class="bad"><b>Hub cerrado:</b> ninguna IA puede usarlo.</p>' : '<p class="good">Hub abierto.</p>';
+  const toggle = form(d.token, d.lockdown ? "lockdown_off" : "lockdown_on",
+    `<button${d.lockdown ? "" : ' class="ghost"'}>${d.lockdown ? "Abrir el hub" : "Cerrar el hub (nadie entra)"}</button>`);
+  const pause = form(d.token, "agent_pause_all", `<button class="ghost">Pausar todos los enlaces</button>`);
+  return `<div class="card"><h2>Conectados ahora</h2>${state}<p>${live.length ? live.join(" · ") : '<span class="muted">Nadie en los últimos 5 minutos.</span>'}</p>
+<div class="row">${toggle}${pause}</div><small>Si el token del propietario se filtró, cámbialo: npx wrangler secret put HUB_TOKEN.</small></div>`;
 }
 
 function agentRow(d: PanelData, a: Agent): string {
   const status = agentStatus(a);
-  const label = { active: '<span class="good">activo</span>', paused: '<span class="bad">pausado</span>', expired: '<span class="bad">caducado</span>' }[status];
+  const label = (online(d, a.lastUsed) && !a.paused ? '<span class="good">conectado</span> ' : "") + { active: '<span class="good">activo</span>', paused: '<span class="bad">pausado</span>', expired: '<span class="bad">caducado</span>' }[status];
   const toggle = form(d.token, a.paused ? "agent_resume" : "agent_pause", `<input type="hidden" name="id" value="${esc(a.id)}"><button class="ghost">${a.paused ? "Reanudar" : "Pausar"}</button>`);
   const revoke = form(d.token, "agent_revoke", `<input type="hidden" name="id" value="${esc(a.id)}"><button class="ghost">Revocar</button>`);
   return `<div class="agent"><b>${esc(a.name)}</b> ${label}<br><small>${a.modules.includes("*") ? "todas las apps" : esc(a.modules.join(" "))} ·
@@ -75,6 +76,6 @@ ${table("Por agente (7 días)", byAgent)}${table("Por app (7 días)", d.week.byA
 
 export function panelPage(d: PanelData): string {
   const notice = d.notice ? `<p class="${d.notice.error ? "bad" : "good"}">${esc(d.notice.text)}</p>` : "";
-  return page(`<h1>Gateway Hub</h1><p class="muted">${esc(d.origin)}/mcp</p>${notice}${agentsCard(d)}${appsCard(d)}${metricsCard(d)}
+  return page(`<h1>Gateway Hub</h1><p class="muted">${esc(d.origin)}/mcp</p>${notice}${connectedCard(d)}${agentsCard(d)}${appsCard(d)}${metricsCard(d)}
 ${form(d.token, "login", `<button class="ghost">Actualizar</button>`)}`);
 }

@@ -82,15 +82,13 @@ internal class McpDiagnostics(context: Context, scope: CoroutineScope, private v
         HubApi(url, token)
     }
 
-    suspend fun probe(viaHub: Boolean, app: FamilyApp = Catalog.byId("stone"), prefix: String = "music_"): McpOrder {
+    /** Tries one tool of [app] on this phone, over signed IPC (the hub never reaches the phone). */
+    suspend fun probe(app: FamilyApp = Catalog.byId("stone"), prefix: String = "music_"): McpOrder {
         val tool = if (prefix == "music_") StoneOrder.PROBE else "ping"
         val id = UUID.randomUUID().toString()
         val started = SystemClock.elapsedRealtime()
         val code = try {
-            if (viaHub) {
-                api().probeMcp(id, prefix)
-                "OK"
-            } else withContext(Dispatchers.IO) {
+            withContext(Dispatchers.IO) {
                 when {
                     !hands.installed(app) -> "APP_MISSING"
                     tool == "ping" -> if (hands.mcpPing(app, id)) "OK" else "RESULT_UNCONFIRMED"
