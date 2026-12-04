@@ -1,3 +1,9 @@
+# Arka 0.10.2: la transcripción dice dónde falla
+
+- Al transcribir una grabación (Grabadora, «Rellenado»), si algo falla Arka dice el paso: `MODEL_OPEN` (no abre el
+  modelo Whisper), `AUDIO_DENIED` (sin permiso para leer el audio), `AUDIO_UNREADABLE`, `AUDIO_UNSUPPORTED` o `WHISPER`.
+  La app que lo pidió lo muestra, y en «Rellenado» queda como `TRANSCRIBE_<paso>` en vez de un fallo genérico.
+
 # Arka 0.10.1: el «ataque por teléfono» era Arka misma
 
 - **Falsa alarma en «Historial de accesos»:** al abrir Lucía con «MCP local», Arka pedía la lista de herramientas a
