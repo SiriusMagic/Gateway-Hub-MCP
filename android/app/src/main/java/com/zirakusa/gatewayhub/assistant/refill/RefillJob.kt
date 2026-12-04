@@ -82,13 +82,13 @@ internal object RefillStore {
         schedule(context)
     }
 
-    /** While on: every few hours, only while charging (and not with a low battery); Android picks the moment. */
+    /** While on: every few hours, not with a low battery; Android picks the moment. */
     fun schedule(context: Context) {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         if (!on(context)) { scheduler.cancel(JOB_ID); return }
         if (scheduler.getPendingJob(JOB_ID) != null) return
         scheduler.schedule(JobInfo.Builder(JOB_ID, ComponentName(context, RefillJob::class.java))
-            .setRequiresCharging(true).setRequiresBatteryNotLow(true).setPeriodic(EVERY_MS).setPersisted(true).build())
+            .setRequiresBatteryNotLow(true).setPeriodic(EVERY_MS).setPersisted(true).build())
     }
 
     /**

@@ -277,4 +277,11 @@
     <string name="arka_icon_hint">Cambia el icono de Arka en la pantalla de inicio. Puede tardar unos segundos.</string>
     <string name="say_only_tasks">Solo hago tareas del teléfono, por ejemplo «pon música» o «pon una alarma a las 7». Para conversar, usa el chat Modelo o API.</string>
     <string name="wake_name_only">Se llama %1$s: di «%1$s» y luego la orden.</string>
+    <string name="keep_alive_channel">Lucía siempre activa</string>
+    <string name="keep_alive_title">Lucía activa</string>
+    <string name="keep_alive_text">Toca para abrir · «Detener» para apagar</string>
+    <string name="keep_alive_stop">Detener</string>
+    <string name="tile_lucia">Lucía</string>
+    <string name="tile_lucia_on">Activa</string>
+    <string name="tile_lucia_off">Inactiva</string>
 </resources>
