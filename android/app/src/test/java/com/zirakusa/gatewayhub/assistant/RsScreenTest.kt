@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollAction
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zirakusa.gatewayhub.ui.HubTheme
