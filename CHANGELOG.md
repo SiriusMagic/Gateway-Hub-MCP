@@ -1,3 +1,10 @@
+# Arka 0.8.1: «Empezar ahora» en Rellenado
+
+- **Empezar ahora:** en Configuración › API externa y límites › Rellenado, un botón dorado rellena ya, **esté el teléfono
+  cargando o no** y aunque «Rellenar mientras carga» esté apagado. Usa el modo elegido (y su tope de consultas a la API
+  en «Limitado»); en unos segundos la tarjeta pasa a «Rellenando ahora: …». Mientras rellena el botón se esconde, y nunca
+  corren dos rellenados a la vez. Sin cargador gasta batería: solo empieza con tu toque.
+
 # Arka 0.8.0: menú lateral, Configuración y Reconocimiento de intenciones rediseñados
 
 - **Menú lateral nuevo.** Arriba «Arka» y un botón redondo de búsqueda; debajo, con iconos de línea: Chat,

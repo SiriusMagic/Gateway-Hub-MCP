@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.PersistableBundle
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.zirakusa.gatewayhub.assistant.AndroidHands
@@ -45,6 +46,8 @@ import org.json.JSONObject
 /** The «Rellenado» switch, its mode, the last charge's report and today's API calls (Arka's own preferences). */
 internal object RefillStore {
     private const val JOB_ID = 8452
+    const val NOW_ID = 8453
+    const val NOW = "now"
     private const val EVERY_MS = 3 * 60 * 60_000L
     const val DEEPSEEK_ENDPOINT = "https://${DeepSeek.HOST}/chat/completions"
 
@@ -86,6 +89,17 @@ internal object RefillStore {
         if (scheduler.getPendingJob(JOB_ID) != null) return
         scheduler.schedule(JobInfo.Builder(JOB_ID, ComponentName(context, RefillJob::class.java))
             .setRequiresCharging(true).setRequiresBatteryNotLow(true).setPeriodic(EVERY_MS).setPersisted(true).build())
+    }
+
+    /**
+     * «Empezar ahora»: one run as soon as Android lets it, with or without the charger and with the switch on or off.
+     * It uses the chosen mode (and its daily API limit) like a charge; a run already going is not doubled.
+     */
+    fun startNow(context: Context): Boolean {
+        val scheduler = context.getSystemService(JobScheduler::class.java) ?: return false
+        if (RefillJob.busy.get() || scheduler.getPendingJob(NOW_ID) != null) return false
+        return scheduler.schedule(JobInfo.Builder(NOW_ID, ComponentName(context, RefillJob::class.java))
+            .setOverrideDeadline(0).setExtras(PersistableBundle().apply { putBoolean(NOW, true) }).build()) == JobScheduler.RESULT_SUCCESS
     }
 
     /** One API call, if today still has one ([Refill.API_PER_DAY] in the limited mode; no limit otherwise). */
@@ -316,12 +330,16 @@ class RefillJob : JobService() {
     private var running: Job? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
-        if (!RefillStore.on(this)) return false
+        val now = params.extras.getBoolean(RefillStore.NOW, false)
+        if (!now && !RefillStore.on(this)) return false
+        if (!busy.compareAndSet(false, true)) return false          // one run at a time (a charge and «Empezar ahora»)
         cancelled.set(false)
         val s = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope = it }
         running = s.launch {
-            val report = withContext(Dispatchers.IO) { Refiller(this@RefillJob, cancelled, s).run() }
-            RefillStore.saveReport(this@RefillJob, report)
+            try {
+                val report = withContext(Dispatchers.IO) { Refiller(this@RefillJob, cancelled, s).run() }
+                RefillStore.saveReport(this@RefillJob, report)
+            } finally { busy.set(false) }
             jobFinished(params, false)
         }
         return true
@@ -332,6 +350,12 @@ class RefillJob : JobService() {
         RefillStore.setStep(this, null)
         running?.cancel()
         scope?.cancel()
+        busy.set(false)
         return false   // periodic: the next charge goes on where this one stopped
+    }
+
+    companion object {
+        /** A run is going in this process. */
+        internal val busy = AtomicBoolean(false)
     }
 }
