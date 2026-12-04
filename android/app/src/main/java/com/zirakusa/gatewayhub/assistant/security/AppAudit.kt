@@ -9,7 +9,7 @@ package com.zirakusa.gatewayhub.assistant.security
 enum class Channel(val protocol: String) {
     /** The public link of its Modo MCP: an outgoing WebSocket to the relay (wss), JSON-RPC over https from the hub. */
     RELAY("wss · https"),
-    /** A TCP port on 127.0.0.1 (Stone Video 8766; Stone before 1.8.0 used 8765): JSON-RPC over http, only from the phone. */
+    /** A TCP port on 127.0.0.1 (only old versions: Stone before 1.8.0 used 8765, Stone Video before 0.8.0 used 8766). */
     LOCAL_PORT("http · tcp"),
     /** `content://<id>.hublink`: Arka and Lucía, with the family's signature (FAMILIA.md §3). */
     HUB_LINK("content:// · firma"),
@@ -62,8 +62,8 @@ data class AppReport(val facts: AppFacts, val channels: List<Pair<Channel, Strin
 }
 
 object AppAudit {
-    /** The ports each family app is known to open (FAMILIA.md §3: only Stone Video, only on 127.0.0.1; Stone 1.8.0 uses IPC). */
-    val PORTS = mapOf("com.zirakusa.stone.video" to 8766)
+    /** The ports each family app is known to open: none since Stone 1.8.0 and Stone Video 0.8.0 (FAMILIA.md §3, IPC only). */
+    val PORTS = emptyMap<String, Int>()
 
     fun portsOf(packageName: String) = listOfNotNull(PORTS[packageName])
 
