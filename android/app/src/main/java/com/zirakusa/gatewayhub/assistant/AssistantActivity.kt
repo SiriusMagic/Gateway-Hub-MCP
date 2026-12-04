@@ -111,7 +111,7 @@ class AssistantActivity : ComponentActivity() {
                 // The screenshot is of what is behind Lucía: she steps aside before Android takes it.
                 Say.SCREENSHOT -> moveTaskToBack(true)
                 // «Revisa la seguridad»: MCP › Puertos, which scans at once.
-                Say.SECURITY -> { state.mcpTab = SECURITY_TAB; state.page = AssistantPage.MCP }
+                Say.SECURITY -> state.openSettings(SettingsSection.PORTS)
                 Say.NEED_ACCESSIBILITY -> SystemActions.openSettings(this)
                 Say.NEED_WRITE_SETTINGS -> runCatching {
                     startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, "package:$packageName".toUri()))
@@ -361,7 +361,6 @@ class AssistantActivity : ComponentActivity() {
         /** From the floating bubble: its words ([handOver]) as if just said, for what needs the full screen. */
         const val SAY = "com.zirakusa.gatewayhub.assistant.SAY"
         /** MCP's «Puertos» tab. */
-        const val SECURITY_TAB = 3
         /**
          * The words the bubble hands over, kept in memory inside Arka: this screen is open to other apps (the assistant
          * button), so words in an intent's extras would let any app give Lucía orders. Taken once.

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.longClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zirakusa.gatewayhub.assistant.AssistantActions
 import com.zirakusa.gatewayhub.assistant.AssistantPage
+import com.zirakusa.gatewayhub.assistant.SettingsSection
 import com.zirakusa.gatewayhub.assistant.AssistantScreen
 import com.zirakusa.gatewayhub.assistant.AssistantState
 import com.zirakusa.gatewayhub.assistant.Brain
@@ -194,7 +195,7 @@ class AssistantScreenshotsTest {
         compose.onNodeWithText("Reproduce música").assertExists()                     // «Prueba con:» chips again
     }
 
-    @Test fun mcpOpensFromTheDrawerWithoutConnectingAndKeepsTheConversation() {
+    @Test fun mcpOpensFromSettingsWithoutConnectingAndKeepsTheConversation() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val state = AssistantState(Brain(FakeHands()))
         var externalRequests = 0
@@ -203,14 +204,23 @@ class AssistantScreenshotsTest {
         }
         compose.onNodeWithText("Reproduce música").performClick()
         compose.onNodeWithContentDescription(context.getString(R.string.assistant_menu)).performClick()
+        compose.onNodeWithContentDescription("Configuración").performClick()                  // the gear at the bottom
         compose.onNodeWithText(context.getString(R.string.drawer_apps)).performClick()
         compose.onNodeWithText(context.getString(R.string.scanner_none)).assertExists()
+        compose.onNodeWithText("Puertos").assertDoesNotExist()                              // its own section now
         assertEquals(0, externalRequests)
 
         compose.onNodeWithText(context.getString(R.string.phone_mcp_connect_external)).performClick()
         assertEquals(1, externalRequests)
-        compose.onNodeWithContentDescription(context.getString(R.string.assistant_menu)).performClick()
-        compose.onNodeWithText(context.getString(R.string.assistant_chat_tab)).performClick()  // back to the chat, same conversation
+        compose.onNodeWithContentDescription("Atrás").performClick()                         // ← to Configuración
+        assertEquals(AssistantPage.SETTINGS, state.page)
+        // Configuración › Puertos, on its own.
+        compose.onNodeWithText("Puertos").performScrollTo().performClick()
+        assertEquals(SettingsSection.PORTS, state.settingsSection)
+        compose.onNodeWithText("Puertos abiertos").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-ports.png")
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        compose.onNodeWithContentDescription("Atrás").performClick()                         // back to the chat, same conversation
         compose.onNodeWithText("Reproduce música").assertExists()
         assertEquals(1, state.turns.size)
     }

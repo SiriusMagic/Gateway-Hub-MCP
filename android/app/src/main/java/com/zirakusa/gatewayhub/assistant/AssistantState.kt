@@ -183,7 +183,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     /** Opens «Configuración», on one of its pages when [section] is given. */
     internal fun openSettings(section: SettingsSection? = null) { settingsSection = section; page = AssistantPage.SETTINGS }
-    /** The tab open in MCP (3: «Puertos», where «revisa la seguridad» goes). */
+    /** The tab open in MCP (General, Analítica, Diagnóstico). */
     internal var mcpTab by mutableIntStateOf(0)
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
     var brainOpen by mutableStateOf(false)

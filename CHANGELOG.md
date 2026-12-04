@@ -1,3 +1,13 @@
+# Arka 0.8.3: el menú lateral solo con Chat; Puertos en Configuración
+
+- **Menú lateral:** solo **Chat**, tus conversaciones recientes, «Nuevo chat» y el engranaje de Configuración.
+- **Todo lo demás en Configuración:** debajo de «Personalizar asistente», un grupo con **Reconocimiento de
+  intenciones**, **Carpeta de modelos (Descargas/model/)** y **Apps del ecosistema (MCP)**. Al abrirlas, la flecha ←
+  (y el gesto atrás) vuelve a Configuración.
+- **Puertos es independiente:** sale de las pestañas de MCP (quedan General, Analítica y Diagnóstico) y es su propia
+  sección, **Configuración › Puertos**: puertos abiertos, apps y protocolos, errores de Arka e historial de accesos.
+  «Mocos, revisa la seguridad» abre ahí, y «Buscar en Configuración» la encuentra.
+
 # Arka 0.8.2: acceso MCP para el modelo local y la API; menú sin Configuración repetida
 
 - **Acceso MCP de los chats** (Configuración › Reconocimiento de intenciones y Harness): dos interruptores.

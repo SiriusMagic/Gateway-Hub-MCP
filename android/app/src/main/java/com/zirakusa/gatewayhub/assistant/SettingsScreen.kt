@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
@@ -71,6 +72,8 @@ internal enum class SettingsSection(val title: Int, val icon: ImageVector, val h
     API(R.string.cfg_api, Icons.Outlined.Cloud, R.string.cfg_api_hint),
     STORAGE(R.string.cfg_storage, Icons.Outlined.FolderOpen, R.string.cfg_storage_hint),
     SECURITY(R.string.cfg_security, Icons.Outlined.Shield, R.string.cfg_security_hint),
+    /** «Puertos»: on its own (it was a tab of MCP); «revisa la seguridad» opens it. */
+    PORTS(R.string.mcp_tab_security, Icons.Outlined.Router, R.string.cfg_review_hint),
 }
 
 /**
@@ -95,7 +98,8 @@ internal object SettingsIndex {
         SettingsSection.API to R.string.refill_history,
         SettingsSection.STORAGE to R.string.cfg_folder, SettingsSection.STORAGE to R.string.cfg_files,
         SettingsSection.STORAGE to R.string.cfg_permissions, SettingsSection.STORAGE to R.string.appear_title,
-        SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.SECURITY to R.string.cfg_review,
+        SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.PORTS to R.string.cfg_review,
+        SettingsSection.PORTS to R.string.security_ports, SettingsSection.PORTS to R.string.security_access, SettingsSection.PORTS to R.string.security_apps, SettingsSection.PORTS to R.string.security_crashes,
     )
 
     /** (page, the setting's name) for every setting or page whose name holds [query] (accents and case aside). */
@@ -131,7 +135,8 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
 /**
  * «Configuración»: ← , the title centered and the round ⓘ (Arka's state); on top the featured «Personalizar asistente»;
  * under it one grouped list (General, Modelos y Voz, Reconocimiento de intenciones y Harness, API externa y límites,
- * Almacenamiento y permisos SAF, Seguridad y apps conectadas), each opening its own page; and, fixed at the bottom,
+ * Almacenamiento y permisos SAF, Seguridad y apps conectadas, Puertos), each opening its own page, plus the pages that
+ * left the side menu (Reconocimiento de intenciones, Carpeta de modelos, Apps del ecosistema); and, fixed at the bottom,
  * «Buscar en Configuración», which filters every setting and page as one types.
  */
 @Composable internal fun SettingsScreen(state: AssistantState, actions: AssistantActions) {
@@ -143,8 +148,11 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
             stringResource(R.string.cfg_back), onNav = { if (section != null) state.settingsSection = null else state.page = AssistantPage.CHAT },
             info = stringResource(R.string.cfg_info), onInfo = { info = true })
         Box(Modifier.weight(1f)) {
-            if (section == null) SettingsHome(state, query) { query = ""; state.settingsSection = it }
-            else SectionPage(state, actions, section)
+            when (section) {
+                null -> SettingsHome(state, query) { query = ""; state.settingsSection = it }
+                SettingsSection.PORTS -> PortsPage(state)
+                else -> SectionPage(state, actions, section)
+            }
         }
         if (section == null) PillSearch(query, { query = it }, stringResource(R.string.cfg_search))
     }
@@ -170,6 +178,18 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
             return@LazyColumn
         }
         item { AssistantCard(state) { open(SettingsSection.ASSISTANT) } }
+        // The pages that were in the side menu (it only keeps «Chat»): ← brings back here.
+        item {
+            GroupedCard {
+                listOf(AssistantPage.RS, AssistantPage.MODELS, AssistantPage.MCP).forEachIndexed { i, p ->
+                    if (i > 0) GroupDivider()
+                    GroupRow(p.icon, stringResource(p.label), p.detail?.let { stringResource(it) }) {
+                        if (p == AssistantPage.RS) state.rsCategory = null
+                        state.page = p
+                    }
+                }
+            }
+        }
         item {
             GroupedCard {
                 SettingsSection.entries.drop(1).forEachIndexed { i, s ->
@@ -295,16 +315,25 @@ private fun modeLabel(m: AnswerMode) = when (m) {
             SettingsSection.SECURITY -> {
                 ConnectedApps()
                 GroupedCard {
-                    GroupRow(Icons.Outlined.Shield, stringResource(R.string.cfg_review), stringResource(R.string.cfg_review_hint)) {
-                        state.mcpTab = AssistantActivity.SECURITY_TAB; state.page = AssistantPage.MCP
+                    GroupRow(Icons.Outlined.Router, stringResource(R.string.cfg_review), stringResource(R.string.cfg_review_hint)) {
+                        state.settingsSection = SettingsSection.PORTS
                     }
                     GroupDivider()
                     GroupRow(Icons.Outlined.Apps, stringResource(R.string.drawer_apps),
                         stringResource(R.string.cfg_apps_open)) { state.mcpTab = 0; state.page = AssistantPage.MCP }
                 }
             }
+            SettingsSection.PORTS -> Unit   // a page of its own (PortsPage)
         }
     }
+
+/** Configuración › Puertos: this phone's ports, the family's access logs, each app's ways in and Arka's errors. */
+@Composable private fun PortsPage(state: AssistantState) {
+    val phone = state.local?.phoneMcp
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val source = remember(phone) { securitySource(context, phone) }
+    com.zirakusa.gatewayhub.assistant.security.SecurityScreen(source)
+}
 
 @Composable private fun FileLine(name: String, where: String) = Column {
     Text(name, color = HubColors.Text, fontSize = 15.sp)
