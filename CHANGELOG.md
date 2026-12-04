@@ -1,4 +1,4 @@
-# Sin publicar
+# Arka 0.9.1: toda la familia por IPC
 
 - **Toda la familia por IPC:** Stone Video 0.8.0 y el resto de apps ya no abren puertos ni usan el relay. En «Seguridad»,
   ninguna app de la familia muestra puerto local; los puertos 8765 y 8766 solo aparecen si queda una versión antigua.
