@@ -183,6 +183,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     /** Opens «Configuración», on one of its pages when [section] is given. */
     internal fun openSettings(section: SettingsSection? = null) { settingsSection = section; page = AssistantPage.SETTINGS }
+    /** «Elegir modelo» from the chat: Configuración › Modelos y Voz (the shared folder is in Almacenamiento). */
+    internal fun openModels() = openSettings(SettingsSection.MODELS)
     /** The tab open in MCP (General, Analítica, Diagnóstico). */
     internal var mcpTab by mutableIntStateOf(0)
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */

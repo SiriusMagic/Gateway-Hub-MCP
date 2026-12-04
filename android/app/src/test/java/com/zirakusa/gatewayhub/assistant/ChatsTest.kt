@@ -147,7 +147,7 @@ class ChatsTest {
         compose.onNodeWithContentDescription("Abrir menú").performClick()
         listOf("Arka", "Chat", "Recientes", "Nuevo chat").forEach { compose.onNodeWithText(it).assertExists() }
         // Only «Chat»: the other pages live in Configuración.
-        listOf("Reconocimiento de intenciones", "Carpeta de modelos", "Apps del ecosistema (MCP)").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
+        listOf("Reconocimiento de intenciones", "Carpeta de modelos", "Apps del ecosistema (IPC)").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
         compose.onAllNodesWithText("qué hora es").assertCountEquals(2)               // the chat and its line in «Recientes»
         compose.onAllNodesWithText("Configuración").assertCountEquals(0)              // not in the list: only the gear below
         compose.onNodeWithContentDescription("Configuración").assertExists()

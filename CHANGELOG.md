@@ -1,3 +1,17 @@
+# Arka 0.10.3: Whisper vuelve a abrir los modelos de la carpeta; Configuración más clara
+
+- **El micrófono y la transcripción vuelven a funcionar con los modelos de Descargas/model/:** Whisper reabría el archivo
+  por su ruta (`/proc/self/fd/N`) y Android se lo negaba cuando el modelo lo había creado otra instalación de Arka o el
+  navegador; por eso decía «necesita un modelo de voz» con el modelo en la carpeta, y Grabadora «no pudo abrir el modelo».
+  Ahora lee el modelo por el mismo acceso que Android le dio.
+- **Configuración más clara, cada ajuste con un solo acceso:** desaparece el bloque de arriba que repetía
+  «Reconocimiento de intenciones», «Carpeta de modelos» y «Apps del ecosistema». Las reglas se abren desde
+  «Reconocimiento de intenciones y Harness», la carpeta Descargas/model/ está en «Almacenamiento y permisos SAF», el
+  modelo local en «Modelos y Voz», y las apps y los puertos dentro de «Seguridad y apps conectadas». «Elegir modelo» en
+  el chat abre «Modelos y Voz», y ← vuelve a la sección de donde vino.
+- **Textos al día con IPC:** «Apps del ecosistema (IPC)», «Puertos y accesos» (solo dentro del teléfono) y un subtítulo de
+  Seguridad sin lista de apps. Los subtítulos ocupan hasta dos líneas en vez de cortarse.
+
 # Arka 0.10.2: la transcripción dice dónde falla
 
 - Al transcribir una grabación (Grabadora, «Rellenado»), si algo falla Arka dice el paso: `MODEL_OPEN` (no abre el

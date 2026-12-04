@@ -153,7 +153,8 @@ class DeepSeekScreensTest {
         compose.onNodeWithText("Regenerar con DeepSeek").performClick()
         compose.onNodeWithText("Descarga un modelo local", substring = true).assertExists()
         compose.onNodeWithText("Usar modelo local").performClick()
-        assertEquals(AssistantPage.MODELS, state.page)                                     // «Modelos», to download or choose one
+        assertEquals(AssistantPage.SETTINGS, state.page)                                   // Configuración › Modelos y Voz, to download or choose one
+        assertEquals(SettingsSection.MODELS, state.settingsSection)
         compose.runOnIdle { state.page = AssistantPage.CHAT }
         state.send("tralalá la tetera", byVoice = false)
         compose.onAllNodesWithContentDescription("Acciones de la respuesta").onLast().performClick()
