@@ -98,7 +98,7 @@ class SecurityTest {
 
     @Test fun eachAppItsWaysInAndWhatToLookAt() {
         val notas = app("Notas", "com.zirakusa.notas", { it.copy(summary = true) })
-        val stone = app("Stone Video", "com.zirakusa.stone.video", { it.copy(remote = true, sensitive = setOf(Sensitive.MICROPHONE)) })
+        val stone = app("Stone Video", "com.zirakusa.stone.video", { it.copy(remote = true, ports = listOf(8766), sensitive = setOf(Sensitive.MICROPHONE)) })
         val odd = app("Rara", "com.example.rara", { it.copy(sameDeveloper = false, cleartext = true, allowBackup = true,
             openComponents = listOf(OpenComponent(OpenComponent.Kind.PROVIDER, ".Data"), OpenComponent(OpenComponent.Kind.ACTIVITY, ".Share"))) })
         val scan = Ports.findings(listOf(8766), listOf(8766))
@@ -114,10 +114,11 @@ class SecurityTest {
         val r = reports.first()
         assertEquals(listOf("OTHER_SIGNATURE", "CLEARTEXT", "BACKUP", "OPEN_PROVIDER", "OPEN_COMPONENT"), r.issues.map { it.code })
         assertEquals(Risk.OK, r.issues.last().risk)                                          // an open share screen is usual
-        // Stone Video on 127.0.0.1 only and its link off: nothing to look at.
-        assertEquals(Risk.OK, AppAudit.report(app("Stone Video", "com.zirakusa.stone.video"), Ports.findings(listOf(8766), emptyList())).risk)
-        // Stone 1.8.0 has no port: only its signed link.
+        // An old Stone Video on 127.0.0.1 only and its link off: nothing to look at.
+        assertEquals(Risk.OK, AppAudit.report(app("Stone Video", "com.zirakusa.stone.video", { it.copy(ports = listOf(8766)) }), Ports.findings(listOf(8766), emptyList())).risk)
+        // Stone 1.8.0 and Stone Video 0.8.0 have no port: only their signed link.
         assertEquals(listOf(Channel.HUB_LINK), AppAudit.report(app("Stone", "com.zirakusa.stone"), scan).channels.map { it.first })
+        assertTrue(AppAudit.portsOf("com.zirakusa.stone.video").isEmpty())
         assertEquals(setOf(Sensitive.CAMERA, Sensitive.SMS), Sensitive.of(listOf("android.permission.CAMERA", "android.permission.SEND_SMS", "x")))
         val check = SecurityCheck.of(scan, reports, null)
         assertFalse(check.ok); assertEquals(1, check.network); assertEquals(2, check.appsToWatch)
