@@ -2,7 +2,6 @@ package com.zirakusa.gatewayhub
 
 import com.zirakusa.gatewayhub.data.HubApi
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
