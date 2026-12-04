@@ -18,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec
  * Who asked Arka for a tool: Lucía's voice rules, a chat (local model or API), the external bridge, Arka's own screens, or
  * the person teaching a rule with a tap («refuerzo humano», `human_feedback`, written as verified).
  */
-enum class IpcOrigin(val key: String) { VOICE("voz"), CHAT("chat"), BRIDGE("puente"), HUB("hub"), HUMAN("refuerzo humano") }
+enum class IpcOrigin(val key: String) { VOICE("voz"), CHAT("chat"), BRIDGE("puente"), ARKA("Arka"), HUMAN("refuerzo humano") }
 
 /** How a call ended, for «Analítica y actividad IPC». */
 enum class IpcResult { SUCCESS, DENIED, ERROR }
@@ -59,7 +59,7 @@ internal object IpcClient {
 
     /** A change of the app's switch (Arka › MCP), written down like a tool call. */
     fun record(context: Context, authority: String, what: String, ok: Boolean) =
-        IpcActivity.add(context, authority.removeSuffix(".hublink"), what, 0, IpcOrigin.HUB, if (ok) IpcResult.SUCCESS else IpcResult.ERROR, null)
+        IpcActivity.add(context, authority.removeSuffix(".hublink"), what, 0, IpcOrigin.ARKA, if (ok) IpcResult.SUCCESS else IpcResult.ERROR, null)
 
     fun forget(pkg: String) { keys.remove(pkg); unsigned.remove(pkg) }
 

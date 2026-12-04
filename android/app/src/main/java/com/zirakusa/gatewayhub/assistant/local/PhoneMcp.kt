@@ -58,7 +58,8 @@ internal class PhoneMcp(private val context: Context) {
     /** Every tool of the family apps that answer through their hub link (same developer). */
     suspend fun allTools(): List<PhoneTool> = withContext(Dispatchers.IO) {
         if (!prefs.localMcp) return@withContext emptyList()
-        family().flatMap { app ->
+        // Apps with their switch off are not asked at all: a refused listing looked like someone knocking.
+        family().filter { ipcOn(it) != false }.flatMap { app ->
             val key = Catalog.byPackage(app.packageName)?.id ?: app.packageName.substringAfterLast('.')
             list(app).tools.map { PhoneTool(app, key, it) }
         }
@@ -108,12 +109,17 @@ internal class PhoneMcp(private val context: Context) {
 
     private fun inspect(app: LocalApp): PhoneMcpApp {
         if (!app.sameDeveloper) return PhoneMcpApp(app, PhoneMcpStatus.SIGNATURE)
+        val ipc = ipcOn(app)
+        if (ipc == false) return PhoneMcpApp(app, PhoneMcpStatus.IPC_OFF, ipc = false)
         val listed = list(app)
-        val ipc = ask(app, "status")?.let { if (it.containsKey("enabled")) it.getBoolean("enabled") else if (it.containsKey("remote")) it.getBoolean("remote") else null }
         if (!isStone(app) || listed.status != PhoneMcpStatus.LISTED) return listed.copy(ipc = ipc)
         val tools = listed.tools.filter { it.readOnly && it.name in STONE_TOOLS }
         return PhoneMcpApp(app, if (tools.isEmpty()) PhoneMcpStatus.UNAVAILABLE else PhoneMcpStatus.READY, tools, ipc)
     }
+
+    /** The app's «Conexión IPC con Gateway Hub» («status» is never written in its log); null when it did not say. */
+    private fun ipcOn(app: LocalApp): Boolean? = runCatching { ask(app, "status") }.getOrNull()
+        ?.let { if (it.containsKey("enabled")) it.getBoolean("enabled") else if (it.containsKey("remote")) it.getBoolean("remote") else null }
 
     /** A family app's tools as it lists them through its hub link, the same channel Lucía uses on the phone. */
     private fun list(app: LocalApp): PhoneMcpApp = try {
@@ -133,7 +139,7 @@ internal class PhoneMcp(private val context: Context) {
         return result.optJSONObject("structuredContent") ?: JSONObject()
     }
 
-    private fun rpc(app: LocalApp, request: JSONObject, origin: IpcOrigin = IpcOrigin.HUB): JSONObject {
+    private fun rpc(app: LocalApp, request: JSONObject, origin: IpcOrigin = IpcOrigin.ARKA): JSONObject {
         val authority = app.linkAuthority ?: throw PhoneMcpError(PhoneMcpStatus.DECLARED)
         if (!app.sameDeveloper) throw PhoneMcpError(PhoneMcpStatus.SIGNATURE)
         val bundle = try { IpcClient.tool(context, authority, request.toString(), origin) } catch (_: SecurityException) { throw PhoneMcpError(PhoneMcpStatus.SIGNATURE) }

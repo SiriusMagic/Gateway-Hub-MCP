@@ -59,12 +59,21 @@ object Ports {
  * have a link on the internet, so every entry comes from this phone.
  */
 data class AccessEntry(val app: String, val at: Long, val from: String, val status: Int, val what: String) {
-    /** Turned away: wrong signature, channel off, bad session, too many, too big. */
-    val refused get() = status == 401 || status == 403 || status == 429 || status == 413
-    val reason get() = when (status) {
-        401 -> "WRONG_TOKEN"; 403 -> "HUB_ONLY"; 429 -> "TOO_MANY"; 413 -> "TOO_BIG"
-        in 200..299 -> "OK"; else -> "ERROR"
+    /** Arka itself (only it passes the package and signature check; another package cannot take its name). */
+    val byArka get() = from in ARKA
+    /**
+     * Arka asked while that app's switch was off: the app said no, and that is the switch working, not someone
+     * knocking. Arka 0.10.0 and older listed every app's tools, so these filled the log at each Lucía start.
+     */
+    val switchOff get() = byArka && status == 403
+    /** Turned away: wrong signature, channel off, bad session, too many, too big; never Arka meeting a switch off. */
+    val refused get() = !switchOff && (status == 401 || status == 403 || status == 429 || status == 413)
+    val reason get() = when {
+        switchOff -> "IPC_OFF"; status == 401 -> "WRONG_TOKEN"; status == 403 -> "HUB_ONLY"; status == 429 -> "TOO_MANY"; status == 413 -> "TOO_BIG"
+        status in 200..299 -> "OK"; else -> "ERROR"
     }
+
+    companion object { val ARKA = setOf("com.zirakusa.gatewayhub", "com.zirakusa.gatewayhub.prueba") }
 }
 
 object AccessLogs {

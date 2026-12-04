@@ -1,3 +1,12 @@
+# Arka 0.10.1: el «ataque por teléfono» era Arka misma
+
+- **Falsa alarma en «Historial de accesos»:** al abrir Lucía con «MCP local», Arka pedía la lista de herramientas a
+  todas las apps. SMS (interruptor encendido) respondía 200 y las demás (apagado) 403, y Arka contaba esos 403 como
+  intentos de entrar y se marcaba a sí misma en rojo. Ahora Arka ya no pregunta a las apps con el interruptor apagado,
+  y lo que quede en el historial aparece como «Arka · interruptor apagado», sin alarma. Cualquier otra app rechazada
+  sigue contando y avisando.
+- El historial muestra «Arka» en vez del nombre del paquete, y las acciones de Arka ya no se anotan con origen «hub».
+
 # Arka 0.10.0: ver y apagar a quien se conecta
 
 - **Pestaña «Conectados» (la primera del hub):** quién usó el hub en los últimos 5 minutos, también el token del
