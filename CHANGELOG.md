@@ -1,3 +1,12 @@
+# Arka 0.10.5: rellenado sin cargador + mosaico de inicio rápido «Lucía»
+
+- **Rellenado sin cargador:** el trabajo automático de rellenado ya no espera a que el teléfono
+  esté cargando; se ejecuta con la batería no baja, en cualquier momento que Android elija.
+- **Mosaico «Lucía» en el panel de notificaciones:** nuevo mosaico de inicio rápido para activar
+  o desactivar el modo siempre activo (servicio en primer plano `START_STICKY`). La notificación
+  persistente incluye el botón «Detener» y un toque abre Arka. En Android 14+ usa el tipo de
+  servicio `specialUse`.
+
 # Arka 0.10.4: transcribir una grabación ya no cierra Arka
 
 - **«Arka se detuvo» al transcribir desde Grabadora:** la versión optimizada borraba las dos funciones por las que Whisper
