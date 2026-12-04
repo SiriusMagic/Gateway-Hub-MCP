@@ -95,7 +95,7 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
         LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showIntro) item {
                 if (showModelSetup) {
-                    Button({ state.page = AssistantPage.MODELS }) { Text(stringResource(R.string.assistant_choose_model)) }
+                    Button({ state.openModels() }) { Text(stringResource(R.string.assistant_choose_model)) }
                 }
                 if (state.turns.isEmpty()) Examples(state, actions.makeDefault)
             }

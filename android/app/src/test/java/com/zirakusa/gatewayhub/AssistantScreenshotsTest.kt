@@ -204,17 +204,22 @@ class AssistantScreenshotsTest {
         compose.onNodeWithText("Reproduce música").performClick()
         compose.onNodeWithContentDescription(context.getString(R.string.assistant_menu)).performClick()
         compose.onNodeWithContentDescription("Configuración").performClick()                  // the gear at the bottom
-        compose.onNodeWithText(context.getString(R.string.drawer_apps)).performClick()
+        // One way in each: the apps and the ports live only inside «Seguridad y apps conectadas».
+        compose.onNodeWithText(context.getString(R.string.drawer_apps)).assertDoesNotExist()
+        compose.onNodeWithText("Puertos y accesos").assertDoesNotExist()
+        compose.onNodeWithText("Carpeta de modelos").assertDoesNotExist()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-home.png")
+        compose.onNodeWithText(context.getString(R.string.cfg_security)).performScrollTo().performClick()
+        compose.onNodeWithText("Apps del ecosistema (IPC)").performClick()
         compose.onNodeWithText(context.getString(R.string.scanner_none)).assertExists()
-        compose.onNodeWithText("Puertos").assertDoesNotExist()                              // its own section now
         assertEquals(0, externalRequests)
 
         compose.onNodeWithText(context.getString(R.string.phone_mcp_connect_external)).performClick()
         assertEquals(1, externalRequests)
-        compose.onNodeWithContentDescription("Atrás").performClick()                         // ← to Configuración
-        assertEquals(AssistantPage.SETTINGS, state.page)
-        // Configuración › Puertos, on its own.
-        compose.onNodeWithText("Puertos").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Atrás").performClick()                         // ← to Seguridad y apps conectadas
+        assertEquals(AssistantPage.SETTINGS, state.page); assertEquals(SettingsSection.SECURITY, state.settingsSection)
+        // Seguridad › Puertos y accesos.
+        compose.onNodeWithText("Puertos y accesos").performScrollTo().performClick()
         assertEquals(SettingsSection.PORTS, state.settingsSection)
         compose.onNodeWithText("Puertos abiertos").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/settings-ports.png")

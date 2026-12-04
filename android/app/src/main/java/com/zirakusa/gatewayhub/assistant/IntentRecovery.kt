@@ -56,7 +56,7 @@ internal object IntentRecovery {
 
     /** The system prompt, with [catalog] injected where it says. */
     fun system(catalog: String = catalog().toString()) = """
-        Eres un clasificador estricto de intenciones para un ecosistema de aplicaciones Android (Lucía, Stone, Stone Video, Notes, Calculadora).
+        Eres un clasificador estricto de intenciones para un ecosistema de aplicaciones Android (Lucía, Stone, Stone Video, Notas, Calculadora).
         Tu única tarea es mapear la frase del usuario a UNA de las acciones permitidas en el catálogo proporcionado y generar variantes naturales para entrenar el motor local.
 
         REGLAS ESTRICTAS (PROHIBIDO ROMPERLAS):

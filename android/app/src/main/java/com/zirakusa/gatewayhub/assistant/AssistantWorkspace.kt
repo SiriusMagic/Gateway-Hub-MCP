@@ -73,13 +73,16 @@ import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.launch
 
-/** Arka's pages. The side menu only has «Chat»; the others open from Configuración (← goes back there). */
-internal enum class AssistantPage(val label: Int, val icon: ImageVector, val detail: Int? = null) {
+/**
+ * Arka's pages. The side menu only has «Chat»; the others open from one place in Configuración, [parent], and ← goes
+ * back there. «Carpeta de modelos» is no longer a page: the folder lives in Almacenamiento, the models in Modelos y Voz.
+ */
+internal enum class AssistantPage(val label: Int, val icon: ImageVector, val parent: SettingsSection? = null) {
     CHAT(R.string.assistant_chat_tab, Icons.AutoMirrored.Outlined.Chat),
-    /** «Reconocimiento de intenciones» (it was «RS», Regla de Sentimiento): its own page, apart from MCP. */
-    RS(R.string.rs_menu, Icons.Outlined.Psychology),
-    MODELS(R.string.drawer_models, Icons.Outlined.FolderOpen, R.string.drawer_models_where),
-    MCP(R.string.drawer_apps, Icons.Outlined.Apps),
+    /** «Reconocimiento de intenciones» (it was «RS», Regla de Sentimiento): opened from Reconocimiento de intenciones y Harness. */
+    RS(R.string.rs_menu, Icons.Outlined.Psychology, SettingsSection.INTENTS),
+    /** «Apps del ecosistema (IPC)»: opened from Seguridad y apps conectadas. */
+    MCP(R.string.drawer_apps, Icons.Outlined.Apps, SettingsSection.SECURITY),
     SETTINGS(R.string.settings_title, Icons.Outlined.Settings),
 }
 
@@ -101,11 +104,11 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
             drawer.isOpen -> scope.launch { drawer.close() }
             state.page == AssistantPage.SETTINGS && state.settingsSection != null -> state.settingsSection = null
             state.page == AssistantPage.RS && state.rsCategory != null -> state.rsCategory = null
-            state.page in FROM_SETTINGS -> state.openSettings()
+            state.page in FROM_SETTINGS -> state.openSettings(state.page.parent)
             else -> state.page = AssistantPage.CHAT
         }
     }
-    CompositionLocalProvider(LocalOpenModels provides { state.page = AssistantPage.MODELS }) {
+    CompositionLocalProvider(LocalOpenModels provides { state.openModels() }) {
         ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = drawer.isOpen, drawerContent = {
             ModalDrawerSheet(drawerContainerColor = HubColors.Background, drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)) {
                 DrawerContent(state, actions) { page ->
@@ -118,11 +121,10 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
             when (state.page) {
                 AssistantPage.CHAT -> chat(openMenu)
                 AssistantPage.SETTINGS -> SettingsScreen(state, actions)
-                AssistantPage.RS -> IntentsScreen(state) { state.openSettings() }
+                AssistantPage.RS -> IntentsScreen(state) { state.openSettings(SettingsSection.INTENTS) }
                 else -> Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
-                    CenteredTopBar(stringResource(state.page.label), Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cfg_back), onNav = { state.openSettings() })
+                    CenteredTopBar(stringResource(state.page.label), Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cfg_back), onNav = { state.openSettings(state.page.parent) })
                     when (state.page) {
-                        AssistantPage.MODELS -> ModelPage(state)
                         AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
                         else -> Unit
                     }
@@ -153,7 +155,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
         val pages = listOf(AssistantPage.CHAT).filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             pages.forEach { page ->
-                DrawerRow(page.icon, stringResource(page.label), page.detail?.let { stringResource(it) },
+                DrawerRow(page.icon, stringResource(page.label),
                     selected = state.page == page) { go(page) }
             }
         }
@@ -206,8 +208,8 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
         }
     }
 
-/** One page in the side menu: outlined icon, its name (and a muted detail), the open one softly highlighted. */
-@Composable private fun DrawerRow(icon: ImageVector, label: String, detail: String?, selected: Boolean, onClick: () -> Unit) =
+/** One page in the side menu: outlined icon and its name, the open one softly highlighted. */
+@Composable private fun DrawerRow(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) =
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
         .background(if (selected) HubColors.Gold.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent)
         .clickable(onClick = onClick).semantics { this.selected = selected; role = Role.Tab }
@@ -215,7 +217,6 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val det
         Icon(icon, null, Modifier.size(22.dp), tint = if (selected) HubColors.Gold else HubColors.Text)
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(label, color = if (selected) HubColors.Gold else HubColors.Text, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            detail?.let { Text(it, color = HubColors.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 
@@ -228,16 +229,9 @@ internal fun chatIcon(kind: ChatKind) = when (kind) {
 }
 
 /** «Carpeta de modelos»: the shared folder (Descargas/model/) first, then the phone's models. */
-@Composable private fun ModelPage(state: AssistantState) {
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        state.speechModels?.let { SettingsCard(stringResource(R.string.cfg_folder)) { ModelFolderField(it, state.listening) } }
-        state.local?.let { HubCard { LocalModelSettings(it) } }
-    }
-}
-
 /** «Reconocimiento de intenciones» inside Arka: its ⓘ is Arka's state, and its switch the real one. */
 /** The pages opened from Configuración: their ← and the back gesture return there. */
-internal val FROM_SETTINGS = setOf(AssistantPage.RS, AssistantPage.MODELS, AssistantPage.MCP)
+internal val FROM_SETTINGS = AssistantPage.entries.filter { it.parent != null }.toSet()
 
 @Composable internal fun IntentsScreen(state: AssistantState, back: () -> Unit) =
     Box(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {

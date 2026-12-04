@@ -115,7 +115,8 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
         androidx.compose.material3.Icon(icon, null, Modifier.size(22.dp), tint = HubColors.Gold)
         Column(Modifier.weight(1f).padding(start = 18.dp, end = 8.dp)) {
             Text(title, color = HubColors.Text, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            subtitle?.let { Text(it, color = HubColors.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            subtitle?.let { Text(it, Modifier.padding(top = 2.dp), color = HubColors.Muted, fontSize = 13.sp, lineHeight = 17.sp,
+                maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         count?.let { Text(it, Modifier.padding(end = 4.dp), color = HubColors.Muted, fontSize = 13.sp, maxLines = 1) }
         androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null,

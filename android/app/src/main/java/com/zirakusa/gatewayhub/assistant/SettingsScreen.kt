@@ -63,7 +63,10 @@ import com.zirakusa.gatewayhub.assistant.refill.RefillCard
 import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 
-/** The pages inside «Configuración»; [ASSISTANT] is the featured card on top, the rest one grouped list. */
+/**
+ * The pages inside «Configuración»; [ASSISTANT] is the featured card on top, the rest one grouped list. [PORTS] is not in
+ * the list: it opens from Seguridad y apps conectadas (each setting has one way in).
+ */
 internal enum class SettingsSection(val title: Int, val icon: ImageVector, val hint: Int) {
     ASSISTANT(R.string.cfg_assistant, Icons.Outlined.Psychology, R.string.cfg_assistant_hint),
     GENERAL(R.string.cfg_general, Icons.Outlined.Tune, R.string.cfg_general_hint),
@@ -72,8 +75,8 @@ internal enum class SettingsSection(val title: Int, val icon: ImageVector, val h
     API(R.string.cfg_api, Icons.Outlined.Cloud, R.string.cfg_api_hint),
     STORAGE(R.string.cfg_storage, Icons.Outlined.FolderOpen, R.string.cfg_storage_hint),
     SECURITY(R.string.cfg_security, Icons.Outlined.Shield, R.string.cfg_security_hint),
-    /** «Puertos»: on its own (it was a tab of MCP); «revisa la seguridad» opens it. */
-    PORTS(R.string.mcp_tab_security, Icons.Outlined.Router, R.string.cfg_review_hint),
+    /** «Puertos y accesos»: inside Seguridad y apps conectadas; «revisa la seguridad» (voice) opens it straight away. */
+    PORTS(R.string.cfg_review, Icons.Outlined.Router, R.string.cfg_review_hint),
 }
 
 /**
@@ -87,7 +90,7 @@ internal object SettingsIndex {
         SettingsSection.ASSISTANT to R.string.interpreter_title, SettingsSection.ASSISTANT to R.string.mode_locked,
         SettingsSection.GENERAL to R.string.arka_icon_title, SettingsSection.GENERAL to R.string.default_title,
         SettingsSection.MODELS to R.string.voice_title, SettingsSection.MODELS to R.string.dictation_model,
-        SettingsSection.MODELS to R.string.local_models, SettingsSection.MODELS to R.string.cfg_folder,
+        SettingsSection.MODELS to R.string.local_models,
         SettingsSection.INTENTS to R.string.brain_title, SettingsSection.INTENTS to R.string.rs_menu,
         SettingsSection.INTENTS to R.string.rs_learn, SettingsSection.INTENTS to R.string.cfg_engine,
         SettingsSection.INTENTS to R.string.local_hub,
@@ -97,7 +100,7 @@ internal object SettingsIndex {
         SettingsSection.API to R.string.refill_history,
         SettingsSection.STORAGE to R.string.cfg_folder, SettingsSection.STORAGE to R.string.cfg_files,
         SettingsSection.STORAGE to R.string.cfg_permissions,
-        SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.PORTS to R.string.cfg_review,
+        SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.SECURITY to R.string.drawer_apps, SettingsSection.PORTS to R.string.cfg_review,
         SettingsSection.PORTS to R.string.security_ports, SettingsSection.PORTS to R.string.security_access, SettingsSection.PORTS to R.string.security_apps, SettingsSection.PORTS to R.string.security_crashes,
     )
 
@@ -134,9 +137,10 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
 /**
  * «Configuración»: ← , the title centered and the round ⓘ (Arka's state); on top the featured «Personalizar asistente»;
  * under it one grouped list (General, Modelos y Voz, Reconocimiento de intenciones y Harness, API externa y límites,
- * Almacenamiento y permisos SAF, Seguridad y apps conectadas, Puertos), each opening its own page, plus the pages that
- * left the side menu (Reconocimiento de intenciones, Carpeta de modelos, Apps del ecosistema); and, fixed at the bottom,
- * «Buscar en Configuración», which filters every setting and page as one types.
+ * Almacenamiento y permisos SAF, Seguridad y apps conectadas), each opening its own page; and, fixed at the bottom,
+ * «Buscar en Configuración», which filters every setting and page as one types. Every setting has one way in:
+ * the rules are inside Reconocimiento de intenciones y Harness, the model folder in Almacenamiento, and the apps and
+ * ports in Seguridad.
  */
 @Composable internal fun SettingsScreen(state: AssistantState, actions: AssistantActions) {
     val section = state.settingsSection
@@ -177,21 +181,9 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
             return@LazyColumn
         }
         item { AssistantCard(state) { open(SettingsSection.ASSISTANT) } }
-        // The pages that were in the side menu (it only keeps «Chat»): ← brings back here.
         item {
             GroupedCard {
-                listOf(AssistantPage.RS, AssistantPage.MODELS, AssistantPage.MCP).forEachIndexed { i, p ->
-                    if (i > 0) GroupDivider()
-                    GroupRow(p.icon, stringResource(p.label), p.detail?.let { stringResource(it) }) {
-                        if (p == AssistantPage.RS) state.rsCategory = null
-                        state.page = p
-                    }
-                }
-            }
-        }
-        item {
-            GroupedCard {
-                SettingsSection.entries.drop(1).forEachIndexed { i, s ->
+                SettingsSection.entries.filter { it != SettingsSection.ASSISTANT && it != SettingsSection.PORTS }.forEachIndexed { i, s ->
                     if (i > 0) GroupDivider()
                     GroupRow(s.icon, stringResource(s.title), stringResource(s.hint)) { open(s) }
                 }
@@ -301,15 +293,15 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                 }
             }
             SettingsSection.SECURITY -> {
-                ConnectedApps()
                 GroupedCard {
+                    GroupRow(Icons.Outlined.Apps, stringResource(R.string.drawer_apps),
+                        stringResource(R.string.cfg_apps_open)) { state.mcpTab = 0; state.page = AssistantPage.MCP }
+                    GroupDivider()
                     GroupRow(Icons.Outlined.Router, stringResource(R.string.cfg_review), stringResource(R.string.cfg_review_hint)) {
                         state.settingsSection = SettingsSection.PORTS
                     }
-                    GroupDivider()
-                    GroupRow(Icons.Outlined.Apps, stringResource(R.string.drawer_apps),
-                        stringResource(R.string.cfg_apps_open)) { state.mcpTab = 0; state.page = AssistantPage.MCP }
                 }
+                ConnectedApps()
             }
             SettingsSection.PORTS -> Unit   // a page of its own (PortsPage)
         }
