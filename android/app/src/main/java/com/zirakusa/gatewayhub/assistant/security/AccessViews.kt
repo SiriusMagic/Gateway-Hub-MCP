@@ -28,6 +28,12 @@ import com.zirakusa.gatewayhub.ui.HubColors
         Text(e.app, Modifier.weight(1f), color = HubColors.Text, fontSize = 15.sp)
         Text(DateUtils.getRelativeTimeSpanString(e.at).toString(), color = HubColors.Muted, fontSize = 12.sp)
     }
-    Text(stringResource(R.string.security_access_line, e.from.takeIf { it != "?" && it != "local" } ?: stringResource(R.string.security_via_phone), e.status, e.what.ifBlank { "—" }),
+    val from = when {
+        e.byArka -> stringResource(R.string.security_from_arka)
+        e.from == "?" || e.from == "local" -> stringResource(R.string.security_via_phone)
+        else -> e.from
+    }
+    Text(if (e.switchOff) stringResource(R.string.security_switch_off, from, e.what.ifBlank { "—" })
+        else stringResource(R.string.security_access_line, from, e.status, e.what.ifBlank { "—" }),
         color = if (e.refused) HubColors.Bad else HubColors.Muted, fontSize = 13.sp)
 }

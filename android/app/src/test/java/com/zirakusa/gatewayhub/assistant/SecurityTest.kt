@@ -148,6 +148,22 @@ class SecurityTest {
         assertFalse(AccessStats.of(entries.filter { !it.refused }, now).alarm)
     }
 
+    /** What the person saw: Arka listing every app; SMS (switch on) said 200, the others (switch off) 403. No alarm. */
+    @Test fun arkaMeetingSwitchesOffIsNoIntrusion() {
+        val arka = "com.zirakusa.gatewayhub"
+        val entries = listOf("Notas", "Reloj", "Filem", "Teléfono", "Clima", "Luma").flatMap { app ->
+            (1..3).map { AccessEntry(app, now - it * 60_000L, arka, 403, "tools/list") }
+        } + AccessEntry("SMS", now - 60_000, arka, 200, "tools/list")
+        val stats = AccessStats.of(entries, now)
+        assertEquals(0, stats.refused); assertTrue(stats.suspects.isEmpty()); assertFalse(stats.alarm)
+        assertTrue(entries.first().switchOff); assertEquals("IPC_OFF", entries.first().reason)
+        // Any other package turned away still counts, and three refusals raise the alarm.
+        val other = (1..3).map { AccessEntry("SMS", now - it * 1000L, "com.example.spy", 403, "tools/call sms_list") }
+        val alarm = AccessStats.of(entries + other, now)
+        assertEquals(listOf("com.example.spy" to 3), alarm.suspects); assertTrue(alarm.alarm)
+        assertFalse(other.first().switchOff); assertEquals("HUB_ONLY", other.first().reason)
+    }
+
     @Test fun screen() {
         val entries = listOf(
             AccessEntry("Grabadora", now - 60_000, "203.0.113.9", 401, "tools/list"),
