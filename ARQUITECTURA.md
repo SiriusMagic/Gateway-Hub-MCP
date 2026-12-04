@@ -40,6 +40,7 @@ gateway-hub-mcp/
 │       │                   # 1–3 variantes de 2–80; sin saldo/red/clave responde el modelo local (LocalFallback) con el mismo filtro
 │       ├── assistant/LearnedRules.kt · local/LearnedStore.kt  # learned_intents.lucia (Descargas/model/ y respaldo, .part y
 │       │                   # renombrar): reglas guardadas (sin choques con otra intención) y cambios de categoría trazables
+│       │                   # + HumanRules: refuerzo humano (human_feedback, human_verified), primero en el motor, números por posición
 │       ├── assistant/Categories.kt · Templates.kt · VolumeContext.kt  # Sistema/Cámara/Música/Vídeo; {contacto}/{cuerpo};
 │       │                   # a quién va el volumen (música dicha → Stone; sonando Stone/Stone Video → ese; si no, Sistema)
 │       ├── assistant/RsScreen.kt  # Reconocimiento de intenciones: tarjeta con totales, «Aprender intenciones nuevas» y
@@ -51,6 +52,7 @@ gateway-hub-mcp/
 │       │                   # dentro de Arka, Nuevo chat y Configuración); SettingsKit.kt: tarjetas agrupadas y píldoras
 │       ├── assistant/MissedIntents.kt · MissedViews.kt · local/MissedStore.kt  # «No reconocidas» (lucia-no-reconocidas.json,
 │       │                   # solo dentro de Arka, sin duplicados) con «Enviar a DeepSeek» y «Analizar todo»
+│       │                   # · HumanPicker.kt: «Aprobar y guardar» con chips y «Asignar herramienta» (ToolChoices por app, sin tokens)
 │       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado: 4 Whisper (DictationModes: tamaño,
 │       │                   # SHA‑256, RamCheck), elegido → VoiceSource en vivo y archivo
 │       ├── assistant/WhisperDictation.kt · cpp/lucia_whisper.cpp  # JNI dual sobre un whisper_context (shared_mutex):

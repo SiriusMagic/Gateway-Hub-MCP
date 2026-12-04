@@ -36,6 +36,18 @@ internal interface RecoveryControls {
     fun save(said: String)
     /** «Guardar» on DeepSeek's card: the intent with the variants that pass, even when some failed ([savable]). */
     fun saveValid(said: String) = save(said)
+    /**
+     * «Refuerzo humano»: the person approved the proposal or chose the tool ([intent]) for [said]. Kept as a verified rule
+     * with [variants] (the chips they confirmed), [said] and its normalized form; the card leaves «No reconocidas».
+     */
+    fun approve(said: String, intent: String, variants: List<String> = emptyList()) {}
+}
+
+/** The proposal on a card that the person can approve with a tap: an intent was found, even if the strict rules refused it. */
+internal fun proposal(r: Recovery?): RecoveredIntent? = when (r) {
+    is Recovery.Found -> r.intent
+    is Recovery.Failed -> r.intent
+    else -> null
 }
 
 /** Whether «Guardar» can keep something of [r]: an intent was found, and what failed (if anything) was only some phrases. */
@@ -67,6 +79,10 @@ internal class RecoveryStore(
     private val scope: CoroutineScope,
     private val local: () -> LocalFallback? = { null },
     private val keepValid: (RecoveredIntent) -> SaveOutcome = keep,
+    /** A verified rule from human feedback ([LearnedControls.keepHuman]). */
+    private val keepHuman: (String, List<String>) -> SaveOutcome = { _, _ -> SaveOutcome.Refused(RecoveryFailure.STORAGE) },
+    /** Written down in the Hub's analytics once a rule is learned that way (the intent only, never the phrase). */
+    private val reinforced: (String) -> Unit = {},
     private val send: (String, String) -> String = DeepSeek::send,
     private val io: CoroutineContext = Dispatchers.IO,
 ) : RecoveryControls {
@@ -147,6 +163,24 @@ internal class RecoveryStore(
         if (!savable(r)) return
         val found = (r as? Recovery.Found)?.intent ?: (r as Recovery.Failed).intent!!
         store(said, found, keepValid(found))
+    }
+
+    override fun approve(said: String, intent: String, variants: List<String>) {
+        val asked = proposal(results[IntentDataset.key(said)])?.takeIf { it.intentId == intent }
+        // A name or message template («llama a {contacto}») keeps the rules' own checks.
+        if (asked != null && DatasetIntents.template(intent)?.let(Templates::has) == true) return saveValid(said)
+        val texts = listOf(said, HumanRules.tidy(said)) + variants
+        val found = (asked ?: RecoveredIntent(said, intent, IntentRecovery.appOf(intent), DatasetIntents.template(intent).orEmpty(),
+            emptyList(), 1.0)).copy(variants = variants)
+        when (val outcome = keepHuman(intent, texts)) {
+            is SaveOutcome.Kept -> {
+                missed()?.remove(said)
+                results[IntentDataset.key(said)] = Recovery.Saved(found, outcome.added, outcome.where, human = true).also { lastSaved = it }
+                reinforced(intent)
+            }
+            is SaveOutcome.Refused -> results[IntentDataset.key(said)] =
+                Recovery.Failed(outcome.failure, found, found.reason.ifBlank { null }, outcome.detail, found.by.notice)
+        }
     }
 
     private fun store(said: String, found: RecoveredIntent, outcome: SaveOutcome) {

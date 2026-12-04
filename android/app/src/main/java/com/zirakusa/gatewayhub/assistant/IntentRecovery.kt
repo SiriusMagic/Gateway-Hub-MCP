@@ -23,7 +23,7 @@ internal sealed interface Recovery {
     data object Working : Recovery
     data class Found(val intent: RecoveredIntent) : Recovery
     /** [added]: variants kept in `learned_intents.lucia`; [where]: «Descargas/model/» or null when only inside Arka. */
-    data class Saved(val intent: RecoveredIntent, val added: Int, val where: String?) : Recovery
+    data class Saved(val intent: RecoveredIntent, val added: Int, val where: String?, val human: Boolean = false) : Recovery
     /**
      * [reason]: the classifier's own words, when it gave them; [detail]: the variant that failed; [notice]: why DeepSeek
      * was not used, when the local model answered instead; [noLocal]: DeepSeek failed and there is no local model.

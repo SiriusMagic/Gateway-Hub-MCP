@@ -99,6 +99,15 @@ internal class LearnedStore(context: Context, private val folder: ModelFolderAcc
         }
     }
 
+    /** «Refuerzo humano»: kept at once, without the strict validator (the person approved it), in «Descargas/model/». */
+    override fun keepHuman(intent: String, texts: List<String>): SaveOutcome = when (val outcome = learned.addHuman(intent, texts, clock())) {
+        is LearnedRules.Outcome.Refused -> SaveOutcome.Refused(outcome.failure, outcome.detail)
+        is LearnedRules.Outcome.Added -> {
+            if (outcome.rules != learned) { learned = outcome.rules; save() }
+            SaveOutcome.Kept(outcome.kept, where)
+        }
+    }
+
     override fun setCategory(intent: String, category: String?, done: (Saved) -> Unit) {
         val moved = learned.withCategory(intent, category, clock()) ?: return done(Saved.FAILED)
         learned = moved

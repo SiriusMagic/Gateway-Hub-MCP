@@ -2,6 +2,7 @@ package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,11 +20,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -65,7 +70,7 @@ internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
  * reglas», saved, or a clear notice of why not. Nothing is shown before it was asked.
  */
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun RecoveryResult(said: String, recovery: RecoveryControls, retry: Boolean = false) {
+@Composable internal fun RecoveryResult(said: String, recovery: RecoveryControls, retry: Boolean = false, approve: Boolean = false) {
     when (val r = recovery.of(said) ?: return) {
         Recovery.Working -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(16.dp), color = HubColors.Gold, strokeWidth = 2.dp)
@@ -73,19 +78,24 @@ internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
         }
         is Recovery.Found -> {
             LocalNotice(r.intent.by)
-            IntentLines(r.intent)
-            GoldButton(stringResource(R.string.recovery_save)) { recovery.save(said) }
+            if (approve) Approval(said, r.intent, recovery)
+            else { IntentLines(r.intent); GoldButton(stringResource(R.string.recovery_save)) { recovery.save(said) } }
         }
         is Recovery.Saved -> {
             IntentLines(r.intent)
+            if (r.human) Text(stringResource(R.string.human_learned), color = HubColors.Gold, fontSize = 13.sp)
             Text(r.where?.let { pluralStringResource(R.plurals.recovery_saved, r.added, r.added, it + LearnedRules.FILE) }
                 ?: pluralStringResource(R.plurals.recovery_saved_private, r.added, r.added),
                 color = if (r.where != null) HubColors.Good else HubColors.Gold, fontSize = 13.sp)
         }
         is Recovery.Failed -> {
-            r.intent?.let { LocalNotice(it.by); IntentLines(it) }
-            Text(failureText(r), color = HubColors.Bad, fontSize = 14.sp)
+            r.intent?.let { LocalNotice(it.by); if (!approve) IntentLines(it) }
+            if (!approve || r.intent == null) Text(failureText(r), color = HubColors.Bad, fontSize = 14.sp)
             r.reason?.let { Text(stringResource(R.string.recovery_reason, it), color = HubColors.Muted, fontSize = 13.sp) }
+            if (approve) r.intent?.let { i ->
+                Text(failureText(r), color = HubColors.Bad, fontSize = 14.sp)
+                Approval(said, i, recovery)
+            }
             val openModels = LocalOpenModels.current
             if (r.noLocal && openModels != null) {
                 TextButton(openModels) { Text(stringResource(R.string.recovery_use_local), color = HubColors.Gold) }
@@ -112,16 +122,36 @@ internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
     else -> R.string.cause_network
 })
 
+/**
+ * «Refuerzo humano» on a proposal: the variants are chips the person taps to confirm (all at first; gold = kept) and
+ * «Aprobar y guardar» keeps them as a verified rule, even when the strict validator refused them.
+ */
+@Composable private fun Approval(said: String, i: RecoveredIntent, recovery: RecoveryControls) {
+    val chosen = remember(said, i) { mutableStateListOf(*i.variants.toTypedArray()) }
+    IntentLines(i, chosen) { v -> if (v in chosen) chosen.remove(v) else chosen.add(v) }
+    val context = LocalContext.current
+    val done = stringResource(R.string.human_learned)
+    GoldButton(stringResource(R.string.human_approve)) {
+        recovery.approve(said, i.intentId, i.variants.filter { it in chosen })
+        if ((recovery.of(said) as? Recovery.Saved)?.human == true) Toast.makeText(context, done, Toast.LENGTH_SHORT).show()
+    }
+    Text(stringResource(R.string.human_approve_hint), color = HubColors.Muted, fontSize = 12.sp)
+}
+
 /** The intent, its app, the canonical phrase, the variants as small chips and the confidence. */
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun IntentLines(i: RecoveredIntent) {
+@Composable private fun IntentLines(i: RecoveredIntent, chosen: List<String>? = null, toggle: ((String) -> Unit)? = null) {
     val app = Catalog.apps.firstOrNull { it.id == i.appTarget }?.name ?: stringResource(R.string.lucia)
     Text(stringResource(R.string.recovery_intent, i.intentId, app), color = HubColors.Text, fontSize = 14.sp)
     Text(stringResource(R.string.recovery_canonical, i.canonicalPhrase), color = HubColors.Muted, fontSize = 13.sp)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         i.variants.forEach { v ->
-            Text(v, Modifier.border(1.dp, HubColors.Line, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp),
-                color = HubColors.Text, fontSize = 12.sp)
+            val on = chosen != null && v in chosen
+            val chip = Modifier.clip(RoundedCornerShape(50)).border(1.dp, if (on) HubColors.Gold else HubColors.Line, RoundedCornerShape(50))
+                .then(if (on) Modifier.background(HubColors.Gold.copy(alpha = 0.16f)) else Modifier)
+                .then(if (toggle != null) Modifier.clickable { toggle(v) } else Modifier)
+                .padding(horizontal = if (toggle != null) 14.dp else 10.dp, vertical = if (toggle != null) 8.dp else 3.dp)
+            Text(if (on) "✓ $v" else v, chip, color = if (on) HubColors.Gold else HubColors.Text, fontSize = if (toggle != null) 14.sp else 12.sp)
         }
     }
     Text(stringResource(R.string.recovery_confidence, (i.confidence * 100).roundToInt()), color = HubColors.Muted, fontSize = 12.sp)

@@ -251,6 +251,10 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         if (plan.any { StoneOrder.matches(brain.commandFor(it)) }) {
             return runAll(plan, byVoice)
         }
+        // What the person taught with a tap («refuerzo humano») comes first: they verified it, even over the model.
+        if (!brain.asking && after.isEmpty()) learned?.learned?.verified?.match(heard)?.takeIf(::knows)?.let { order ->
+            return runAll(listOf(order), byVoice, source = TurnSource.HUMAN, asked = heard)
+        }
         val mode = modeNow()
         if (mode != AnswerMode.RULES && assistant != null && localTurns.route(assistant, heard, byVoice)) {
             brain.cancelOutgoingCall()
