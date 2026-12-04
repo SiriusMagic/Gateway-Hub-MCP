@@ -1,70 +1,94 @@
 package com.zirakusa.gatewayhub.assistant
 
-import androidx.compose.material.icons.filled.Psychology
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
-import com.zirakusa.gatewayhub.assistant.local.HubConnectionSettings
 import com.zirakusa.gatewayhub.assistant.local.LocalModelSettings
 import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.launch
 
-internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
-    CHAT(R.string.assistant_chat_tab, Icons.AutoMirrored.Filled.Chat),
-    MODELS(R.string.local_models, Icons.Default.Apps),
-    MCP(R.string.phone_mcp_title, Icons.Default.Hub),
-    /** «RS», Regla de Sentimiento: its own page, apart from MCP. */
-    RS(R.string.rs_menu, Icons.Default.Psychology),
-    SETTINGS(R.string.lucia_settings, Icons.Default.Settings),
-    ADVANCED(R.string.assistant_advanced, Icons.Default.Settings)
+/** Arka's pages, in the side menu's order. */
+internal enum class AssistantPage(val label: Int, val icon: ImageVector, val detail: Int? = null) {
+    CHAT(R.string.assistant_chat_tab, Icons.AutoMirrored.Outlined.Chat),
+    /** «Reconocimiento de intenciones» (it was «RS», Regla de Sentimiento): its own page, apart from MCP. */
+    RS(R.string.rs_menu, Icons.Outlined.Psychology),
+    MODELS(R.string.drawer_models, Icons.Outlined.FolderOpen, R.string.drawer_models_where),
+    MCP(R.string.drawer_apps, Icons.Outlined.Apps),
+    SETTINGS(R.string.settings_title, Icons.Outlined.Settings),
 }
 
+/**
+ * The side menu and the page it opens. The menu, as in other chat apps: «Arka» with a round search button on top; the
+ * pages with uniform outlined icons; a fine divider; «Recientes» (every conversation, one line each, newest first;
+ * a long press offers «Eliminar»); and, fixed at the bottom, the gold «Nuevo chat» pill and a quick «Configuración».
+ */
 @Composable internal fun AssistantWorkspace(
     state: AssistantState,
     actions: AssistantActions,
@@ -76,87 +100,144 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector) {
     BackHandler(drawer.isOpen || state.page != AssistantPage.CHAT) {
         when {
             drawer.isOpen -> scope.launch { drawer.close() }
-            state.page == AssistantPage.ADVANCED -> state.page = AssistantPage.SETTINGS
+            state.page == AssistantPage.SETTINGS && state.settingsSection != null -> state.settingsSection = null
+            state.page == AssistantPage.RS && state.rsCategory != null -> state.rsCategory = null
             else -> state.page = AssistantPage.CHAT
         }
     }
     CompositionLocalProvider(LocalOpenModels provides { state.page = AssistantPage.MODELS }) {
         ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = drawer.isOpen, drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = HubColors.Card) {
-                fun go(page: AssistantPage) { state.page = page; scope.launch { drawer.close() } }
-                Text(state.name.shown, Modifier.padding(20.dp), color = HubColors.Gold, fontSize = 24.sp)
-                // The pages (the chat is the three chats below); Ajustes lives in the profile circle at the bottom, as in other chat apps.
-                AssistantPage.entries.filter { it != AssistantPage.ADVANCED && it != AssistantPage.SETTINGS && it != AssistantPage.CHAT }.forEach { page ->
-                    NavigationDrawerItem(label = { Text(pageTitle(page, state.name)) }, selected = state.page == page,
-                        icon = { Icon(page.icon, null) }, onClick = { go(page) }, modifier = Modifier.padding(horizontal = 12.dp))
-                }
-                HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), color = HubColors.Muted.copy(alpha = 0.3f))
-                // The three chats, each answered only by its own: the rules, the phone's model, or the API.
-                ChatKind.entries.forEach { kind ->
-                    NavigationDrawerItem(label = { Text(stringResource(chatLabel(kind))) },
-                        selected = state.page == AssistantPage.CHAT && state.chat == kind,
-                        icon = { Icon(chatIcon(kind), null) },
-                        onClick = { state.openChat(kind); actions.chatChosen(kind); go(AssistantPage.CHAT) },
-                        modifier = Modifier.padding(horizontal = 12.dp))
-                }
-                Spacer(Modifier.weight(1f))
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.clip(CircleShape).background(HubColors.Gold).clickable(onClickLabel = stringResource(R.string.chat_new)) {
-                        state.newChat(); go(AssistantPage.CHAT)
-                    }.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Edit, null, tint = HubColors.Background)
-                        Text(stringResource(R.string.drawer_chat), Modifier.padding(start = 8.dp), color = HubColors.Background, fontSize = 17.sp)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    // The profile: her settings (name, voice, who understands, models and API…).
-                    val profile = stringResource(R.string.drawer_profile, pageTitle(AssistantPage.SETTINGS, state.name))
-                    Box(Modifier.size(52.dp).clip(CircleShape)
-                        .background(if (state.page == AssistantPage.SETTINGS || state.page == AssistantPage.ADVANCED) HubColors.Gold else HubColors.Background)
-                        .clickable(onClickLabel = profile) { go(AssistantPage.SETTINGS) }.semantics { contentDescription = profile },
-                        contentAlignment = Alignment.Center) {
-                        Text(state.name.shown.take(2).uppercase(), color = if (state.page == AssistantPage.SETTINGS) HubColors.Background else HubColors.Gold,
-                            fontSize = 18.sp)
-                    }
+            ModalDrawerSheet(drawerContainerColor = HubColors.Background, drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)) {
+                DrawerContent(state, actions) { page ->
+                    if (page == AssistantPage.SETTINGS) state.openSettings() else state.page = page
+                    if (page == AssistantPage.RS) state.rsCategory = null
+                    scope.launch { drawer.close() }
                 }
             }
         }) {
-            if (state.page == AssistantPage.CHAT) chat(openMenu)
-            else Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(openMenu) { Icon(Icons.Default.Menu, stringResource(R.string.assistant_menu), tint = HubColors.Text) }
-                    Text(pageTitle(state.page, state.name), color = HubColors.Text, fontSize = 22.sp)
-                }
-                when (state.page) {
-                    AssistantPage.MODELS -> ModelPage(state)
-                    AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.page = AssistantPage.RS }
-                    AssistantPage.RS -> RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery,
-                        learned = state.learned)
-                    AssistantPage.SETTINGS -> LuciaSettings(state, actions)
-                    AssistantPage.ADVANCED -> Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-                        state.local?.let { HubCard { HubConnectionSettings(it) } }
+            when (state.page) {
+                AssistantPage.CHAT -> chat(openMenu)
+                AssistantPage.SETTINGS -> SettingsScreen(state, actions)
+                AssistantPage.RS -> IntentsScreen(state, openMenu)
+                else -> Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
+                    CenteredTopBar(stringResource(state.page.label), Icons.Default.Menu, stringResource(R.string.assistant_menu), openMenu)
+                    when (state.page) {
+                        AssistantPage.MODELS -> ModelPage(state)
+                        AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
+                        else -> Unit
                     }
-                    AssistantPage.CHAT -> Unit
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable private fun DrawerContent(state: AssistantState, actions: AssistantActions, go: (AssistantPage) -> Unit) =
+    Column(Modifier.fillMaxHeight().statusBarsPadding()) {
+        var searching by rememberSaveable { mutableStateOf(false) }
+        var query by rememberSaveable { mutableStateOf("") }
+        // «Arka» on the left, the round search on the right (it turns into a pill field while searching).
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 16.dp, bottom = 12.dp).height(48.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (searching) {
+                PillSearch(query, { query = it }, stringResource(R.string.drawer_search_hint), Modifier.weight(1f), inset = false)
+                CircleButton(Icons.Default.Close, stringResource(R.string.drawer_search_close)) { searching = false; query = "" }
+            } else {
+                Text(stringResource(R.string.app_name), Modifier.weight(1f), color = HubColors.Text, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                CircleButton(Icons.Default.Search, stringResource(R.string.drawer_search)) { searching = true }
+            }
+        }
+        val q = Words.normalize(query).trim()
+        val pages = AssistantPage.entries.filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
+        Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            pages.forEach { page ->
+                DrawerRow(page.icon, stringResource(page.label), page.detail?.let { stringResource(it) },
+                    selected = state.page == page) { go(page) }
+            }
+        }
+        HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), thickness = 0.5.dp, color = HubColors.Line)
+        Text(stringResource(R.string.drawer_recent), Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = HubColors.Muted,
+            fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        val recent = ChatHistory.search(state.history, query)
+        LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            if (recent.isEmpty()) item {
+                Text(stringResource(if (state.history.isEmpty()) R.string.drawer_no_chats else R.string.drawer_no_match),
+                    Modifier.padding(horizontal = 12.dp, vertical = 10.dp), color = HubColors.Muted, fontSize = 14.sp)
+            }
+            items(recent, key = { it.id }) { c ->
+                var menu by remember(c.id) { mutableStateOf(false) }
+                val open = state.page == AssistantPage.CHAT && c.id == state.currentId
+                Box {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .background(if (open) HubColors.Card else androidx.compose.ui.graphics.Color.Transparent)
+                        .combinedClickable(onLongClickLabel = stringResource(R.string.drawer_chat_delete), onLongClick = { menu = true }) {
+                            state.openSaved(c.id); actions.chatChosen(c.kind); go(AssistantPage.CHAT)
+                        }
+                        .semantics { selected = open }
+                        .padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(chatIcon(c.kind), stringResource(chatLabel(c.kind)), Modifier.size(16.dp), tint = HubColors.Muted)
+                        Text(c.title, Modifier.weight(1f).padding(start = 12.dp), color = HubColors.Text, fontSize = 15.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    DropdownMenu(menu, { menu = false }, containerColor = HubColors.Card) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.drawer_chat_delete), color = HubColors.Bad) },
+                            leadingIcon = { Icon(Icons.Outlined.DeleteOutline, null, tint = HubColors.Bad) },
+                            onClick = { menu = false; state.deleteSaved(c.id) })
+                    }
+                }
+            }
+        }
+        // Fixed at the bottom: «Nuevo chat» (gold pill) and «Configuración».
+        HorizontalDivider(thickness = 0.5.dp, color = HubColors.Line)
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            val newChat = stringResource(R.string.chat_new)
+            Row(Modifier.clip(RoundedCornerShape(50)).background(HubColors.Gold)
+                .combinedClickable(onClickLabel = newChat, role = Role.Button) { state.newChat(); go(AssistantPage.CHAT) }
+                .padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Edit, null, Modifier.size(18.dp), tint = HubColors.Background)
+                Text(newChat, Modifier.padding(start = 8.dp), color = HubColors.Background, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            }
+            Spacer(Modifier.weight(1f))
+            CircleButton(Icons.Outlined.Settings, stringResource(R.string.settings_title), selected = state.page == AssistantPage.SETTINGS,
+                size = 48.dp) { go(AssistantPage.SETTINGS) }
+        }
+    }
+
+/** One page in the side menu: outlined icon, its name (and a muted detail), the open one softly highlighted. */
+@Composable private fun DrawerRow(icon: ImageVector, label: String, detail: String?, selected: Boolean, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+        .background(if (selected) HubColors.Gold.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent)
+        .clickable(onClick = onClick).semantics { this.selected = selected; role = Role.Tab }
+        .padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(22.dp), tint = if (selected) HubColors.Gold else HubColors.Text)
+        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            Text(label, color = if (selected) HubColors.Gold else HubColors.Text, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            detail?.let { Text(it, color = HubColors.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+    }
+
 internal fun chatLabel(kind: ChatKind) = when (kind) {
     ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model; ChatKind.API -> R.string.chat_api
 }
 
-private fun chatIcon(kind: ChatKind) = when (kind) {
-    ChatKind.ASSISTANT -> Icons.Default.RecordVoiceOver; ChatKind.MODEL -> Icons.Default.Memory; ChatKind.API -> Icons.Default.Cloud
+internal fun chatIcon(kind: ChatKind) = when (kind) {
+    ChatKind.ASSISTANT -> Icons.Outlined.RecordVoiceOver; ChatKind.MODEL -> Icons.Outlined.Memory; ChatKind.API -> Icons.Outlined.Cloud
 }
 
-/** «Ajustes de Mocos»: the title carries the assistant's one name. */
-@Composable private fun pageTitle(page: AssistantPage, name: WakeName) =
-    if (page == AssistantPage.SETTINGS) stringResource(page.label, name.shown) else stringResource(page.label)
-
+/** «Carpeta de modelos»: the shared folder (Descargas/model/) first, then the phone's models. */
 @Composable private fun ModelPage(state: AssistantState) {
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        state.speechModels?.let { SettingsCard(stringResource(R.string.cfg_folder)) { ModelFolderField(it, state.listening) } }
         state.local?.let { HubCard { LocalModelSettings(it) } }
     }
 }
+
+/** «Reconocimiento de intenciones» inside Arka: its ⓘ is Arka's state, and its switch the real one. */
+@Composable internal fun IntentsScreen(state: AssistantState, openMenu: () -> Unit) =
+    Box(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
+        RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery, learned = state.learned,
+            learn = state.learnIntents, setLearn = state::setLearn, nav = state.rsNav, openMenu = openMenu,
+            info = { close -> StatusDialog(state, close) })
+    }

@@ -29,12 +29,58 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     var chat by mutableStateOf<ChatKind?>(null)
         private set
     private val otherChats = mutableMapOf<ChatKind, List<Turn>>()
+    private val otherIds = mutableMapOf<ChatKind, Long?>()
+
+    /**
+     * The side menu's «Recientes»: every conversation of the three chats, newest first, the open one included (it is
+     * kept as it grows). Read from and written to `chats.json` by the activity ([onHistory]).
+     */
+    internal var history by mutableStateOf(emptyList<SavedChat>())
+        internal set
+    internal var onHistory: (List<SavedChat>) -> Unit = {}
+    /** The open conversation's place in [history] (null until something is said in it). */
+    var currentId by mutableStateOf<Long?>(null)
+        private set
+
+    /** The open conversation, as it is now, at the top of [history]. */
+    private fun keep() {
+        val kind = chat ?: return
+        if (turns.isEmpty()) return
+        val id = currentId ?: (System.currentTimeMillis().coerceAtLeast((history.maxOfOrNull { it.id } ?: 0L) + 1)).also { currentId = it }
+        history = ChatHistory.put(history, SavedChat(id, kind, ChatHistory.title(turns), System.currentTimeMillis(), turns))
+        onHistory(history)
+    }
+
+    /** A conversation of «Recientes» opens again in its own chat, where it can go on. */
+    fun openSaved(id: Long) {
+        val saved = history.firstOrNull { it.id == id } ?: return
+        if (executingStone || local?.busy == true || api?.busy == true || id == currentId) return
+        chat?.let { otherChats.remove(it); otherIds.remove(it) }
+        otherChats.remove(saved.kind); otherIds.remove(saved.kind)
+        deepSeekTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
+        brain.cancelOutgoingCall()
+        local?.forgetConversation(); api?.forget()
+        chat = saved.kind
+        turns = saved.turns
+        currentId = saved.id
+        pulse++
+    }
+
+    /** «Eliminar» on a conversation of «Recientes» (the open one becomes a new, empty chat). */
+    fun deleteSaved(id: Long) {
+        if (id == currentId) { currentId = null; newChat() }
+        history = ChatHistory.remove(history, id)
+        onHistory(history)
+    }
 
     /** Opens the other chat: this one's conversation is kept for when it comes back. */
     fun openChat(kind: ChatKind) {
         if (kind == chat || executingStone || local?.busy == true || api?.busy == true) return
         // With no chat yet, the conversation so far becomes this chat's.
-        if (chat != null) { otherChats[chat!!] = turns; turns = otherChats.remove(kind).orEmpty() }
+        if (chat != null) {
+            otherChats[chat!!] = turns; otherIds[chat!!] = currentId
+            turns = otherChats.remove(kind).orEmpty(); currentId = otherIds.remove(kind)
+        }
         deepSeekTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
         brain.cancelOutgoingCall()
         chat = kind
@@ -83,6 +129,15 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         { said, why -> missed?.add(said, why) })
     /** Sentences the model taught the rules (saved in the shared folder or inside Arka). */
     internal var memory: IntentMemory? = null
+    /**
+     * «Aprender intenciones nuevas» (Reconocimiento de intenciones): a sentence the rules did not know, once the model
+     * turns it into their orders, is kept as a rule. On by default; the activity saves it ([onLearn]).
+     */
+    var learnIntents by mutableStateOf(true)
+        private set
+    internal var onLearn: (Boolean) -> Unit = {}
+    fun setLearn(on: Boolean) { learnIntents = on; onLearn(on) }
+
     /** Lucía's phrase dataset (`intents_dataset.lucia`): other words, idioms and languages for the same orders. */
     internal var dataset: DatasetControls? = null
     /** The rules kept from DeepSeek or the local model, and the category changes (`learned_intents.lucia`). */
@@ -112,6 +167,16 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     var voiceAnswers by mutableStateOf(true)
     /** Lucía's settings page and what the phone allows (the activity keeps these up to date). */
     internal var page by mutableStateOf(AssistantPage.CHAT)
+    /** The page open inside «Configuración» (null: its main list). */
+    internal var settingsSection by mutableStateOf<SettingsSection?>(null)
+    /** The category open inside «Reconocimiento de intenciones» (null: its main list; [RS_PENDING]: «No reconocidas»). */
+    internal val rsNav = RsNav()
+    internal var rsCategory: String?
+        get() = rsNav.category
+        set(v) { rsNav.category = v }
+
+    /** Opens «Configuración», on one of its pages when [section] is given. */
+    internal fun openSettings(section: SettingsSection? = null) { settingsSection = section; page = AssistantPage.SETTINGS }
     /** The tab open in MCP (3: «Puertos», where «revisa la seguridad» goes). */
     internal var mcpTab by mutableIntStateOf(0)
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
@@ -252,7 +317,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     /** The model turns [heard] into Lucía's orders; those it found for a sentence the rules didn't know are learned. */
     private fun askModel(assistant: LocalAssistant, heard: String, byVoice: Boolean) =
         localTurns.interpret(assistant, heard, byVoice, interpreter, ::knows) { orders ->
-            if (!knows(heard)) memory?.learn(heard, orders)
+            if (!knows(heard) && learnIntents) memory?.learn(heard, orders)
             runAll(orders, byVoice, source = TurnSource.LOCAL_MODEL, asked = heard)
         }
 
@@ -297,6 +362,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         if (executingStone || local?.busy == true) return
         local?.pending?.let { confirmHub(false) }
         turns = emptyList()
+        currentId = null
         deepSeekTurns = emptyList()
         waiting = emptyList()
         callNameUntil = 0L
@@ -357,6 +423,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         val rest = waiting.also { waiting = emptyList() }
         val (reply, ok) = brain.finishCallPermission(granted) ?: return
         turns = turns.dropLast(1) + turn.copy(reply = reply, ok = ok)
+        keep()
         if (turn.byVoice && voiceAnswers) speak(reply)
         if (reply.say == Say.CALL_STARTED && rest.isNotEmpty()) runAll(rest, turn.byVoice)
     }
@@ -367,6 +434,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     private fun complete(turn: Turn, speakIt: Boolean) {
         turns = (turns + turn).takeLast(MAX)
+        keep()
         when (turn.reply.say) {
             Say.NOT_UNDERSTOOD -> missed?.add(turn.said, MissReason.NO_MATCH)
             Say.UNKNOWN_APP -> missed?.add(turn.said, MissReason.UNKNOWN_APP)
@@ -405,6 +473,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         val t = turns.lastOrNull() ?: return
         if (t.command.action !in setOf(Action.PLAY_MUSIC, Action.PLAY_RECOMMENDED, Action.MEDIA)) return
         turns = turns.dropLast(1) + t.copy(reply = reply.copy(volume = t.reply.volume), ok = false)
+        keep()
         pulse++
         if (t.byVoice && voiceAnswers) speak(reply)
     }

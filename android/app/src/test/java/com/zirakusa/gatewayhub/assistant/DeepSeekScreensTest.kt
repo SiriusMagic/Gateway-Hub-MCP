@@ -165,8 +165,8 @@ class DeepSeekScreensTest {
             answer = { said -> if (IntentDataset.key(said) == "me dices la horita") Recovery.Found(time.copy(said = said)) else Recovery.Failed(RecoveryFailure.NO_MATCH) }
         }
         compose.setContent { HubTheme { RsScreen(Interpreter.FEELINGS, missed = log, recovery = recovery) { true } } }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("No reconocidas (3)"))
-        compose.onNodeWithText("No reconocidas (3)").performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("No reconocidas / Pendientes"))
+        compose.onNodeWithText("No reconocidas / Pendientes").performClick()                // its own page from the grouped list
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("2 veces", substring = true))
         compose.onNodeWithText("2 veces", substring = true).assertExists()                 // no duplicates, counted
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Analizar todo con DeepSeek"))
@@ -204,7 +204,8 @@ class DeepSeekScreensTest {
         val state = AssistantState(Brain(FakeHands()))
         val data = Data()
         state.dataset = data
-        compose.setContent { HubTheme { LuciaSettings(state, AssistantActions()) } }
+        state.openSettings(SettingsSection.API)                                      // Configuración › API externa y límites
+        compose.setContent { HubTheme { SettingsScreen(state, AssistantActions()) } }
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Modelos y API"))
         compose.onNodeWithText("Clave de API de DeepSeek: Sin clave").assertExists()
         compose.onNodeWithText("Clave (sk-…)").performTextInput("corta")

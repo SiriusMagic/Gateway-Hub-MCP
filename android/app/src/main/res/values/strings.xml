@@ -255,7 +255,6 @@
     <string name="summary_permission">Resumen de las apps de la familia</string>
     <string name="lucia">Mocos</string>
     <string name="lucia_open_offline">Abrir asistente (funciona sin conectar el hub)</string>
-    <string name="lucia_settings">Ajustes de %1$s</string>
     <string name="back">Atrás</string>
     <string name="wake_title">Escuchar «%1$s»</string>
     <string name="wake_hint">Di «%1$s» y luego la orden (por ejemplo «%1$s, pon música») y se abre lista para escucharte. Sin internet.</string>
@@ -278,8 +277,6 @@
     <string name="default_yes">Es el asistente del teléfono: se abre desde una esquina inferior.</string>
     <string name="default_go">Elegir asistente</string>
     <string name="appear_title">Aparecer encima</string>
-    <string name="appear_hint">Sin ser el asistente, necesita este permiso para abrirse al oír su nombre.</string>
-    <string name="appear_yes">Puede abrirse sola al oír su nombre.</string>
     <string name="appear_go">Permitir</string>
     <string name="voice_title">Reconocimiento de voz</string>
     <string name="voice_ready">Listo, en el teléfono y sin internet. Tus órdenes las escribe el modelo Whisper de abajo.</string>

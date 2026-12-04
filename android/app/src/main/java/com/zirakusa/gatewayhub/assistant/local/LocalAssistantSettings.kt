@@ -74,8 +74,11 @@ import com.zirakusa.gatewayhub.ui.HubColors
     }
     models.linkMessage?.let { Text(stringResource(it), color = HubColors.Bad) }
     ModelSourceSettings(models, canChange)
+}
 
-    Text(stringResource(R.string.local_tone), color = HubColors.Text)
+/** «Personalidad»: how the phone's model talks (Natural, Cálido, Directo). In Configuración › Personalizar asistente. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable internal fun ToneSettings(local: LocalAssistant) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (tone in ConversationTone.entries) {
             val label = when (tone) {

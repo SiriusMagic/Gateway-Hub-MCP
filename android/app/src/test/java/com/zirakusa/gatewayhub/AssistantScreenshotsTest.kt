@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -55,7 +57,7 @@ class AssistantScreenshotsTest {
         compose.onRoot().captureRoboImage("build/screenshots/assistant-turns.png")
         // The whole brain lives in her settings («Node»): Lucía → Notas → Conteo, with «Hecho» marked apart.
         state.send("vamos a contar", byVoice = true); state.endTally()
-        state.page = AssistantPage.SETTINGS
+        state.openSettings(com.zirakusa.gatewayhub.assistant.SettingsSection.INTENTS)
         compose.onNodeWithText("Node").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Hecho").assertExists()
@@ -77,13 +79,33 @@ class AssistantScreenshotsTest {
         state.speechModels = models
         state.name = com.zirakusa.gatewayhub.assistant.WakeName.MOCOS
         state.modelReady = true
-        state.page = AssistantPage.SETTINGS
+        state.openSettings()
         compose.setContent { HubTheme { AssistantScreen(state) } }
-        compose.onAllNodesWithText("Ajustes de Mocos").onFirst().assertExists()   // the top bar
+        // Configuración: the featured card, one grouped list and the pill search at the bottom.
+        compose.onAllNodesWithText("Configuración").onFirst().assertExists()
+        listOf("Personalizar asistente", "General", "Modelos y Voz", "Reconocimiento de intenciones y Harness", "API externa y límites",
+            "Almacenamiento y permisos SAF", "Seguridad y apps conectadas", "Buscar en Configuración").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onRoot().captureRoboImage("build/screenshots/settings-top.png")
+        compose.onNodeWithText("Personalizar asistente").performClick()
         compose.onNodeWithText("Escuchar «Mocos»").assertExists()
         compose.onNodeWithText("Se llama Mocos: di «Mocos» y luego la orden.").assertExists()   // one name only, no picker
+        compose.onRoot().captureRoboImage("build/screenshots/settings-assistant.png")
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        compose.onNodeWithText("General").performClick()
         compose.onNodeWithText("Icono de Arka en el lanzador").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/settings-top.png")
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        // «Buscar en Configuración» finds a setting and opens its page.
+        compose.onNodeWithContentDescription("Buscar en Configuración").performTextInput("rellen")
+        compose.onNodeWithText("Rellenado").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-search.png")
+        compose.onNodeWithText("Rellenado").performClick()
+        assertEquals(com.zirakusa.gatewayhub.assistant.SettingsSection.API, state.settingsSection)
+        compose.onNodeWithContentDescription("Estado de Arka").performClick()
+        compose.onNodeWithText("Motor de intenciones").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/settings-info.png")
+        compose.onNodeWithText("Cerrar").performClick()
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        compose.onNodeWithText("Modelos y Voz").performClick()
         compose.onNodeWithText(context.getString(R.string.shared_folder_internal)).performScrollTo().assertExists()
         compose.onNodeWithText(context.getString(R.string.shared_folder_label)).assertExists()
         compose.onNodeWithText("Elegir carpeta").assertExists()
@@ -166,7 +188,7 @@ class AssistantScreenshotsTest {
         compose.onNodeWithContentDescription("Acciones rápidas").performClick()
         compose.onNodeWithText("Regenerar último turno").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-quick-popover.png")
-        compose.onNodeWithText("Nuevo chat").performClick()
+        compose.onAllNodesWithText("Nuevo chat").filterToOne(androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isPopup())).performClick()
         compose.waitForIdle()
         assertEquals(0, state.turns.size)
         compose.onNodeWithText("Reproduce música").assertExists()                     // «Prueba con:» chips again
@@ -181,14 +203,14 @@ class AssistantScreenshotsTest {
         }
         compose.onNodeWithText("Reproduce música").performClick()
         compose.onNodeWithContentDescription(context.getString(R.string.assistant_menu)).performClick()
-        compose.onNodeWithText(context.getString(R.string.phone_mcp_title)).performClick()
+        compose.onNodeWithText(context.getString(R.string.drawer_apps)).performClick()
         compose.onNodeWithText(context.getString(R.string.scanner_none)).assertExists()
         assertEquals(0, externalRequests)
 
         compose.onNodeWithText(context.getString(R.string.phone_mcp_connect_external)).performClick()
         assertEquals(1, externalRequests)
         compose.onNodeWithContentDescription(context.getString(R.string.assistant_menu)).performClick()
-        compose.onNodeWithText(context.getString(R.string.chat_assistant)).performClick()     // back to the chat, same conversation
+        compose.onNodeWithText(context.getString(R.string.assistant_chat_tab)).performClick()  // back to the chat, same conversation
         compose.onNodeWithText("Reproduce música").assertExists()
         assertEquals(1, state.turns.size)
     }

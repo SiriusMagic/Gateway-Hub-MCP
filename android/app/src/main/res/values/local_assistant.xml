@@ -27,7 +27,6 @@
     <string name="local_link_failed">Android no dejó guardar el permiso para leer ese archivo. Prueba con uno de Descargas.</string>
     <string name="local_active">En uso</string>
     <string name="local_delete">Eliminar</string>
-    <string name="local_tone">Tono de conversación</string>
     <string name="local_natural">Natural</string>
     <string name="local_warm">Cálido</string>
     <string name="local_direct">Directo</string>

@@ -2,9 +2,13 @@ package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -127,14 +131,67 @@ class ChatsTest {
         compose.onRoot().captureRoboImage("build/screenshots/chat-api.png")
     }
 
-    @Test fun theDrawerHasTheChatsAndTheProfile() {
-        val state = AssistantState(Brain(FakeHands())).apply { openChat(ChatKind.ASSISTANT) }
+    /**
+     * The side menu: «Arka» and the round search; the pages; «Recientes» with every conversation on one line; and, fixed
+     * at the bottom, «Nuevo chat» (gold pill) and «Configuración».
+     */
+    @Test fun theDrawerHasThePagesRecentChatsAndSettings() {
+        val saved = mutableListOf<List<SavedChat>>()
+        val state = AssistantState(Brain(FakeHands())).apply { openChat(ChatKind.ASSISTANT); onHistory = { saved += it } }
+        state.send("qué hora es", byVoice = false)
+        state.send("pon una alarma a las 7 y media", byVoice = false)
+        assertEquals(1, state.history.size)                                         // one conversation, kept as it grows
+        assertEquals("qué hora es", state.history.single().title)
+        assertEquals(2, state.history.single().turns.size)
         compose.setContent { HubTheme { AssistantScreen(state, AssistantActions()) } }
         compose.onNodeWithContentDescription("Abrir menú").performClick()
-        compose.onNodeWithText("Chat").assertExists()
+        listOf("Arka", "Chat", "Reconocimiento de intenciones", "Carpeta de modelos", "Descargas/model/", "Apps del ecosistema (MCP)",
+            "Recientes", "Nuevo chat").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onAllNodesWithText("qué hora es").assertCountEquals(2)               // the chat and its line in «Recientes»
+        compose.onAllNodesWithText("Configuración").onFirst().assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/chat-drawer.png")
-        compose.onNodeWithContentDescription("Perfil: Ajustes de Mocos").performClick()
+        // «Nuevo chat»: an empty one; the other stays in «Recientes» and opens again with its turns.
+        compose.onNodeWithText("Nuevo chat").performClick()
+        assertEquals(0, state.turns.size)
+        state.send("enciende la linterna", byVoice = false)
+        assertEquals(listOf("enciende la linterna", "qué hora es"), state.history.map { it.title })
+        compose.onNodeWithContentDescription("Abrir menú").performClick()
+        compose.onNodeWithText("qué hora es").performClick()
+        assertEquals(2, state.turns.size)
+        assertEquals(state.history.last().id, state.currentId)
+        // The round search filters pages and chats.
+        compose.onNodeWithContentDescription("Abrir menú").performClick()
+        compose.onNodeWithContentDescription("Buscar").performClick()
+        compose.onNodeWithContentDescription("Buscar páginas y chats").performTextInput("linterna")
+        compose.onNodeWithText("enciende la linterna").assertExists()
+        compose.onAllNodesWithText("qué hora es").assertCountEquals(1)               // only the open chat: its line is filtered out
+        compose.onRoot().captureRoboImage("build/screenshots/chat-drawer-search.png")
+        compose.onNodeWithContentDescription("Cerrar búsqueda").performClick()
+        // A long press offers «Eliminar conversación».
+        compose.onNodeWithText("enciende la linterna").performTouchInput { longClick() }
+        compose.onNodeWithText("Eliminar conversación").performClick()
+        assertEquals(listOf("qué hora es"), state.history.map { it.title })
+        assertEquals(listOf("qué hora es"), saved.last().map { it.title })           // written for chats.json
+        compose.onNodeWithContentDescription("Configuración").performClick()
         assertEquals(AssistantPage.SETTINGS, state.page)
+    }
+
+    /** «Recientes» survives a restart: every turn written and read back the same; damaged entries are dropped. */
+    @Test fun recentChatsRoundTrip() {
+        val state = AssistantState(Brain(FakeHands())).apply { openChat(ChatKind.MODEL) }
+        val turn = Turn("qué hora es", true, Command(Action.TIME, mapOf("a" to "b")), Catalog.apps.first(), Reply(Say.TIME, listOf("7:30"),
+            listOf("línea"), 5), true, 1234L, source = TurnSource.API, asked = "dime la hora", model = "DeepSeek")
+        val chats = listOf(SavedChat(2, ChatKind.API, "dime la hora", 99L, listOf(turn)), SavedChat(1, ChatKind.ASSISTANT, "x", 9L,
+            listOf(turn.copy(app = null, asked = null, model = null, reply = Reply(Say.DATE)))))
+        assertEquals(chats, ChatHistory.fromJson(ChatHistory.toJson(chats)))
+        assertTrue(ChatHistory.fromJson("no").isEmpty())
+        assertEquals(1, ChatHistory.fromJson(ChatHistory.toJson(chats).replace("\"DATE\"", "\"NADA\"")).size)  // a broken turn: its chat goes
+        assertEquals(ChatHistory.MAX, (1..40L).fold(emptyList<SavedChat>()) { l, i -> ChatHistory.put(l, chats.first().copy(id = i)) }.size)
+        assertTrue(ChatHistory.put(emptyList(), chats.first().copy(turns = emptyList())).isEmpty())   // never an empty one
+        assertEquals(listOf(2L), ChatHistory.search(chats, "DÍME").map { it.id })
+        assertEquals(listOf(2L, 1L), ChatHistory.search(chats, "hora").map { it.id })            // the words said count too
+        assertEquals("dime la hora", ChatHistory.title(listOf(turn.copy(asked = "  dime   la hora "))))
+        assertTrue(state.history.isEmpty())
     }
 
     @Test fun crashesAreKeptShortAndNewestFirst() {

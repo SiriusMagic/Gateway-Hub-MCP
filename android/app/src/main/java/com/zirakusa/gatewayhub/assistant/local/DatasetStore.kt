@@ -12,12 +12,14 @@ import com.zirakusa.gatewayhub.assistant.DatasetControls
 import com.zirakusa.gatewayhub.assistant.DatasetNote
 import com.zirakusa.gatewayhub.assistant.DatasetNote.Reason
 import com.zirakusa.gatewayhub.assistant.DatasetPhrase
+import com.zirakusa.gatewayhub.assistant.DatasetProgress
 import com.zirakusa.gatewayhub.assistant.IntentDataset
 import com.zirakusa.gatewayhub.assistant.LocalFallback
 import com.zirakusa.gatewayhub.data.KeystoreSecret
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -46,6 +48,9 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         private set
     override var note by mutableStateOf<DatasetNote?>(null)
         private set
+    override var progress by mutableStateOf<DatasetProgress?>(null)
+        private set
+    private var widening: kotlinx.coroutines.Job? = null
     override var hasKey by mutableStateOf(secret.present)
         private set
     override val where get() = folder.folder?.path?.takeIf { folder.linked && folder.writable }
@@ -97,7 +102,8 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         if (expanding != null || asks.isEmpty()) return
         expanding = label
         note = null
-        scope.launch {
+        progress = DatasetProgress(0, (asks.size + DeepSeek.BATCH - 1) / DeepSeek.BATCH)
+        widening = scope.launch {
             var added = 0
             var dropped = 0
             var notice: Reason? = null
@@ -107,8 +113,11 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
                 val key = secret.load()
                 if (key == null) { hasKey = false; notice = Reason.NO_KEY }
                 else try {
-                    for (batch in asks.chunked(DeepSeek.BATCH)) {
-                        val found = withContext(Dispatchers.IO) { DeepSeek.variants(DeepSeek.send(key, DeepSeek.request(batch)), ids(batch)) }
+                    for ((i, batch) in asks.chunked(DeepSeek.BATCH).withIndex()) {
+                        progress = DatasetProgress(i, (asks.size + DeepSeek.BATCH - 1) / DeepSeek.BATCH)
+                        // The socket ignores cancellation: the call runs apart, so «Cancelar» stops waiting at once.
+                        val call = io.async { DeepSeek.variants(DeepSeek.send(key, DeepSeek.request(batch)), ids(batch)) }
+                        val found = try { call.await() } finally { call.cancel() }
                         count(keep(batch, found))
                         pending = pending.drop(batch.size)
                     }
@@ -120,7 +129,9 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
                 if (why != null && pending.isNotEmpty()) {
                     val model = local()?.takeIf { it.name != null }
                     if (model == null) { note = DatasetNote.Failed(why, noLocal = true); return@launch }
-                    for (batch in pending.chunked(LOCAL_BATCH)) {
+                    val local = pending.chunked(LOCAL_BATCH)
+                    for ((i, batch) in local.withIndex()) {
+                        progress = DatasetProgress(i, local.size)
                         val (system, user) = DeepSeek.prompt(batch, es = 2, en = 1)
                         val found = try { DeepSeek.variantsIn(model.json(system, user), ids(batch)) }
                             catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
@@ -128,10 +139,15 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
                     }
                     note = DatasetNote.Added(added, dropped, model.name, why)
                 } else note = DatasetNote.Added(added, dropped)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                note = DatasetNote.Cancelled(added)
+                throw e
             } catch (e: DeepSeek.Failed) {
                 note = DatasetNote.Failed(reason(e.failure))
             } finally {
                 expanding = null
+                progress = null
+                widening = null
             }
         }
     }
@@ -187,6 +203,17 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         dataset = dataset.minus(phrase)
         save()
     }
+
+    override fun removeAll(phrases: List<DatasetPhrase>) {
+        if (phrases.isEmpty()) return
+        dataset = phrases.fold(dataset) { d, p -> d.minus(p) }
+        save()
+    }
+
+    override fun cancel() { widening?.cancel() }
+
+    /** Where the DeepSeek calls run, apart from [scope], so cancelling never waits for a socket. */
+    private val io = kotlinx.coroutines.CoroutineScope(Dispatchers.IO)
 
     /** Only something shaped like an API key is kept (no spaces, printable, a sensible length). */
     override fun saveKey(key: String): Boolean {

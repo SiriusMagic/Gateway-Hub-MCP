@@ -42,8 +42,13 @@ gateway-hub-mcp/
 │       │                   # renombrar): reglas guardadas (sin choques con otra intención) y cambios de categoría trazables
 │       ├── assistant/Categories.kt · Templates.kt · VolumeContext.kt  # Sistema/Cámara/Música/Vídeo; {contacto}/{cuerpo};
 │       │                   # a quién va el volumen (música dicha → Stone; sonando Stone/Stone Video → ese; si no, Sistema)
-│       ├── assistant/RsScreen.kt  # Reconocimiento de intenciones: grupos por categoría, filtros, selector por regla, ampliar
-│       │                   # por regla, por grupo y «Ampliar todas las categorías»; ApiSettings.kt: la clave en Ajustes
+│       ├── assistant/RsScreen.kt  # Reconocimiento de intenciones: tarjeta con totales, «Aprender intenciones nuevas» y
+│       │                   # «Ampliar todas» (lote a lote, cancelable); categorías agrupadas → subpantalla con chips
+│       │                   # (Todas/ES/EN/Con variables) y menú ⋮ por intención (reasignar, regenerar, eliminar variantes)
+│       ├── assistant/SettingsScreen.kt  # Configuración: «Personalizar asistente», 6 secciones con subpantalla, búsqueda
+│       │                   # (SettingsIndex) y ⓘ con el estado de Arka; ApiSettings.kt: la clave de DeepSeek
+│       ├── assistant/AssistantWorkspace.kt · ChatHistory.kt  # menú lateral (páginas, «Recientes» en chats.json solo
+│       │                   # dentro de Arka, Nuevo chat y Configuración); SettingsKit.kt: tarjetas agrupadas y píldoras
 │       ├── assistant/MissedIntents.kt · MissedViews.kt · local/MissedStore.kt  # «No reconocidas» (lucia-no-reconocidas.json,
 │       │                   # solo dentro de Arka, sin duplicados) con «Enviar a DeepSeek» y «Analizar todo»
 │       ├── assistant/SpeechModels.kt · DictationSettings.kt · SettingsKit.kt  # Dictado: 4 Whisper (DictationModes: tamaño,

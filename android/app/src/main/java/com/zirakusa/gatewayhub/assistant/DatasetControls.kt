@@ -9,6 +9,8 @@ internal sealed interface DatasetNote {
     data class Imported(val added: Int, val dropped: Int) : DatasetNote
     /** [reason]: why DeepSeek or the file failed; [noLocal]: DeepSeek failed and there is no local model to use instead. */
     data class Failed(val reason: Reason, val noLocal: Boolean = false) : DatasetNote
+    /** «Cancelar» while widening: what was kept up to then stays. */
+    data class Cancelled(val added: Int) : DatasetNote
     enum class Reason { NO_KEY, KEY, BALANCE, BUSY, NETWORK, FORMAT, NOT_A_DATASET, STORAGE }
 }
 
@@ -28,6 +30,17 @@ internal interface DatasetControls {
     fun remove(phrase: DatasetPhrase)
     fun saveKey(key: String): Boolean
     fun forgetKey()
+    /** While widening: the batch being asked now (1‑based) of how many; null when idle. */
+    val progress: DatasetProgress? get() = null
+    /** Stops widening at once; what was kept so far stays saved. */
+    fun cancel() {}
+    /** Takes several phrases out with one save (an intent's «Eliminar variantes»). */
+    fun removeAll(phrases: List<DatasetPhrase>) = phrases.forEach(::remove)
+}
+
+/** «Ampliar todas las categorías»: batch [done] + 1 of [total] is being asked (by DeepSeek, or the local model). */
+internal data class DatasetProgress(val done: Int, val total: Int) {
+    val fraction get() = if (total <= 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
 }
 
 /** [DatasetControls.expanding] while every category is being widened. */

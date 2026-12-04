@@ -35,6 +35,10 @@ import java.time.format.DateTimeFormatter
  * «Oye Lucía» opens. Opened by voice or gesture she starts listening at once. Voice is recognised on the phone (Vosk).
  */
 class AssistantActivity : ComponentActivity() {
+    /** One write of `chats.json` at a time, in the order they were asked. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val chatWriter = Dispatchers.IO.limitedParallelism(1)
+
     private lateinit var state: AssistantState
     private lateinit var local: LocalAssistant
     private lateinit var ears: VoskEars
@@ -124,6 +128,16 @@ class AssistantActivity : ComponentActivity() {
         state.floating = prefs.floating
         state.api = ApiChat(this, lifecycleScope)
         state.pauseModel(prefs.modelPaused); state.onPause = { prefs.modelPaused = it }
+        state.setLearn(prefs.learnIntents); state.onLearn = { prefs.learnIntents = it }
+        // «Recientes»: the conversations, only inside Arka; read once, written in the background in order.
+        val chats = java.io.File(filesDir, ChatHistory.FILE)
+        state.history = ChatHistory.fromJson(runCatching { chats.readText().take(4 * 1024 * 1024) }.getOrNull())
+        state.onHistory = { list ->
+            val json = ChatHistory.toJson(list)
+            lifecycleScope.launch(chatWriter) {
+                runCatching { java.io.File(filesDir, ChatHistory.FILE + ".part").apply { writeText(json) }.renameTo(chats) }
+            }
+        }
         state.mode = prefs.mode; state.openChat(prefs.chat); state.rulesWhenLocked = prefs.rulesWhenLocked; state.interpreter = prefs.interpreter
         state.locked = {
             !getSystemService(android.os.PowerManager::class.java).isInteractive ||

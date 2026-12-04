@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Side menu -->
+    <string name="settings_title">Configuración</string>
+    <string name="drawer_models">Carpeta de modelos</string>
+    <string name="drawer_models_where">Descargas/model/</string>
+    <string name="drawer_apps">Apps del ecosistema (MCP)</string>
+    <string name="drawer_search">Buscar</string>
+    <string name="drawer_search_hint">Buscar páginas y chats</string>
+    <string name="drawer_search_close">Cerrar búsqueda</string>
+    <string name="drawer_recent">Recientes</string>
+    <string name="drawer_no_chats">Aún no hay conversaciones.</string>
+    <string name="drawer_no_match">Ningún chat coincide.</string>
+    <string name="drawer_chat_delete">Eliminar conversación</string>
+    <string name="search_clear">Borrar búsqueda</string>
+
+    <!-- Configuración -->
+    <string name="cfg_back">Atrás</string>
+    <string name="cfg_info">Estado de Arka</string>
+    <string name="cfg_search">Buscar en Configuración</string>
+    <string name="cfg_no_results">Ningún ajuste coincide.</string>
+    <string name="cfg_assistant">Personalizar asistente</string>
+    <string name="cfg_assistant_hint">Nombre, personalidad y modo de respuesta</string>
+    <string name="cfg_general">General</string>
+    <string name="cfg_general_hint">Icono de Arka y asistente del teléfono</string>
+    <string name="cfg_models">Modelos y Voz</string>
+    <string name="cfg_models_hint">Descargas/model/, Vosk, Whisper y modelo local</string>
+    <string name="cfg_intents">Reconocimiento de intenciones y Harness</string>
+    <string name="cfg_intents_hint">Reglas, Node, motor, aprendizaje y conexión con el hub</string>
+    <string name="cfg_intents_open">Reglas, categorías y variantes</string>
+    <string name="cfg_api">API externa y límites</string>
+    <string name="cfg_api_hint">DeepSeek, servidor propio, Rellenado y cuotas</string>
+    <string name="cfg_storage">Almacenamiento y permisos SAF</string>
+    <string name="cfg_storage_hint">Carpeta compartida, archivos y permisos</string>
+    <string name="cfg_security">Seguridad y apps conectadas</string>
+    <string name="cfg_security_hint">Notas, Stone, Stone Video, Calculadora…</string>
+    <string name="cfg_name">Nombre</string>
+    <string name="cfg_personality">Personalidad</string>
+    <string name="cfg_personality_hint">Cómo habla el modelo del teléfono en el chat Modelo.</string>
+    <string name="cfg_personality_none">Necesita un modelo del teléfono (Modelos y Voz).</string>
+    <string name="cfg_mode_rules">Responde: Asistente</string>
+    <string name="cfg_mode_model">Responde: Modelo</string>
+    <string name="cfg_mode_both">Responde: Ambos</string>
+    <string name="cfg_engine">Motor de intenciones</string>
+    <string name="cfg_engine_hint">Lo que las reglas no entienden lo resuelve el modelo del teléfono o DeepSeek.</string>
+    <string name="cfg_folder">Carpeta compartida (Descargas/model/)</string>
+    <string name="cfg_files">Archivos</string>
+    <string name="cfg_files_hint">Las conversaciones y el historial de fallos nunca salen de Arka.</string>
+    <string name="cfg_inside">Solo dentro de Arka</string>
+    <string name="cfg_permissions">Permisos</string>
+    <string name="cfg_granted">Activo</string>
+    <string name="cfg_not_granted">No activo</string>
+    <string name="cfg_on">Encendido</string>
+    <string name="cfg_off">Apagado</string>
+    <string name="cfg_apps">Apps conectadas</string>
+    <string name="cfg_apps_hint">Arka solo habla con las apps de la familia firmadas igual que ella.</string>
+    <string name="cfg_app_missing">No instalada</string>
+    <string name="cfg_app_signed">Misma firma</string>
+    <string name="cfg_app_other_signature">Firma distinta</string>
+    <string name="cfg_review">Revisar seguridad</string>
+    <string name="cfg_review_hint">Puertos, accesos y protocolos de cada app</string>
+    <string name="cfg_apps_open">Herramientas MCP y accesos</string>
+    <string name="cfg_status_model">Modelo del teléfono</string>
+    <string name="cfg_status_paused">%1$s (en pausa)</string>
+    <string name="cfg_status_none">Ninguno</string>
+    <string name="cfg_status_voice">Voz sin internet</string>
+    <string name="cfg_status_version">Versión</string>
+    <string name="engine_auto">Automático (modelo del teléfono y DeepSeek)</string>
+    <string name="engine_local">Local (modelo del teléfono)</string>
+    <string name="engine_deepseek">DeepSeek</string>
+    <string name="engine_rules">Solo reglas</string>
+
+    <!-- Reconocimiento de intenciones -->
+    <string name="rs_info">Estado del motor</string>
+    <string name="rs_search_pill">Buscar frase o intención…</string>
+    <string name="rs_pending">No reconocidas / Pendientes</string>
+    <string name="rs_cat_row">%1$s (%2$s)</string>
+    <string name="rs_row_count">%1$d · %2$d</string>
+    <string name="rs_total_base">Reglas base</string>
+    <string name="rs_total_variants">Variantes</string>
+    <string name="rs_total_pending">Pendientes</string>
+    <string name="rs_learn">Aprender intenciones nuevas</string>
+    <string name="rs_learn_hint">Lo que el modelo traduce a una orden se guarda como regla.</string>
+    <string name="rs_batch">Ampliando: lote %1$d de %2$d</string>
+    <string name="rs_cancelled">Cancelado. Se guardaron las variantes ya escritas: %1$d.</string>
+    <string name="rs_key_ready">Clave de DeepSeek ✓</string>
+    <string name="rs_chip_es">ES</string>
+    <string name="rs_chip_en">EN</string>
+    <string name="rs_chip_variables">Con variables</string>
+    <string name="rs_variants">Variantes: %1$d</string>
+    <string name="rs_intent_menu">Opciones de la intención</string>
+    <string name="rs_reassign">Reasignar categoría</string>
+    <string name="rs_regenerate">Regenerar variantes</string>
+    <string name="rs_delete_variants">Eliminar variantes</string>
+    <string name="rs_delete_variants_body">Se quitan sus variantes (%1$d) de «%2$s» en Descargas/model/. La regla base se queda.</string>
+    <string name="rs_delete_confirm">Eliminar</string>
+</resources>
