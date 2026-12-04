@@ -1,5 +1,13 @@
 # Sin publicar
 
+- **Gateway único, tanda 1 — canal IPC firmado:** cada llamada de Arka a una app (voz de Lucía, chat, el futuro puente
+  externo) pasa por `IpcClient`: abre una sesión por app (`handshake` con una clave aleatoria de 32 bytes, solo en
+  memoria), firma cada petición (nonce, hora, HMAC-SHA256) y comprueba la respuesta firmada; si la app se reinició,
+  abre otra sesión y repite una vez. Las apps aún sin migrar siguen funcionando sin firma.
+- **Analítica y actividad IPC (datos):** `IpcActivity` anota cada llamada y cada encendido o apagado del canal de una
+  app: hora, app, herramienta, ms, origen (voz, chat, puente, hub) y resultado (`SUCCESS`, `DENIED`, `ERROR`); las
+  últimas 500, solo en el teléfono, nunca argumentos ni respuestas. La vista llega en la tanda 2.
+
 - **Intenciones de Calculadora › Metros de cable por peso:** «cuántos metros hay en 8 libras de cable Incablable»
   (`calc_cable_meters`), «qué cables tengo guardados» (`calc_cable_profiles`), «historial de mediciones de cable»
   (`calc_cable_history`) y «guarda el cable Incablable de 1 libra por metro» (`calc_cable_profile_save`, pregunta antes).

@@ -258,12 +258,12 @@ class AndroidHands(context: Context) : Hands {
         val request = org.json.JSONObject().put("jsonrpc", "2.0").put("id", id ?: 1).put("method", method).apply {
                 if (method == "tools/call") put("params", org.json.JSONObject().put("name", name).put("arguments", args))
             }.toString()
-        val answer = try { this.app.contentResolver.call("content://$p.hublink".toUri(), "tool", null, Bundle().apply { putString("request", request) }) }
+        val answer = try { com.zirakusa.gatewayhub.assistant.local.IpcClient.tool(this.app, "$p.hublink", request, com.zirakusa.gatewayhub.assistant.local.IpcOrigin.VOICE) }
             catch (_: SecurityException) { throw Hands.ToolError("NO_PERMISSION", "Reinstala Arka después de la app.") }
             catch (_: IllegalArgumentException) { return null } ?: return null
         when (answer.getString("error")) {
             null -> Unit
-            "REDIRECT_OFF" -> throw Hands.ToolOff()
+            "REDIRECT_OFF", "IPC_OFF" -> throw Hands.ToolOff()
             else -> throw Hands.ToolError(answer.getString("error").orEmpty(), answer.getString("message").orEmpty())
         }
         val envelope = org.json.JSONObject(answer.getString("response") ?: return null)
