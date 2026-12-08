@@ -104,6 +104,6 @@
     <string name="contracts_placeholder">pon bohemian rhapsody · siguiente · pausa…</string>
     <string name="contracts_rs_none">Escribe algo para ver qué intención detecta el RS.</string>
     <string name="contracts_rs_unknown">No reconocido — prueba con «siguiente», «pausa» o «pon [canción]».</string>
-    <string name="contracts_sent">Enviado a %1$s</string>
+
     <string name="contracts_no_app">No hay app Gosbi para esta intención.</string>
 </resources>

@@ -1,6 +1,11 @@
 package com.zirakusa.gatewayhub.assistant
 
+import android.app.SearchManager
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
 import android.os.Environment
+import android.view.KeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +28,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,7 +79,7 @@ private val GOSBI_APPS = mapOf(
     "stone" to "Stone (música)",
 )
 
-private val FMT = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+private fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(ms))
 
 private fun gosbiBase() = File(
     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "gosbi"
@@ -125,6 +131,44 @@ private fun commandLabel(cmd: Command): String = when (cmd.action) {
     else -> cmd.action.name.lowercase().replace('_', ' ')
 }
 
+/**
+ * Actually executes the command on the device: opens Stone with a search query,
+ * or sends a media key event to the active media session.
+ * Must be called on the Main thread (startActivity).
+ */
+private fun executeCommand(ctx: Context, cmd: Command) {
+    when (cmd.action) {
+        Action.PLAY_MUSIC -> {
+            val query = cmd["query"]?.takeIf { it.isNotBlank() } ?: return
+            val pm = ctx.packageManager
+            @Suppress("DEPRECATION")
+            val pkg = listOf("com.zirakusa.stone", "com.zirakusa.stone.kotlin.preview")
+                .firstOrNull { runCatching { pm.getPackageInfo(it, 0) }.isSuccess } ?: return
+            runCatching {
+                ctx.startActivity(Intent("android.media.action.MEDIA_PLAY_FROM_SEARCH").apply {
+                    setPackage(pkg)
+                    putExtra(SearchManager.QUERY, query)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            }
+        }
+        Action.MEDIA -> {
+            val keyCode = when (cmd["key"]) {
+                MediaKey.PAUSE.name, MediaKey.RESUME.name -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                MediaKey.NEXT.name -> KeyEvent.KEYCODE_MEDIA_NEXT
+                MediaKey.PREVIOUS.name -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                else -> return
+            }
+            val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            @Suppress("DEPRECATION")
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+            @Suppress("DEPRECATION")
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        }
+        else -> {}
+    }
+}
+
 private fun writeGosbi(app: String, json: JSONObject) {
     val dir = File(gosbiBase(), app)
     if (!dir.exists()) dir.mkdirs()
@@ -143,6 +187,7 @@ private fun writeGosbi(app: String, json: JSONObject) {
     var entries by remember { mutableStateOf(emptyList<ContractsEntry>()) }
     var statuses by remember { mutableStateOf(emptyList<ContractStatus>()) }
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
 
     fun reload() { scope.launch { statuses = withContext(Dispatchers.IO) { readStatuses() } } }
     LaunchedEffect(Unit) { reload() }
@@ -151,21 +196,23 @@ private fun writeGosbi(app: String, json: JSONObject) {
         val raw = typed.trim().ifBlank { return }
         typed = ""
         scope.launch {
-            val (entry, delay) = withContext(Dispatchers.IO) {
-                val cmd = Parser.parse(raw, LocalDate.now())
-                val rsLabel = commandLabel(cmd).ifEmpty { null }
-                val gosbi = commandToGosbi(cmd)
+            // Parse on IO, then execute on Main (startActivity requires main thread)
+            val cmd = withContext(Dispatchers.IO) { Parser.parse(raw, LocalDate.now()) }
+            val rsLabel = commandLabel(cmd).ifEmpty { null }
+            val gosbi = commandToGosbi(cmd)
+            withContext(Dispatchers.IO) {
                 if (gosbi != null) writeGosbi(gosbi.first, gosbi.second)
-                val result = when {
-                    gosbi != null -> "→ ${gosbi.first} · ${gosbi.second.optString("action")}"
-                    rsLabel != null -> "RS reconoció pero sin contrato Gosbi"
-                    else -> "No reconocido"
-                }
-                ContractsEntry(raw, rsLabel ?: "?", gosbi?.first, gosbi?.second, result) to (if (gosbi != null) 650L else 0L)
             }
-            entries = listOf(entry) + entries.take(19)
-            if (delay > 0) {
-                kotlinx.coroutines.delay(delay)
+            // Actually trigger the action: open Stone or send a media key event
+            executeCommand(ctx, cmd)
+            val result = when {
+                gosbi != null -> "→ ${gosbi.first} · ${gosbi.second.optString("action")}"
+                rsLabel != null -> "RS reconoció pero sin contrato Gosbi"
+                else -> "No reconocido"
+            }
+            entries = listOf(ContractsEntry(raw, rsLabel ?: "?", gosbi?.first, gosbi?.second, result)) + entries.take(19)
+            if (gosbi != null) {
+                kotlinx.coroutines.delay(650)
                 reload()
             }
         }
@@ -247,7 +294,7 @@ private fun writeGosbi(app: String, json: JSONObject) {
                 Text("library.json no existe — abre la app.", color = HubColors.Bad, fontSize = 12.sp)
             } else {
                 Text(
-                    "${s.itemCount} elementos · ${if (s.lastModified > 0) FMT.format(Date(s.lastModified)) else "—"}",
+                    "${s.itemCount} elementos · ${if (s.lastModified > 0) fmtTime(s.lastModified) else "—"}",
                     color = HubColors.Good, fontSize = 12.sp
                 )
             }

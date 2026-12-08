@@ -87,7 +87,7 @@ private fun writeCommand(app: String, json: JSONObject) {
     part.renameTo(File(dir, "command.json"))
 }
 
-private val FMT = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+private fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(ms))
 
 @Composable internal fun GosbiScreen() {
     var contracts by remember { mutableStateOf(emptyList<GosbiContract>()) }
@@ -125,7 +125,7 @@ private val FMT = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
             if (c.itemCount < 0) {
                 Text("library.json no existe aún — abre la app para que escriba su índice.", color = HubColors.Bad, fontSize = 13.sp)
             } else {
-                Text("${c.itemCount} elementos · actualizado ${if (c.lastModified > 0) FMT.format(Date(c.lastModified)) else "—"}", color = HubColors.Good, fontSize = 13.sp)
+                Text("${c.itemCount} elementos · actualizado ${if (c.lastModified > 0) fmtTime(c.lastModified) else "—"}", color = HubColors.Good, fontSize = 13.sp)
             }
             Spacer(Modifier.height(8.dp))
             Text("Comandos disponibles:", color = HubColors.Muted, fontSize = 12.sp)
