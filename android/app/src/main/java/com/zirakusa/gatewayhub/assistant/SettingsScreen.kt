@@ -297,6 +297,9 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                     GroupRow(Icons.Outlined.Apps, stringResource(R.string.drawer_apps),
                         stringResource(R.string.cfg_apps_open)) { state.mcpTab = 0; state.page = AssistantPage.MCP }
                     GroupDivider()
+                    GroupRow(Icons.Outlined.FolderOpen, stringResource(R.string.gosbi_title),
+                        "Estado de los contratos de archivo · enviar comandos de prueba") { state.page = AssistantPage.GOSBI }
+                    GroupDivider()
                     GroupRow(Icons.Outlined.Router, stringResource(R.string.cfg_review), stringResource(R.string.cfg_review_hint)) {
                         state.settingsSection = SettingsSection.PORTS
                     }

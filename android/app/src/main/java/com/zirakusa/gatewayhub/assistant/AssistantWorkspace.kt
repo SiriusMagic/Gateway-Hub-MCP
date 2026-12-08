@@ -83,6 +83,8 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
     RS(R.string.rs_menu, Icons.Outlined.Psychology, SettingsSection.INTENTS),
     /** «Apps del ecosistema (IPC)»: opened from Seguridad y apps conectadas. */
     MCP(R.string.drawer_apps, Icons.Outlined.Apps, SettingsSection.SECURITY),
+    /** «Contratos Gosbi»: opened from Seguridad y apps conectadas. */
+    GOSBI(R.string.gosbi_title, Icons.Outlined.FolderOpen, SettingsSection.SECURITY),
     SETTINGS(R.string.settings_title, Icons.Outlined.Settings),
 }
 
@@ -126,6 +128,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                     CenteredTopBar(stringResource(state.page.label), Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cfg_back), onNav = { state.openSettings(state.page.parent) })
                     when (state.page) {
                         AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
+                        AssistantPage.GOSBI -> GosbiScreen()
                         else -> Unit
                     }
                 }
