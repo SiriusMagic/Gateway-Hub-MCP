@@ -113,6 +113,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     internal fun modeNow(): AnswerMode = when (chat) {
         ChatKind.ASSISTANT -> AnswerMode.RULES
         ChatKind.MODEL, ChatKind.API -> AnswerMode.MODEL
+        ChatKind.CONTRACTS -> AnswerMode.RULES
         null -> when {
             !chatModelReady || modelPaused -> AnswerMode.RULES
             rulesWhenLocked && locked() -> AnswerMode.RULES
@@ -509,7 +510,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 /** Who understands what is said. RULES: Lucía's own rules (instant, offline, no model). MODEL: the local model reads
  * everything and turns it into her orders or talks. BOTH: the rules first, the model for what they miss. */
 /** Arka's two chats: only Lucía's rules answer, or only the model. */
-enum class ChatKind { ASSISTANT, MODEL, API; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: ASSISTANT } }
+enum class ChatKind { ASSISTANT, MODEL, API, CONTRACTS; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: ASSISTANT } }
 
 enum class AnswerMode { RULES, MODEL, BOTH; companion object { fun from(s: String?) = entries.firstOrNull { it.name == s } ?: BOTH } }
 

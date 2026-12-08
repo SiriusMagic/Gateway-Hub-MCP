@@ -45,13 +45,13 @@ import com.zirakusa.gatewayhub.ui.HubColors
 private const val PLUS = "plus"
 private const val MODELS = "models"
 
-/** «Asistente» | «Modelo» | «API»: the three chats, each with its own conversation and only its own answerer. */
+/** «Asistente» | «Modelo» | «API» | «Contratos»: each chat with its own answerer. */
 @Composable internal fun ChatTabs(state: AssistantState, actions: AssistantActions, enabled: Boolean) {
     val current = state.chat ?: return
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChatKind.entries.forEach { kind ->
             val on = kind == current
-            Text(stringResource(when (kind) { ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model; ChatKind.API -> R.string.chat_api }),
+            Text(stringResource(when (kind) { ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model; ChatKind.API -> R.string.chat_api; ChatKind.CONTRACTS -> R.string.chat_contracts }),
                 Modifier.clip(CircleShape).background(if (on) HubColors.Gold else HubColors.Card)
                     .clickable(enabled = enabled && !on) { state.openChat(kind); actions.chatChosen(kind) }
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -108,6 +108,7 @@ private const val MODELS = "models"
     val name = when (state.chat) {
         ChatKind.ASSISTANT -> stringResource(R.string.chat_rules_name)
         ChatKind.API -> state.api?.takeIf { it.ready }?.name ?: stringResource(R.string.chat_no_api)
+        ChatKind.CONTRACTS -> stringResource(R.string.chat_contracts_name)
         else -> (models?.currentName ?: stringResource(R.string.chat_no_model)) + if (state.modelPaused) " · " + stringResource(R.string.chat_paused) else ""
     }
     Row(Modifier.clip(CircleShape).background(HubColors.Background).clickable { menus.open = MODELS }.padding(horizontal = 14.dp, vertical = 10.dp),

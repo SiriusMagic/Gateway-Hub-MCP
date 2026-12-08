@@ -1,3 +1,13 @@
+# Arka 0.10.7: tab «Contratos» en el chat
+
+- **Tab Contratos en el chat:** cuarto tab junto a Asistente, Modelo y API. La pantalla está dividida en dos
+  secciones: «Intención reconocida» arriba y «Contratos activos» abajo.
+- **RS → Gosbi:** escribes lenguaje natural («pon bohemian rhapsody», «siguiente», «pausa») y el motor de
+  intenciones lo traduce al comando Gosbi correcto. Se escribe atómicamente en `Downloads/gosbi/<app>/command.json`.
+  La sección RS muestra lo que se reconoció («▶ play · query="…"», «⏭ next»…) y la sección Gosbi muestra el
+  estado actual del contrato y la última respuesta de `command.done.json`.
+- **Sin intención reconocida:** avisa que el RS no pudo mapear la frase (prueba con «siguiente», «pausa» o «pon [canción]»).
+
 # Arka 0.10.6: pantalla Contratos Gosbi
 
 - **Contratos Gosbi:** nueva pantalla en Configuración › Seguridad y apps conectadas › Contratos Gosbi. Muestra el estado

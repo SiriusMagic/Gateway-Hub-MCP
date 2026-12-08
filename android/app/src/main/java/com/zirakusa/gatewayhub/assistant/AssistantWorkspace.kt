@@ -224,11 +224,13 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
     }
 
 internal fun chatLabel(kind: ChatKind) = when (kind) {
-    ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model; ChatKind.API -> R.string.chat_api
+    ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model
+    ChatKind.API -> R.string.chat_api; ChatKind.CONTRACTS -> R.string.chat_contracts
 }
 
 internal fun chatIcon(kind: ChatKind) = when (kind) {
-    ChatKind.ASSISTANT -> Icons.Outlined.RecordVoiceOver; ChatKind.MODEL -> Icons.Outlined.Memory; ChatKind.API -> Icons.Outlined.Cloud
+    ChatKind.ASSISTANT -> Icons.Outlined.RecordVoiceOver; ChatKind.MODEL -> Icons.Outlined.Memory
+    ChatKind.API -> Icons.Outlined.Cloud; ChatKind.CONTRACTS -> Icons.Outlined.FolderOpen
 }
 
 /** «Carpeta de modelos»: the shared folder (Descargas/model/) first, then the phone's models. */

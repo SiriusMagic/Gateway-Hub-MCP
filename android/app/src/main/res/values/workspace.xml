@@ -97,4 +97,13 @@
     <string name="rs_delete_variants_body">Se quitan sus variantes (%1$d) de «%2$s» en Descargas/model/. La regla base se queda.</string>
     <string name="rs_delete_confirm">Eliminar</string>
     <string name="gosbi_title">Contratos Gosbi</string>
+    <string name="chat_contracts">Contratos</string>
+    <string name="chat_contracts_name">Gosbi · archivo</string>
+    <string name="contracts_rs_section">Intención reconocida</string>
+    <string name="contracts_gosbi_section">Contratos activos</string>
+    <string name="contracts_placeholder">pon bohemian rhapsody · siguiente · pausa…</string>
+    <string name="contracts_rs_none">Escribe algo para ver qué intención detecta el RS.</string>
+    <string name="contracts_rs_unknown">No reconocido — prueba con «siguiente», «pausa» o «pon [canción]».</string>
+    <string name="contracts_sent">Enviado a %1$s</string>
+    <string name="contracts_no_app">No hay app Gosbi para esta intención.</string>
 </resources>
