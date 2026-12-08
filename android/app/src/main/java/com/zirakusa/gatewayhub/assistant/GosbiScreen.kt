@@ -52,7 +52,7 @@ private val KNOWN = mapOf(
 
 private fun gosbiDir() = File(
     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-    "gosbi"
+    "model/gosbi"
 )
 
 private fun readContracts(): List<GosbiContract> {
@@ -100,7 +100,7 @@ private fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getD
     LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
         item {
             Text(
-                "Descargas/gosbi/ — cada app escribe su estado aquí y Arka puede leerlo o enviar comandos sin abrirla.",
+                "Descargas/model/gosbi/ — cada app escribe su estado aquí y Arka puede leerlo o enviar comandos sin abrirla.",
                 color = HubColors.Muted, fontSize = 13.sp
             )
             Spacer(Modifier.height(12.dp))

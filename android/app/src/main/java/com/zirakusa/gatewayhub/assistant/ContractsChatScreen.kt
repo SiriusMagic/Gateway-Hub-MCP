@@ -82,7 +82,7 @@ private val GOSBI_APPS = mapOf(
 private fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(ms))
 
 private fun gosbiBase() = File(
-    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "gosbi"
+    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "model/gosbi"
 )
 
 private fun readStatuses(): List<ContractStatus> = GOSBI_APPS.map { (app, title) ->
