@@ -1,3 +1,12 @@
+# Arka 0.10.6: pantalla Contratos Gosbi
+
+- **Contratos Gosbi:** nueva pantalla en Configuración › Seguridad y apps conectadas › Contratos Gosbi. Muestra el estado
+  de cada contrato de archivo (`Downloads/gosbi/<app>/library.json`): cuántos elementos tiene y cuándo se actualizó por
+  última vez. Desde la misma pantalla se puede enviar un comando de prueba a cualquier app del ecosistema
+  (ej: `play query=bohemian rhapsody`, `toggle`, `next`, `previous`) y ver la respuesta en `command.done.json`.
+  El formato compacto `acción clave=valor` y el JSON puro son ambos válidos. Los comandos se escriben de forma atómica
+  (`.part` → renombrar) igual que el resto de la familia.
+
 # Arka 0.10.5: rellenado sin cargador + mosaico de inicio rápido «Lucía»
 
 - **Rellenado sin cargador:** el trabajo automático de rellenado ya no espera a que el teléfono
