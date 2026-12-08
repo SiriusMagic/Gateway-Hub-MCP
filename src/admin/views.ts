@@ -4,6 +4,8 @@ import { agentStatus } from "../agents.ts";
 import { ONLINE_MS } from "./service.ts";
 import { esc, form, page } from "./layout.ts";
 
+export interface ChatMessage { role: "user" | "hub"; text: string; ts: number }
+
 export interface PanelData {
   token: string; origin: string; modules: HubModule[]; now: number;
   /** «Cerrar el hub» is on: /mcp answers no one. */
@@ -12,6 +14,7 @@ export interface PanelData {
   ownerLastUsed: number;
   agents: Agent[]; day: MetricsSummary; week: MetricsSummary;
   notice?: { text: string; error?: boolean }; newLink?: { name: string; url: string; token: string };
+  chat?: ChatMessage[];
 }
 
 export const loginPage = (message = "") => page(`<h1>Gateway Hub</h1><p class="muted">Un solo enlace MCP para varias apps.</p>
@@ -74,8 +77,36 @@ function metricsCard(d: PanelData): string {
 ${table("Por agente (7 días)", byAgent)}${table("Por app (7 días)", d.week.byApp)}${table("Herramientas más usadas (7 días)", d.week.byTool.slice(0, 10))}</div>`;
 }
 
+const GOSBI_CONTRACTS: Record<string, { title: string; reads: string[]; commands: string[] }> = {
+  stone: {
+    title: "Stone (música)",
+    reads: ["id", "title", "artist", "album", "folder", "duration_ms", "genre", "has_lyrics", "is_video"],
+    commands: ["play (song_id | query)", "toggle / pause", "next", "previous"],
+  },
+};
+
+function contractsCard(): string {
+  const rows = Object.entries(GOSBI_CONTRACTS).map(([app, c]) => `
+<div class="agent"><b>${esc(c.title)}</b> <small>Downloads/gosbi/${esc(app)}/</small><br>
+<small><b>Lee:</b> ${c.reads.map(esc).join(", ")}</small><br>
+<small><b>Acepta:</b> ${c.commands.map(esc).join(" · ")}</small></div>`).join("");
+  return `<div class="card"><h2>Contratos (Gosbi)</h2>
+<p class="muted">Las apps de la familia guardan su estado en <code>Downloads/gosbi/&lt;app&gt;/library.json</code>.
+El hub puede leer ese archivo y escribir <code>command.json</code> para controlar la app sin abrirla.</p>
+${rows}</div>`;
+}
+
+function chatCard(d: PanelData): string {
+  const messages = (d.chat ?? []).map((m) => `<p class="${m.role === "hub" ? "good" : ""}"><b>${m.role === "hub" ? "Hub" : "Tú"}:</b> ${esc(m.text)}</p>`).join("");
+  const send = form(d.token, "chat_send",
+    `<label for="msg">Mensaje</label><input id="msg" name="msg" type="text" maxlength="500" required><button>Enviar</button>`, 'autocomplete="off"');
+  const clear = form(d.token, "chat_clear", `<button class="ghost">Limpiar chat</button>`);
+  return `<div class="card"><h2>Chat</h2>${messages || '<p class="muted">Aún no hay mensajes.</p>'}
+<div class="row">${clear}</div>${send}</div>`;
+}
+
 export function panelPage(d: PanelData): string {
   const notice = d.notice ? `<p class="${d.notice.error ? "bad" : "good"}">${esc(d.notice.text)}</p>` : "";
-  return page(`<h1>Gateway Hub</h1><p class="muted">${esc(d.origin)}/mcp</p>${notice}${connectedCard(d)}${agentsCard(d)}${appsCard(d)}${metricsCard(d)}
+  return page(`<h1>Gateway Hub</h1><p class="muted">${esc(d.origin)}/mcp</p>${notice}${connectedCard(d)}${agentsCard(d)}${appsCard(d)}${contractsCard()}${chatCard(d)}${metricsCard(d)}
 ${form(d.token, "login", `<button class="ghost">Actualizar</button>`)}`);
 }

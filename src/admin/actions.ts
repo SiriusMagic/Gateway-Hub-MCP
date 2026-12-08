@@ -3,7 +3,7 @@
 import type { HubContext, HubModule } from "../modules/types.ts";
 import { ADMIN_HEADERS } from "./layout.ts";
 import { type PanelData, loginPage, panelPage } from "./views.ts";
-import { type AdminStore, DAY, OWNER_LAST_USED, createAgent, isLocked, pauseAll, setLockdown, setPaused } from "./service.ts";
+import { type AdminStore, DAY, OWNER_LAST_USED, chatClear, chatHistory, chatSend, createAgent, isLocked, pauseAll, setLockdown, setPaused } from "./service.ts";
 
 /** Accepts the access as people paste it: "https://hub#hub_…", "…?token=hub_…" or only the token. */
 export function ownerTokenFrom(pasted: string): string {
@@ -34,7 +34,8 @@ export async function handleAdmin(request: Request, url: URL, deps: AdminDeps): 
   const view = async (extra: Partial<PanelData> = {}, status = 200) => {
     const now = Date.now();
     const data: PanelData = { token, origin: url.origin, modules, now, lockdown: await isLocked(store),
-      ownerLastUsed: Number(await store.getConfig(OWNER_LAST_USED) ?? 0), agents: await store.agentsList(), day: await store.metricsSummary(now - DAY), week: await store.metricsSummary(now - 7 * DAY), ...extra };
+      ownerLastUsed: Number(await store.getConfig(OWNER_LAST_USED) ?? 0), agents: await store.agentsList(), day: await store.metricsSummary(now - DAY), week: await store.metricsSummary(now - 7 * DAY),
+      chat: await chatHistory(store), ...extra };
     return html(status, panelPage(data), security);
   };
   const fail = (text: string) => view({ notice: { text, error: true } }, 400);
@@ -59,6 +60,11 @@ export async function handleAdmin(request: Request, url: URL, deps: AdminDeps): 
       }
       case "agent_revoke":
         return (await store.agentsDelete(field("id"))) ? view({ notice: { text: "Enlace revocado: deja de funcionar ya." } }) : fail("Ese agente no existe.");
+      case "chat_send":
+        return view({ chat: await chatSend(store, field("msg")) });
+      case "chat_clear":
+        await chatClear(store);
+        return view({ notice: { text: "Chat borrado." } });
     }
   } catch (error) {
     return fail((error as Error).message);
