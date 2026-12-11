@@ -1,3 +1,8 @@
+# Sin publicar (rama familia-original)
+
+- **El original de los Ajustes compartidos de la familia vive ahora en Arka** (`android/familia`), porque el
+  repositorio de Inicio ya no existe. `tools/sync_familia.py` lo copia a las demás apps.
+
 # Arka 0.10.7: tab «Contratos» en el chat
 
 - **Tab Contratos en el chat:** cuarto tab junto a Asistente, Modelo y API. La pantalla está dividida en dos

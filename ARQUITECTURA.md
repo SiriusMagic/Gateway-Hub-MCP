@@ -96,6 +96,13 @@ gateway-hub-mcp/
 └── .github/workflows/      # CI: npm ci, pruebas y npm audit
 ```
 
+## Ajustes compartidos de la familia (`android/familia`)
+Aquí vive el **original** del módulo `familia`: los Ajustes que todas las apps copian de Stone (Temas y
+personalización, Pantalla inmersiva, Idioma, Modo MCP, Opiniones y sugerencias, «Sobre <App>»). Antes vivía en
+Inicio, cuyo repositorio ya no existe. Se edita solo aquí y se copia a las demás apps con
+`python3 tools/sync_familia.py` (las apps deben estar clonadas junto a este repo). Arka todavía no lo usa en su app:
+no está en `android/settings.gradle.kts`.
+
 ## Reglas
 
 1. **Dependencias en una sola dirección:** `serve` → `mcp` → `router` → `modules/*`. Un módulo solo
