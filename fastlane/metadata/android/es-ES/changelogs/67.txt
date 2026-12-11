@@ -1,0 +1,1 @@
+La pestaña Contratos ejecuta comandos reales. Gosbi usa la carpeta Descargas/model/gosbi.

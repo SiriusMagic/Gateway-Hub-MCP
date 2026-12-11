@@ -1,0 +1,14 @@
+Arka es el asistente de la familia de apps de Stone y la única puerta entre una IA y tus apps.
+
+Lucía, el asistente:
+• Voz o texto en español, entendido en el teléfono.
+• La voz se reconoce sin internet con el modelo Whisper que elijas.
+• Conversación con un modelo local (llama.cpp) que descargas tú.
+• Abre apps, pone música en Stone, crea alarmas y temporizadores, llama y escribe siempre con tu confirmación.
+• Muestra su «cerebro» en nodos que se encienden con cada orden.
+
+Conexión con las apps:
+• Las apps de la familia solo responden a Arka por IPC firmado de Android, sin puertos ni enlaces públicos.
+• Tú enciendes o apagas cada app, y ves el historial de accesos.
+
+Requiere un teléfono ARM de 64 bits.

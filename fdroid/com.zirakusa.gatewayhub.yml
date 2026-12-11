@@ -1,0 +1,43 @@
+# BORRADOR de la receta para fdroiddata (metadata/com.zirakusa.gatewayhub.yml). No se ha enviado nada a F-Droid.
+# Antes de enviar: licencia, etiqueta v0.10.9 en el repo y `fdroid lint` / `fdroid build -v -l com.zirakusa.gatewayhub`.
+Categories:
+  - System
+  - Connectivity
+License: PENDIENTE  # el repo aún no tiene archivo LICENSE: F-Droid no lo acepta sin licencia libre
+AuthorName: SiriusMagic
+SourceCode: https://github.com/SiriusMagic/Gateway-Hub-MCP
+IssueTracker: https://github.com/SiriusMagic/Gateway-Hub-MCP/issues
+Changelog: https://github.com/SiriusMagic/Gateway-Hub-MCP/blob/HEAD/CHANGELOG.md
+
+AutoName: Arka
+
+RepoType: git
+Repo: https://github.com/SiriusMagic/Gateway-Hub-MCP.git
+
+AntiFeatures:
+  NonFreeNet:
+    en-US: DeepSeek (optional, own key) and model downloads from Hugging Face.
+
+Builds:
+  - versionName: 0.10.9
+    versionCode: 67
+    commit: v0.10.9
+    subdir: android/app
+    gradle:
+      - yes
+    rm:
+      - android/*.apk
+    # llama.cpp y whisper.cpp: el CMake los baja por URL fija con hash; aquí se dan como srclibs (hay que
+    # añadirlos a fdroiddata/srclibs si no existen) y Gradle los recibe con -P.
+    srclibs:
+      - llama.cpp@12d47ba2f462439240329b4e34a5e173e3267d66
+      - whisper.cpp@9386f239401074690479731c1e41683fbbeac557
+    gradleprops:
+      - llamaSourceDir=$$llama.cpp$$
+      - whisperSourceDir=$$whisper.cpp$$
+    ndk: 29.0.13113456
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: 0.10.9
+CurrentVersionCode: 67
