@@ -64,7 +64,8 @@ internal object Transcriber {
                 }
                 val segments = job.segments.toMutableList()
                 var lastReport = -1
-                val transcript = FileTranscriber(source.key, model).run(AudioDecoder(context), job.uri.toUri(), cancelled,
+                val transcriber = FileTranscriber(source.key, model)
+                val transcript = transcriber.run(AudioDecoder(context), job.uri.toUri(), cancelled,
                     segment = { synchronized(segments) { segments += it } },
                     progress = { p -> val pct = (p * 100).toInt(); if (pct >= lastReport + 5) { lastReport = pct; report(context, job, p) } },
                     from = job.doneMs,
@@ -73,9 +74,11 @@ internal object Transcriber {
                     transcript != null -> { deliver(context, job, Transcript(synchronized(segments) { segments.toList() }), null); queue.change { TranscribeQueue.remove(it, job.key) } }
                     cancelled.get() -> return false
                     job.attempts + 1 >= TranscribeQueue.MAX_ATTEMPTS -> {
-                        deliver(context, job, null, FAILED); queue.change { TranscribeQueue.remove(it, job.key) }
+                        // The step that failed travels back (the app shows it) and stays in «Rellenado».
+                        val why = transcriber.failure ?: FAILED
+                        deliver(context, job, null, why); queue.change { TranscribeQueue.remove(it, job.key) }
                         RefillStore.fail(context, FailureKind.REFILL, "${job.caller.substringAfterLast('.')}/${job.name.ifBlank { job.id }}",
-                            job.caller.substringAfterLast('.'), "TRANSCRIBE_FAILED")
+                            job.caller.substringAfterLast('.'), "TRANSCRIBE_$why")
                     }
                     else -> queue.change { TranscribeQueue.failed(it, job.key) }
                 }

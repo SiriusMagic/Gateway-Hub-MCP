@@ -76,6 +76,7 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
         val idle = !busy && local?.pending == null && !state.listening
         ChatTopBar(state, actions, menus, showMenu, idle)
         ChatTabs(state, actions, idle)
+        if (state.chat == ChatKind.CONTRACTS) { ContractsChatScreen(state); return@Column }
         val showModelSetup = local?.models?.supported == true && !local.models.hasModel && state.chat == ChatKind.MODEL
         val showIntro = state.turns.isEmpty() || showModelSetup
         val introCount = if (showIntro) 1 else 0
@@ -95,7 +96,7 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
         LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showIntro) item {
                 if (showModelSetup) {
-                    Button({ state.page = AssistantPage.MODELS }) { Text(stringResource(R.string.assistant_choose_model)) }
+                    Button({ state.openModels() }) { Text(stringResource(R.string.assistant_choose_model)) }
                 }
                 if (state.turns.isEmpty()) Examples(state, actions.makeDefault)
             }

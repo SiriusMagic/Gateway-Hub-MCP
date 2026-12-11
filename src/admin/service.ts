@@ -65,3 +65,29 @@ export async function pauseAll(store: AdminStore): Promise<number> {
   for (const a of active) await store.agentsSet(a.id, { paused: true });
   return active.length;
 }
+
+const CHAT_KEY = "hub.chat";
+const MAX_CHAT = 50;
+
+export interface ChatMsg { role: "user" | "hub"; text: string; ts: number }
+
+export async function chatHistory(store: HubStoreApi): Promise<ChatMsg[]> {
+  const raw = await store.getConfig(CHAT_KEY);
+  if (!raw) return [];
+  return JSON.parse(raw) as ChatMsg[];
+}
+
+export async function chatSend(store: HubStoreApi, text: string): Promise<ChatMsg[]> {
+  const msg = text.trim().slice(0, 500);
+  if (!msg) return chatHistory(store);
+  const history = await chatHistory(store);
+  history.push({ role: "user", text: msg, ts: Date.now() });
+  history.push({ role: "hub", text: "Recibido.", ts: Date.now() });
+  const trimmed = history.slice(-MAX_CHAT);
+  await store.setConfig(CHAT_KEY, JSON.stringify(trimmed));
+  return trimmed;
+}
+
+export async function chatClear(store: HubStoreApi): Promise<void> {
+  await store.setConfig(CHAT_KEY, null);
+}

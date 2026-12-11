@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arka › MCP › «Puertos y accesos». -->
 <resources>
-    <string name="mcp_tab_security">Puertos</string>
     <string name="security_ports">Puertos abiertos</string>
     <string name="security_ports_hint">Arka toca los puertos de este teléfono (solo los suyos): los abiertos en 127.0.0.1 los usan apps del teléfono; si también responden en tu Wi‑Fi, cualquiera de esa red puede llegar.</string>
     <string name="security_scan_quick">Rápido</string>

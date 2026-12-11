@@ -1,3 +1,58 @@
+# Arka 0.10.7: tab «Contratos» en el chat
+
+- **Tab Contratos en el chat:** cuarto tab junto a Asistente, Modelo y API. La pantalla está dividida en dos
+  secciones: «Intención reconocida» arriba y «Contratos activos» abajo.
+- **RS → Gosbi:** escribes lenguaje natural («pon bohemian rhapsody», «siguiente», «pausa») y el motor de
+  intenciones lo traduce al comando Gosbi correcto. Se escribe atómicamente en `Downloads/gosbi/<app>/command.json`.
+  La sección RS muestra lo que se reconoció («▶ play · query="…"», «⏭ next»…) y la sección Gosbi muestra el
+  estado actual del contrato y la última respuesta de `command.done.json`.
+- **Sin intención reconocida:** avisa que el RS no pudo mapear la frase (prueba con «siguiente», «pausa» o «pon [canción]»).
+
+# Arka 0.10.6: pantalla Contratos Gosbi
+
+- **Contratos Gosbi:** nueva pantalla en Configuración › Seguridad y apps conectadas › Contratos Gosbi. Muestra el estado
+  de cada contrato de archivo (`Downloads/gosbi/<app>/library.json`): cuántos elementos tiene y cuándo se actualizó por
+  última vez. Desde la misma pantalla se puede enviar un comando de prueba a cualquier app del ecosistema
+  (ej: `play query=bohemian rhapsody`, `toggle`, `next`, `previous`) y ver la respuesta en `command.done.json`.
+  El formato compacto `acción clave=valor` y el JSON puro son ambos válidos. Los comandos se escriben de forma atómica
+  (`.part` → renombrar) igual que el resto de la familia.
+
+# Arka 0.10.5: rellenado sin cargador + mosaico de inicio rápido «Lucía»
+
+- **Rellenado sin cargador:** el trabajo automático de rellenado ya no espera a que el teléfono
+  esté cargando; se ejecuta con la batería no baja, en cualquier momento que Android elija.
+- **Mosaico «Lucía» en el panel de notificaciones:** nuevo mosaico de inicio rápido para activar
+  o desactivar el modo siempre activo (servicio en primer plano `START_STICKY`). La notificación
+  persistente incluye el botón «Detener» y un toque abre Arka. En Android 14+ usa el tipo de
+  servicio `specialUse`.
+
+# Arka 0.10.4: transcribir una grabación ya no cierra Arka
+
+- **«Arka se detuvo» al transcribir desde Grabadora:** la versión optimizada borraba las dos funciones por las que Whisper
+  entrega el texto y el avance (solo las llama el motor nativo, y el optimizador las creyó sin uso). Ahora se conservan,
+  y si alguna faltara la transcripción falla con `WHISPER` en vez de cerrar la app. Grabadora deja de quedarse en
+  «Esperando a Arka…».
+
+# Arka 0.10.3: Whisper vuelve a abrir los modelos de la carpeta; Configuración más clara
+
+- **El micrófono y la transcripción vuelven a funcionar con los modelos de Descargas/model/:** Whisper reabría el archivo
+  por su ruta (`/proc/self/fd/N`) y Android se lo negaba cuando el modelo lo había creado otra instalación de Arka o el
+  navegador; por eso decía «necesita un modelo de voz» con el modelo en la carpeta, y Grabadora «no pudo abrir el modelo».
+  Ahora lee el modelo por el mismo acceso que Android le dio.
+- **Configuración más clara, cada ajuste con un solo acceso:** desaparece el bloque de arriba que repetía
+  «Reconocimiento de intenciones», «Carpeta de modelos» y «Apps del ecosistema». Las reglas se abren desde
+  «Reconocimiento de intenciones y Harness», la carpeta Descargas/model/ está en «Almacenamiento y permisos SAF», el
+  modelo local en «Modelos y Voz», y las apps y los puertos dentro de «Seguridad y apps conectadas». «Elegir modelo» en
+  el chat abre «Modelos y Voz», y ← vuelve a la sección de donde vino.
+- **Textos al día con IPC:** «Apps del ecosistema (IPC)», «Puertos y accesos» (solo dentro del teléfono) y un subtítulo de
+  Seguridad sin lista de apps. Los subtítulos ocupan hasta dos líneas en vez de cortarse.
+
+# Arka 0.10.2: la transcripción dice dónde falla
+
+- Al transcribir una grabación (Grabadora, «Rellenado»), si algo falla Arka dice el paso: `MODEL_OPEN` (no abre el
+  modelo Whisper), `AUDIO_DENIED` (sin permiso para leer el audio), `AUDIO_UNREADABLE`, `AUDIO_UNSUPPORTED` o `WHISPER`.
+  La app que lo pidió lo muestra, y en «Rellenado» queda como `TRANSCRIBE_<paso>` en vez de un fallo genérico.
+
 # Arka 0.10.1: el «ataque por teléfono» era Arka misma
 
 - **Falsa alarma en «Historial de accesos»:** al abrir Lucía con «MCP local», Arka pedía la lista de herramientas a

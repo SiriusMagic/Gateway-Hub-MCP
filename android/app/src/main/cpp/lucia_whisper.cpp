@@ -8,7 +8,10 @@
 #include <jni.h>
 #include <algorithm>
 #include <atomic>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <unistd.h>
 #include <memory>
 #include <mutex>
 #include <shared_mutex>
@@ -50,12 +53,16 @@ bool setUp(JNIEnv * env, Signal & s, jobject stop, jobject listener) {
     s.flag = env->NewGlobalRef(stop);
     jclass flagType = env->GetObjectClass(stop);
     s.get = env->GetMethodID(flagType, "get", "()Z");
+    if (env->ExceptionCheck()) env->ExceptionClear();
     env->DeleteLocalRef(flagType);
     if (listener) {
         s.listener = env->NewGlobalRef(listener);
         jclass type = env->GetObjectClass(listener);
+        // A missing method leaves NoSuchMethodError pending; no JNI call may follow it, so clear it at once.
         s.segment = env->GetMethodID(type, "segment", "([BJJ)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
         s.progress = env->GetMethodID(type, "progress", "(I)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteLocalRef(type);
     }
     return s.flag && s.get && (!listener || (s.listener && s.segment && s.progress));
@@ -113,6 +120,31 @@ bool canTranslate(whisper_context * ctx) {
     return whisper_is_multilingual(ctx) && whisper_model_n_text_layer(ctx) > 4;
 }
 
+// A model in the shared folder comes as "/proc/self/fd/N": a descriptor Android's document provider opened for Arka.
+// Opening that path again goes through the storage check under Arka's own identity, which refuses files another
+// install (or the browser) created there, so the model looked missing while it was on the phone. It is read through a
+// copy of the descriptor instead; a plain file (Arka's private folder) is opened by its path as before.
+whisper_context * openModel(const std::string & path, whisper_context_params params, bool withState) {
+    static const std::string fdPrefix = "/proc/self/fd/";
+    if (path.rfind(fdPrefix, 0) == 0) {
+        const int fd = std::atoi(path.c_str() + fdPrefix.size());
+        const int copy = fd > 2 ? dup(fd) : -1;
+        FILE * file = copy >= 0 ? fdopen(copy, "rb") : nullptr;
+        if (copy >= 0 && !file) close(copy);
+        if (file && fseek(file, 0, SEEK_SET) == 0) {
+            whisper_model_loader loader{};
+            loader.context = file;
+            loader.read = [](void * ctx, void * out, size_t size) { return fread(out, 1, size, static_cast<FILE *>(ctx)); };
+            loader.eof = [](void * ctx) { return feof(static_cast<FILE *>(ctx)) != 0; };
+            loader.close = [](void * ctx) { fclose(static_cast<FILE *>(ctx)); };
+            return withState ? whisper_init_with_params(&loader, params) : whisper_init_with_params_no_state(&loader, params);
+        }
+        if (file) fclose(file);
+    }
+    return withState ? whisper_init_from_file_with_params(path.c_str(), params)
+                     : whisper_init_from_file_with_params_no_state(path.c_str(), params);
+}
+
 // Loads [path] as [key] unless it is already the model in memory. Caller holds modelLock alone.
 bool loadLocked(const std::string & key, const std::string & path) {
     if (model && modelKey == key) return true;
@@ -120,7 +152,7 @@ bool loadLocked(const std::string & key, const std::string & path) {
     auto params = whisper_context_default_params();
     params.use_gpu = false;
     try {
-        model = whisper_init_from_file_with_params(path.c_str(), params);
+        model = openModel(path, params, true);
     } catch (...) {
         model = nullptr;
     }
@@ -172,7 +204,7 @@ Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_canLoad(JNIEnv * env, jobje
     bool valid = false;
     try {
         std::unique_ptr<whisper_context, decltype(&whisper_free)> context(
-            whisper_init_from_file_with_params_no_state(filename.c_str(), params), whisper_free);
+            openModel(filename, params, false), whisper_free);
         valid = context && whisper_is_multilingual(context.get());
     } catch (...) {
         valid = false;

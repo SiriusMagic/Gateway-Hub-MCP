@@ -2,9 +2,7 @@
 <resources>
     <!-- Side menu -->
     <string name="settings_title">Configuración</string>
-    <string name="drawer_models">Carpeta de modelos</string>
-    <string name="drawer_models_where">Descargas/model/</string>
-    <string name="drawer_apps">Apps del ecosistema (MCP)</string>
+    <string name="drawer_apps">Apps del ecosistema (IPC)</string>
     <string name="drawer_search">Buscar</string>
     <string name="drawer_search_hint">Buscar páginas y chats</string>
     <string name="drawer_search_close">Cerrar búsqueda</string>
@@ -24,9 +22,9 @@
     <string name="cfg_general">General</string>
     <string name="cfg_general_hint">Icono de Arka y asistente del teléfono</string>
     <string name="cfg_models">Modelos y Voz</string>
-    <string name="cfg_models_hint">Descargas/model/, Whisper y modelo local</string>
+    <string name="cfg_models_hint">Whisper (voz) y modelo local del teléfono</string>
     <string name="cfg_intents">Reconocimiento de intenciones y Harness</string>
-    <string name="cfg_intents_hint">Reglas, Node, motor, aprendizaje, acceso MCP y hub</string>
+    <string name="cfg_intents_hint">Reglas, Node, motor, aprendizaje y acceso de los chats</string>
     <string name="cfg_mcp">Acceso MCP de los chats</string>
     <string name="cfg_mcp_model">MCP para el modelo local</string>
     <string name="cfg_mcp_model_hint">El chat Modelo usa las apps de la familia; nada sale del teléfono.</string>
@@ -37,9 +35,9 @@
     <string name="cfg_api">API externa y límites</string>
     <string name="cfg_api_hint">DeepSeek, servidor propio, Rellenado y cuotas</string>
     <string name="cfg_storage">Almacenamiento y permisos SAF</string>
-    <string name="cfg_storage_hint">Carpeta compartida, archivos y permisos</string>
+    <string name="cfg_storage_hint">Carpeta de modelos (Descargas/model/), archivos y permisos</string>
     <string name="cfg_security">Seguridad y apps conectadas</string>
-    <string name="cfg_security_hint">Notas, Stone, Stone Video, Calculadora…</string>
+    <string name="cfg_security_hint">Apps de la familia por IPC firmado, puertos y accesos</string>
     <string name="cfg_name">Nombre</string>
     <string name="cfg_personality">Personalidad</string>
     <string name="cfg_personality_hint">Cómo habla el modelo del teléfono en el chat Modelo.</string>
@@ -61,9 +59,9 @@
     <string name="cfg_app_missing">No instalada</string>
     <string name="cfg_app_signed">Misma firma</string>
     <string name="cfg_app_other_signature">Firma distinta</string>
-    <string name="cfg_review">Revisar seguridad</string>
-    <string name="cfg_review_hint">Puertos, accesos y protocolos de cada app</string>
-    <string name="cfg_apps_open">Herramientas MCP y accesos</string>
+    <string name="cfg_review">Puertos y accesos</string>
+    <string name="cfg_review_hint">Solo dentro del teléfono: puertos, historial de accesos y protocolos</string>
+    <string name="cfg_apps_open">Interruptor IPC y herramientas de cada app</string>
     <string name="cfg_status_model">Modelo del teléfono</string>
     <string name="cfg_status_paused">%1$s (en pausa)</string>
     <string name="cfg_status_none">Ninguno</string>
@@ -98,4 +96,14 @@
     <string name="rs_delete_variants">Eliminar variantes</string>
     <string name="rs_delete_variants_body">Se quitan sus variantes (%1$d) de «%2$s» en Descargas/model/. La regla base se queda.</string>
     <string name="rs_delete_confirm">Eliminar</string>
+    <string name="gosbi_title">Contratos Gosbi</string>
+    <string name="chat_contracts">Contratos</string>
+    <string name="chat_contracts_name">Gosbi · archivo</string>
+    <string name="contracts_rs_section">Intención reconocida</string>
+    <string name="contracts_gosbi_section">Contratos activos</string>
+    <string name="contracts_placeholder">pon bohemian rhapsody · siguiente · pausa…</string>
+    <string name="contracts_rs_none">Escribe algo para ver qué intención detecta el RS.</string>
+    <string name="contracts_rs_unknown">No reconocido — prueba con «siguiente», «pausa» o «pon [canción]».</string>
+
+    <string name="contracts_no_app">No hay app Gosbi para esta intención.</string>
 </resources>

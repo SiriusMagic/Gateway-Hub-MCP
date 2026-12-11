@@ -130,6 +130,8 @@ internal class AudioDecoder(private val context: Context, private val seconds: I
  */
 internal class FileTranscriber(private val key: String, private val model: File, private val translate: Boolean = false,
     private val language: String = "auto", private val beam: Int = 3) {
+    /** Why the last [run] gave nothing: MODEL_OPEN, AUDIO_DENIED, AUDIO_UNREADABLE, AUDIO_UNSUPPORTED or WHISPER. */
+    var failure: String? = null; private set
 
     /**
      * [from]: resume a file stopped before (blocks that end before it are skipped); [saved] is told where each finished
@@ -138,7 +140,8 @@ internal class FileTranscriber(private val key: String, private val model: File,
     fun run(decoder: AudioDecoder, source: Uri, cancelled: AtomicBoolean, segment: (Transcript.Segment) -> Unit = {},
             progress: (Float) -> Unit = {}, from: Long = 0, saved: (Long) -> Unit = {}): Transcript? = WhisperEngine.use {
         val handle = WhisperEngine.safely { NativeWhisper.fileOpen(key, model.absolutePath, AsrThreads.file, beam, translate, language) } ?: 0L
-        if (handle == 0L) return@use null
+        failure = null
+        if (handle == 0L) { failure = "MODEL_OPEN"; return@use null }
         val out = mutableListOf<Transcript.Segment>()
         var failed = false
         try {
@@ -159,11 +162,16 @@ internal class FileTranscriber(private val key: String, private val model: File,
                 blockStart = offsetMs; blockMs = pcm.size * 1000L / Pcm.RATE
                 if (offsetMs + blockMs <= from) return@decode true
                 val r = WhisperEngine.safely { NativeWhisper.fileChunk(handle, pcm, pcm.size, offsetMs, listener, cancelled) } ?: -1
-                if (r != 0) failed = true else saved(offsetMs + blockMs)
+                if (r != 0) { failed = true; failure = "WHISPER" } else saved(offsetMs + blockMs)
                 r == 0
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             failed = true
+            failure = when (e) {
+                is SecurityException -> "AUDIO_DENIED"
+                is AudioDecoder.Unsupported -> "AUDIO_UNSUPPORTED"
+                else -> failure ?: "AUDIO_UNREADABLE"
+            }
         } finally {
             WhisperEngine.safely { NativeWhisper.fileClose(handle) }
         }
