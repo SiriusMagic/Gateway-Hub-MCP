@@ -6,6 +6,10 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import com.zirakusa.gatewayhub.assistant.local.HuggingFaceModels
+import com.zirakusa.gatewayhub.assistant.local.LocalLanguageModel
+import com.zirakusa.gatewayhub.assistant.local.ChatMessage
+import com.zirakusa.gatewayhub.assistant.local.LocalModel
+import com.zirakusa.gatewayhub.assistant.local.Template
 import com.zirakusa.gatewayhub.assistant.local.acceptsVoiceModel
 import com.zirakusa.gatewayhub.assistant.local.scanModelFolder
 import org.robolectric.RuntimeEnvironment
@@ -30,6 +34,34 @@ class ModelSourcesTest {
             "https://other@huggingface.co/owner/model", "../model", "https://huggingface.co/datasets/owner/model").forEach {
             assertNull(it, HuggingFaceModels.repository(it))
         }
+    }
+
+    @Test fun qwen35IsTheRecommendedLocalModelAndResolvesOneExactFile() {
+        assertEquals(LocalModel.QWEN35_2B, LocalModel.entries.first())
+        assertEquals(listOf(Template.QWEN3, Template.QWEN3), listOf(LocalModel.QWEN35_2B.template, LocalModel.QWEN35_08B.template))
+        assertTrue(LocalLanguageModel.prompt(LocalModel.QWEN35_2B, listOf(ChatMessage("user", "hola")))
+            .endsWith("<|im_start|>assistant\n<think>\n\n</think>\n\n"))
+        assertFalse(LocalModel.QWEN35_2B.pinned)
+        assertTrue(LocalModel.QWEN3.pinned)
+        assertEquals("https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+            LocalModel.QWEN3.url.toString())
+
+        val sha = "a".repeat(64)
+        val other = "b".repeat(64)
+        val revision = "c".repeat(40)
+        val tree = JSONArray("""[
+            {"type":"file","path":"Qwen3.5-2B-Q4_K_M.gguf","lfs":{"oid":"$sha","size":1280835840}},
+            {"type":"file","path":"Qwen3.5-2B-Q4_K_S.gguf","lfs":{"oid":"$other","size":1217757440}},
+            {"type":"file","path":"sub/Qwen3.5-2B-Q4_K_M.gguf.part","lfs":{"oid":"$other","size":1280835840}},
+            {"type":"file","path":"mmproj-F16.gguf","lfs":{"oid":"$other","size":668227264}}
+        ]""")
+        val picked = HuggingFaceModels.parseFiles("unsloth/Qwen3.5-2B-GGUF", revision, tree, LocalModel.QWEN35_2B::matches)
+        assertEquals(listOf(sha), picked.map { it.sha256 })
+        assertEquals("https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/$revision/Qwen3.5-2B-Q4_K_M.gguf",
+            picked.single().url.toString())
+        // A re-uploaded file with another size is not taken: the catalog's size stays the check.
+        val changed = JSONArray("""[{"type":"file","path":"Qwen3.5-2B-Q4_K_M.gguf","lfs":{"oid":"$sha","size":1280835841}}]""")
+        assertTrue(HuggingFaceModels.parseFiles("unsloth/Qwen3.5-2B-GGUF", revision, changed, LocalModel.QWEN35_2B::matches).isEmpty())
     }
 
     @Test fun aChosenFolderListsModelFilesThroughItsTreeGrant() {

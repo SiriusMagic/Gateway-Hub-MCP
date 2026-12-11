@@ -10,7 +10,6 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -22,21 +21,36 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/**
+ * The catalog's models, the recommended one first (the first download is selected when nothing else is).
+ * Qwen3.5 (Apache-2.0, licenses/Qwen3.5.txt) has no official GGUF, so it comes from Unsloth's Q4_K_M build; its commit
+ * and SHA-256 are read from Hugging Face's own file listing at download time ([revision] and [sha256] null), and the
+ * bytes are still checked against that digest and the size pinned here.
+ */
 enum class LocalModel(
     val title: String,
     val sizeLabel: String,
     val size: Long,
-    val sha256: String,
-    private val source: String
+    val sha256: String?,
+    internal val repository: String,
+    private val revision: String?,
+    val fileName: String,
 ) {
+    QWEN35_2B("Qwen3.5 2B", "1,28 GB", 1_280_835_840, null, "unsloth/Qwen3.5-2B-GGUF", null, "Qwen3.5-2B-Q4_K_M.gguf"),
+    QWEN35_08B("Qwen3.5 0.8B · poca RAM", "0,53 GB", 532_517_120, null, "unsloth/Qwen3.5-0.8B-GGUF", null,
+        "Qwen3.5-0.8B-Q4_K_M.gguf"),
     QWEN3("Qwen3 4B", "2,50 GB", 2_497_280_256, "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
-        "Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"),
+        "Qwen/Qwen3-4B-GGUF", "bc640142c66e1fdd12af0bd68f40445458f3869b", "Qwen3-4B-Q4_K_M.gguf"),
     QWEN25("Qwen2.5 1.5B", "1,12 GB", 1_117_320_736, "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
-        "Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf");
+        "Qwen/Qwen2.5-1.5B-Instruct-GGUF", "91cad51170dc346986eccefdc2dd33a9da36ead9", "qwen2.5-1.5b-instruct-q4_k_m.gguf");
 
-    val template get() = if (this == QWEN3) Template.QWEN3 else Template.CHATML
-    val url get() = URI("https://huggingface.co/Qwen/$source").toURL()
-    val fileName get() = source.substringAfterLast('/')
+    /** Qwen3 and Qwen3.5 share ChatML with an empty thinking block (their non-thinking mode); Qwen2.5 is plain ChatML. */
+    val template get() = if (this == QWEN25) Template.CHATML else Template.QWEN3
+    val pinned get() = revision != null && sha256 != null
+    val url: java.net.URL get() = HuggingFaceModels.url("/$repository/resolve/${checkNotNull(revision)}/$fileName")
+
+    /** The one file of [repository] this entry stands for: same name and the exact pinned size. */
+    internal fun matches(name: String, bytes: Long) = name == fileName && bytes == size
 }
 
 class ModelStore(private val context: Context) {
@@ -46,7 +60,13 @@ class ModelStore(private val context: Context) {
     fun installed(model: LocalModel): File? = target(model).takeIf { it.isFile && it.length() == model.size }
 
     suspend fun download(model: LocalModel, onProgress: suspend (Float) -> Unit) {
-        transfer(model.url, target(model), model.size, model.sha256, onProgress)
+        if (installed(model) != null) return
+        val (url, sha) = if (model.pinned) model.url to checkNotNull(model.sha256) else {
+            val file = HuggingFaceModels.files(model.repository, model::matches).singleOrNull()
+                ?: throw IOException("Model download unavailable")
+            file.url to file.sha256
+        }
+        transfer(url, target(model), model.size, sha, onProgress)
     }
 
     internal suspend fun download(model: RepositoryModel, onProgress: suspend (Float) -> Unit): File {

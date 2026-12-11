@@ -1,3 +1,12 @@
+# Arka (sin publicar): Qwen3.5 2B como modelo local
+
+- **Qwen3.5 2B (1,28 GB) es el modelo local recomendado:** primero en Modelos; el primero que se descarga queda
+  activo. **Qwen3.5 0.8B (0,53 GB)** queda como opción para teléfonos con poca RAM. Qwen3 4B y Qwen2.5 1.5B siguen.
+- Archivos GGUF Q4_K_M de `unsloth/Qwen3.5-2B-GGUF` y `unsloth/Qwen3.5-0.8B-GGUF` (Qwen no publica GGUF oficial de
+  estos tamaños). El commit y el SHA-256 se leen del listado de Hugging Face al descargar, y el tamaño queda fijado en la app.
+- Licencia Apache-2.0 en `assets/licenses/Qwen3.5.txt`. El llama.cpp fijado (12d47ba, 23 nov 2026) ya trae la
+  arquitectura `qwen35`. DeepSeek no cambia.
+
 # Arka 0.10.7: tab «Contratos» en el chat
 
 - **Tab Contratos en el chat:** cuarto tab junto a Asistente, Modelo y API. La pantalla está dividida en dos

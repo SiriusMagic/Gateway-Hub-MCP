@@ -113,7 +113,7 @@ class LocalLanguageModel {
         internal fun prompt(template: Template, messages: List<ChatMessage>): String = buildString {
             val safe = messages.map { it.copy(text = it.text.replace(markers, "")) }
             when (template) {
-                // Both curated models use ChatML. Qwen3's empty thinking block selects its non-thinking mode.
+                // Qwen2.5, Qwen3 and Qwen3.5 use ChatML. Qwen3/3.5's empty thinking block selects their non-thinking mode.
                 Template.CHATML, Template.QWEN3 -> {
                     for ((role, text) in safe) append("<|im_start|>").append(role).append('\n').append(text).append("<|im_end|>\n")
                     append("<|im_start|>assistant\n")
