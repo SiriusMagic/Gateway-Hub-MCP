@@ -16,5 +16,4 @@ Vigentes desde dic 2026. Detalle y fases en `motor-de-audio/FUTURO.md` §8.
    avisos dentro de esa carpeta (`convertidor/LICENCIAS.md`, `convertidor/THIRD_PARTY/`).
 6. **Pruebas con ffmpeg solo como oráculo.** Nunca en tiempo de ejecución ni dentro de la app.
 
-Estado: el motor cumple la regla 1 en `mmpt-core` salvo los lectores de WAV y FLAC que quedan por
-retirar (fase 2 de `FUTURO.md` §8.5).
+Estado (fase 2 hecha): el motor cumple la regla 1. Los lectores de WAV y FLAC ya están en `convertidor/`; `mmpt-core` no lee ningún formato ajeno.
