@@ -1,8 +1,11 @@
 # BORRADOR de la receta para fdroiddata (metadata/com.zirakusa.gatewayhub.yml). No se ha enviado nada a F-Droid.
 # Antes de enviar: etiqueta v0.10.9 en el repo y `fdroid lint` / `fdroid build -v -l com.zirakusa.gatewayhub`.
+AntiFeatures:
+  NonFreeNet:
+    en-US: DeepSeek (optional, own key) and model downloads from Hugging Face.
 Categories:
+  - AI Chat
   - System
-  - Connectivity
 License: Apache-2.0
 AuthorName: SiriusMagic
 SourceCode: https://github.com/SiriusMagic/Gateway-Hub-MCP
@@ -14,14 +17,10 @@ AutoName: Arka
 RepoType: git
 Repo: https://github.com/SiriusMagic/Gateway-Hub-MCP.git
 
-AntiFeatures:
-  NonFreeNet:
-    en-US: DeepSeek (optional, own key) and model downloads from Hugging Face.
-
 Builds:
-  - versionName: 0.10.9
+  - versionName: '0.10.9'
     versionCode: 67
-    commit: v0.10.9
+    commit: v0.10.9  # al enviar: el hash completo del commit de esta etiqueta (F-Droid ya no usa nombres de etiqueta)
     subdir: android/app
     gradle:
       - yes
@@ -39,5 +38,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 0.10.9
+CurrentVersion: '0.10.9'
 CurrentVersionCode: 67

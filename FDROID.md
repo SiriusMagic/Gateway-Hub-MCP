@@ -22,6 +22,21 @@ Paquete `com.zirakusa.gatewayhub` · versión 0.10.9 (67).
 - Solo arm64-v8a: F-Droid lo acepta, pero la app no aparecerá en teléfonos de 32 bits.
 - La parte `src/` (Worker de Cloudflare) no entra en el APK; F-Droid solo construye `android/`.
 
+## Reglas de F-Droid revisadas (11 dic 2026, f-droid.org/docs)
+- **3 meses de desarrollo público:** F-Droid pide al menos 3 meses de desarrollo a la vista antes de incluir una app,
+  salvo que ya tenga usuarios probados o que el autor ya mantenga otras apps en F-Droid. Este repo existe desde el
+  18 nov 2026: cumple los 3 meses el **18 feb 2027**. Una vez que una app de la familia esté dentro, las demás pueden pedir la excepción.
+- **Bloque de dependencias:** el APK ya no lleva el bloque cifrado de dependencias de Google Play
+  (`dependenciesInfo` apagado en `app/build.gradle.kts`); el escáner de F-Droid lo rechaza.
+- **Receta:** formato actual de fdroiddata (AntiFeatures con motivo en inglés, versiones entre comillas). Al enviar,
+  `commit:` lleva el hash completo del commit de la etiqueta, no el nombre de la etiqueta.
+- **ID de la app:** `com.zirakusa.*` debe corresponder a un dominio tuyo o libre; F-Droid rechaza un ID que use el
+  dominio de otra persona.
+- **Sin rastreadores, anuncios ni bibliotecas cerradas:** revisado, no hay.
+- **Modelos de IA:** baja modelos (datos, no programas) de Hugging Face cuando el usuario lo pide; no baja código
+  ejecutable, que F-Droid prohíbe sin permiso explícito. Su «analytics» es local; si los revisores preguntan, aclararlo.
+- **Categoría:** ahora «AI Chat» y «System» (la lista nueva de F-Droid tiene «AI Chat»).
+
 ## Antifunciones (avisos que F-Droid mostrará)
 - **NonFreeNet:** DeepSeek (clave propia, opcional) y descarga de modelos desde Hugging Face.
 
