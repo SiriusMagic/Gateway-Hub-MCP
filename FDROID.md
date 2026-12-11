@@ -11,7 +11,7 @@ Paquete `com.zirakusa.gatewayhub` · versión 0.10.9 (67).
 - Dependencias: todas libres (AndroidX, Kotlin y las del propio repo). Sin Google Play Services, Firebase ni rastreadores.
 
 ## Qué falta antes de enviar
-- **Licencia:** ❌ **Falta.** Sin un archivo `LICENSE` con una licencia libre F-Droid no publica la app. Stone y Stone Video usan Apache-2.0; usar la misma es lo más simple. Es decisión tuya.
+- **Licencia:** ✅ Apache-2.0 (archivo `LICENSE`, la misma de Stone y Stone Video). Elegida por ti el 11 dic 2026.
 - **Capturas:** correr `tools/fdroid_capturas.sh` donde haya SDK de Android y subir los PNG.
 - **Etiqueta de versión:** F-Droid compila desde una etiqueta (`v0.10.9`) y busca las nuevas solas.
 - **APK dentro del repo:** el escáner de F-Droid lo marca; la receta lo borra antes de compilar (`rm:`).

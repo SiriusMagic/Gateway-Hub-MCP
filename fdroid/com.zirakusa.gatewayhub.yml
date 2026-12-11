@@ -1,9 +1,9 @@
 # BORRADOR de la receta para fdroiddata (metadata/com.zirakusa.gatewayhub.yml). No se ha enviado nada a F-Droid.
-# Antes de enviar: licencia, etiqueta v0.10.9 en el repo y `fdroid lint` / `fdroid build -v -l com.zirakusa.gatewayhub`.
+# Antes de enviar: etiqueta v0.10.9 en el repo y `fdroid lint` / `fdroid build -v -l com.zirakusa.gatewayhub`.
 Categories:
   - System
   - Connectivity
-License: PENDIENTE  # el repo aún no tiene archivo LICENSE: F-Droid no lo acepta sin licencia libre
+License: Apache-2.0
 AuthorName: SiriusMagic
 SourceCode: https://github.com/SiriusMagic/Gateway-Hub-MCP
 IssueTracker: https://github.com/SiriusMagic/Gateway-Hub-MCP/issues
