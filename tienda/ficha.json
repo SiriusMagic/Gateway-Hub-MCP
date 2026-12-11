@@ -1,0 +1,19 @@
+{
+  "_nota": "Ficha de la app en Store (Acerca de esta app). La escribe el desarrollador; Store la muestra tal cual. cifrado: true si lo que envía va por https; quítalo si la app no envía nada fuera del teléfono. lanzamiento: el día en que la app empezó en GitHub (cámbialo si prefieres otra fecha).",
+  "etiquetas": [
+    "Asistente",
+    "Voz",
+    "Llamadas",
+    "Funciona sin internet"
+  ],
+  "ofrecidaPor": "SiriusMagic",
+  "lanzamiento": "2026-11-18",
+  "seguridad": {
+    "comparte": [
+      "Tus mensajes al asistente, a DeepSeek, solo si guardas tu propia clave y eliges la IA en la nube",
+      "Descarga los modelos de voz y texto desde Hugging Face (no envía tus datos)"
+    ],
+    "recopila": [],
+    "cifrado": true
+  }
+}

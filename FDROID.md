@@ -43,3 +43,10 @@ Paquete `com.zirakusa.gatewayhub` · versión 0.10.9 (67).
 ## Enviar (paso tuyo)
 Abrir un merge request en https://gitlab.com/fdroid/fdroiddata con `fdroid/com.zirakusa.gatewayhub.yml` como
 `metadata/com.zirakusa.gatewayhub.yml`, o pedirlo en https://gitlab.com/fdroid/rfp/-/issues. Nada se ha enviado todavía.
+
+## Ficha en Store (`tienda/ficha.json`)
+
+Store muestra «Acerca de esta app» como Google Play. Lo que sale solo del repositorio (descripción, capturas,
+permisos del manifiesto, procesadores, Android mínimo, licencia) no hace falta escribirlo. `tienda/ficha.json` añade lo
+que no se puede deducir: etiquetas, quién la ofrece, fecha de lanzamiento y «Seguridad de los datos» (qué envía a
+otros servicios, qué recopila y si va cifrado). Revísala si la app empieza a usar un servicio nuevo. F-Droid no la lee.
