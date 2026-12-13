@@ -162,6 +162,14 @@
         <service android:name=".assistant.KeepAliveService" android:exported="false"
             android:foregroundServiceType="specialUse" />
         <!-- «Lucía» tile in the notification shade: on/off for «Siempre activa». -->
+        <service android:name=".assistant.TalkTile" android:exported="true"
+            android:icon="@drawable/ic_stat_lucia"
+            android:label="@string/tile_talk"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <service android:name=".assistant.ArkaTile" android:exported="true"
             android:icon="@drawable/ic_stat_lucia"
             android:label="@string/tile_lucia"

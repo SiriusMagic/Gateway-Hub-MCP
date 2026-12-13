@@ -27,15 +27,20 @@ class ShortcutActivity : Activity() {
 internal object ArkaLaunch {
     const val OPEN_ASSISTANT = "com.zirakusa.gatewayhub.action.OPEN_ASSISTANT"
 
-    /** The assistant: the running instance with its chat as it was, or a new one in Arka's task. */
-    fun assistant(context: Context): Intent = Intent(context, AssistantActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /**
+     * The assistant: the running instance with its chat as it was, or a new one in Arka's task. [listen]: the person asked
+     * for the assistant itself (the icon's «Abrir asistente», the microphone button, the tile), so the microphone turns
+     * on at once, the same as the phone's assist gesture.
+     */
+    fun assistant(context: Context, listen: Boolean = false): Intent = Intent(context, AssistantActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply { if (listen) action = AssistantActivity.LISTEN }
 
     /** The hub's administration in Arka's task: the one already open comes to the front, otherwise one goes on top. */
     fun hub(context: Context): Intent = Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_MANAGE_HUB)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
 
     fun route(context: Context, action: String?): Intent? = when (action) {
-        OPEN_ASSISTANT -> assistant(context)
+        OPEN_ASSISTANT -> assistant(context, listen = true)
         MainActivity.ACTION_MANAGE_HUB -> hub(context)
         else -> null
     }

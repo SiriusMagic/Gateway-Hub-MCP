@@ -284,4 +284,6 @@
     <string name="tile_lucia">Lucía</string>
     <string name="tile_lucia_on">Activa</string>
     <string name="tile_lucia_off">Inactiva</string>
+    <string name="tile_talk">Hablar con Arka</string>
+    <string name="tile_talk_hint">Micrófono al abrir</string>
 </resources>

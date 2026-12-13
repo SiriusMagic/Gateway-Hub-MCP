@@ -1,3 +1,24 @@
+# Arka (sin publicar): Qwen3.5 2B, Nanbeige4.3 3B, micrófono al abrir y transcripciones más ágiles
+
+- **Transcribir desde la Grabadora ya no se queda en silencio:** Arka avisa al momento que empezó (0 %), luego avanza
+  de 1 en 1 % por cada bloque de 30 s. Al detectar el idioma en el primer bloque con voz lo deja fijo para el resto del
+  archivo, así Whisper ya no repite la detección en cada bloque (casi la mitad del trabajo del codificador). Si el
+  micrófono en vivo cambia el modelo de voz a mitad de un archivo, el trabajo se vuelve a abrir y sigue, en vez de fallar.
+- **Micrófono al activar el asistente:** el atajo «Asistente» del ícono, el botón del micrófono en Inicio y «Abrir
+  asistente» abren el chat escuchando. El ícono normal de Arka sigue abriendo el chat sin micrófono.
+- **Mosaico «Hablar con Arka»** en los ajustes rápidos: abre el asistente con el micrófono encendido (también con el
+  teléfono bloqueado, después de desbloquear). Es la alternativa con navegación por gestos al botón de inicio mantenido.
+- **Nanbeige4.3 3B (2,79 GB)** como modelo local opcional para teléfonos con 8 GB de RAM o más. GGUF Q4_K_M oficial de
+  `Nanbeige/Nanbeige4.3-3B-GGUF`; commit y SHA-256 leídos de Hugging Face al descargar. Responde en modo sin
+  razonamiento (rápido). Licencia Apache-2.0 en `assets/licenses/Nanbeige4.3.txt`; el llama.cpp fijado ya trae la
+  arquitectura `nanbeige`.
+- **Qwen3.5 2B (1,28 GB) es el modelo local recomendado:** primero en Modelos; el primero que se descarga queda
+  activo. **Qwen3.5 0.8B (0,53 GB)** queda como opción para teléfonos con poca RAM. Qwen3 4B y Qwen2.5 1.5B siguen.
+- Archivos GGUF Q4_K_M de `unsloth/Qwen3.5-2B-GGUF` y `unsloth/Qwen3.5-0.8B-GGUF` (Qwen no publica GGUF oficial de
+  estos tamaños). El commit y el SHA-256 se leen del listado de Hugging Face al descargar, y el tamaño queda fijado en la app.
+- Licencia Apache-2.0 en `assets/licenses/Qwen3.5.txt`. El llama.cpp fijado (12d47ba, 23 nov 2026) ya trae la
+  arquitectura `qwen35`. DeepSeek no cambia.
+
 # Arka 0.10.7: tab «Contratos» en el chat
 
 - **Tab Contratos en el chat:** cuarto tab junto a Asistente, Modelo y API. La pantalla está dividida en dos

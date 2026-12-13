@@ -27,8 +27,9 @@ web `/admin`, pero en el teléfono:
 
 Al abrir Gateway Hub aparece el **Chat**. Desde el menú lateral abre **Modelos**, **MCP** o **Ajustes**.
 
-1. En **Modelos**, descarga **Qwen3 4B** (2,50 GB) o **Qwen2.5 1.5B** (1,12 GB). En un teléfono ARM64,
-   Lucía comprueba el SHA-256 antes de activar el modelo. Instala una voz en español sin conexión desde
+1. En **Modelos**, descarga **Qwen3.5 2B** (1,28 GB, el recomendado) o, si el teléfono tiene poca RAM,
+   **Qwen3.5 0.8B** (0,53 GB). Siguen disponibles **Qwen3 4B** (2,50 GB) y **Qwen2.5 1.5B** (1,12 GB). Qwen3.5 es
+   Apache-2.0 (`assets/licenses/Qwen3.5.txt`). En un teléfono ARM64, Lucía comprueba el SHA-256 antes de activar el modelo. Instala una voz en español sin conexión desde
    **Ajustes** si quieres oír las respuestas.
 2. En **MCP** puedes revisar las apps instaladas sin una sesión del Hub. Activa **Permitir MCP local**. Con Stone
    abierto previamente y el modelo seleccionado, prueba «¿qué canciones de Daft Punk hay en Stone?» o «¿qué está
