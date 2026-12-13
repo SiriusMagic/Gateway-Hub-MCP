@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
@@ -32,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -40,23 +40,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
+import com.zirakusa.gatewayhub.ui.ArkaSegmented
 import com.zirakusa.gatewayhub.ui.HubColors
+import com.zirakusa.gatewayhub.ui.RoundAction
+import com.zirakusa.gatewayhub.ui.glass
 
 private const val PLUS = "plus"
 private const val MODELS = "models"
 
-/** «Asistente» | «Modelo» | «API» | «Contratos»: each chat with its own answerer. */
+/** «Asistente» | «Modelo» | «API» | «Contratos»: each chat with its own answerer, as one glass track with a sliding pill. */
 @Composable internal fun ChatTabs(state: AssistantState, actions: AssistantActions, enabled: Boolean) {
     val current = state.chat ?: return
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChatKind.entries.forEach { kind ->
-            val on = kind == current
-            Text(stringResource(when (kind) { ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model; ChatKind.API -> R.string.chat_api; ChatKind.CONTRACTS -> R.string.chat_contracts }),
-                Modifier.clip(CircleShape).background(if (on) HubColors.Gold else HubColors.Card)
-                    .clickable(enabled = enabled && !on) { state.openChat(kind); actions.chatChosen(kind) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                color = if (on) HubColors.Background else HubColors.Text, fontSize = 14.sp)
-        }
+    val kinds = ChatKind.entries
+    ArkaSegmented(kinds.map { stringResource(chatLabel(it)) }, kinds.indexOf(current), enabled,
+        Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { i ->
+        val kind = kinds[i]
+        state.openChat(kind); actions.chatChosen(kind)
     }
 }
 
@@ -72,31 +71,35 @@ private const val MODELS = "models"
     val needs = needsModel || needsApi
     fun setUp() { if (needsModel) state.openModels() else state.openSettings(SettingsSection.API) }
     fun send() { if (needs) setUp() else if (state.typed.isNotBlank()) state.sendTyped() }
-    Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(24.dp)).background(HubColors.Card).padding(8.dp)) {
+    // A floating glass capsule: the words on top, the controls under them.
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp).glass(RoundedCornerShape(28.dp), alpha = 0.96f)
+        .padding(horizontal = 8.dp, vertical = 6.dp)) {
         OutlinedTextField(state.typed, { state.typed = it.take(200) }, Modifier.fillMaxWidth(), maxLines = 4, enabled = !busy && !listening,
             placeholder = { Text(stringResource(when { needsModel -> R.string.chat_model_needed; needsApi -> R.string.chat_api_needed
-                state.chat == ChatKind.MODEL && state.modelPaused -> R.string.chat_model_paused; else -> R.string.assistant_write })) },
+                state.chat == ChatKind.MODEL && state.modelPaused -> R.string.chat_model_paused; else -> R.string.assistant_write }),
+                color = HubColors.Muted) },
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send() }),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent,
-                disabledBorderColor = Color.Transparent))
+                disabledBorderColor = Color.Transparent, focusedTextColor = HubColors.Text, unfocusedTextColor = HubColors.Text,
+                cursorColor = HubColors.Gold))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box {
-                Round(Icons.Default.Add, stringResource(R.string.chat_more_options), HubColors.Background, HubColors.Text) { menus.open = PLUS }
+                RoundAction(Icons.Default.Add, stringResource(R.string.chat_more_options), filled = false, size = 40.dp) { menus.open = PLUS }
                 ChatPopover(menus.open == PLUS, menus::close) {
                     PopoverItem(stringResource(R.string.chat_new), Icons.Default.AddComment, menus, idle && state.turns.isNotEmpty(),
                         hint = stringResource(R.string.chat_new_hint)) { state.newChat() }
                     PopoverItem(stringResource(R.string.local_models), Icons.Default.Apps, menus) { state.openModels() }
                 }
             }
-            ModelChip(state, menus, Modifier)
+            ModelChip(state, menus, Modifier.weight(1f, fill = false))
             Spacer(Modifier.weight(1f))
-            Box(Modifier.scale(1f + 0.2f * state.level)) {
-                Round(if (listening) Icons.Default.Stop else Icons.Default.Mic, stringResource(if (listening) R.string.stop_listening else R.string.speak),
-                    if (listening) HubColors.Gold else HubColors.Background, if (listening) HubColors.Background else HubColors.Text, enabled = !busy) {
-                    if (needs) setUp() else if (listening) actions.stop() else actions.listen()
-                }
+            // The microphone: a glass disc; listening, it fills with the current and a ring grows with the voice.
+            RoundAction(if (listening) Icons.Default.Stop else Icons.Default.Mic, stringResource(if (listening) R.string.stop_listening else R.string.speak),
+                filled = listening, enabled = !busy, energy = if (listening) state.level else 0f) {
+                if (needs) setUp() else if (listening) actions.stop() else actions.listen()
             }
-            Round(Icons.Default.ArrowUpward, stringResource(R.string.send), HubColors.Gold, HubColors.Background,
+            RoundAction(Icons.Default.ArrowUpward, stringResource(R.string.send), filled = true,
                 enabled = !busy && !listening && (state.typed.isNotBlank() || needs)) { send() }
         }
     }
@@ -111,9 +114,12 @@ private const val MODELS = "models"
         ChatKind.CONTRACTS -> stringResource(R.string.chat_contracts_name)
         else -> (models?.currentName ?: stringResource(R.string.chat_no_model)) + if (state.modelPaused) " · " + stringResource(R.string.chat_paused) else ""
     }
-    Row(Modifier.clip(CircleShape).background(HubColors.Background).clickable { menus.open = MODELS }.padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Text(name, Modifier.widthIn(max = 170.dp), color = HubColors.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(Modifier.clip(CircleShape).background(HubColors.Raised).clickable { menus.open = MODELS }
+        .padding(start = 10.dp, end = 8.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(HubColors.Current))
+        Text(name, Modifier.widthIn(max = 150.dp).padding(start = 8.dp), color = HubColors.Text, fontSize = 13.sp, maxLines = 1,
+            overflow = TextOverflow.Ellipsis)
+        Icon(Icons.Default.ExpandMore, null, Modifier.size(18.dp), tint = HubColors.Muted)
     }
     ChatPopover(menus.open == MODELS, menus::close) {
         if (state.chat == ChatKind.API) {
@@ -126,10 +132,3 @@ private const val MODELS = "models"
         PopoverItem(stringResource(R.string.chat_models_more), Icons.Default.Apps, menus) { state.openModels() }
     }
 }
-
-@Composable private fun Round(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, background: Color, tint: Color,
-    enabled: Boolean = true, onClick: () -> Unit) =
-    Box(Modifier.size(44.dp).clip(CircleShape).background(if (enabled) background else background.copy(alpha = 0.4f))
-        .clickable(enabled = enabled, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, label, tint = tint)
-    }

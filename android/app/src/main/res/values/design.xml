@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Marea», Arka's look since 0.11: the welcome over the big orb. -->
+<resources>
+    <string name="design_greeting">Hola, soy %1$s</string>
+    <string name="design_greeting_hint">Habla o escribe. Lo resuelvo aquí, en tu teléfono.</string>
+</resources>

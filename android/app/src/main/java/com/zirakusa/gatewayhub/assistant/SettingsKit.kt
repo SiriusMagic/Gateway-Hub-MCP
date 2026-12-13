@@ -1,7 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -37,15 +36,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.zirakusa.gatewayhub.ui.CurrentPill
 import com.zirakusa.gatewayhub.ui.HubColors
+import com.zirakusa.gatewayhub.ui.IconBadge
+import com.zirakusa.gatewayhub.ui.glass
 
-/** Pieces shared by every card in Ajustes: dark cards, gold accents, hints of at most two lines. */
+/** Pieces shared by every card in Ajustes («Marea»): glass cards, mint accents, hints of at most two lines. */
 
 /** A settings card (tarjeta) with an optional title. */
 @Composable internal fun SettingsCard(title: String? = null, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(HubColors.Card).padding(16.dp),
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        title?.let { Text(it, color = HubColors.Text, fontSize = 17.sp) }
+        title?.let { Text(it, color = HubColors.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp) }
         content()
     }
 
@@ -60,13 +62,13 @@ import com.zirakusa.gatewayhub.ui.HubColors
             Text(title, color = HubColors.Text, fontSize = 16.sp)
             Hint(hint)
         }
-        Switch(on, change, colors = SwitchDefaults.colors(checkedTrackColor = HubColors.Gold))
+        Switch(on, change, colors = SwitchDefaults.colors(checkedTrackColor = HubColors.Gold, checkedThumbColor = HubColors.Background,
+            checkedBorderColor = HubColors.Gold, uncheckedTrackColor = HubColors.Raised, uncheckedThumbColor = HubColors.Muted,
+            uncheckedBorderColor = HubColors.Line))
     }
 
-/** The gold pill button. */
-@Composable internal fun GoldButton(text: String, onClick: () -> Unit) =
-    Text(text, Modifier.clip(RoundedCornerShape(50)).background(HubColors.Gold).clickable(onClick = onClick)
-        .padding(horizontal = 18.dp, vertical = 10.dp), color = HubColors.Background, fontSize = 15.sp)
+/** The main pill button, filled with the current (the name stays from the gold days). */
+@Composable internal fun GoldButton(text: String, onClick: () -> Unit) = CurrentPill(text, onClick = onClick)
 
 internal class ChipItem(val label: String, val selected: Boolean, val enabled: Boolean = true, val detail: String? = null, val onClick: () -> Unit)
 
@@ -88,8 +90,9 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
                                 }
                             }
                         },
+                        shape = RoundedCornerShape(14.dp),
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HubColors.Gold,
-                            selectedLabelColor = HubColors.Background))
+                            selectedLabelColor = HubColors.Background, containerColor = HubColors.Raised, labelColor = HubColors.Text))
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -98,11 +101,11 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
 
 /** One elevated dark container for a list of rows, with fine dividers between them (iOS‑style grouped list). */
 @Composable internal fun GroupedCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(HubColors.Card), content = content)
+    Column(modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)), content = content)
 
 /** The thin line between two rows of a [GroupedCard], starting after the icon. */
 @Composable internal fun GroupDivider() =
-    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 56.dp), thickness = 0.5.dp, color = HubColors.Line)
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(start = 68.dp), thickness = 0.5.dp, color = HubColors.Line)
 
 /**
  * A row of a [GroupedCard]: outlined icon, title (and an optional one-line [subtitle]), an optional compact [count] and
@@ -112,8 +115,8 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
     count: String? = null, onClick: () -> Unit) =
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.material3.Icon(icon, null, Modifier.size(22.dp), tint = HubColors.Gold)
-        Column(Modifier.weight(1f).padding(start = 18.dp, end = 8.dp)) {
+        IconBadge(icon)
+        Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
             Text(title, color = HubColors.Text, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let { Text(it, Modifier.padding(top = 2.dp), color = HubColors.Muted, fontSize = 13.sp, lineHeight = 17.sp,
                 maxLines = 2, overflow = TextOverflow.Ellipsis) }
@@ -123,14 +126,15 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
             tint = HubColors.Muted)
     }
 
-/** A round icon button on a soft disc (search, ⓘ, settings). */
+/** A round icon button on a glass disc (menu, search, ⓘ, settings); [selected] fills it with the current. */
 @Composable internal fun CircleButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String,
-    selected: Boolean = false, size: androidx.compose.ui.unit.Dp = 40.dp, onClick: () -> Unit) =
-    androidx.compose.foundation.layout.Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape)
-        .background(if (selected) HubColors.Gold else HubColors.Line.copy(alpha = 0.6f))
+    selected: Boolean = false, size: androidx.compose.ui.unit.Dp = 40.dp, tint: androidx.compose.ui.graphics.Color = HubColors.Text,
+    onClick: () -> Unit) =
+    androidx.compose.foundation.layout.Box((if (selected) Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(HubColors.Current)
+        else Modifier.size(size).glass(androidx.compose.foundation.shape.CircleShape, color = HubColors.Raised))
         .clickable(onClickLabel = description, onClick = onClick)
         .semantics { contentDescription = description; role = Role.Button }, contentAlignment = Alignment.Center) {
-        androidx.compose.material3.Icon(icon, null, Modifier.size(20.dp), tint = if (selected) HubColors.Background else HubColors.Text)
+        androidx.compose.material3.Icon(icon, null, Modifier.size(20.dp), tint = if (selected) HubColors.Background else tint)
     }
 
 /**
@@ -158,7 +162,7 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
 @Composable internal fun PillSearch(query: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier,
     inset: Boolean = true) =
     Row(modifier.fillMaxWidth().padding(horizontal = if (inset) 16.dp else 0.dp, vertical = if (inset) 10.dp else 0.dp).padding(end = if (inset) 0.dp else 8.dp).clip(RoundedCornerShape(50))
-        .background(HubColors.Card).border(1.dp, HubColors.Line, RoundedCornerShape(50)).padding(start = 16.dp, end = 6.dp)
+        .glass(RoundedCornerShape(50)).padding(start = 16.dp, end = 6.dp)
         .height(48.dp), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search, null, Modifier.size(20.dp), tint = HubColors.Muted)
         androidx.compose.foundation.layout.Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
