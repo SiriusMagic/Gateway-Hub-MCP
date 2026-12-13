@@ -289,7 +289,7 @@ Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_fileOpen(
 
 /**
  * One block of the file ([offsetMs] from its start). Segments go to the listener with times in the whole file.
- * 0: done; 1: the model changed meanwhile (start again); -1: failed or cancelled.
+ * 0: done; 1: the model changed meanwhile (open the file job again and repeat the block); -1: failed or cancelled.
  */
 extern "C" JNIEXPORT jint JNICALL
 Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_fileChunk(
@@ -323,7 +323,15 @@ Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_fileChunk(
 
     const int result = aborted(&signal) ? -1 : whisper_full_with_state(model, job->state, params, samples.data(), length);
     tearDown(env, signal);
-    return result == 0 ? 0 : -1;
+    if (result != 0) return -1;
+    // «auto» makes Whisper run the encoder twice on every block (once only to guess the language). The first block that
+    // says something fixes the language for the rest of the file, so each later block costs one encoder pass.
+    if (job->language == "auto" && whisper_full_n_segments_from_state(job->state) > 0) {
+        const int id = whisper_full_lang_id_from_state(job->state);
+        const char * found = id >= 0 ? whisper_lang_str(id) : nullptr;
+        if (found) job->language = found;
+    }
+    return 0;
 }
 
 extern "C" JNIEXPORT void JNICALL

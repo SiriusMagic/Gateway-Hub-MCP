@@ -26,6 +26,8 @@ import kotlinx.coroutines.sync.withLock
  * Qwen3.5 (Apache-2.0, licenses/Qwen3.5.txt) has no official GGUF, so it comes from Unsloth's Q4_K_M build; its commit
  * and SHA-256 are read from Hugging Face's own file listing at download time ([revision] and [sha256] null), and the
  * bytes are still checked against that digest and the size pinned here.
+ * Nanbeige4.3 3B (Apache-2.0, licenses/Nanbeige4.3.txt) comes from its makers' own GGUF repository, resolved the same
+ * way. At 2,79 GB it is for phones with 8 GB of RAM or more; the llama.cpp pinned here has its `nanbeige` architecture.
  */
 enum class LocalModel(
     val title: String,
@@ -39,12 +41,17 @@ enum class LocalModel(
     QWEN35_2B("Qwen3.5 2B", "1,28 GB", 1_280_835_840, null, "unsloth/Qwen3.5-2B-GGUF", null, "Qwen3.5-2B-Q4_K_M.gguf"),
     QWEN35_08B("Qwen3.5 0.8B · poca RAM", "0,53 GB", 532_517_120, null, "unsloth/Qwen3.5-0.8B-GGUF", null,
         "Qwen3.5-0.8B-Q4_K_M.gguf"),
+    NANBEIGE43_3B("Nanbeige4.3 3B · 8 GB de RAM", "2,79 GB", 2_793_675_360, null, "Nanbeige/Nanbeige4.3-3B-GGUF", null,
+        "Nanbeige4.3-3B-Q4_K_M.gguf"),
     QWEN3("Qwen3 4B", "2,50 GB", 2_497_280_256, "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
         "Qwen/Qwen3-4B-GGUF", "bc640142c66e1fdd12af0bd68f40445458f3869b", "Qwen3-4B-Q4_K_M.gguf"),
     QWEN25("Qwen2.5 1.5B", "1,12 GB", 1_117_320_736, "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
         "Qwen/Qwen2.5-1.5B-Instruct-GGUF", "91cad51170dc346986eccefdc2dd33a9da36ead9", "qwen2.5-1.5b-instruct-q4_k_m.gguf");
 
-    /** Qwen3 and Qwen3.5 share ChatML with an empty thinking block (their non-thinking mode); Qwen2.5 is plain ChatML. */
+    /**
+     * Qwen3, Qwen3.5 and Nanbeige4.3 share ChatML with an empty thinking block (their non-thinking mode, which answers
+     * fast); Qwen2.5 is plain ChatML.
+     */
     val template get() = if (this == QWEN25) Template.CHATML else Template.QWEN3
     val pinned get() = revision != null && sha256 != null
     val url: java.net.URL get() = HuggingFaceModels.url("/$repository/resolve/${checkNotNull(revision)}/$fileName")

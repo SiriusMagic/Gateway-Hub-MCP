@@ -64,6 +64,19 @@ class ModelSourcesTest {
         assertTrue(HuggingFaceModels.parseFiles("unsloth/Qwen3.5-2B-GGUF", revision, changed, LocalModel.QWEN35_2B::matches).isEmpty())
     }
 
+    @Test fun nanbeigeIsOfferedWithItsOfficialGgufAndNonThinkingChatMl() {
+        val model = LocalModel.NANBEIGE43_3B
+        assertTrue(LocalModel.entries.indexOf(model) > 0)
+        assertEquals("Nanbeige/Nanbeige4.3-3B-GGUF", model.repository)
+        assertFalse(model.pinned)
+        assertEquals(Template.QWEN3, model.template)
+        assertEquals(Template.QWEN3, Template.guess("Nanbeige4.3-3B-Q6_K.gguf"))
+        assertTrue(LocalLanguageModel.prompt(model, listOf(ChatMessage("system", "Eres Arka."), ChatMessage("user", "hola")))
+            .endsWith("<|im_start|>user\nhola<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"))
+        assertTrue(model.matches("Nanbeige4.3-3B-Q4_K_M.gguf", 2_793_675_360))
+        assertFalse(model.matches("Nanbeige4.3-3B-Q6_K.gguf", 3_722_832_480))
+    }
+
     @Test fun aChosenFolderListsModelFilesThroughItsTreeGrant() {
         val authority = "lucia.models.test"
         ShadowContentResolver.registerProviderInternal(authority, object : ContentProvider() {

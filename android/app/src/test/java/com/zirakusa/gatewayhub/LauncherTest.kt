@@ -18,7 +18,9 @@ class LauncherTest {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         Robolectric.buildActivity(MainActivity::class.java, launcher).create().use { controller ->
             val activity = controller.get()
-            assertEquals(AssistantActivity::class.java.name, shadowOf(activity).nextStartedActivity?.component?.className)
+            val started = shadowOf(activity).nextStartedActivity
+            assertEquals(AssistantActivity::class.java.name, started?.component?.className)
+            assertNull(started?.action)                                           // the icon alone opens the chat, mic off
             assertTrue(activity.isFinishing)
         }
     }
@@ -78,6 +80,7 @@ class LauncherTest {
         }
         val assistant = requireNotNull(started(ArkaLaunch.OPEN_ASSISTANT))
         assertEquals(AssistantActivity::class.java.name, assistant.component?.className)
+        assertEquals(AssistantActivity.LISTEN, assistant.action)                 // «Abrir asistente»: the microphone turns on
         assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, assistant.flags and Intent.FLAG_ACTIVITY_NEW_TASK)
         assertEquals(0, assistant.flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT))
         val hub = requireNotNull(started(MainActivity.ACTION_MANAGE_HUB))

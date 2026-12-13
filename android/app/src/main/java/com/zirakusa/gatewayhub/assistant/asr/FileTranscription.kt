@@ -135,13 +135,15 @@ internal class FileTranscriber(private val key: String, private val model: File,
 
     /**
      * [from]: resume a file stopped before (blocks that end before it are skipped); [saved] is told where each finished
-     * block ends, so the work can be resumed from there.
+     * block ends, so the work can be resumed from there; [opened] once the model is in memory and the first block starts.
      */
     fun run(decoder: AudioDecoder, source: Uri, cancelled: AtomicBoolean, segment: (Transcript.Segment) -> Unit = {},
-            progress: (Float) -> Unit = {}, from: Long = 0, saved: (Long) -> Unit = {}): Transcript? = WhisperEngine.use {
-        val handle = WhisperEngine.safely { NativeWhisper.fileOpen(key, model.absolutePath, AsrThreads.file, beam, translate, language) } ?: 0L
+            progress: (Float) -> Unit = {}, from: Long = 0, saved: (Long) -> Unit = {}, opened: () -> Unit = {}): Transcript? = WhisperEngine.use {
+        fun open() = WhisperEngine.safely { NativeWhisper.fileOpen(key, model.absolutePath, AsrThreads.file, beam, translate, language) } ?: 0L
+        var handle = open()
         failure = null
         if (handle == 0L) { failure = "MODEL_OPEN"; return@use null }
+        opened()
         val out = mutableListOf<Transcript.Segment>()
         var failed = false
         try {
@@ -161,8 +163,19 @@ internal class FileTranscriber(private val key: String, private val model: File,
             decoder.decode(source, cancelled, { length = it }) { pcm, offsetMs ->
                 blockStart = offsetMs; blockMs = pcm.size * 1000L / Pcm.RATE
                 if (offsetMs + blockMs <= from) return@decode true
-                val r = WhisperEngine.safely { NativeWhisper.fileChunk(handle, pcm, pcm.size, offsetMs, listener, cancelled) } ?: -1
-                if (r != 0) { failed = true; failure = "WHISPER" } else saved(offsetMs + blockMs)
+                var r = WhisperEngine.safely { NativeWhisper.fileChunk(handle, pcm, pcm.size, offsetMs, listener, cancelled) } ?: -1
+                // 1: the live microphone swapped the model in memory meanwhile. That is not a broken file: open the job
+                // again (which loads this model back) and repeat the block, instead of failing the whole recording.
+                var reopened = 0
+                while (r == 1 && reopened < MAX_REOPEN && !cancelled.get()) {
+                    reopened++
+                    WhisperEngine.safely { NativeWhisper.fileClose(handle) }
+                    handle = open()
+                    if (handle == 0L) { failure = "MODEL_OPEN"; break }
+                    r = WhisperEngine.safely { NativeWhisper.fileChunk(handle, pcm, pcm.size, offsetMs, listener, cancelled) } ?: -1
+                }
+                if (r != 0) { failed = true; if (failure == null) failure = "WHISPER" }
+                else { saved(offsetMs + blockMs); if (length > 0) progress(((offsetMs + blockMs).toFloat() / length).coerceIn(0f, 1f)) }
                 r == 0
             }
         } catch (e: Exception) {
@@ -178,3 +191,5 @@ internal class FileTranscriber(private val key: String, private val model: File,
         if (failed || cancelled.get()) null else Transcript(out).also { progress(1f) }
     }
 }
+
+private const val MAX_REOPEN = 3

@@ -37,6 +37,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal object Transcriber {
     const val NO_MODEL = "NO_MODEL"
     const val FAILED = "FAILED"
+    /** The first word to the asking app: working, nothing written yet (Grabadora shows 0 %, Arka is on it). */
+    private const val START = 0f
     private val running = AtomicBoolean(false)
 
     fun queue(context: Context) = QueueFile(File(context.filesDir, "transcribe/queue.json"))
@@ -63,11 +65,15 @@ internal object Transcriber {
                     return true
                 }
                 val segments = job.segments.toMutableList()
-                var lastReport = -1
+                // Grabadora hears from Arka at once («Arka está escribiendo… 0 %»), not only after the model has loaded
+                // and the first 30 s block is written: with a big model that took minutes and looked like no answer.
+                report(context, job, START)
+                var lastReport = 0
                 val transcriber = FileTranscriber(source.key, model)
                 val transcript = transcriber.run(AudioDecoder(context), job.uri.toUri(), cancelled,
                     segment = { synchronized(segments) { segments += it } },
-                    progress = { p -> val pct = (p * 100).toInt(); if (pct >= lastReport + 5) { lastReport = pct; report(context, job, p) } },
+                    progress = { p -> val pct = (p * 100).toInt(); if (pct > lastReport) { lastReport = pct; report(context, job, p) } },
+                    opened = { report(context, job, START) },
                     from = job.doneMs,
                     saved = { end -> queue.change { TranscribeQueue.progressed(it, job.key, end, synchronized(segments) { segments.toList() }) } })
                 when {
