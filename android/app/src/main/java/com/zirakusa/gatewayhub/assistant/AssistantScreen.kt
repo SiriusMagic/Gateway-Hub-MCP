@@ -1,10 +1,28 @@
 package com.zirakusa.gatewayhub.assistant
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -18,7 +36,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -33,7 +50,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
+import com.zirakusa.gatewayhub.ui.ArkaOrb
+import com.zirakusa.gatewayhub.ui.GreetingHero
 import com.zirakusa.gatewayhub.ui.HubColors
+import com.zirakusa.gatewayhub.ui.ReplyBubbleShape
+import com.zirakusa.gatewayhub.ui.SuggestionTile
+import com.zirakusa.gatewayhub.ui.TypingDots
+import com.zirakusa.gatewayhub.ui.aurora
+import com.zirakusa.gatewayhub.ui.glass
 
 /** What the screen asks of the phone. */
 class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, val makeDefault: () -> Unit = {},
@@ -68,7 +92,7 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
 }
 
 @Composable private fun Talking(state: AssistantState, actions: AssistantActions, showMenu: () -> Unit) =
-    Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().aurora().statusBarsPadding().navigationBarsPadding().imePadding()) {
         val menus = remember { ChatMenus() }
         val local = state.local
         val apiBusy = state.api?.busy == true
@@ -95,7 +119,7 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
         }
         // A popover never floats over a history that moves under it: scrolling closes it.
         LaunchedEffect(list) { snapshotFlow { list.isScrollInProgress }.collect { if (it) menus.close() } }
-        LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.weight(1f), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (showIntro) item {
                 if (showModelSetup) {
                     Button({ state.openModels() }) { Text(stringResource(R.string.assistant_choose_model)) }
@@ -103,31 +127,65 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
                 if (state.turns.isEmpty()) Examples(state, actions.makeDefault)
             }
             itemsIndexed(state.turns) { i, t ->
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     UserMessage(t, "u$i", state, menus, idle)
                     ReplyMessage(t, "r$i", state, menus, idle)
                     state.recovery?.takeIf { state.deepSeekTurns.any { it === t } }?.let { DeepSeekChatCard(t.said, it) }
                 }
             }
             if (busy) item {
-                Text((if (apiBusy) null else local?.draft).orEmpty().ifBlank { stringResource(R.string.local_working) }, color = HubColors.Text,
-                    modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(HubColors.Card).padding(14.dp))
-                if (apiBusy) TextButton({ state.api?.stop() }) { Text(stringResource(R.string.local_stop)) }
-                else if (local?.canStop == true) TextButton(local::stop) { Text(stringResource(R.string.local_stop)) }
+                // Working: her orb turns faster in the top bar; here, three dots and whatever she has written so far.
+                Row(verticalAlignment = Alignment.Top) {
+                    ArkaOrb(Modifier.padding(top = 2.dp, end = 8.dp), size = 28.dp, busy = true)
+                    Column(Modifier.widthIn(max = 290.dp).glass(ReplyBubbleShape, alpha = 0.9f).padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TypingDots()
+                        Text((if (apiBusy) null else local?.draft).orEmpty().ifBlank { stringResource(R.string.local_working) },
+                            color = HubColors.Text, fontSize = 15.sp, lineHeight = 21.sp)
+                    }
+                }
+                if (apiBusy) TextButton({ state.api?.stop() }, Modifier.padding(start = 30.dp)) { Text(stringResource(R.string.local_stop)) }
+                else if (local?.canStop == true) TextButton(local::stop, Modifier.padding(start = 30.dp)) { Text(stringResource(R.string.local_stop)) }
             }
         }
-        if (state.partial.isNotBlank()) Text(state.partial, Modifier.padding(horizontal = 20.dp), color = HubColors.Gold, fontSize = 15.sp)
+        // What she is hearing, live, just above the box.
+        if (state.partial.isNotBlank()) Text(state.partial, Modifier.padding(horizontal = 24.dp), color = HubColors.Gold, fontSize = 16.sp,
+            fontWeight = FontWeight.Medium, lineHeight = 22.sp)
         ChatBar(state, actions, menus, busy, idle)
     }
 
-/** Before the first order: a few things to try (tap one to send it). */
-@Composable private fun Examples(state: AssistantState, makeDefault: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(stringResource(R.string.assistant_try), color = HubColors.Muted, fontSize = 13.sp)
-    listOf(R.string.ex_music, R.string.ex_volume, R.string.ex_recommended, R.string.ex_alarm, R.string.ex_timer, R.string.ex_weather, R.string.ex_count, R.string.ex_call, R.string.ex_open).forEach { id ->
-        val phrase = stringResource(id)
-        Text(phrase, Modifier.clip(CircleShape).background(HubColors.Card).clickable { state.send(phrase, byVoice = false) }.padding(horizontal = 14.dp, vertical = 8.dp),
-            color = HubColors.Text, fontSize = 14.sp)
+/** Before the first order: her big orb, a greeting and a grid of things to try (tap one to send it). */
+@Composable private fun Examples(state: AssistantState, makeDefault: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    GreetingHero(stringResource(R.string.design_greeting, state.name.shown), stringResource(R.string.design_greeting_hint),
+        energy = if (state.listening) state.level else 0f)
+    Text(stringResource(R.string.assistant_try), Modifier.padding(start = 4.dp), color = HubColors.Muted, fontSize = 13.sp,
+        fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp)
+    EXAMPLES.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { (id, icon, tint) ->
+                val phrase = stringResource(id)
+                SuggestionTile(icon, phrase, tint, Modifier.weight(1f)) { state.send(phrase, byVoice = false) }
+            }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
+        }
     }
-    Text(stringResource(R.string.assistant_default), Modifier.padding(top = 6.dp).clickable(onClick = makeDefault).padding(vertical = 6.dp),
-        color = HubColors.Gold, fontSize = 14.sp)
+    Row(Modifier.padding(top = 6.dp).clip(CircleShape).clickable(onClick = makeDefault).padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.PowerSettingsNew, null, Modifier.size(18.dp), tint = HubColors.Gold)
+        Text(stringResource(R.string.assistant_default), Modifier.padding(start = 8.dp), color = HubColors.Gold, fontSize = 14.sp,
+            fontWeight = FontWeight.Medium)
+    }
 }
+
+/** The suggestions, each with its icon and its tone (mint, cyan or the amber spark). */
+private val EXAMPLES: List<Triple<Int, ImageVector, Color>> = listOf(
+    Triple(R.string.ex_music, Icons.Default.MusicNote, HubColors.Gold),
+    Triple(R.string.ex_volume, Icons.AutoMirrored.Filled.VolumeUp, HubColors.Cyan),
+    Triple(R.string.ex_recommended, Icons.Default.AutoAwesome, HubColors.Amber),
+    Triple(R.string.ex_alarm, Icons.Default.Alarm, HubColors.Gold),
+    Triple(R.string.ex_timer, Icons.Default.Timer, HubColors.Cyan),
+    Triple(R.string.ex_weather, Icons.Default.WbSunny, HubColors.Amber),
+    Triple(R.string.ex_count, Icons.Default.Tag, HubColors.Gold),
+    Triple(R.string.ex_call, Icons.Default.Call, HubColors.Cyan),
+    Triple(R.string.ex_open, Icons.Default.PhotoCamera, HubColors.Gold),
+)

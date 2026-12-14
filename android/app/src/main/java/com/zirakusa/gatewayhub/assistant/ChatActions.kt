@@ -22,7 +22,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -37,8 +36,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The popover surface: a step above the cards, with a subtle border, so it never blends into the history behind it. */
-internal val PopoverColor = Color(0xFF292633)
+/** The popover surface: a step above the cards, with a rim of light, so it never blends into the history behind it. */
+internal val PopoverColor = HubColors.Raised
 
 /**
  * Which popover is open on the chat screen (one at a time). It closes when an option is chosen, on a tap outside
@@ -52,8 +51,8 @@ internal class ChatMenus {
 /** A floating contextual menu: dark elevated surface, rounded, subtle border. */
 @Composable internal fun ChatPopover(expanded: Boolean, onDismiss: () -> Unit, offset: DpOffset = DpOffset(0.dp, 4.dp),
     content: @Composable ColumnScope.() -> Unit) =
-    DropdownMenu(expanded, onDismiss, offset = offset, shape = RoundedCornerShape(16.dp), containerColor = PopoverColor,
-        tonalElevation = 0.dp, shadowElevation = 12.dp, border = BorderStroke(1.dp, HubColors.Line), content = content)
+    DropdownMenu(expanded, onDismiss, offset = offset, shape = RoundedCornerShape(20.dp), containerColor = PopoverColor,
+        tonalElevation = 0.dp, shadowElevation = 16.dp, border = BorderStroke(1.dp, HubColors.Rim), content = content)
 
 /** One action in a popover; choosing it closes the popover first. */
 @Composable internal fun PopoverItem(text: String, icon: ImageVector, menus: ChatMenus, enabled: Boolean = true, hint: String? = null,

@@ -130,7 +130,7 @@ internal fun branches(labels: (Action) -> String): List<NodeLayout.Branch> {
             Round("−", stringResource(R.string.node_zoom_out)) { zoomStep(1 / 1.4f) }
             Round("⌂", stringResource(R.string.node_fit)) { vm.fit() }
             ExtendedFloatingActionButton(text = { Text(stringResource(R.string.node_add)) }, icon = { Icon(Icons.Filled.Add, null) },
-                onClick = { vm.add(newName) }, containerColor = HubColors.Gold, contentColor = Color(0xFF1B1724))
+                onClick = { vm.add(newName) }, containerColor = HubColors.Gold, contentColor = HubColors.Background)
         }
         ui.node(ui.selected)?.takeIf { ui.menu == null && ui.editing == null }?.let { n -> SelectedBar(n, vm, Modifier.align(Alignment.BottomStart)) }
         ui.node(ui.editing)?.let { RenameCard(it, vm, Modifier.align(Alignment.BottomCenter)) }
@@ -254,7 +254,7 @@ private fun DrawScope.node(n: MapNode, lit: Boolean, selected: Boolean, pulse: F
     // Names: always for Lucía and the apps; the small ones only when close enough to read.
     if (n.kind == MapNode.Kind.ACTION && zoom < 0.55f && !selected && !lit) return
     val size = when (n.kind) { MapNode.Kind.CENTER -> 17f; MapNode.Kind.APP -> 14f; else -> 12f }
-    val style = TextStyle(color = if (n.central) Color(0xFF1B1724) else HubColors.Text, fontSize = (size / density).sp,
+    val style = TextStyle(color = if (n.central) HubColors.Background else HubColors.Text, fontSize = (size / density).sp,
         fontWeight = if (n.kind == MapNode.Kind.ACTION) FontWeight.Normal else FontWeight.SemiBold)
     val label = text.measure(n.name, style, maxLines = 2)
     val top = if (n.central) c.y - label.size.height / 2f else c.y + n.radius + 4f

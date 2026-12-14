@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -18,6 +17,7 @@ import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -46,10 +46,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
+import com.zirakusa.gatewayhub.ui.ArkaOrb
 import com.zirakusa.gatewayhub.ui.HubColors
+import com.zirakusa.gatewayhub.ui.ReplyBubbleShape
+import com.zirakusa.gatewayhub.ui.UserBubbleShape
+import com.zirakusa.gatewayhub.ui.glass
 
 /** The small «⋯» next to a message: the same popover as holding the message. */
 @Composable private fun ActionsButton(description: String, onClick: () -> Unit) =
@@ -60,17 +65,19 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
     pointerInput(key) { detectTapGestures(onLongPress = { open() }) }
         .semantics { customActions = listOf(CustomAccessibilityAction(label) { open(); true }) }
 
-/** What the person said (gold bubble, right): Copiar, Reenviar / Reintentar, Editar. */
+/** What the person said (current‑coloured bubble, right; a wave when spoken): Copiar, Reenviar / Reintentar, Editar. */
 @Composable internal fun UserMessage(turn: Turn, key: String, state: AssistantState, menus: ChatMenus, idle: Boolean) {
     val open = menus.open == key
     val label = stringResource(R.string.chat_message_actions)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
         ActionsButton(label) { menus.open = key }
         Box {
-            Text((if (turn.byVoice) "🎙 " else "") + turn.heard,
-                Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(18.dp)).background(HubColors.Gold)
-                    .holdToOpen(key, label) { menus.open = key }.padding(horizontal = 14.dp, vertical = 8.dp),
-                color = HubColors.Background, fontSize = 15.sp)
+            Row(Modifier.widthIn(max = 290.dp).clip(UserBubbleShape).background(HubColors.Current)
+                .holdToOpen(key, label) { menus.open = key }.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (turn.byVoice) Icon(Icons.Default.GraphicEq, null, Modifier.padding(end = 6.dp).size(16.dp), tint = HubColors.Background)
+                Text(turn.heard, color = HubColors.Background, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
+            }
             ChatPopover(open, menus::close) {
                 PopoverItem(stringResource(R.string.chat_copy), Icons.Default.ContentCopy, menus, onClick = copyMessage(turn.said))
                 PopoverItem(stringResource(R.string.chat_retry), Icons.Default.Replay, menus, idle) { state.retry(turn) }
@@ -81,20 +88,28 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
     }
 }
 
-/** Her answer (dark bubble, left): Copiar, Regenerar, Leer en voz alta, Ver origen / regla. */
+/** Her answer (glass bubble next to her still orb, left): Copiar, Regenerar, Leer en voz alta, Ver origen / regla. */
 @Composable internal fun ReplyMessage(turn: Turn, key: String, state: AssistantState, menus: ChatMenus, idle: Boolean) {
     val res = LocalResources.current
     val reply = Talk.text(turn.reply, res)
     val open = menus.open == key
     var origin by remember(open) { mutableStateOf(false) }
     val label = stringResource(R.string.chat_reply_actions)
-    Column {
+    Row(verticalAlignment = Alignment.Top) {
+      // Her orb (still: a long chat runs no animations) next to a glass bubble.
+      ArkaOrb(Modifier.padding(top = 2.dp, end = 8.dp), size = 28.dp, animated = false)
+      Column {
         Box {
-            Column(Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(18.dp)).background(HubColors.Card)
-                .holdToOpen(key, label) { menus.open = key }.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                Text(reply, color = if (turn.ok) HubColors.Text else HubColors.Bad, fontSize = 15.sp)
-                Text(listOfNotNull(Talk.label(turn.command.action, res), turn.app?.name, "${turn.millis} ms").distinct().joinToString(" · "),
-                    color = HubColors.Muted, fontSize = 11.sp)
+            Column(Modifier.widthIn(max = 290.dp).glass(ReplyBubbleShape, alpha = 0.9f)
+                .holdToOpen(key, label) { menus.open = key }.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(reply, color = if (turn.ok) HubColors.Text else HubColors.Bad, fontSize = 15.sp, lineHeight = 21.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(5.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (turn.ok) HubColors.Gold else HubColors.Bad))
+                    Text(listOfNotNull(Talk.label(turn.command.action, res), turn.app?.name, "${turn.millis} ms").distinct().joinToString(" · "),
+                        Modifier.padding(start = 6.dp), color = HubColors.Muted, fontSize = 11.sp, letterSpacing = 0.2.sp)
+                }
             }
             ChatPopover(open, menus::close) {
                 if (origin) OriginPanel(turn, state.name.shown, state.memory?.where, state.dataset?.where)
@@ -112,6 +127,7 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
             }
         }
         ActionsButton(label) { menus.open = key }
+      }
     }
 }
 
@@ -127,17 +143,20 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
  * último turno) and «Más opciones» (Guardar chat, Respuestas en voz), each in its own popover.
  */
 @Composable internal fun ChatTopBar(state: AssistantState, actions: AssistantActions, menus: ChatMenus, showMenu: () -> Unit, idle: Boolean) =
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(showMenu) { Icon(Icons.Default.Menu, stringResource(R.string.assistant_menu), tint = HubColors.Text) }
-        Column(Modifier.weight(1f)) {
-            Text(state.name.shown, color = HubColors.Text, fontSize = 24.sp)
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        CircleButton(Icons.Default.Menu, stringResource(R.string.assistant_menu), size = 42.dp, onClick = showMenu)
+        // Her living orb: it swells while she listens and turns faster while she works.
+        val busy = state.local?.busy == true || state.executingStone || state.api?.busy == true
+        ArkaOrb(Modifier.padding(start = 6.dp), size = 44.dp, energy = if (state.listening) state.level else 0f, busy = busy)
+        Column(Modifier.weight(1f).padding(start = 2.dp)) {
+            Text(state.name.shown, color = HubColors.Text, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp)
             val h = state.health
             Text(if (h.total == 0) stringResource(R.string.assistant_hint)
                 else pluralStringResource(R.plurals.assistant_health, h.total, h.total, h.understood, h.done, h.averageMs),
-                color = HubColors.Muted, fontSize = 12.sp, maxLines = 1)
+                color = HubColors.Muted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Box {
-            IconButton({ menus.open = QUICK }) { Icon(Icons.Default.AutoAwesome, stringResource(R.string.chat_quick), tint = HubColors.Gold) }
+            CircleButton(Icons.Default.AutoAwesome, stringResource(R.string.chat_quick), size = 42.dp, tint = HubColors.Gold) { menus.open = QUICK }
             ChatPopover(menus.open == QUICK, menus::close) {
                 PopoverItem(stringResource(R.string.chat_new), Icons.Default.AddComment, menus, idle && state.turns.isNotEmpty(),
                     hint = stringResource(R.string.chat_new_hint)) { state.newChat() }
@@ -148,7 +167,7 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
         }
         Box {
             val save = rememberSaveChat(state)
-            IconButton({ menus.open = MORE }) { Icon(Icons.Default.MoreVert, stringResource(R.string.chat_more), tint = HubColors.Muted) }
+            CircleButton(Icons.Default.MoreVert, stringResource(R.string.chat_more), size = 42.dp) { menus.open = MORE }
             ChatPopover(menus.open == MORE, menus::close) {
                 PopoverItem(stringResource(R.string.chat_save), Icons.Default.Save, menus, save != null) { save?.invoke() }
                 // Only in «Modelo»: the phone's model stops answering and leaves memory until «Reanudar modelo».

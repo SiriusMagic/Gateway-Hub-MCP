@@ -1,7 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
 import android.content.pm.PackageManager
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -45,7 +43,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -63,6 +60,8 @@ import com.zirakusa.gatewayhub.assistant.refill.DatasetCounts
 import com.zirakusa.gatewayhub.assistant.refill.RefillCard
 import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
+import com.zirakusa.gatewayhub.ui.aurora
+import com.zirakusa.gatewayhub.ui.glass
 
 /**
  * The pages inside «Configuración»; [ASSISTANT] is the featured card on top, the rest one grouped list. [PORTS] is not in
@@ -147,7 +146,7 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
     val section = state.settingsSection
     var query by rememberSaveable { mutableStateOf("") }
     var info by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().aurora().statusBarsPadding().navigationBarsPadding().imePadding()) {
         CenteredTopBar(stringResource(section?.title ?: R.string.settings_title), Icons.AutoMirrored.Filled.ArrowBack,
             stringResource(R.string.cfg_back), onNav = { if (section != null) state.settingsSection = null else state.page = AssistantPage.CHAT },
             info = stringResource(R.string.cfg_info), onInfo = { info = true })
@@ -201,11 +200,9 @@ private val NETWORK_SECTIONS = setOf(SettingsSection.MODELS, SettingsSection.INT
 
 /** «Personalizar asistente»: the featured card, with the active name, its personality and how it answers. */
 @Composable private fun AssistantCard(state: AssistantState, open: () -> Unit) =
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HubColors.Card).clickable(onClick = open)
+    Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(28.dp)).clickable(onClick = open)
         .padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(HubColors.Gold), contentAlignment = Alignment.Center) {
-            Text(state.name.shown.take(1), color = HubColors.Background, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-        }
+        com.zirakusa.gatewayhub.ui.ArkaOrb(size = 60.dp)
         Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(R.string.cfg_assistant), color = HubColors.Text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
             val tone = state.local?.takeIf { it.models.supported }?.let { stringResource(toneLabel(it.tone)) }

@@ -233,7 +233,7 @@ class AssistantScreenshotsTest {
     @Test fun counting() {
         val state = AssistantState(Brain(FakeHands()))
         compose.setContent { HubTheme { AssistantScreen(state) } }
-        compose.onNodeWithText("Vamos a contar").performClick()
+        compose.onNodeWithText("Vamos a contar").performScrollTo().performClick()   // the suggestion grid runs below the fold
         compose.onNodeWithText("Guardar en Notas").assertExists()
         listOf("toma corriente toma corriente toma corriente", "tomacorriente", "interruptor simple", "cinco focos", "interruptor de tres vías")
             .forEach { state.hearTally(it) }
