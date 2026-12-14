@@ -60,7 +60,9 @@ class SkillsTest {
         assertEquals(true, args("pon aleatorio").getBoolean("enabled")); assertEquals(false, args("quita el aleatorio").getBoolean("enabled"))
         assertEquals("one", args("repite esta canción siempre").getString("mode")); assertEquals("all", args("repite toda la lista").getString("mode"))
         assertEquals("off", args("no repitas").getString("mode"))
-        assertEquals("rock de los 80", args("pon la lista rock de los 80").getString("name")); assertEquals(30, args("apaga la música en 30 minutos").getInt("minutes"))
+        assertEquals("rock de los 80", args("pon la lista rock de los 80").getString("name"));
+        assertEquals("rock", args("pon la lista rock en aleatorio").getString("name")); assertTrue(args("pon la lista rock en aleatorio").getBoolean("shuffle"))
+        assertEquals("language", args("ordena mis canciones por idioma").getString("by")); assertEquals("spa", args("cambia el idioma de esta cancion a spa").getString("language")); assertEquals(30, args("apaga la música en 30 minutos").getInt("minutes"))
         assertEquals("bass", args("más graves").getString("preset"))
         assertEquals("07:00", args("apaga la alarma de las 7").getString("time")); assertEquals(false, args("apaga la alarma de las 7").getBoolean("enabled"))
         assertEquals("06:30", args("activa la alarma de las 6 y media").getString("time"))

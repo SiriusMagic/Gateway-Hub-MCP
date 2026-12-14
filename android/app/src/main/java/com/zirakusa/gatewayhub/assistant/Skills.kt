@@ -114,7 +114,14 @@ object Skills {
                 else -> null
             }
         },
-        Skill("playlist_play", "stone", "Poner lista", done = "Poniendo la lista {found}.", lookup = PLAYLIST, read = one("(?:pon|ponme|reproduce|toca|escuchar) (?:la |mi )?(?:lista|playlist)(?: de reproduccion)?(?: de| llamada)? (.+)", "name")),
+        Skill("playlist_play", "stone", "Poner lista", done = "Poniendo la lista {found}.", lookup = PLAYLIST,
+            // «… en aleatorio» is the «Aleatorio» button of the list: the name loses it and the tool gets shuffle=true.
+            read = { s, d ->
+                one("(?:pon|ponme|reproduce|toca|escuchar) (?:la |mi )?(?:lista|playlist)(?: de reproduccion)?(?: de| llamada)? (.+)", "name")(s, d)?.let { a ->
+                    Regex("^(.+?) (?:en|con) (?:modo )?(?:aleatori[oa]|mezclad[oa])$").find(a.values["name"] as String)
+                        ?.let { m -> Args().put("name", m.groupValues[1].trim()).put("shuffle", true) } ?: a
+                }
+            }),
         Skill("playlist_list", "stone", "Mis listas", read = whole("(?:que|cuales) (?:listas|playlists) tengo", "mis (?:listas|playlists)")),
         Skill("player_state", "stone", "¿Qué suena?", read = whole("que (?:cancion )?(?:esta sonando|suena|es esta)", "como se llama esta cancion", "quien canta(?: esta cancion| esto)?",
             "que estoy escuchando")),

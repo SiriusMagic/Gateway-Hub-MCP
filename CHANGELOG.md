@@ -1,3 +1,8 @@
+# Arka 0.10.9: idioma y aleatorio en el asistente
+
+- **Idioma de las canciones:** «ordena mis canciones por idioma» y «cambia el idioma de esta canción a spa» (Stone).
+- **Listas en aleatorio:** «pon la lista rock en aleatorio» reproduce la playlist mezclada.
+
 ## Sin publicar
 
 - **Estados y errores (como en el resto de la familia):** piezas propias de Arka en `ui/States.kt`, `ui/Loading.kt` y `ui/Connectivity.kt` (copia de las de `familia`, con los colores de Arka).

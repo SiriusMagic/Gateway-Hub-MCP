@@ -16,7 +16,7 @@ object StoneSkills {
     /** A song by what was said (title, artist…): Stone's own search, its best result. */
     private val SEARCH = Lookup("library_search", "results", "title", "song", "id", "songId", with = { mapOf("query" to (it["song"] ?: ""), "limit" to 10) }, first = true)
     private val LIST = Lookup("playlist_list", "playlists", "name", "list", "id", "playlistId")
-    private val fields = mapOf("titulo" to "title", "nombre" to "title", "artista" to "artist", "cantante" to "artist", "album" to "album", "genero" to "genre")
+    private val fields = mapOf("titulo" to "title", "nombre" to "title", "artista" to "artist", "cantante" to "artist", "album" to "album", "genero" to "genre", "idioma" to "language")
     private val themes = mapOf("oscuro" to "dark", "gris" to "gray", "medianoche" to "midnight", "negro" to "amoled", "cafe" to "coffee", "dorado" to "golden",
         "oceano" to "ocean", "azul" to "ocean", "bosque" to "forest", "verde" to "forest", "vino" to "wine", "violeta" to "violet", "pizarra" to "slate")
     private val accents = mapOf("dorado" to "gold", "amarillo" to "gold", "naranja" to "orange", "azul" to "blue", "turquesa" to "teal", "blanco" to "white",
@@ -24,7 +24,7 @@ object StoneSkills {
     private val modes = mapOf("ahorro" to "battery", "bateria" to "battery", "equilibrado" to "balanced", "normal" to "balanced", "cine" to "hifi",
         "alta fidelidad" to "hifi", "dormilon" to "sleepy", "dormir" to "sleepy")
     private val sorts = mapOf("titulo" to "title", "nombre" to "title", "artista" to "artist", "album" to "album", "duracion" to "duration",
-        "tamano" to "size", "mas escuchadas" to "mostplayed", "mas escuchada" to "mostplayed", "letra" to "lyrics")
+        "tamano" to "size", "mas escuchadas" to "mostplayed", "mas escuchada" to "mostplayed", "letra" to "lyrics", "idioma" to "language")
     private val browse = mapOf("artistas" to "artists", "albumes" to "albums", "carpetas" to "folders", "generos" to "genres")
     private fun keyOf(map: Map<String, String>) = map.keys.joinToString("|")
 
