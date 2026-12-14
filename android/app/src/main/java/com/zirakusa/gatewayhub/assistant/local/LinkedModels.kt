@@ -11,7 +11,7 @@ enum class Template {
         fun guess(fileName: String): Template {
             val n = fileName.lowercase()
             return when {
-                "qwen3" in n -> QWEN3
+                "qwen3" in n || "nanbeige" in n -> QWEN3
                 "qwen" in n || "chatml" in n || "hermes" in n || "smollm" in n -> CHATML
                 "gemma" in n -> GEMMA
                 Regex("llama[-_ .]?3").containsMatchIn(n) -> LLAMA3
