@@ -1,3 +1,15 @@
+# Sin publicar: Arka con diseño nuevo «Marea»
+
+- **Paleta nueva sin morado:** fondo oscuro abisal con un toque verde azulado, acento en corriente menta → cian y una
+  sola chispa ámbar. Todas las pantallas usan los mismos tokens (`HubColors`), así que cambian juntas.
+- **Orbe vivo:** Arka tiene presencia propia. El orbe respira en reposo, crece con tu voz mientras escucha y gira más
+  rápido mientras trabaja. Aparece en la barra de arriba, junto a cada respuesta, en el menú lateral y en Configuración.
+- **Chat:** pestañas como pista de vidrio con una píldora que se desliza; saludo grande con el orbe y sugerencias en
+  cuadrícula de tarjetas con icono; burbujas asimétricas (las tuyas en degradado, las de Arka en vidrio con el orbe);
+  «pensando» con tres puntos; caja de escribir flotante de vidrio con micrófono que se llena y un anillo que sigue tu voz.
+- **Configuración:** tarjetas de vidrio con borde de luz, iconos en insignias, interruptores y fichas a juego.
+- Solo cambia lo visual: ninguna función ni texto de órdenes cambió.
+
 # Arka (sin publicar): Qwen3.5 2B, Nanbeige4.3 3B, micrófono al abrir y transcripciones más ágiles
 
 - **Transcribir desde la Grabadora ya no se queda en silencio:** Arka avisa al momento que empezó (0 %), luego avanza

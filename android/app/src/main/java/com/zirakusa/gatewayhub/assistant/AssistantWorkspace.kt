@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.assistant.local.LocalModelSettings
+import com.zirakusa.gatewayhub.ui.ArkaOrb
 import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.launch
@@ -91,7 +92,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
 /**
  * The side menu and the page it opens. The menu, as in other chat apps: «Arka» with a round search button on top; the
  * pages with uniform outlined icons; a fine divider; «Recientes» (every conversation, one line each, newest first;
- * a long press offers «Eliminar»); and, fixed at the bottom, the gold «Nuevo chat» pill and a quick «Configuración».
+ * a long press offers «Eliminar»); and, fixed at the bottom, the «Nuevo chat» pill (mint to cyan) and a quick «Configuración».
  */
 @Composable internal fun AssistantWorkspace(
     state: AssistantState,
@@ -149,7 +150,9 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                 PillSearch(query, { query = it }, stringResource(R.string.drawer_search_hint), Modifier.weight(1f), inset = false)
                 CircleButton(Icons.Default.Close, stringResource(R.string.drawer_search_close)) { searching = false; query = "" }
             } else {
-                Text(stringResource(R.string.app_name), Modifier.weight(1f), color = HubColors.Text, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                ArkaOrb(size = 40.dp, animated = false)
+                Text(stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 8.dp), color = HubColors.Text, fontSize = 26.sp,
+                    fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp)
                 CircleButton(Icons.Default.Search, stringResource(R.string.drawer_search)) { searching = true }
             }
         }
@@ -176,7 +179,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                 val open = state.page == AssistantPage.CHAT && c.id == state.currentId
                 Box {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(if (open) HubColors.Card else androidx.compose.ui.graphics.Color.Transparent)
+                        .background(if (open) HubColors.Raised else androidx.compose.ui.graphics.Color.Transparent)
                         .combinedClickable(onLongClickLabel = stringResource(R.string.drawer_chat_delete), onLongClick = { menu = true }) {
                             state.openSaved(c.id); actions.chatChosen(c.kind); go(AssistantPage.CHAT)
                         }
@@ -194,16 +197,16 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                 }
             }
         }
-        // Fixed at the bottom: «Nuevo chat» (gold pill) and «Configuración».
+        // Fixed at the bottom: «Nuevo chat» (the current-coloured pill) and «Configuración».
         HorizontalDivider(thickness = 0.5.dp, color = HubColors.Line)
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             val newChat = stringResource(R.string.chat_new)
-            Row(Modifier.clip(RoundedCornerShape(50)).background(HubColors.Gold)
+            Row(Modifier.clip(RoundedCornerShape(50)).background(HubColors.Current)
                 .combinedClickable(onClickLabel = newChat, role = Role.Button) { state.newChat(); go(AssistantPage.CHAT) }
                 .padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Edit, null, Modifier.size(18.dp), tint = HubColors.Background)
-                Text(newChat, Modifier.padding(start = 8.dp), color = HubColors.Background, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text(newChat, Modifier.padding(start = 8.dp), color = HubColors.Background, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.weight(1f))
             CircleButton(Icons.Outlined.Settings, stringResource(R.string.settings_title), selected = state.page == AssistantPage.SETTINGS,
