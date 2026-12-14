@@ -105,7 +105,7 @@ internal class SecuritySource(
                 TextButton({ reload++ }) { Text(stringResource(R.string.refresh)) }
             }
         }
-        if (entries == null) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (entries == null) item { com.zirakusa.gatewayhub.ui.SkeletonList(rows = 3, avatar = 0.dp) }
         else {
             item { AccessSummary(AccessStats.of(entries, source.now())) }
             // Two requests can share the same millisecond, app, answer and origin: the position keeps each key unique.

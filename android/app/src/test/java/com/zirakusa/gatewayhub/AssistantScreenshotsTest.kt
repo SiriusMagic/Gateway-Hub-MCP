@@ -211,7 +211,7 @@ class AssistantScreenshotsTest {
         compose.onRoot().captureRoboImage("build/screenshots/settings-home.png")
         compose.onNodeWithText(context.getString(R.string.cfg_security)).performScrollTo().performClick()
         compose.onNodeWithText("Apps del ecosistema (IPC)").performClick()
-        compose.onNodeWithText(context.getString(R.string.scanner_none)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.scanner_none_title)).assertExists()
         assertEquals(0, externalRequests)
 
         compose.onNodeWithText(context.getString(R.string.phone_mcp_connect_external)).performClick()

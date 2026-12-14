@@ -242,8 +242,10 @@ internal fun chatIcon(kind: ChatKind) = when (kind) {
 internal val FROM_SETTINGS = AssistantPage.entries.filter { it.parent != null }.toSet()
 
 @Composable internal fun IntentsScreen(state: AssistantState, back: () -> Unit) =
-    Box(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
-        RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery, learned = state.learned,
+    Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
+        // «Ampliar con IA» and «Enviar a DeepSeek» need internet: «Sin conexión» on top while there is none.
+        com.zirakusa.gatewayhub.ui.OfflineBanner()
+        Box(Modifier.weight(1f)) { RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery, learned = state.learned,
             learn = state.learnIntents, setLearn = state::setLearn, nav = state.rsNav, openMenu = back, back = true,
-            info = { close -> StatusDialog(state, close) })
+            info = { close -> StatusDialog(state, close) }) }
     }

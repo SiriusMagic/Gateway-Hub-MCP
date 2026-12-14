@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PrimaryTabRow
@@ -39,7 +40,10 @@ import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.assistant.local.PhoneMcpApp
 import com.zirakusa.gatewayhub.assistant.local.PhoneMcpStatus
 import com.zirakusa.gatewayhub.data.PackageScanner
+import com.zirakusa.gatewayhub.ui.EmptyState
 import com.zirakusa.gatewayhub.ui.HubCard
+import com.zirakusa.gatewayhub.ui.LoadState
+import com.zirakusa.gatewayhub.ui.SkeletonList
 import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.launch
 
@@ -105,10 +109,15 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
                 TextButton({ refresh++ }) { Text(stringResource(R.string.refresh)) }
             }
         }
-        when {
-            inventory == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-            inventory.isEmpty() -> item { Text(stringResource(R.string.scanner_none), color = HubColors.Muted) }
-            else -> items(inventory, key = { it.app.packageName }) { row ->
+        // Still reading: the cards' silhouette; none found: what to do («Actualizar»). Reading the apps never fails here.
+        when (val load = LoadState.pending(inventory)) {
+            LoadState.Loading, is LoadState.Failed ->
+                item { SkeletonList(rows = 3) }
+            LoadState.Empty -> item {
+                EmptyState(Icons.Outlined.Apps, stringResource(R.string.scanner_none_title),
+                    stringResource(R.string.scanner_none_hint), actionLabel = stringResource(R.string.refresh)) { refresh++ }
+            }
+            is LoadState.Ready -> items(load.value, key = { it.app.packageName }) { row ->
                 PhoneMcpCard(row) { on -> scope.launch { phone?.setIpc(row.app, on); refresh++ } }
             }
         }

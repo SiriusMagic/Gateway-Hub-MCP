@@ -1,6 +1,8 @@
 package com.zirakusa.gatewayhub.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,7 +22,11 @@ import kotlin.math.roundToInt
         Total(stringResource(R.string.metrics_day), hub.day, Modifier.weight(1f))
         Total(stringResource(R.string.metrics_week), hub.week, Modifier.weight(1f))
     }
-    if (hub.week.calls == 0) { Text(stringResource(R.string.metrics_empty), Modifier.padding(vertical = 16.dp), color = HubColors.Muted); return }
+    if (hub.week.calls == 0) {
+        EmptyState(Icons.Outlined.Insights, stringResource(R.string.metrics_empty_title),
+            stringResource(R.string.metrics_empty) + " " + stringResource(R.string.metrics_empty_hint))
+        return
+    }
     val owner = stringResource(R.string.metrics_owner)
     val revoked = stringResource(R.string.metrics_revoked)
     val names = hub.agents.associate { it.id to it.name }

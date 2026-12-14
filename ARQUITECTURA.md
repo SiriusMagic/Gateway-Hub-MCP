@@ -25,6 +25,9 @@ gateway-hub-mcp/
 │       ├── data/           # HubApi (HTTPS), modelos, SessionStore cifrado con el Keystore
 │       ├── ui/             # HubViewModel (único dueño del estado) y pantallas: Conectados (quién usó el hub en
 │       │                   # 5 min, pausar todos, cerrar el hub), Agentes y Métricas
+│       ├── ui/States.kt · Loading.kt · Connectivity.kt  # «Estados y errores» (copia de familia/ui/States.kt con los colores
+│       │                   # de MaterialTheme): vacío con acción, silueta de carga, error junto al campo, error con salida
+│       │                   # (Volver/Reintentar) y «Sin conexión» donde se usa la red; data/FieldChecks.kt: reglas puras de campos
 │       ├── MainActivity.kt · ShortcutActivity.kt  # Una sola tarea: el icono abre el asistente (singleTask, misma afinidad);
 │       │                   # los accesos directos («Abrir asistente», «Administrar el hub») pasan por un trampolín sin ventana
 │       │                   # ni entrada en recientes que reusa la instancia en marcha (ArkaLaunch)

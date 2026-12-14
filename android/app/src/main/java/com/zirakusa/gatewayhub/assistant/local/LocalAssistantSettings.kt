@@ -105,11 +105,14 @@ import com.zirakusa.gatewayhub.ui.HubColors
     } else {
         var link by remember { mutableStateOf("") }
         Text(stringResource(R.string.local_hub_hint), color = HubColors.Muted)
+        // A link that is not an agent's (https://…/mcp?token=gw_…) is said under the field, before going to the hub.
+        val linkInvalid = link.isNotBlank() && runCatching { AgentLink.parse(link) }.isFailure
         OutlinedTextField(link, { link = it.take(2_048) }, modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.local_hub_agent_link)) }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            enabled = !hub.linkBusy)
-        TextButton({ hub.connect(link) { link = "" } }, enabled = link.isNotBlank() && !hub.linkBusy) {
+            enabled = !hub.linkBusy, isError = linkInvalid)
+        com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.local_hub_link_invalid).takeIf { linkInvalid })
+        TextButton({ hub.connect(link) { link = "" } }, enabled = link.isNotBlank() && !linkInvalid && !hub.linkBusy) {
             Text(stringResource(if (hub.linkBusy) R.string.local_working else R.string.local_hub_connect))
         }
     }

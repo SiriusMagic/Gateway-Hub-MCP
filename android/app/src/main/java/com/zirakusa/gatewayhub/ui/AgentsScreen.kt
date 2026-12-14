@@ -1,6 +1,8 @@
 package com.zirakusa.gatewayhub.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,9 +15,11 @@ import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.data.Agent
 import com.zirakusa.gatewayhub.data.HubModule
 
-/** One card per AI link: what it may do, until when, and pause / revoke. */
-@Composable fun AgentsList(agents: List<Agent>, modules: List<HubModule>, setPaused: (String, Boolean) -> Unit, revoke: (String) -> Unit) {
-    if (agents.isEmpty()) Text(stringResource(R.string.agents_empty), Modifier.padding(vertical = 24.dp), color = HubColors.Muted)
+/** One card per AI link: what it may do, until when, and pause / revoke; with none yet, [create] makes the first. */
+@Composable fun AgentsList(agents: List<Agent>, modules: List<HubModule>, setPaused: (String, Boolean) -> Unit, revoke: (String) -> Unit,
+                           create: (() -> Unit)? = null) {
+    if (agents.isEmpty()) EmptyState(Icons.Outlined.Key, stringResource(R.string.agents_empty_title), stringResource(R.string.agents_empty),
+        actionLabel = stringResource(R.string.agent_new), onAction = create)
     var confirm by remember { mutableStateOf<Agent?>(null) }
     agents.forEach { agent -> AgentCard(agent, modules, setPaused) { confirm = agent } }
     confirm?.let { agent ->

@@ -441,7 +441,9 @@ internal enum class RsChip(val label: Int) { ALL(R.string.dataset_all), ES(R.str
             }
         }
         item {
-            if (group == null || group.rules.isEmpty()) Text(stringResource(R.string.rs_none), Modifier.padding(8.dp), color = HubColors.Muted)
+            if (group == null || group.rules.isEmpty()) com.zirakusa.gatewayhub.ui.EmptyState(Icons.Outlined.Tune,
+                stringResource(R.string.rs_none_title), stringResource(if (chip == RsChip.ALL) R.string.rs_none else R.string.rs_none_hint),
+                actionLabel = if (chip == RsChip.ALL) null else stringResource(R.string.rs_none_all), onAction = { chip = RsChip.ALL })
             else GroupedCard {
                 group.rules.forEachIndexed { i, r ->
                     if (i > 0) GroupDivider()
