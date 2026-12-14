@@ -85,9 +85,12 @@ import kotlinx.coroutines.launch
     var results by remember { mutableStateOf(emptyList<RepositoryModel>()) }
     var searching by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
+    // «autor/modelo» or its huggingface.co address: a wrong one is said under the field, before searching.
+    val invalid = query.isNotBlank() && HuggingFaceModels.repository(query) == null
     OutlinedTextField(query, { query = it.take(256); results = emptyList(); error = null },
         modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = !searching,
-        label = { Text(stringResource(R.string.local_hf_repo)) })
+        label = { Text(stringResource(R.string.local_hf_repo)) }, isError = invalid)
+    com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.local_hf_invalid).takeIf { invalid })
     TextButton({
         val repository = HuggingFaceModels.repository(query)
         if (repository == null) {
@@ -109,10 +112,11 @@ import kotlinx.coroutines.launch
                 }
             }
         }
-    }, enabled = query.isNotBlank() && !searching) {
+    }, enabled = query.isNotBlank() && !invalid && !searching) {
         Text(stringResource(findLabel))
     }
-    if (searching) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    // The repository's files are on their way: their silhouette (name and size), not a lone bar.
+    if (searching) com.zirakusa.gatewayhub.ui.SkeletonList(rows = 2, avatar = androidx.compose.ui.unit.Dp(0f))
     error?.let { Text(stringResource(it), color = HubColors.Bad) }
     for (model in results) {
         val size = "%.2f GB".format(java.util.Locale.forLanguageTag("es"), model.size / 1_000_000_000.0)

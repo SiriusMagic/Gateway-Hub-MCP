@@ -76,6 +76,8 @@ class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, v
         val idle = !busy && local?.pending == null && !state.listening
         ChatTopBar(state, actions, menus, showMenu, idle)
         ChatTabs(state, actions, idle)
+        // «API» talks to DeepSeek (or the person's own server): «Sin conexión» on top while there is no internet.
+        if (state.chat == ChatKind.API) com.zirakusa.gatewayhub.ui.OfflineBanner()
         if (state.chat == ChatKind.CONTRACTS) { ContractsChatScreen(state); return@Column }
         val showModelSetup = local?.models?.supported == true && !local.models.hasModel && state.chat == ChatKind.MODEL
         val showIntro = state.turns.isEmpty() || showModelSetup

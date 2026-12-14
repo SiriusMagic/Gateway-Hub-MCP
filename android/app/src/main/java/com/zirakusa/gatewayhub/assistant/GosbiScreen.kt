@@ -136,15 +136,17 @@ private fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getD
                 Spacer(Modifier.height(6.dp))
             }
 
+            val invalid = !GosbiCommand.valid(query)
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 label = { Text("Comando de prueba (ej: play query=bohemian rhapsody)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
+                isError = invalid,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = {
-                    if (query.isNotBlank()) {
+                    if (query.isNotBlank() && !invalid) {
                         scope.launch {
                             feedback = withContext(Dispatchers.IO) { sendCommand(c.app, query.trim()) }
                             query = ""
@@ -154,13 +156,16 @@ private fun fmtTime(ms: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getD
                     }
                 })
             )
+            com.zirakusa.gatewayhub.ui.FieldError(
+                androidx.compose.ui.res.stringResource(com.zirakusa.gatewayhub.R.string.gosbi_command_invalid).takeIf { invalid })
             if (feedback.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text(feedback, color = HubColors.Good, fontSize = 13.sp)
+                // A failed write («Error: …») in the error colour, not as if it had worked.
+                Text(feedback, color = if (feedback.startsWith("Error")) HubColors.Bad else HubColors.Good, fontSize = 13.sp)
             }
             Spacer(Modifier.height(6.dp))
             GoldButton("Enviar") {
-                if (query.isNotBlank()) {
+                if (query.isNotBlank() && !invalid) {
                     scope.launch {
                         feedback = withContext(Dispatchers.IO) { sendCommand(c.app, query.trim()) }
                         query = ""

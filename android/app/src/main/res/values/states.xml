@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arka: «Estados y errores» (ui/States.kt, ui/Loading.kt), Arka's copy of the family's familia_states_strings.xml. -->
+<resources>
+    <string name="state_error_title">Algo salió mal</string>
+    <string name="state_error_message">No se pudo completar. Puedes volver o intentarlo otra vez.</string>
+    <string name="state_retry">Reintentar</string>
+    <string name="state_back">Volver</string>
+    <string name="state_offline">Sin conexión. DeepSeek, Hugging Face y el hub esperan a que vuelva internet; lo demás sigue en el teléfono.</string>
+    <string name="state_loading">Cargando</string>
+
+    <!-- Gateway Hub (administración) -->
+    <string name="hub_failed_title">No se pudo leer el hub</string>
+    <string name="hub_failed_message">Revisa la conexión y vuelve a intentarlo.</string>
+    <string name="hub_failed_back">Ir a Lucía</string>
+    <string name="agents_empty_title">Aún no hay agentes</string>
+    <string name="connected_nobody_title">Nadie conectado ahora</string>
+    <string name="metrics_empty_title">Sin métricas todavía</string>
+    <string name="metrics_empty_hint">Aparecen cuando una IA use el hub con su enlace.</string>
+    <string name="agent_name_required">Ponle un nombre al agente.</string>
+    <string name="agent_apps_required">Elige al menos una app.</string>
+
+    <!-- Asistente -->
+    <string name="scanner_none_title">Ninguna app de la familia</string>
+    <string name="scanner_none_hint">Instala una app de la familia (firmada como Arka) y toca «Actualizar».</string>
+    <string name="missed_empty_title">Nada pendiente</string>
+    <string name="rs_none_title">Sin reglas aquí</string>
+    <string name="rs_none_hint">Ninguna regla de esta categoría pasa el filtro elegido.</string>
+    <string name="rs_none_all">Ver todas</string>
+    <string name="cfg_no_results_title">Sin resultados</string>
+    <string name="cfg_no_results_hint">Prueba con otra palabra, por ejemplo «modelo», «voz» o «carpeta».</string>
+    <string name="refill_custom_url_invalid">Escribe una dirección https:// (por ejemplo https://mi-servidor.com/v1).</string>
+    <string name="refill_custom_model_invalid">Solo letras, números y . _ : / @ - (hasta 100).</string>
+    <string name="node_name_required">Escribe un nombre para el nodo.</string>
+    <string name="gosbi_command_invalid">No se entendió el comando: usa «acción clave=valor» o JSON.</string>
+</resources>

@@ -2,14 +2,13 @@ package com.zirakusa.gatewayhub.assistant.security
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.HubCard
@@ -19,7 +18,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
 internal fun LazyListScope.appsSection(reports: List<AppReport>?) {
     item { Text(stringResource(R.string.security_apps), color = HubColors.Text, fontSize = 18.sp) }
     item { Text(stringResource(R.string.security_apps_hint), color = HubColors.Muted, fontSize = 14.sp) }
-    if (reports == null) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+    if (reports == null) item { com.zirakusa.gatewayhub.ui.SkeletonList(rows = 3, avatar = 0.dp) }
     else if (reports.isEmpty()) item { Text(stringResource(R.string.scanner_none), color = HubColors.Muted) }
     else items(reports, key = { "app" + it.facts.packageName }) { AppRow(it) }
 }

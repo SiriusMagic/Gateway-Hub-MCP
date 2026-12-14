@@ -210,8 +210,11 @@ private fun stepLabel(s: RefillStep) = when (s) {
         label = { Text(stringResource(R.string.refill_custom_url)) }, placeholder = { Text("https://mi-servidor.com/v1") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
         isError = url.isNotBlank() && CustomApi.endpoint(url) == null)
+    com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.refill_custom_url_invalid).takeIf { url.isNotBlank() && CustomApi.endpoint(url) == null })
     OutlinedTextField(model, { model = it.take(100); saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
-        label = { Text(stringResource(R.string.refill_custom_model)) }, placeholder = { Text("llama3.1:70b") })
+        label = { Text(stringResource(R.string.refill_custom_model)) }, placeholder = { Text("llama3.1:70b") },
+        isError = model.isNotBlank() && !CustomApi.validModel(model))
+    com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.refill_custom_model_invalid).takeIf { model.isNotBlank() && !CustomApi.validModel(model) })
     OutlinedTextField(key, { key = it; saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
         label = { Text(stringResource(if (RefillStore.customKey(context).present) R.string.refill_custom_key_saved else R.string.refill_custom_key)) },
         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))

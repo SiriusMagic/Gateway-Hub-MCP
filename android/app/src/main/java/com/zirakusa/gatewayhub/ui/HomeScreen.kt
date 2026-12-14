@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
+import com.zirakusa.gatewayhub.data.HubState
 
 /** Everything the owner does once connected; [vm] actions are passed down as callbacks. */
 enum class HubTab(val label: Int, val icon: ImageVector) {
@@ -27,22 +28,26 @@ enum class HubTab(val label: Int, val icon: ImageVector) {
     var creating by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+    // The last failure stays on the error screen after its snackbar is gone (dismissMessage clears state.error).
+    var lastError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(state.notice, state.error) {
+        state.error?.let { lastError = it }
         (state.error ?: state.notice)?.let { snackbar.showSnackbar(it); vm.dismissMessage() }
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
     Scaffold(
-        topBar = { TopAppBar(
+        topBar = { Column { TopAppBar(
             title = { Column {
                 Text(stringResource(R.string.app_name))
                 Text(state.hubUrl.removePrefix("https://"), color = HubColors.Muted, fontSize = 12.sp, maxLines = 1)
             } },
             actions = {
-                val context = androidx.compose.ui.platform.LocalContext.current
                 IconButton({ openLucia(context, listen = true) }) { Icon(Icons.Default.Mic, stringResource(R.string.shortcut_assistant_long), tint = HubColors.Gold) }
                 IconButton(vm::refresh, enabled = !state.loading) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh)) }
                 IconButton({ leaving = true }) { Icon(Icons.AutoMirrored.Filled.Logout, stringResource(R.string.logout)) }
             },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = HubColors.Background)) },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = HubColors.Background))
+            OfflineBanner() } },
         bottomBar = { NavigationBar(containerColor = HubColors.Card) {
             HubTab.entries.forEach { t -> NavigationBarItem(tab == t, { tab = t }, { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) }) }
         } },
@@ -52,16 +57,20 @@ enum class HubTab(val label: Int, val icon: ImageVector) {
         containerColor = HubColors.Background,
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = HubColors.Gold)
-            val hub = state.hub
-            if (hub == null) { if (!state.loading) Text(state.error ?: "", Modifier.padding(16.dp), color = HubColors.Bad); return@Column }
-            when (tab) {
-                HubTab.AGENTS -> AgentsList(hub.agents, hub.modules, vm::setPaused, vm::revoke)
-                HubTab.CONNECTED -> ConnectedList(hub, vm::setPaused, vm::pauseAll, vm::setLockdown)
-                HubTab.METRICS -> MetricsList(hub)
+            // First read of the hub: its cards' silhouette, then a way out (Lucía) and «Reintentar» if it failed.
+            LoadContent(hubLoad(state.hub, state.loading, state.error ?: lastError), onBack = { openLucia(context) },
+                modifier = Modifier.padding(top = 48.dp), onRetry = vm::refresh, loading = { SkeletonCards() }, empty = {},
+                errorTitle = stringResource(R.string.hub_failed_title), errorMessage = stringResource(R.string.hub_failed_message),
+                backLabel = stringResource(R.string.hub_failed_back)) { hub ->
+                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = HubColors.Gold)
+                when (tab) {
+                    HubTab.AGENTS -> AgentsList(hub.agents, hub.modules, vm::setPaused, vm::revoke) { creating = true }
+                    HubTab.CONNECTED -> ConnectedList(hub, vm::setPaused, vm::pauseAll, vm::setLockdown)
+                    HubTab.METRICS -> MetricsList(hub)
+                }
+                Text(stringResource(R.string.hub_version, hub.version), Modifier.padding(vertical = 16.dp), color = HubColors.Muted, fontSize = 12.sp)
+                Spacer(Modifier.height(72.dp))
             }
-            Text(stringResource(R.string.hub_version, hub.version), Modifier.padding(vertical = 16.dp), color = HubColors.Muted, fontSize = 12.sp)
-            Spacer(Modifier.height(72.dp))
         }
     }
     if (creating) state.hub?.let { hub -> NewAgentDialog(hub.modules, { creating = false }) { name, apps, ro, days ->
@@ -71,6 +80,13 @@ enum class HubTab(val label: Int, val icon: ImageVector) {
         text = { Text(stringResource(R.string.logout_confirm)) },
         confirmButton = { TextButton({ leaving = false; vm.logout() }) { Text(stringResource(R.string.logout), color = HubColors.Bad) } },
         dismissButton = { TextButton({ leaving = false }) { Text(stringResource(R.string.cancel)) } })
+}
+
+/** What the hub tabs show: the hub once read; its silhouette while the first read runs; else why it failed. Pure. */
+internal fun hubLoad(hub: HubState?, loading: Boolean, error: String?): LoadState<HubState> = when {
+    hub != null -> LoadState.Ready(hub)
+    loading -> LoadState.Loading
+    else -> LoadState.Failed(error)
 }
 
 /** The actions the screens may trigger (the ViewModel in the app, a fake in tests). */

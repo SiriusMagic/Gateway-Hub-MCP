@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Router
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
@@ -150,6 +151,8 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
         CenteredTopBar(stringResource(section?.title ?: R.string.settings_title), Icons.AutoMirrored.Filled.ArrowBack,
             stringResource(R.string.cfg_back), onNav = { if (section != null) state.settingsSection = null else state.page = AssistantPage.CHAT },
             info = stringResource(R.string.cfg_info), onInfo = { info = true })
+        // Pages that download (Hugging Face), ask DeepSeek or reach the hub: «Sin conexión» on top while there is no internet.
+        if (section != null && section in NETWORK_SECTIONS) com.zirakusa.gatewayhub.ui.OfflineBanner()
         Box(Modifier.weight(1f)) {
             when (section) {
                 null -> SettingsHome(state, query) { query = ""; state.settingsSection = it }
@@ -162,6 +165,9 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
     if (info) StatusDialog(state) { info = false }
 }
 
+/** The pages of Configuración that use the internet (downloads, DeepSeek or the person's API, the remote hub). */
+private val NETWORK_SECTIONS = setOf(SettingsSection.MODELS, SettingsSection.INTENTS, SettingsSection.API)
+
 @Composable private fun SettingsHome(state: AssistantState, query: String, open: (SettingsSection) -> Unit) {
     val res = LocalResources.current
     val name = state.name.shown
@@ -170,7 +176,8 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
         if (query.isNotBlank()) {
             val hits = SettingsIndex.search(query) { res.getString(it, name) }
             item {
-                if (hits.isEmpty()) Text(stringResource(R.string.cfg_no_results), Modifier.padding(8.dp), color = HubColors.Muted)
+                if (hits.isEmpty()) com.zirakusa.gatewayhub.ui.EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.cfg_no_results_title),
+                    stringResource(R.string.cfg_no_results) + " " + stringResource(R.string.cfg_no_results_hint))
                 else GroupedCard {
                     hits.forEachIndexed { i, (section, label) ->
                         if (i > 0) GroupDivider()

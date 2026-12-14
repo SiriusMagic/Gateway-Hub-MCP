@@ -71,7 +71,9 @@ import com.zirakusa.gatewayhub.ui.HubColors
         Text(stringResource(R.string.node_rename), color = HubColors.Text, fontSize = 18.sp)
         OutlinedTextField(value, { value = it.copy(text = it.text.take(40)) }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
             label = { Text(stringResource(R.string.node_name)) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { if (ok) vm.rename(n.id, value.text) }))
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { if (ok) vm.rename(n.id, value.text) }),
+            isError = !ok)
+        com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.node_name_required).takeIf { !ok })
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(vm::cancelRename) { Text(stringResource(R.string.cancel), color = HubColors.Muted) }
             TextButton({ vm.rename(n.id, value.text) }, enabled = ok) { Text(stringResource(R.string.node_save), color = if (ok) HubColors.Gold else HubColors.Muted) }

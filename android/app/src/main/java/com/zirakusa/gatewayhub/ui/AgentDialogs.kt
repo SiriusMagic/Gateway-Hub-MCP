@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.data.CreatedAgent
+import com.zirakusa.gatewayhub.data.FieldChecks
 import com.zirakusa.gatewayhub.data.HubModule
 
 private val DURATIONS = listOf(7 to R.string.days_7, 30 to R.string.days_30, 90 to R.string.days_90,
@@ -23,13 +24,18 @@ private val DURATIONS = listOf(7 to R.string.days_7, 30 to R.string.days_30, 90 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun NewAgentDialog(modules: List<HubModule>, dismiss: () -> Unit, create: (String, List<String>, Boolean, Int) -> Unit) {
     var name by remember { mutableStateOf("") }
+    var nameTouched by remember { mutableStateOf(false) }
     var apps by remember { mutableStateOf(modules.map { it.prefix }.toSet()) }
     var readOnly by remember { mutableStateOf(false) }
     var days by remember { mutableIntStateOf(90) }
     AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(R.string.agent_new)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            OutlinedTextField(name, { if (it.length <= 40) name = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(stringResource(R.string.new_name)) }, placeholder = { Text(stringResource(R.string.new_name_hint)) })
+            // Errors under their field as soon as they can be fixed (the name only once it was typed and emptied).
+            val nameError = FieldChecks.agentName(name)?.takeIf { nameTouched }?.let { stringResource(R.string.agent_name_required) }
+            OutlinedTextField(name, { if (it.length <= 40) { name = it; nameTouched = true } }, Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text(stringResource(R.string.new_name)) }, placeholder = { Text(stringResource(R.string.new_name_hint)) },
+                isError = nameError != null)
+            FieldError(nameError)
             SectionTitle(stringResource(R.string.new_apps))
             modules.forEach { m ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -37,6 +43,7 @@ private val DURATIONS = listOf(7 to R.string.days_7, 30 to R.string.days_30, 90 
                     Text(m.title)
                 }
             }
+            FieldError(FieldChecks.agentApps(apps)?.let { stringResource(R.string.agent_apps_required) })
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.agent_read_only))
@@ -49,7 +56,7 @@ private val DURATIONS = listOf(7 to R.string.days_7, 30 to R.string.days_30, 90 
                 DURATIONS.forEach { (d, label) -> FilterChip(days == d, { days = d }, { Text(stringResource(label)) }) }
             }
         } },
-        confirmButton = { Button({ create(name.trim(), apps.toList(), readOnly, days) }, enabled = name.isNotBlank() && apps.isNotEmpty()) {
+        confirmButton = { Button({ create(name.trim(), apps.toList(), readOnly, days) }, enabled = FieldChecks.agentName(name) == null && FieldChecks.agentApps(apps) == null) {
             Text(stringResource(R.string.create)) } },
         dismissButton = { TextButton(dismiss) { Text(stringResource(R.string.cancel)) } })
 }

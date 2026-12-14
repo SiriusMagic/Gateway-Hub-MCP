@@ -1,6 +1,8 @@
 package com.zirakusa.gatewayhub.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PeopleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,7 +37,8 @@ import com.zirakusa.gatewayhub.data.HubState
     }
     SectionTitle(stringResource(R.string.connected_now))
     val live = hub.connected
-    if (live.isEmpty() && !hub.owner.online) Text(stringResource(R.string.connected_nobody), Modifier.padding(vertical = 12.dp), color = HubColors.Muted)
+    if (live.isEmpty() && !hub.owner.online) EmptyState(Icons.Outlined.PeopleOutline, stringResource(R.string.connected_nobody_title),
+        stringResource(R.string.connected_nobody))
     if (hub.owner.online) HubCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.connected_owner), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 17.sp)

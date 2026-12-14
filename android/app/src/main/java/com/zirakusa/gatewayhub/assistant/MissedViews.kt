@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -48,7 +49,8 @@ private val WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLa
         Text("«${saved.intent.said}» → ${saved.intent.intentId}", color = HubColors.Good, fontSize = 13.sp)
         RecoveryResult(saved.intent.said, recovery)
     }
-    if (missed.items.isEmpty()) Text(stringResource(R.string.missed_empty), color = HubColors.Muted, fontSize = 14.sp)
+    if (missed.items.isEmpty()) com.zirakusa.gatewayhub.ui.EmptyState(Icons.Outlined.CheckCircle, stringResource(R.string.missed_empty_title),
+        stringResource(R.string.missed_empty))
     else recovery?.let { r ->
         val pending = missed.items.map { it.said }.filter { r.of(it) !is Recovery.Saved }
         OutlinedButton({ r.recover(pending) }, Modifier.padding(top = 6.dp), enabled = !r.analyzing && pending.isNotEmpty()) {

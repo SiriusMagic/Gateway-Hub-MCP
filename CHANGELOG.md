@@ -1,3 +1,12 @@
+## Sin publicar
+
+- **Estados y errores (como en el resto de la familia):** piezas propias de Arka en `ui/States.kt`, `ui/Loading.kt` y `ui/Connectivity.kt` (copia de las de `familia`, con los colores de Arka).
+- **Gateway Hub sin pantalla en blanco:** si el hub no se puede leer, Arka dice qué pasó con «Reintentar» e «Ir a Lucía»; mientras carga por primera vez muestra la silueta de las tarjetas.
+- **Pantallas vacías que dicen qué hacer:** Agentes (con «Nuevo enlace»), Conectados, Métricas, Apps del ecosistema (con «Actualizar»), «No reconocidas», una categoría sin reglas para el filtro (con «Ver todas») y la búsqueda de Configuración sin resultados.
+- **Silueta de carga en vez de barra sola:** Apps del ecosistema, «Apps y protocolos», «Historial de accesos» y la búsqueda de modelos en Hugging Face.
+- **Errores bajo su campo, al escribir:** acceso del hub (enlace de agente, token de Stone, `http://`), nombre y apps de un enlace nuevo, enlace de agente del hub remoto, repositorio de Hugging Face, dirección y modelo de la API propia, nombre de un nodo y comando de prueba de Contratos Gosbi (antes «play bohemian» se enviaba sin la canción y el error salía en verde).
+- **Franja «Sin conexión»:** en la administración del hub (entrada y pestañas), el chat «API», Reconocimiento de intenciones y las páginas de Configuración que usan la red (Modelos y Voz, Reconocimiento de intenciones y Harness, API externa y límites).
+
 # Arka (sin publicar): Qwen3.5 2B, Nanbeige4.3 3B, micrófono al abrir y transcripciones más ágiles
 
 - **Transcribir desde la Grabadora ya no se queda en silencio:** Arka avisa al momento que empezó (0 %), luego avanza
