@@ -68,6 +68,7 @@ class AssistantActivity : ComponentActivity() {
         voice = Voice(this) { ready -> if (::state.isInitialized) state.offlineVoiceReady = ready }
         local = LocalAssistant(this, lifecycleScope)
         hands = AndroidHands(this)
+        local.hands = hands
         state = AssistantState(Brain(hands), { if (it.say != Say.COUNTING) speakReplies(listOf(it)) }, ::speakReplies)
         state.local = local
         state.memory = com.zirakusa.gatewayhub.assistant.local.IntentStore(this, local.models.directory, lifecycleScope)

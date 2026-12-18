@@ -1,3 +1,18 @@
+# Sin publicar
+
+- **Abrir cualquier app instalada:** «abre Spotify», «abre YouTube», «abre el tik tok» o «abre el guasap» abren la app
+  aunque no sea de la familia. Arka la busca por su nombre entre los iconos de la pantalla de inicio, sin importar
+  espacios, tildes ni mayúsculas, y entiende cómo suenan algunos nombres («guasap», «yutub», «feisbuk»). Para verlas,
+  el manifiesto pide ver solo las apps con icono en la pantalla de inicio (nunca `QUERY_ALL_PACKAGES`). Si no está
+  instalada, Lucía dice que no la conoce y la frase va a «No reconocidas», como antes.
+- **El chat «API» abre cualquier app y maneja la linterna:** `arka__open_app` acepta el nombre de cualquier app
+  instalada (antes solo las de la familia) y responde con el nombre que abrió; la herramienta nueva `arka__torch` la
+  enciende o la apaga. Las dos son intenciones que Lucía ya tenía (OPEN y TORCH), así que se ejecutan al momento,
+  sin tarjeta. Un nombre de paquete o una ruta se rechazan antes de llegar al teléfono.
+- **El chat «Modelo» también tiene esas manos:** el modelo local puede abrir apps, poner música, usar los botones de
+  música y la linterna aunque «MCP para el modelo local» esté apagado. Solo se le ofrecen cuando la frase puede ser una
+  de esas órdenes («abre», «linterna», «pausa»…), así que conversar no se vuelve más lento.
+
 # Arka 0.11.1: Walkie-Talkie en la familia
 
 - **Walkie-Talkie:** Arka ya ve la app nueva de chat y voz entre teléfonos cercanos sin internet (`com.zirakusa.walkie`).

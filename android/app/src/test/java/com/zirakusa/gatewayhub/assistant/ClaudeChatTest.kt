@@ -85,8 +85,21 @@ class ClaudeChatTest {
         ApiHands.run(hands, ApiHands.PLAY, JSONObject())
         ApiHands.run(hands, ApiHands.MEDIA, JSONObject().put("key", "pause"))
         assertEquals(listOf("open notas", "music Soda Stereo", "music *", "media PAUSE"), hands.done)
-        // An app or button outside the list never reaches the hands.
-        assertNull(ApiChatRules.arguments(ApiHands.tools.getValue(ApiHands.OPEN), "{\"app\":\"com.otra.app\"}"))
+        hands.done.clear()
+        // Any app of the home screen by its name (Spotify, YouTube, TikTok), and the torch.
+        assertEquals("Spotify", ApiHands.run(hands, ApiHands.OPEN, JSONObject().put("app", "Spotify")).getString("opened"))
+        assertEquals("TikTok", ApiHands.run(hands, ApiHands.OPEN, JSONObject().put("app", "tik tok")).getString("opened"))
+        assertEquals("Notas", ApiHands.run(hands, ApiHands.OPEN, JSONObject().put("app", "Notas")).getString("opened"))
+        assertEquals("NOT_INSTALLED", ApiHands.run(hands, ApiHands.OPEN, JSONObject().put("app", "Netflix")).getString("error"))
+        assertEquals(true, ApiHands.run(hands, ApiHands.TORCH, JSONObject().put("on", false)).optBoolean("ok"))
+        assertEquals(listOf("open com.spotify.music", "open com.zhiliaoapp.musically", "open notas", "torch false"), hands.done)
+        assertEquals("Abriendo Spotify.", ApiHands.say(ApiHands.OPEN, JSONObject().put("app", "spotify"), JSONObject().put("ok", true).put("opened", "Spotify")))
+        assertEquals("Linterna apagada.", ApiHands.say(ApiHands.TORCH, JSONObject().put("on", false), JSONObject().put("ok", true)))
+        assertTrue(ApiHands.mayFit("Abre Spotify")); assertTrue(ApiHands.mayFit("apaga la linterna")); assertFalse(ApiHands.mayFit("cuéntame un chiste"))
+        // A package, a path or a wrong button never reaches the hands.
+        assertEquals("UNKNOWN_APP", ApiHands.run(hands, ApiHands.OPEN, JSONObject().put("app", "com.otra.app/.Main")).getString("error"))
+        assertEquals(4, hands.done.size)
+        assertNull(ApiChatRules.arguments(ApiHands.tools.getValue(ApiHands.TORCH), "{\"on\":\"si\"}"))
         assertNull(ApiChatRules.arguments(ApiHands.tools.getValue(ApiHands.MEDIA), "{\"key\":\"apagar\"}"))
         assertNotNull(ApiChatRules.arguments(ApiHands.tools.getValue(ApiHands.PLAY), "{}"))
     }

@@ -15,6 +15,8 @@ data class Summary(val title: String, val lines: List<String>, val empty: String
 interface Hands {
     fun installed(app: FamilyApp): Boolean
     fun open(app: FamilyApp): Boolean
+    /** Opens any app on the home screen by the name said («Spotify», «tik tok»): its name as the phone shows it, or null. */
+    fun openInstalled(name: String): String? = null
     fun playMusic(query: String?): Boolean
     fun playRecommended(): Boolean
     fun media(key: MediaKey): Boolean
@@ -205,7 +207,10 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         fun done(ok: Boolean, r: Reply) = if (ok) r to true else Reply(Say.FAILED, listOf(app?.name.orEmpty())) to false
         if (app != null && c.action !in setOf(Action.WEATHER, Action.AGENDA, Action.COUNT, Action.ANSWER, Action.HANG_UP, Action.MEDIA, Action.CALL, Action.CALL_SPEAKER) && !hands.installed(app)) return missing()
         return when (c.action) {
-            Action.OPEN -> done(hands.open(app!!), Reply(Say.OPENING, listOf(app.name)))
+            Action.OPEN -> if (app != null) done(hands.open(app), Reply(Say.OPENING, listOf(app.name))) else {
+                val name = c["app_name"].orEmpty()
+                hands.openInstalled(name)?.let { Reply(Say.OPENING, listOf(it)) to true } ?: (Reply(Say.UNKNOWN_APP, listOf(name)) to false)
+            }
             Action.PHOTO, Action.SCAN, Action.SPEED -> done(hands.open(app!!), Reply(Say.OPENING, listOf(app.name)))
             Action.PLAY_MUSIC -> c["query"]?.let { artist ->
                 playByArtistSearch(app!!, artist) ?: Reply(Say.TOOL_OLD, listOf(app.name)) to false

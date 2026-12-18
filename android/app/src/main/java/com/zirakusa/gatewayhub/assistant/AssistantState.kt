@@ -302,13 +302,14 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     private fun note(heard: String, byVoice: Boolean, text: String, source: TurnSource) =
         complete(Turn(heard, byVoice, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf(text)), false, 0, source = source))
 
-    /** «Modelo»: the phone's model answers in its own words, like a chat (it runs nothing). */
+    /** «Modelo»: the phone's model answers in its own words, like a chat, and may use Arka's own hands ([ApiHands]). */
     private fun talkToModel(assistant: LocalAssistant?, heard: String, byVoice: Boolean) = when {
         modelPaused -> note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_model_paused), TurnSource.LOCAL_MODEL)
         assistant == null || !chatModelReady -> note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_model_needed), TurnSource.LOCAL_MODEL)
         else -> {
             brain.cancelOutgoingCall()
-            if (modelMcp) localTurns.chatOrTools(assistant, heard, byVoice) else localTurns.chat(assistant, heard, heard, byVoice)
+            // Arka's own hands (open any app, music, torch) always; the family's tools with «MCP para el modelo local».
+            localTurns.chatOrTools(assistant, heard, byVoice, family = modelMcp)
         }
     }
 

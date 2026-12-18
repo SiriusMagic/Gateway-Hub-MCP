@@ -8,6 +8,7 @@ import com.zirakusa.gatewayhub.assistant.FamilyApp
 import com.zirakusa.gatewayhub.assistant.Edge
 import com.zirakusa.gatewayhub.assistant.Graph
 import com.zirakusa.gatewayhub.assistant.Hands
+import com.zirakusa.gatewayhub.assistant.InstalledApps
 import com.zirakusa.gatewayhub.assistant.MediaKey
 import com.zirakusa.gatewayhub.assistant.Parser
 import com.zirakusa.gatewayhub.assistant.People
@@ -27,6 +28,10 @@ open class FakeHands(var installed: Set<String> = Catalog.apps.map { it.id }.toS
     val done = mutableListOf<String>()
     override fun installed(app: FamilyApp) = app.id in installed
     override fun open(app: FamilyApp) = done.add("open ${app.id}")
+    /** The home screen's other icons. */
+    var icons = listOf(InstalledApps.Entry("Spotify", "com.spotify.music"), InstalledApps.Entry("YouTube", "com.google.android.youtube"),
+        InstalledApps.Entry("TikTok", "com.zhiliaoapp.musically"), InstalledApps.Entry("WhatsApp", "com.whatsapp"))
+    override fun openInstalled(name: String) = InstalledApps.best(name, icons)?.also { done.add("open ${it.pkg}") }?.label
     var phoneAllowed = true; var ringing = true
     override fun torch(on: Boolean) = done.add("torch $on")
     override fun answerCall(): Boolean { if (!phoneAllowed) throw Hands.NoPhone(); done.add("answer"); return ringing }
@@ -108,7 +113,9 @@ class AssistantTest {
         assertEquals("network_speed_test", p("haz una prueba de velocidad")["tool"])
         assertEquals("camara", p("Abre la cámara")["app"]); assertEquals("video", p("abre stone video")["app"]); assertEquals("filem", p("muéstrame mis archivos")["app"])
         assertEquals("calculadora", p("calculadora")["app"])
-        assertEquals(Action.UNKNOWN, p("abre spotify").action); assertEquals("spotify", p("abre spotify")["app_name"])
+        // Any other app is looked for on the home screen by its name.
+        assertEquals(Action.OPEN, p("abre spotify").action); assertEquals("spotify", p("abre spotify")["app_name"])
+        assertEquals("tik tok", p("abre tik tok")["app_name"]); assertEquals(Action.UNKNOWN, p("abre com.otra/app").action)
         assertEquals(Action.UNKNOWN, p("cuéntame un chiste").action); assertEquals(Action.UNKNOWN, p("   ").action)
     }
 
@@ -130,6 +137,12 @@ class AssistantTest {
         assertEquals(Say.NOTHING_TODAY, brain.handle("qué tengo hoy").reply.say)
         assertEquals(listOf("9", "5"), brain.handle("qué hora es").reply.args)
         assertEquals(7L, brain.handle("abre notas").millis)
+        hands.done.clear()
+        brain.handle("abre spotify").let { assertEquals(Say.OPENING, it.reply.say); assertEquals(listOf("Spotify"), it.reply.args); assertTrue(it.ok) }
+        assertEquals("YouTube", brain.handle("abre youtube").reply.args[0]); assertEquals("TikTok", brain.handle("abre el tik tok").reply.args[0])
+        assertEquals("WhatsApp", brain.handle("abre el guasap").reply.args[0])
+        brain.handle("abre netflix").let { assertEquals(Say.UNKNOWN_APP, it.reply.say); assertFalse(it.ok) }   // not on this phone
+        assertEquals(listOf("open com.spotify.music", "open com.google.android.youtube", "open com.zhiliaoapp.musically", "open com.whatsapp"), hands.done)
         assertEquals(Say.NO_CONTACT, brain.handle("llama a Pedro").reply.say)                        // never a guess between people
         assertEquals(Person("Ana Pérez", "1"), People.best(listOf(Person("Ana Pérez", "1"), Person("Ana María", "2")), "ana pérez"))
         assertEquals(Person("Mamá ❤", "3"), People.best(listOf(Person("Mamá ❤", "3")), "mi mama"))

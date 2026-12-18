@@ -22,8 +22,8 @@ import org.json.JSONObject
 
 /**
  * The «API» chat: only a model behind an API answers (DeepSeek, Claude, or the person's own OpenAI‑compatible server set
- * up in Rellenado), never Mocos's rules nor the phone's model. It may always use Arka's own hands ([ApiHands]: open a
- * family app, play music, media buttons), which run at once like Lucía's orders. With Harness › «MCP para la API» on, it
+ * up in Rellenado), never Mocos's rules nor the phone's model. It may always use Arka's own hands ([ApiHands]: open any
+ * app of the phone, play music, media buttons, torch), which run at once like Lucía's orders. With Harness › «MCP para la API» on, it
  * may also use the family apps' tools on this phone: what only reads runs at once (its answer goes to the API); a change
  * waits for the person's «Confirmar» ([ApiChange]).
  */
@@ -85,8 +85,9 @@ internal object ApiChatRules {
     const val SYSTEM = "Eres un asistente útil en un teléfono Android. Responde en el idioma de la persona, claro y breve. " +
         "No afirmes haber hecho acciones en el teléfono: aquí solo conversas."
     const val SYSTEM_TOOLS = "Eres un asistente útil en un teléfono Android. Responde en el idioma de la persona, claro y breve. " +
-        "Puedes usar herramientas en este teléfono cuando la petición lo necesite: las de Arka abren apps de la familia, " +
-        "reproducen música y pausan o pasan canciones al momento; las de las apps de la familia, si están, leen o cambian sus datos. " +
+        "Puedes usar herramientas en este teléfono cuando la petición lo necesite: las de Arka abren cualquier app del teléfono " +
+        "(de la familia u otra instalada, como Spotify, YouTube o TikTok), reproducen música, pausan o pasan canciones y " +
+        "encienden o apagan la linterna al momento; las de las apps de la familia, si están, leen o cambian sus datos. " +
         "Lo que solo lee se ejecuta al momento; un cambio en los datos de una app se le muestra a la persona para que lo confirme. " +
         "No inventes identificadores: búscalos antes con una herramienta. No afirmes haber hecho algo que no se confirmó."
 
