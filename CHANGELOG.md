@@ -1,3 +1,9 @@
+# Arka 0.11.3: ocultar canciones y grabaciones en Stone
+
+- **Archivos ocultos de Stone:** «oculta esta canción» oculta la que suena, «qué archivos ocultos tengo» los lista y
+  «vuelve a mostrar la grabación 001» la devuelve a la biblioteca. Usan las herramientas nuevas de Stone 1.8.38
+  (`library_hide`, `library_hidden_list`, `library_show_hidden`); con una Stone anterior, Stone responde que no las conoce.
+
 # Arka 0.11.2: abre Spotify, YouTube o TikTok y la API maneja la linterna
 
 - **Abrir cualquier app instalada:** «abre Spotify», «abre YouTube», «abre el tik tok» o «abre el guasap» abren la app

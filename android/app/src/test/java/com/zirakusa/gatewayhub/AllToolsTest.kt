@@ -42,7 +42,9 @@ class AllToolsTest {
             "cambia el artista de esta canción a Soda Stereo" to "metadata_update", "deshaz el último cambio" to "metadata_undo", "activa el ecualizador" to "equalizer_set_enabled",
             "modo cine" to "settings_set_audio_mode", "activa el fundido entre canciones" to "settings_set_transitions", "pon la pantalla horizontal" to "video_set_orientation",
             "pantalla completa" to "video_set_scale", "brillo al 40 por ciento" to "video_set_brightness", "cambia el tema a negro" to "appearance_set_theme",
-            "cambia el color a rosa" to "appearance_set_accent",
+            "cambia el color a rosa" to "appearance_set_accent", "oculta esta canción" to "library_hide", "esconde la grabación" to "library_hide",
+            "qué archivos ocultos tengo" to "library_hidden_list", "qué grabaciones están ocultas" to "library_hidden_list",
+            "vuelve a mostrar la grabación 001" to "library_show_hidden", "muestra otra vez Nota de voz 3" to "library_show_hidden",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
         assertEquals(120, args("ve al minuto 2").getInt("positionSeconds")); assertEquals(1.25, args("más rápido").getDouble("speed"), 0.0)
         assertEquals("artist", args("ordena mis canciones por artista").getString("by")); assertEquals("hifi", args("modo cine").getString("mode"))
@@ -197,6 +199,7 @@ class AllToolsTest {
         override fun tool(app: FamilyApp, name: String, args: JSONObject): JSONObject? {
             asked += "${app.id} $name $args"
             return when (name) {
+                "library_hidden_list" -> JSONObject().put("items", JSONArray().put(JSONObject().put("id", "r1").put("title", "Grabación 001")))
                 "playlist_list" -> JSONObject().put("playlists", JSONArray().put(JSONObject().put("id", "p1").put("name", "Gym")))
                 "player_state" -> JSONObject().put("playing", true).put("title", "De música ligera").put("songId", "s7")
                 "player_play_by_title" -> JSONObject("""{"status":"playing","track":{"title":"Despacito"},"steps":{"play":{"code":"OK"}}}""")
@@ -219,6 +222,11 @@ class AllToolsTest {
         // Two lookups: the song playing and the list.
         assertEquals("«De música ligera» añadida a la lista Gym.", brain.handle("agrega esta canción a la lista gym").reply.args[0])
         assertEquals("stone playlist_add_songs {\"songIds\":\"s7\",\"playlistId\":\"p1\"}", apps.asked.last())
+        // Hiding the song playing, and showing a hidden one again by its title (Ajustes › Archivos ocultos).
+        assertEquals("«De música ligera» oculta. Está en Ajustes › Archivos ocultos.", brain.handle("oculta esta canción").reply.args[0])
+        assertEquals("stone library_hide {\"songIds\":\"s7\"}", apps.asked.last())
+        assertEquals("«Grabación 001» vuelve a tu biblioteca.", brain.handle("vuelve a mostrar la grabación 001").reply.args[0])
+        assertEquals("stone library_show_hidden {\"songIds\":\"r1\"}", apps.asked.last())
         // Deleting asks first; «no» does nothing, «sí» does it.
         val ask = brain.handle("borra la lista gym")
         assertEquals(Say.CONFIRM, ask.reply.say); assertEquals("¿Borro la lista Gym? Las canciones no se borran.", ask.reply.args[0])
