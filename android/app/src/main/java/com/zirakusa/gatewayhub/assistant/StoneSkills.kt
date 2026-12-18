@@ -15,6 +15,8 @@ object StoneSkills {
     private val CURRENT = Lookup("player_state", "", "title", "_now", "songId", "songId")
     /** A song by what was said (title, artist…): Stone's own search, its best result. */
     private val SEARCH = Lookup("library_search", "results", "title", "song", "id", "songId", with = { mapOf("query" to (it["song"] ?: ""), "limit" to 10) }, first = true)
+    /** An item of Ajustes › Archivos ocultos by its title. */
+    private val HIDDEN = Lookup("library_hidden_list", "items", "title", "song", "id", "songIds")
     private val LIST = Lookup("playlist_list", "playlists", "name", "list", "id", "playlistId")
     private val fields = mapOf("titulo" to "title", "nombre" to "title", "artista" to "artist", "cantante" to "artist", "album" to "album", "genero" to "genre", "idioma" to "language")
     private val themes = mapOf("oscuro" to "dark", "gris" to "gray", "medianoche" to "midnight", "negro" to "amoled", "cafe" to "coffee", "dorado" to "golden",
@@ -70,6 +72,16 @@ object StoneSkills {
         Skill("library_sort", "stone", "Ordenar", done = "Canciones ordenadas por {_by}.") { s, _ ->
             r("ordena (?:mis canciones|la musica|las canciones|la lista) por (${keyOf(sorts)})").find(s.t)?.let { Args().put("by", sorts.getValue(it.groupValues[1])).put("_by", it.groupValues[1]) }
         },
+        // Ajustes › Archivos ocultos: voice and call recordings Stone hides on its own, plus «Ocultar». The file stays.
+        Skill("library_hide", "stone", "Ocultar canción", done = "«{found}» oculta. Está en Ajustes › Archivos ocultos.",
+            lookup = CURRENT.copy(arg = "songIds"), read = whole("(?:oculta|esconde) (?:esta|la) (?:cancion|grabacion|pista)(?: que suena)?",
+                "no quiero ver esta (?:cancion|grabacion)")),
+        Skill("library_hidden_list", "stone", "Archivos ocultos",
+            read = whole("(?:que|cuales son los|cuales son mis|muestrame los|mis) archivos ocultos(?: tengo| hay)?(?: en stone)?",
+                "que (?:canciones|grabaciones) (?:tengo|estan) ocultas(?: en stone)?")),
+        Skill("library_show_hidden", "stone", "Mostrar oculta", done = "«{found}» vuelve a tu biblioteca.", lookup = HIDDEN,
+            read = { s, d -> one("(?:vuelve a mostrar|deja de ocultar|ya no ocultes|desoculta) (?:la cancion |la grabacion )?(.+)", "song")(s, d)
+                ?: one("muestra (?:otra vez|de nuevo) (?:la cancion |la grabacion )?(.+)", "song")(s, d) }),
         Skill("library_lyrics", "stone", "Letra", lookup = CURRENT, read = whole("(?:muestrame|dime|lee|cual es) la letra(?: de esta cancion)?", "letra de esta cancion")),
         Skill("metadata_fetch_lyrics", "stone", "Buscar letra", "metadata_fetch_lyrics", done = "Buscando la letra de «{found}».", lookup = CURRENT,
             read = whole("busca la letra(?: de esta cancion)?", "descarga la letra(?: de esta cancion)?")),
