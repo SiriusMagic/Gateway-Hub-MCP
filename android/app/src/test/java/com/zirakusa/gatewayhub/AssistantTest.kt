@@ -32,6 +32,10 @@ open class FakeHands(var installed: Set<String> = Catalog.apps.map { it.id }.toS
     var icons = listOf(InstalledApps.Entry("Spotify", "com.spotify.music"), InstalledApps.Entry("YouTube", "com.google.android.youtube"),
         InstalledApps.Entry("TikTok", "com.zhiliaoapp.musically"), InstalledApps.Entry("WhatsApp", "com.whatsapp"))
     override fun openInstalled(name: String) = InstalledApps.best(name, icons)?.also { done.add("open ${it.pkg}") }?.label
+    override fun close(app: FamilyApp?, name: String?) = (app?.takeIf { it.id in installed }?.let { it.id to it.name }
+        ?: name?.let { InstalledApps.best(it, icons) }?.let { it.pkg to it.label })?.also { done.add("close ${it.first}") }?.second
+    override fun playIn(player: com.zirakusa.gatewayhub.assistant.OutsidePlayers.Player, query: String?): Boolean? =
+        if (icons.none { it.pkg == player.pkg }) null else done.add("play ${player.name} ${query ?: "*"}")
     var phoneAllowed = true; var ringing = true
     override fun torch(on: Boolean) = done.add("torch $on")
     override fun answerCall(): Boolean { if (!phoneAllowed) throw Hands.NoPhone(); done.add("answer"); return ringing }
@@ -117,6 +121,38 @@ class AssistantTest {
         assertEquals(Action.OPEN, p("abre spotify").action); assertEquals("spotify", p("abre spotify")["app_name"])
         assertEquals("tik tok", p("abre tik tok")["app_name"]); assertEquals(Action.UNKNOWN, p("abre com.otra/app").action)
         assertEquals(Action.UNKNOWN, p("cuéntame un chiste").action); assertEquals(Action.UNKNOWN, p("   ").action)
+    }
+
+    @Test fun closingIsNeverOpening() {
+        val p = { s: String -> Parser.parse(s) }
+        p("cerrar stone").let { assertEquals(Action.CLOSE, it.action); assertEquals("stone", it["app"]) }
+        p("Cierra Spotify").let { assertEquals(Action.CLOSE, it.action); assertEquals("spotify", it["app_name"]) }
+        assertEquals(Action.CLOSE, p("sal de youtube").action); assertEquals(Action.CLOSE, p("cierra la app de notas").action)
+        assertEquals("0", p("cierra la linterna")["on"]); assertEquals(Action.HANG_UP, p("cierra la llamada").action)
+        val hands = FakeHands()
+        val brain = Brain(hands)
+        brain.handle("cerrar stone").let { assertEquals(Say.CLOSING, it.reply.say); assertEquals(listOf("Stone"), it.reply.args); assertTrue(it.ok) }
+        assertEquals(listOf("Spotify"), brain.handle("cierra spotify").reply.args)
+        assertEquals(Say.UNKNOWN_APP, brain.handle("cierra netflix").reply.say)
+        assertEquals(listOf("close stone", "close com.spotify.music"), hands.done)
+    }
+
+    @Test fun musicInOtherApps() {
+        val p = { s: String -> Parser.parse(s) }
+        p("reproducir música en Spotify").let { assertEquals(Action.PLAY_MUSIC, it.action); assertEquals("SPOTIFY", it["player"]); assertNull(it["query"]) }
+        p("pon Bad Bunny en spotify").let { assertEquals("SPOTIFY", it["player"]); assertEquals("bad bunny", it["query"]) }
+        p("pon un video de gatos en YouTube").let { assertEquals("YOUTUBE", it["player"]); assertEquals("gatos", it["query"]) }
+        p("reproduce música de Shakira en YouTube Music").let { assertEquals("YOUTUBE_MUSIC", it["player"]); assertEquals("shakira", it["query"]) }
+        assertEquals("YOUTUBE", p("busca recetas en yutub")["player"])
+        assertEquals(Action.OPEN, p("abre spotify").action)   // opening is still opening
+        assertNull(p("pon música")["player"])                   // and plain music is still Stone's
+        val hands = FakeHands()
+        val brain = Brain(hands)
+        brain.handle("reproducir música en Spotify").let { assertEquals(Say.PLAYING_IN, it.reply.say); assertEquals(listOf("Spotify"), it.reply.args) }
+        brain.handle("pon Bad Bunny en Spotify").let { assertEquals(Say.PLAYING_QUERY_IN, it.reply.say); assertEquals(listOf("Spotify", "bad bunny"), it.reply.args) }
+        brain.handle("pon un video de gatos en YouTube").let { assertEquals(Say.SEARCHING_IN, it.reply.say); assertNull(it.app) }
+        brain.handle("pon música en YouTube Music").let { assertEquals(Say.NOT_INSTALLED, it.reply.say); assertEquals(listOf("YouTube Music"), it.reply.args); assertFalse(it.ok) }
+        assertEquals(listOf("play SPOTIFY *", "play SPOTIFY bad bunny", "play YOUTUBE gatos"), hands.done)
     }
 
     @Test fun theBrainActs() {

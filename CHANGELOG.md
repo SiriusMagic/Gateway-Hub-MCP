@@ -1,3 +1,23 @@
+# Arka 0.12.0: «cierra Stone», música en Spotify y YouTube, mejor dictado en español y área de Nivel
+
+- **«Cerrar» ya no abre:** «cerrar Stone», «cierra Spotify», «sal de YouTube» eran una frase desconocida que Lucía
+  terminaba entendiendo como «abrir». Ahora es una orden propia (**Cerrar app**): si es Stone o Stone Video y está
+  sonando, primero la detiene; luego Android cierra la app (lo hace mientras no está en pantalla, que es el caso cuando
+  Lucía está delante). Android no deja que una app fuerce el cierre de otra que está a la vista. Permiso nuevo
+  `KILL_BACKGROUND_PROCESSES` (normal, sin pregunta). «Cierra la linterna» y «cierra la llamada» siguen siendo lo suyo.
+- **Música y videos en otras apps:** «reproduce música en Spotify», «pon Bad Bunny en Spotify», «pon música de Shakira
+  en YouTube Music» y «pon un video de gatos en YouTube» ya no van a Stone (que pedía «Permitir MCP local»). Arka usa las
+  órdenes estándar de Android, las mismas del asistente de Google: «reproducir desde búsqueda» para Spotify y YouTube
+  Music (empiezan a sonar solas; sin nombre, siguen con lo último) y «buscar» para YouTube, que muestra los resultados
+  para elegir. Si la app no está instalada, Lucía lo dice. Pausa, siguiente y anterior ya funcionaban con cualquier app.
+- **Dictado con más tiempo y mejor español** (Ajustes › Dictado › «Espera al terminar de hablar»): Rápida (0,7 s, como
+  antes), **Normal (1,2 s, de fábrica)** y Paciente (2 s). En Normal y Paciente, al terminar la frase Whisper la repasa
+  entera con búsqueda en haz (5), todo el contexto de audio y una pista de palabras de órdenes en español; las
+  transcripciones parciales siguen siendo rápidas.
+- **Nivel 0.9.0 › Área por puntos:** «área de un triángulo de 3, 4 y 5», «cuántos metros cuadrados tiene un cuarto de 3
+  por 4», «área de 2 coma 5 por 3» usan la herramienta nueva `level_area`. «¿A qué distancia está el techo?» usa el
+  metro apuntando al techo (`level_distance` con `surface=ceiling`). «Calcula el área de…» ya no va a la calculadora.
+
 # Arka 0.11.4: el metro sin láser de Nivel
 
 - **«¿A qué distancia está?»:** con Nivel abierto en Cámara › Metro y la mira apuntando al pie de algo, Arka dice la

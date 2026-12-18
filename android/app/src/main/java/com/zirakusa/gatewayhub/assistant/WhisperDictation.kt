@@ -24,7 +24,7 @@ internal object NativeWhisper {
     external fun canLoad(path: String): Boolean
     external fun load(key: String, path: String): Boolean
     external fun release()
-    external fun live(key: String, path: String, pcm: FloatArray, length: Int, threads: Int, cancelled: AtomicBoolean): ByteArray?
+    external fun live(key: String, path: String, pcm: FloatArray, length: Int, threads: Int, precise: Boolean, cancelled: AtomicBoolean): ByteArray?
     external fun fileOpen(key: String, path: String, threads: Int, beam: Int, translate: Boolean, language: String): Long
     external fun fileChunk(handle: Long, pcm: FloatArray, length: Int, offsetMs: Long, listener: SegmentListener, cancelled: AtomicBoolean): Int
     external fun fileClose(handle: Long)
@@ -77,17 +77,21 @@ internal object WhisperEngine {
 
 /** Turns a stretch of 16 kHz mono audio (already in [-1, 1]) into text. */
 internal interface UtteranceTranscriber {
-    fun transcribe(pcm: FloatArray, length: Int, cancelled: AtomicBoolean): String?
+    /** [precise]: the order's last pass (beam search, whole context); partials are quick. */
+    fun transcribe(pcm: FloatArray, length: Int, cancelled: AtomicBoolean, precise: Boolean = false): String?
     /** Loads the model ahead; false when it cannot run. */
     fun warm(): Boolean = true
 }
 
-/** Live mode of one Whisper file: greedy, one segment, no context, 64 tokens; 4 big cores at most. */
+/**
+ * Live mode of one Whisper file: one segment, no context, in Spanish; 4 big cores at most. Partials are greedy (64 tokens);
+ * the [precise] last pass uses beam search and the whole audio context.
+ */
 internal class WhisperDictation(private val key: String, private val file: File) : UtteranceTranscriber {
-    override fun transcribe(pcm: FloatArray, length: Int, cancelled: AtomicBoolean): String? {
+    override fun transcribe(pcm: FloatArray, length: Int, cancelled: AtomicBoolean, precise: Boolean): String? {
         if (cancelled.get() || length < Mic.RATE / 4) return null
         return WhisperEngine.use {
-            WhisperEngine.safely { NativeWhisper.live(key, file.absolutePath, pcm, length, AsrThreads.live, cancelled) }
+            WhisperEngine.safely { NativeWhisper.live(key, file.absolutePath, pcm, length, AsrThreads.live, precise, cancelled) }
                 ?.toString(Charsets.UTF_8)?.let(WhisperText::clean)
         }
     }

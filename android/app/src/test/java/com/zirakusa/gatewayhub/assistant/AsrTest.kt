@@ -2,6 +2,7 @@ package com.zirakusa.gatewayhub.assistant
 
 import com.zirakusa.gatewayhub.assistant.asr.AsrThreads
 import com.zirakusa.gatewayhub.assistant.asr.FileModel
+import com.zirakusa.gatewayhub.assistant.asr.ListenPace
 import com.zirakusa.gatewayhub.assistant.asr.LiveChunker
 import com.zirakusa.gatewayhub.assistant.asr.LiveChunker.Plan
 import com.zirakusa.gatewayhub.assistant.asr.Pcm
@@ -66,6 +67,17 @@ class AsrTest {
         assertEquals(Plan.Final(4 * r - c.overlap, 5 * r + c.silence), c.next(5 * r + c.silence, 5 * r, false))   // 700 ms quiet
         assertEquals(Plan.Nothing, LiveChunker(rate = r).next(4 * r, -1, false))   // 4 s and nothing said
         assertEquals(Plan.Final(0, 15 * r), LiveChunker(rate = r).next(15 * r, 15 * r, true))   // 15 s at most
+    }
+
+    @Test fun thePauseGivesTimeToThink() {
+        val r = 100
+        assertEquals(ListenPace.NORMAL, ListenPace.from(null)); assertEquals(ListenPace.QUICK, ListenPace.from("QUICK"))
+        assertFalse(ListenPace.QUICK.precise); assertTrue(ListenPace.NORMAL.precise && ListenPace.PATIENT.precise)
+        // One second of quiet after speaking: «Rápida» ends the order, «Normal» still listens.
+        assertEquals(Plan.Final(0, 2 * r), LiveChunker(rate = r, silence = r * ListenPace.QUICK.pauseMs / 1000).next(2 * r, r, true))
+        val normal = LiveChunker(rate = r, silence = r * ListenPace.NORMAL.pauseMs / 1000)
+        assertEquals(Plan.Wait, normal.next(2 * r, r, true))
+        assertEquals(Plan.Final(0, 2 * r + r / 5), normal.next(2 * r + r / 5, r, true))
     }
 
     @Test fun theSeamIsSaidOnce() {

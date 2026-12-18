@@ -17,6 +17,13 @@ interface Hands {
     fun open(app: FamilyApp): Boolean
     /** Opens any app on the home screen by the name said («Spotify», «tik tok»): its name as the phone shows it, or null. */
     fun openInstalled(name: String): String? = null
+    /**
+     * «Cierra Stone»: what [app] (a family app) or [name] (any other icon) plays stops, and Android closes it once it is not
+     * on screen. Its name as the phone shows it, or null when no such app is installed.
+     */
+    fun close(app: FamilyApp?, name: String?): String? = null
+    /** Music or videos in an app outside the family ([OutsidePlayers]); null when that app is not installed. */
+    fun playIn(player: OutsidePlayers.Player, query: String?): Boolean? = null
     fun playMusic(query: String?): Boolean
     fun playRecommended(): Boolean
     fun media(key: MediaKey): Boolean
@@ -81,7 +88,7 @@ enum class Say {
     ANSWERED, HUNG_UP, NO_CALL, NEED_PHONE, NOTED, TORCH_ON, TORCH_OFF,
     TOOL_RESULT, TOOL_OFF, TOOL_OLD, TOOL_ERROR, NOT_PLAYING, CONFIRM, CANCELLED, GENERATED, QUICK, CALCULATED, MATH_ERROR,
     WEB_OPENED, WEB_QUERY, WEB_UNAVAILABLE, CONFIRM_CALL, CONFIRM_SPEAKER_CALL, CALL_SPEAKER_MANUAL, CALL_STARTED, NEED_CALL_PERMISSION,
-    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, SECURITY, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
+    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, CLOSING, PLAYING_IN, PLAYING_QUERY_IN, SEARCHING_IN, SECURITY, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
 }
 
 /** [volume]: the volume set along with the order («pon música al 30 %»), said after the answer. */
@@ -142,7 +149,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             return handle(heard, byVoice, c.copy(slots = c.slots + ("target" to VolumeContext.target(c, hands.activePlayer())!!)))
         }
         val app = when (c.action) {
-            Action.OPEN, Action.TOOL -> c["app"]?.let(Catalog::byId)
+            Action.OPEN, Action.TOOL, Action.CLOSE -> c["app"]?.let(Catalog::byId)
+            Action.PLAY_MUSIC -> if (c["player"] != null) null else Catalog.appFor(c.action)
             Action.VOLUME -> c["target"]?.let(Categories::app)
             else -> Catalog.appFor(c.action)
         }
@@ -212,7 +220,16 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                 hands.openInstalled(name)?.let { Reply(Say.OPENING, listOf(it)) to true } ?: (Reply(Say.UNKNOWN_APP, listOf(name)) to false)
             }
             Action.PHOTO, Action.SCAN, Action.SPEED -> done(hands.open(app!!), Reply(Say.OPENING, listOf(app.name)))
-            Action.PLAY_MUSIC -> c["query"]?.let { artist ->
+            Action.CLOSE -> hands.close(app, c["app_name"])?.let { Reply(Say.CLOSING, listOf(it)) to true }
+                ?: (Reply(Say.UNKNOWN_APP, listOf(app?.name ?: c["app_name"].orEmpty())) to false)
+            Action.PLAY_MUSIC -> c["player"]?.let { OutsidePlayers.Player.valueOf(it) }?.let { p ->
+                when (hands.playIn(p, c["query"])) {
+                    null -> Reply(Say.NOT_INSTALLED, listOf(p.label)) to false
+                    false -> Reply(Say.FAILED, listOf(p.label)) to false
+                    true -> Reply(if (c["query"] == null) Say.PLAYING_IN else if (p.plays) Say.PLAYING_QUERY_IN else Say.SEARCHING_IN,
+                        listOfNotNull(p.label, c["query"])) to true
+                }
+            } ?: c["query"]?.let { artist ->
                 playByArtistSearch(app!!, artist) ?: Reply(Say.TOOL_OLD, listOf(app.name)) to false
             } ?: done(hands.playMusic(null), Reply(Say.PLAYING))
             Action.PLAY_RECOMMENDED -> done(hands.playRecommended(), Reply(Say.RECOMMENDED))

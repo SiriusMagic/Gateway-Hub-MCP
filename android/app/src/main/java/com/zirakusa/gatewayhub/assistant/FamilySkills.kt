@@ -29,6 +29,9 @@ object FamilySkills {
         "kg" to "mass", "g" to "mass", "lb" to "mass", "oz" to "mass", "l" to "volume", "gal" to "volume", "ml" to "volume", "c" to "temperature", "f" to "temperature")
     private val MONEY = mapOf("dolares" to "USD", "dolar" to "USD", "euros" to "EUR", "euro" to "EUR", "pesos colombianos" to "COP", "soles" to "PEN",
         "pesos mexicanos" to "MXN", "libras esterlinas" to "GBP", "yenes" to "JPY", "reales" to "BRL")
+    /** «3», «3 coma 5» (the comma itself is gone once normalized). */
+    private const val AREA_NUM = "(\\d+(?: (?:coma|punto) \\d+)?)"
+    private fun metres(said: String) = said.replace(Regex(" (?:coma|punto) "), ".").toDouble()
     private fun keyOf(map: Map<String, String>) = map.keys.sortedByDescending { it.length }.joinToString("|")
 
     val all = listOf(
@@ -117,8 +120,24 @@ object FamilySkills {
         Skill("compass_location", "brujula", "Dónde estoy", read = whole("donde estoy", "(?:cual es )?mi ubicacion")),
         Skill("level_measurements", "nivel", "Mediciones", read = whole("(?:mis )?mediciones(?: del nivel)?")),
         // Nivel › Cámara › Metro: the distance to where the cross points (the person aims; Arka only reads it).
-        Skill("level_distance", "nivel", "Metro", read = whole("(?:a )?que distancia (?:esta|hay|queda)(?: eso| hasta ahi| el objeto)?",
-            "(?:mide|cuanto mide) la distancia(?: con el nivel| con el metro)?", "(?:usa el |con el )?metro (?:del nivel|sin laser)")),
+        Skill("level_distance", "nivel", "Metro") { s, d ->
+            // «¿A qué distancia está el techo?»: the metro aimed up, with the ceiling height set in Nivel.
+            if (r("(?:a )?que distancia (?:esta|hay|queda)(?: hasta)? (?:el|ese|ese punto del) techo|mide (?:la distancia )?(?:hasta |con )?el techo").matches(s.t))
+                Args().put("surface", "ceiling")
+            else whole("(?:a )?que distancia (?:esta|hay|queda)(?: eso| hasta ahi| el objeto)?",
+                "(?:mide|cuanto mide) la distancia(?: con el nivel| con el metro)?", "(?:usa el |con el )?metro (?:del nivel|sin laser)")(s, d)
+        },
+        // Nivel › Área por puntos: a triangle by its three sides or a rectangle by its two (pure calculation in Nivel).
+        Skill("level_area", "nivel", "Área") { s, _ ->
+            r("(?:(?:calcula |dime |saca )?(?:el |la )?(?:area|superficie|metros cuadrados)(?: de| del| que tiene)?|cuantos metros cuadrados tiene) (?:un |una |el |la |mi )?" +
+                "triangulo(?: de lados| con lados| que mide| de)? $AREA_NUM(?: metros)? $AREA_NUM(?: metros)?(?: y)? $AREA_NUM(?: metros)?").find(s.t)?.let { m ->
+                Args().put("a", metres(m.groupValues[1])).put("b", metres(m.groupValues[2])).put("c", metres(m.groupValues[3]))
+            } ?: r("(?:(?:calcula |dime |saca )?(?:el |la )?(?:area|superficie|metros cuadrados)(?: de| del| que tiene)?|cuantos metros cuadrados (?:tiene|son|hay en)) " +
+                "(?:(?:un |una |el |la |mi |1 )?(?:rectangulo|cuarto|habitacion|cuadrado|terreno|lote|pared|piso|sala|cocina|patio|espacio) )?(?:de )?" +
+                "$AREA_NUM(?: metros)? (?:por|x) $AREA_NUM(?: metros)?").find(s.t)?.let { m ->
+                Args().put("width", metres(m.groupValues[1])).put("length", metres(m.groupValues[2]))
+            }
+        },
         Skill("launcher_apps", "inicio", "Mis apps", read = whole("que (?:apps|aplicaciones) tengo", "mis (?:apps|aplicaciones)")),
         Skill("launcher_dock", "inicio", "Mi dock", read = whole("que (?:hay|apps hay) en (?:mi )?(?:dock|barra)", "mi dock")),
         // Cámara: settings, the flash, and the photo by voice (asked first, with a countdown on the phone).

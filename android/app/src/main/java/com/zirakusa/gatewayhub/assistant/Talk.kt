@@ -15,6 +15,10 @@ object Talk {
             Say.OPENING -> res.getString(R.string.say_opening, a[0])
             Say.NOT_INSTALLED -> res.getString(R.string.say_not_installed, a[0])
             Say.PLAYING -> res.getString(R.string.say_playing)
+            Say.CLOSING -> res.getString(R.string.say_closing, a[0])
+            Say.PLAYING_IN -> res.getString(R.string.say_playing_in, a[0])
+            Say.PLAYING_QUERY_IN -> res.getString(R.string.say_playing_query_in, a[1], a[0])
+            Say.SEARCHING_IN -> res.getString(R.string.say_searching_in, a[1], a[0])
             Say.PLAYING_QUERY -> res.getString(R.string.say_playing_query, a[0])
             Say.RECOMMENDED -> res.getString(R.string.say_recommended)
             Say.MEDIA_DONE -> res.getString(when (MediaKey.valueOf(a[0])) { MediaKey.PAUSE -> R.string.say_paused; MediaKey.RESUME -> R.string.say_resumed
@@ -96,7 +100,7 @@ object Talk {
         Action.ALARM -> R.string.do_alarm; Action.TIMER -> R.string.do_timer; Action.CALL -> R.string.do_call; Action.MESSAGE -> R.string.do_message
         Action.WEATHER -> R.string.do_weather; Action.AGENDA -> R.string.do_agenda; Action.TODAY -> R.string.do_today; Action.TIME -> R.string.do_time
         Action.DATE -> R.string.do_date; Action.PHOTO -> R.string.do_photo; Action.SCAN -> R.string.do_scan; Action.SPEED -> R.string.do_speed
-        Action.COUNT -> R.string.do_count; Action.VOLUME -> R.string.do_volume; Action.ANSWER -> R.string.do_answer; Action.HANG_UP -> R.string.do_hang_up; Action.NOTE -> R.string.do_note; Action.TORCH -> R.string.do_torch; Action.TOOL -> R.string.do_tool; Action.OPEN -> R.string.do_open; Action.UNKNOWN -> R.string.do_unknown
+        Action.COUNT -> R.string.do_count; Action.VOLUME -> R.string.do_volume; Action.ANSWER -> R.string.do_answer; Action.HANG_UP -> R.string.do_hang_up; Action.NOTE -> R.string.do_note; Action.TORCH -> R.string.do_torch; Action.TOOL -> R.string.do_tool; Action.OPEN -> R.string.do_open; Action.CLOSE -> R.string.do_close; Action.UNKNOWN -> R.string.do_unknown
         Action.CALL_SPEAKER -> R.string.do_call_speaker
         Action.SCREEN_OFF -> R.string.do_screen_off; Action.SCREENSHOT -> R.string.do_screenshot; Action.BRIGHTNESS -> R.string.do_brightness
         Action.SECURITY -> R.string.do_security
