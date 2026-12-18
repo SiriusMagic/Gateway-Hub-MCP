@@ -1,3 +1,9 @@
+# Arka 0.11.4: el metro sin láser de Nivel
+
+- **«¿A qué distancia está?»:** con Nivel abierto en Cámara › Metro y la mira apuntando al pie de algo, Arka dice la
+  distancia y su margen («Está a 3,24 m, más o menos 6 cm»). Usa la herramienta nueva de Nivel 0.8.0 `level_distance`
+  (solo lectura). También: «mide la distancia», «usa el metro del nivel».
+
 # Arka 0.11.3: ocultar canciones y grabaciones en Stone
 
 - **Archivos ocultos de Stone:** «oculta esta canción» oculta la que suena, «qué archivos ocultos tengo» los lista y

@@ -65,6 +65,7 @@ class AllToolsTest {
             "mis últimas fotos" to "gallery_recent", "fotos de ayer" to "gallery_by_date", "borra el archivo factura" to "files_trash",
             "renombra el archivo factura a recibo" to "files_rename", "mide la velocidad de internet" to "network_speed_test", "mis pruebas de velocidad" to "network_speed_history",
             "qué redes wifi hay cerca" to "network_wifi_nearby", "dónde estoy" to "compass_location", "mis mediciones" to "level_measurements",
+            "a qué distancia está" to "level_distance", "mide la distancia" to "level_distance", "usa el metro del nivel" to "level_distance",
             "qué apps tengo" to "launcher_apps", "qué hay en mi dock" to "launcher_dock", "pon el flash de la cámara en automático" to "camera_flash",
             "enciende la linterna de la cámara" to "camera_flash", "temporizador de la cámara a 10 segundos" to "camera_timer", "toma una foto" to "camera_capture",
             "tómame una selfie" to "camera_capture", "qué tal mi señal" to "network_signal", "cuál es mi ping" to "network_latency",

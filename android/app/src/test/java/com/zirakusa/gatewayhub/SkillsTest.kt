@@ -98,6 +98,8 @@ class SkillsTest {
             .put(JSONObject().put("text", "Pagar luz").put("done", true)))
         assertEquals("Tienes 1 tarea pendiente: Comprar pan.", Speech.say("tasks_list", tasks, today))
         assertEquals("En Madrid son las 14:05.", Speech.say("clock_world_time", JSONObject().put("city", "Madrid").put("time", "14:05"), today))
+        assertEquals("Está a 3,24 m, más o menos 6 cm.", Speech.say("level_distance", JSONObject().put("text", "3,24 m").put("uncertainty_m", 0.06), today))
+        assertEquals("Está a 40 cm.", Speech.say("level_distance", JSONObject().put("text", "40 cm").put("uncertainty_m", JSONObject.NULL), today))
         val missed = JSONObject().put("total", 2).put("calls", JSONArray().put(JSONObject().put("name", "Ana Pérez").put("at", "2026-11-24T08:15:00-05:00"))
             .put(JSONObject().put("number", "0991234567")))
         assertEquals("Hay 2 llamadas: Ana Pérez, hoy a las 08:15; 0991234567.", Speech.say("phone_missed", missed, today))
