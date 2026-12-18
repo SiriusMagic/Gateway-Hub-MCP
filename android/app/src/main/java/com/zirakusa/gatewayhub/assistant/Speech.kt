@@ -52,6 +52,8 @@ object Speech {
                 list.take(READ + 2).joinToString(", ") { it.optString("time") + if (it.optBoolean("enabled", true)) "" else " (apagada)" } + "."
         }
         "clock_world_time" -> "En ${r.optString("city")} son las ${r.optString("time")}."
+        "level_distance" -> "Está a ${r.optString("text")}" + (r.optDouble("uncertainty_m").takeIf { !it.isNaN() }
+            ?.let { ", más o menos ${Math.round(it * 100)} cm." } ?: ".")
         "level_calibration" -> if (!r.optBoolean("calibrated")) "El nivel no está calibrado: usa el cero de fábrica." else
             "El nivel está calibrado: ${r.optDouble("offset_x_degrees")}° de lado y ${r.optDouble("offset_y_degrees")}° de frente."
         "camera_settings" -> "Cámara: modo ${r.optString("mode")}, flash ${r.optString("flash")}, temporizador ${r.optString("timer")}, formato ${r.optString("ratio")}" +

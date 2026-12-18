@@ -116,6 +116,9 @@ object FamilySkills {
         Skill("network_wifi_nearby", "redes", "Wi‑Fi cercanas", read = whole("(?:que )?redes (?:wifi )?(?:hay )?cerca(?:nas)?", "wifis cercanas")),
         Skill("compass_location", "brujula", "Dónde estoy", read = whole("donde estoy", "(?:cual es )?mi ubicacion")),
         Skill("level_measurements", "nivel", "Mediciones", read = whole("(?:mis )?mediciones(?: del nivel)?")),
+        // Nivel › Cámara › Metro: the distance to where the cross points (the person aims; Arka only reads it).
+        Skill("level_distance", "nivel", "Metro", read = whole("(?:a )?que distancia (?:esta|hay|queda)(?: eso| hasta ahi| el objeto)?",
+            "(?:mide|cuanto mide) la distancia(?: con el nivel| con el metro)?", "(?:usa el |con el )?metro (?:del nivel|sin laser)")),
         Skill("launcher_apps", "inicio", "Mis apps", read = whole("que (?:apps|aplicaciones) tengo", "mis (?:apps|aplicaciones)")),
         Skill("launcher_dock", "inicio", "Mi dock", read = whole("que (?:hay|apps hay) en (?:mi )?(?:dock|barra)", "mi dock")),
         // Cámara: settings, the flash, and the photo by voice (asked first, with a countdown on the phone).
