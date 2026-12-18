@@ -1,4 +1,4 @@
-# Sin publicar
+# Arka 0.11.2: abre Spotify, YouTube o TikTok y la API maneja la linterna
 
 - **Abrir cualquier app instalada:** «abre Spotify», «abre YouTube», «abre el tik tok» o «abre el guasap» abren la app
   aunque no sea de la familia. Arka la busca por su nombre entre los iconos de la pantalla de inicio, sin importar
