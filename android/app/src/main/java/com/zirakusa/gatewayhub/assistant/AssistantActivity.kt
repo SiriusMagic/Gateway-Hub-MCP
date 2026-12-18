@@ -129,7 +129,7 @@ class AssistantActivity : ComponentActivity() {
             override suspend fun list() = local.phoneMcp.allTools()
             override suspend fun call(tool: com.zirakusa.gatewayhub.assistant.local.PhoneTool, arguments: org.json.JSONObject) =
                 local.phoneMcp.callFamily(tool, arguments)
-        })
+        }, hands)
         state.onMcp = { model, api ->
             prefs.modelMcp = model; prefs.apiMcp = api
             // Using the tools needs «Permitir MCP local»: turning one on turns it on (turning off leaves it as it was).

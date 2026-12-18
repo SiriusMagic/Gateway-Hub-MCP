@@ -7,3 +7,6 @@
     public void segment(byte[], long, long);
     public void progress(int);
 }
+
+# Anthropic SDK (chat «API» con Claude): OpenTelemetry, que viene con él, nombra la anotación AutoValue solo al compilar.
+-dontwarn com.google.auto.value.**

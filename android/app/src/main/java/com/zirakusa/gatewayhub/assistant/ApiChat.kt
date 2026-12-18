@@ -10,6 +10,7 @@ import com.zirakusa.gatewayhub.assistant.local.McpArguments
 import com.zirakusa.gatewayhub.assistant.local.McpSelection
 import com.zirakusa.gatewayhub.assistant.local.McpTool
 import com.zirakusa.gatewayhub.assistant.local.PhoneTool
+import com.zirakusa.gatewayhub.assistant.refill.ApiProvider
 import com.zirakusa.gatewayhub.assistant.refill.RefillStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,15 +21,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The «API» chat: only a model behind an API answers (DeepSeek, or the person's own OpenAI‑compatible server set up in
- * Rellenado), never Mocos's rules nor the phone's model. With Harness › «MCP para la API» on, it may use the family
- * apps' tools on this phone: what only reads runs at once (its answer goes to the API); a change waits for the
- * person's «Confirmar» ([ApiChange]).
+ * The «API» chat: only a model behind an API answers (DeepSeek, Claude, or the person's own OpenAI‑compatible server set
+ * up in Rellenado), never Mocos's rules nor the phone's model. It may always use Arka's own hands ([ApiHands]: open a
+ * family app, play music, media buttons), which run at once like Lucía's orders. With Harness › «MCP para la API» on, it
+ * may also use the family apps' tools on this phone: what only reads runs at once (its answer goes to the API); a change
+ * waits for the person's «Confirmar» ([ApiChange]).
  */
 interface ApiTalk {
     /** A key (or the person's own server) is set up. */
     val ready: Boolean
-    /** «DeepSeek», or the model of the person's server. */
+    /** «DeepSeek», «Claude», or the model of the person's server. */
     val name: String
     val busy: Boolean
     /** Asks with the conversation so far; [done] gets the answer, or null when it failed (and why, a string id). */
@@ -50,6 +52,28 @@ internal interface ApiTools {
     suspend fun call(tool: PhoneTool, arguments: JSONObject): JSONObject
 }
 
+/**
+ * One question to the API with its tool round trips, in the API's own format: OpenAI‑style ([OpenAiWire]: DeepSeek and
+ * the person's server) or Claude's ([ClaudeWire]). Blocking: call [send] off the main thread.
+ */
+internal interface ApiWire {
+    /** Sends the conversation so far and reads the answer; on the [last] step the API must answer in words. */
+    fun send(last: Boolean): ApiChatRules.Answer
+    /** The answer that asked for tools joins the conversation, before their results. */
+    fun called(answer: ApiChatRules.Answer.Calls)
+    fun result(id: String, content: String)
+}
+
+/** DeepSeek or the person's OpenAI‑compatible server (chat completions). */
+internal class OpenAiWire(private val endpoint: String, private val key: String?, private val model: String,
+    history: List<ChatMessage>, text: String, tools: Map<String, McpTool>) : ApiWire {
+    private val messages = ApiChatRules.messages(history, text, tools.isNotEmpty())
+    private val functions = ApiChatRules.functions(tools)
+    override fun send(last: Boolean) = ApiChatRules.answer(DeepSeek.post(endpoint, key, ApiChatRules.body(model, messages, functions.takeIf { !last })))
+    override fun called(answer: ApiChatRules.Answer.Calls) { messages.put(answer.message) }
+    override fun result(id: String, content: String) { messages.put(ApiChatRules.toolMessage(id, content)) }
+}
+
 /** Pure: the request, the tools as the API sees them, its answer, and the name of who answers. */
 internal object ApiChatRules {
     const val MAX_HISTORY = 12
@@ -61,8 +85,9 @@ internal object ApiChatRules {
     const val SYSTEM = "Eres un asistente útil en un teléfono Android. Responde en el idioma de la persona, claro y breve. " +
         "No afirmes haber hecho acciones en el teléfono: aquí solo conversas."
     const val SYSTEM_TOOLS = "Eres un asistente útil en un teléfono Android. Responde en el idioma de la persona, claro y breve. " +
-        "Puedes usar las herramientas de las apps de la familia instaladas en este teléfono cuando la petición lo necesite. " +
-        "Lo que solo lee se ejecuta al momento; lo que cambia algo se le muestra a la persona para que lo confirme. " +
+        "Puedes usar herramientas en este teléfono cuando la petición lo necesite: las de Arka abren apps de la familia, " +
+        "reproducen música y pausan o pasan canciones al momento; las de las apps de la familia, si están, leen o cambian sus datos. " +
+        "Lo que solo lee se ejecuta al momento; un cambio en los datos de una app se le muestra a la persona para que lo confirme. " +
         "No inventes identificadores: búscalos antes con una herramienta. No afirmes haber hecho algo que no se confirmó."
 
     fun body(model: String, history: List<ChatMessage>, text: String): String = body(model, messages(history, text, false), null)
@@ -132,40 +157,55 @@ internal object ApiChatRules {
     fun name(custom: String?) = custom?.trim()?.takeIf { it.isNotEmpty() } ?: "DeepSeek"
 }
 
-/** [ApiTalk] with the API of «Rellenado» (its address is never one a model gives; the key stays in the Keystore). */
-internal class ApiChat(context: Context, private val scope: CoroutineScope, private val tools: ApiTools? = null) : ApiTalk {
+/**
+ * [ApiTalk] with the API of «Rellenado» (its address is never one a model gives; the key stays in the Keystore). [hands]
+ * are Arka's own ([ApiHands]); without them (tests) the API has only the family's tools.
+ */
+internal class ApiChat(context: Context, private val scope: CoroutineScope, private val tools: ApiTools? = null,
+    private val hands: Hands? = null) : ApiTalk {
     private val app = context.applicationContext
     private val io = CoroutineScope(Dispatchers.IO)
     private var history = emptyList<ChatMessage>()
     private var job: Job? = null
     override var busy by mutableStateOf(false); private set
 
-    override val ready get() = RefillStore.api(app) != null
-    override val name get() = ApiChatRules.name(RefillStore.api(app)?.third)
+    private val claude get() = RefillStore.provider(app) == ApiProvider.CLAUDE
+    override val ready get() = if (claude) RefillStore.claudeKey(app).present else RefillStore.api(app) != null
+    override val name get() = if (claude) ClaudeRules.NAME else ApiChatRules.name(RefillStore.api(app)?.third)
+
+    /** Who answers this question: Claude, or DeepSeek / the person's server; null when it is not set up. */
+    private fun wire(text: String, system: String, tools: Map<String, McpTool>): ApiWire? =
+        if (claude) RefillStore.claudeKey(app).load()?.let { ClaudeWire(it, history, text, system, tools) }
+        else RefillStore.api(app)?.let { (endpoint, key, custom) -> OpenAiWire(endpoint, key, ApiChatRules.model(custom), history, text, tools) }
 
     override fun ask(text: String, done: (String?, Int) -> Unit) = ask(text, { done(null, com.zirakusa.gatewayhub.R.string.chat_api_failed) }, done)
 
     override fun ask(text: String, review: (ApiChange) -> Unit, done: (String?, Int) -> Unit) {
         if (busy) return
-        val api = RefillStore.api(app) ?: return done(null, com.zirakusa.gatewayhub.R.string.chat_api_needed)
-        val (endpoint, key, custom) = api
-        val model = ApiChatRules.model(custom)
+        if (!ready) return done(null, com.zirakusa.gatewayhub.R.string.chat_api_needed)
         busy = true
         job = scope.launch {
             try {
                 val family = if (tools?.on == true) ApiChatRules.pick(text, tools.list()) else emptyMap()
-                val functions = ApiChatRules.functions(family.mapValues { it.value.tool })
-                val messages = ApiChatRules.messages(history, text, family.isNotEmpty())
+                val own = if (hands != null) ApiHands.tools else emptyMap()
+                val offered = own + family.mapValues { it.value.tool }
+                val system = if (offered.isNotEmpty()) ApiChatRules.SYSTEM_TOOLS else ApiChatRules.SYSTEM
+                val wire = wire(text, system, offered) ?: return@launch done(null, com.zirakusa.gatewayhub.R.string.chat_api_needed)
                 var reply: String? = null
                 for (step in 0..ApiChatRules.MAX_STEPS) {
                     // The socket ignores cancellation: the call runs apart and «Detener» stops waiting at once.
-                    val body = ApiChatRules.body(model, messages, functions.takeIf { step < ApiChatRules.MAX_STEPS })
-                    val call = io.async { DeepSeek.post(endpoint, key, body) }
-                    val answer = try { ApiChatRules.answer(call.await()) } finally { call.cancel() }
+                    val call = io.async { wire.send(last = step == ApiChatRules.MAX_STEPS) }
+                    val answer = try { call.await() } finally { call.cancel() }
                     if (answer is ApiChatRules.Answer.Text) { reply = answer.text; break }
                     answer as ApiChatRules.Answer.Calls
-                    messages.put(answer.message)
+                    wire.called(answer)
                     for (c in answer.calls) {
+                        val mine = own[c.name]
+                        if (mine != null) {
+                            val args = ApiChatRules.arguments(mine, c.arguments)
+                            wire.result(c.id, (args?.let { ApiHands.run(hands!!, c.name, it) } ?: JSONObject().put("error", "BAD_ARGUMENTS")).toString())
+                            continue
+                        }
                         val target = family[c.name]
                         val args = target?.let { ApiChatRules.arguments(it.tool, c.arguments) }
                         val result = when {
@@ -181,7 +221,7 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                             }
                             else -> runCatching { tools!!.call(target, args) }.getOrElse { JSONObject().put("error", "FAILED") }
                         }
-                        messages.put(ApiChatRules.toolMessage(c.id, result.toString()))
+                        wire.result(c.id, result.toString())
                     }
                 }
                 val answer = reply ?: throw DeepSeek.Failed(DeepSeek.Failure.FORMAT)
@@ -189,6 +229,8 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                 done(answer, 0)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
+            } catch (_: ApiRefused) {
+                done(null, com.zirakusa.gatewayhub.R.string.chat_api_refused)
             } catch (f: DeepSeek.Failed) {
                 done(null, when (f.failure) {
                     DeepSeek.Failure.KEY -> com.zirakusa.gatewayhub.R.string.chat_api_key

@@ -5,6 +5,15 @@
 
 ## Sin publicar
 
+- **Claude en el chat «API»:** Ajustes › Rellenado › API tiene la opción «Claude»: pegas tu clave de Anthropic
+  (`sk-ant-…`), se guarda cifrada en el Keystore y el chat API habla con `claude-opus-5-5` por el SDK oficial de
+  Anthropic (`com.anthropic:anthropic-java`). Solo el chat la usa; Rellenado sigue con la clave de DeepSeek. Si Claude
+  no quiere responder, el chat lo dice en vez de fallar en silencio.
+- **El chat «API» abre apps y pone música:** con cualquier API (DeepSeek, Claude o tu servidor) puede abrir una app de
+  la familia, reproducir música en Stone y pausar, seguir o pasar canciones (`arka__open_app`, `arka__play_music`,
+  `arka__media`). No son herramientas MCP nuevas sino las órdenes que Lucía ya tenía (OPEN, PLAY_MUSIC, MEDIA): se hacen
+  al momento, como por voz, y a la API solo vuelve «hecho» o un código de error. Las herramientas de las demás apps
+  siguen detrás de Harness › «MCP para la API», con «Confirmar» para cada cambio.
 - **Estados y errores (como en el resto de la familia):** piezas propias de Arka en `ui/States.kt`, `ui/Loading.kt` y `ui/Connectivity.kt` (copia de las de `familia`, con los colores de Arka).
 - **Gateway Hub sin pantalla en blanco:** si el hub no se puede leer, Arka dice qué pasó con «Reintentar» e «Ir a Lucía»; mientras carga por primera vez muestra la silueta de las tarjetas.
 - **Pantallas vacías que dicen qué hacer:** Agentes (con «Nuevo enlace»), Conectados, Métricas, Apps del ecosistema (con «Actualizar»), «No reconocidas», una categoría sin reglas para el filtro (con «Ver todas») y la búsqueda de Configuración sin resultados.

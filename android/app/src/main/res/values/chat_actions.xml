@@ -36,11 +36,12 @@
     <string name="chat_models_more">Más modelos…</string>
     <string name="chat_api">API</string>
     <string name="chat_no_api">Sin API</string>
-    <string name="chat_api_setup">Configurar DeepSeek o tu servidor…</string>
-    <string name="chat_api_needed">Pon la clave de DeepSeek o tu servidor en Ajustes › Modelos y API…</string>
+    <string name="chat_api_setup">Configurar DeepSeek, Claude o tu servidor…</string>
+    <string name="chat_api_needed">Pon la clave de DeepSeek o Claude, o tu servidor, en Ajustes › Modelos y API…</string>
     <string name="chat_api_key">La API no aceptó la clave. Revísala en Ajustes.</string>
     <string name="chat_api_quota">La API no tiene saldo o está ocupada. Prueba más tarde.</string>
     <string name="chat_api_failed">No se pudo hablar con la API. Revisa la conexión.</string>
+    <string name="chat_api_refused">La API no quiso responder a eso. Prueba a pedirlo de otra forma.</string>
     <string name="origin_api">API: %1$s</string>
     <string name="chat_paused">en pausa</string>
     <string name="chat_model_pause">Pausar modelo</string>

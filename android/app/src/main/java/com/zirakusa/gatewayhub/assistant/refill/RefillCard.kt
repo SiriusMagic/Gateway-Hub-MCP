@@ -188,7 +188,10 @@ private fun stepLabel(s: RefillStep) = when (s) {
     }
 }
 
-/** Whose API the API modes use: DeepSeek (its key in Modelos y API) or the person's own OpenAI‑compatible server. */
+/**
+ * Whose API the API modes use: DeepSeek (its key in Modelos y API), the person's own OpenAI‑compatible server, or Claude
+ * (only the «API» chat; its key typed here, sealed with the Keystore and never shown again).
+ */
 @Composable private fun ApiChoice() {
     val context = LocalContext.current
     var provider by remember { mutableStateOf(RefillStore.provider(context)) }
@@ -199,6 +202,7 @@ private fun stepLabel(s: RefillStep) = when (s) {
     ChipGrid(listOf(
         ChipItem(stringResource(R.string.refill_provider_deepseek), provider == ApiProvider.DEEPSEEK) { provider = ApiProvider.DEEPSEEK; RefillStore.setProvider(context, provider) },
         ChipItem(stringResource(R.string.refill_provider_custom), provider == ApiProvider.CUSTOM) { provider = ApiProvider.CUSTOM; RefillStore.setProvider(context, provider) },
+        ChipItem(stringResource(R.string.refill_provider_claude), provider == ApiProvider.CLAUDE) { provider = ApiProvider.CLAUDE; RefillStore.setProvider(context, provider) },
     ), columns = 2)
     if (provider == ApiProvider.DEEPSEEK) {
         Hint(stringResource(if (RefillStore.api(context) != null) R.string.refill_deepseek_ready else R.string.refill_deepseek_missing))
@@ -206,6 +210,10 @@ private fun stepLabel(s: RefillStep) = when (s) {
     }
     val colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = HubColors.Gold, unfocusedBorderColor = HubColors.Line,
         focusedTextColor = HubColors.Text, unfocusedTextColor = HubColors.Text, focusedLabelColor = HubColors.Gold, unfocusedLabelColor = HubColors.Muted)
+    if (provider == ApiProvider.CLAUDE) {
+        ClaudeKey(colors)
+        return
+    }
     OutlinedTextField(url, { url = it.take(CustomApi.MAX_URL); saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
         label = { Text(stringResource(R.string.refill_custom_url)) }, placeholder = { Text("https://mi-servidor.com/v1") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -223,6 +231,30 @@ private fun stepLabel(s: RefillStep) = when (s) {
         true -> Hint(stringResource(R.string.refill_custom_saved), HubColors.Good)
         false -> Hint(stringResource(R.string.refill_custom_invalid), HubColors.Bad)
         null -> Hint(stringResource(R.string.refill_custom_hint))
+    }
+}
+
+/** Claude's key: typed hidden, saved in the Keystore, then only «guardada» is shown. */
+@Composable private fun ClaudeKey(colors: androidx.compose.material3.TextFieldColors) {
+    val context = LocalContext.current
+    var key by remember { mutableStateOf("") }
+    var saved by remember { mutableStateOf<Boolean?>(null) }
+    var present by remember { mutableStateOf(RefillStore.claudeKey(context).present) }
+    OutlinedTextField(key, { key = it.take(250); saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
+        label = { Text(stringResource(if (present) R.string.refill_claude_key_saved else R.string.refill_claude_key)) },
+        placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), isError = saved == false)
+    GoldButton(stringResource(R.string.dataset_key_save)) {
+        saved = RefillStore.saveClaude(context, key)
+        if (saved == true) { key = ""; present = true }
+    }
+    when (saved) {
+        true -> Hint(stringResource(R.string.refill_claude_saved), HubColors.Good)
+        false -> Hint(stringResource(R.string.refill_claude_invalid), HubColors.Bad)
+        null -> Hint(stringResource(R.string.refill_claude_hint))
+    }
+    if (present) TextButton({ RefillStore.claudeKey(context).clear(); present = false; saved = null }) {
+        Text(stringResource(R.string.dataset_key_forget), color = HubColors.Bad)
     }
 }
 

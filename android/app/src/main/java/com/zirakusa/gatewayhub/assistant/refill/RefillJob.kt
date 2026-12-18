@@ -59,6 +59,17 @@ internal object RefillStore {
     fun customUrl(context: Context) = prefs(context).getString("custom_url", null).orEmpty()
     fun customModel(context: Context) = prefs(context).getString("custom_model", null).orEmpty()
     fun customKey(context: Context) = KeystoreSecret(context, "custom_api")
+    /** The Claude (Anthropic) key, sealed with the Keystore; it only goes to api.anthropic.com from the «API» chat. */
+    fun claudeKey(context: Context) = KeystoreSecret(context, "claude")
+
+    /** Saves a Claude key and picks Claude; false (nothing saved) when it does not look like one. */
+    fun saveClaude(context: Context, key: String): Boolean {
+        val k = key.trim()
+        if (!CLAUDE_KEY.matches(k) || !claudeKey(context).save(k)) return false
+        setProvider(context, ApiProvider.CLAUDE)
+        return true
+    }
+    private val CLAUDE_KEY = Regex("sk-ant-[A-Za-z0-9_-]{20,200}")
 
     /** The person's own server; false (nothing saved) when the address or the model is not valid. */
     fun saveCustom(context: Context, url: String, model: String, key: String?): Boolean {
@@ -70,9 +81,12 @@ internal object RefillStore {
 
     fun setProvider(context: Context, p: ApiProvider) = prefs(context).edit { putString("provider", p.name) }
 
-    /** Who answers in the API modes: (address, key, model); null when it is not set up. */
+    /**
+     * Who answers in the OpenAI‑style API modes: (address, key, model); null when it is not set up. With Claude chosen,
+     * Rellenado still uses the DeepSeek key (the «API» chat asks Claude itself: [claudeKey]).
+     */
     fun api(context: Context): Triple<String, String?, String?>? = when (provider(context)) {
-        ApiProvider.DEEPSEEK -> KeystoreSecret(context, "deepseek").load()?.let { Triple(DEEPSEEK_ENDPOINT, it, null) }
+        ApiProvider.DEEPSEEK, ApiProvider.CLAUDE -> KeystoreSecret(context, "deepseek").load()?.let { Triple(DEEPSEEK_ENDPOINT, it, null) }
         ApiProvider.CUSTOM -> CustomApi.endpoint(customUrl(context))?.takeIf { CustomApi.validModel(customModel(context)) }
             ?.let { Triple(it, customKey(context).load(), customModel(context)) }
     }

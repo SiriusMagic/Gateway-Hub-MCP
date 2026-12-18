@@ -19,7 +19,8 @@ enum class RefillMode { LIMITED_API, UNLIMITED_API, UNLIMITED_LOCAL;
 }
 
 /** Whose API: DeepSeek (the key in Ajustes › Modelos y API) or the person's own OpenAI‑compatible server. */
-enum class ApiProvider { DEEPSEEK, CUSTOM }
+/** [CLAUDE]: only the «API» chat; Rellenado keeps using the DeepSeek key, if there is one. */
+enum class ApiProvider { DEEPSEEK, CUSTOM, CLAUDE }
 
 /** The person's own server: «https://…/v1» (or the whole «…/chat/completions»), a model name and, if it needs one, a key. */
 object CustomApi {
