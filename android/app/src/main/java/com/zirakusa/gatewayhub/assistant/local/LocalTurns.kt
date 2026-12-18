@@ -41,13 +41,14 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
     }
 
     /**
-     * «Modelo» with Harness › «MCP para el modelo local»: one of the family's tools when one fits (a card first if it
-     * changes something), otherwise the model talks. Nothing goes to «No reconocidas»: this is a chat.
+     * «Modelo»: one of Arka's own hands (open any app, music, torch) when one fits, and with Harness › «MCP para el modelo
+     * local» ([family]) the family's tools too (a card first if it changes something); otherwise the model talks. Nothing
+     * goes to «No reconocidas»: this is a chat.
      */
-    fun chatOrTools(assistant: LocalAssistant, heard: String, byVoice: Boolean) {
+    fun chatOrTools(assistant: LocalAssistant, heard: String, byVoice: Boolean, family: Boolean = true) {
         val start = SystemClock.elapsedRealtime()
         assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, message(it), false)) }) {
-            val call = assistant.mcpPlan(heard)
+            val call = assistant.mcpPlan(heard, family)
             when {
                 call == null -> complete(generated(heard, byVoice, Action.CHAT, start, assistant.chat(heard)))
                 call.readOnly -> complete(generated(heard, byVoice, Action.PHONE_MCP, start, assistant.execute(call).ifBlank { message(R.string.local_hub_done) }))

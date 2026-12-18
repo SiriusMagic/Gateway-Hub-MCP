@@ -38,7 +38,9 @@ gateway-hub-mcp/
 │       ├── assistant/IntentDataset.kt · local/DatasetStore.kt  # Dataset de frases (intents_dataset.lucia): intención
 │       │                   # permitida → frases e idioma; lectura estricta, coincidencia sin red; carpeta compartida y respaldo interno
 │       ├── assistant/local/DeepSeek.kt · data/KeystoreSecret.kt  # «Ampliar con IA»: solo api.deepseek.com, clave cifrada
-│       ├── assistant/ApiChat.kt · ClaudeChat.kt · ApiHands.kt  # Chat «API»: DeepSeek/servidor propio o Claude (SDK de Anthropic); abre apps y pone música
+│       ├── assistant/ApiChat.kt · ClaudeChat.kt · ApiHands.kt  # Chat «API»: DeepSeek/servidor propio o Claude (SDK de Anthropic);
+│       │                   # ApiHands (también en «Modelo»): abre cualquier app, pone música, botones de música y linterna
+│       ├── assistant/InstalledApps.kt  # Puro: la app de la pantalla de inicio que la persona nombra («abre Spotify»)
 │       ├── assistant/IntentRecovery.kt · RecoveryStore.kt · RecoveryViews.kt  # «Regenerar con DeepSeek»: deepseek-chat a 0.1,
 │       │                   # JSON object, catálogo en el prompt; esquema estricto, matched y ≥ 0,75, intención permitida de su app,
 │       │                   # 1–3 variantes de 2–80; sin saldo/red/clave responde el modelo local (LocalFallback) con el mismo filtro

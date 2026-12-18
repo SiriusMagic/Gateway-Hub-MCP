@@ -22,6 +22,8 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     private var history = emptyList<ChatMessage>()
 
     internal val phoneMcp = PhoneMcp(app)
+    /** Arka's own hands ([com.zirakusa.gatewayhub.assistant.ApiHands]), for «Modelo» as for the API; null in tests. */
+    var hands: com.zirakusa.gatewayhub.assistant.Hands? = null
     val hub = HubConnection(app, scope) { !busy && pending == null }
     var tone by mutableStateOf(ConversationTone.entries.firstOrNull { it.name == prefs.getString("local_tone", null) } ?: ConversationTone.NATURAL)
         private set
@@ -116,24 +118,32 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     /**
      * The «MCP» interpreter (layer 3): the model plans with the tools of the family apps on this phone (asked through each
      * app's hub link, no internet), in up to [Planner.MAX_STEPS] steps, seeing each answer. Null when none fits. What only
-     * reads runs at once; a change waits for the card.
+     * reads runs at once; a change waits for the card. Arka's own hands (open any app, music, torch) are offered too, even
+     * without the family's tools ([family] false), when the phrase may be one of them.
      */
-    internal suspend fun mcpPlan(query: String): Pending? {
-        val tools = phoneMcp.allTools()
-        if (tools.isEmpty()) return null
+    internal suspend fun mcpPlan(query: String, family: Boolean = true): Pending? {
+        val hands = hands
+        val own = if (hands != null && com.zirakusa.gatewayhub.assistant.ApiHands.mayFit(query))
+            com.zirakusa.gatewayhub.assistant.ApiHands.tools else emptyMap()
+        val tools = if (family) phoneMcp.allTools() else emptyList()
+        if (tools.isEmpty() && own.isEmpty()) return null
         // One name per app and tool (Stone and Stone Video share tool names): «video.player_state».
         val named = tools.associateBy { t -> "${t.key}.${t.tool.name}" }
-        val listed = named.map { (name, t) -> t.tool.copy(name = name, title = "${t.app.label}: ${t.tool.title}") }
+        val listed = own.values.toList() + named.map { (name, t) -> t.tool.copy(name = name, title = "${t.app.label}: ${t.tool.title}") }
         val today = java.time.LocalDate.now()
-        fun say(s: McpSelection, r: org.json.JSONObject) =
-            com.zirakusa.gatewayhub.assistant.Speech.say(named.getValue(s.tool.name).tool.name, r, today, s.arguments)
-        val outcome = Planner({ done -> choose(query, listed, done) }, { s -> phoneMcp.callFamily(named.getValue(s.tool.name), s.arguments) },
-            { s -> named[s.tool.name]?.tool?.readOnly == true }).plan()
+        fun say(s: McpSelection, r: org.json.JSONObject) = if (s.tool.name in own)
+            com.zirakusa.gatewayhub.assistant.ApiHands.say(s.tool.name, s.arguments, r)
+            else com.zirakusa.gatewayhub.assistant.Speech.say(named.getValue(s.tool.name).tool.name, r, today, s.arguments)
+        suspend fun call(s: McpSelection) = if (s.tool.name in own) withContext(Dispatchers.Main) {
+            com.zirakusa.gatewayhub.assistant.ApiHands.run(hands!!, s.tool.name, s.arguments)
+        } else phoneMcp.callFamily(named.getValue(s.tool.name), s.arguments)
+        val outcome = Planner({ done -> choose(query, listed, done) }, { s -> call(s) },
+            { s -> s.tool.name in own || named[s.tool.name]?.tool?.readOnly == true }).plan()
         return when (outcome) {
             Planner.Outcome.Nothing -> null
             is Planner.Outcome.Read -> outcome.steps.last().let { (s, r) -> Pending(s.tool.title, s.arguments.toString(2), true) { say(s, r) } }
             is Planner.Outcome.Confirm -> outcome.change.let { s ->
-                Pending(s.tool.title, s.arguments.toString(2), false) { say(s, phoneMcp.callFamily(named.getValue(s.tool.name), s.arguments)) }
+                Pending(s.tool.title, s.arguments.toString(2), false) { say(s, call(s)) }
             }
         }
     }

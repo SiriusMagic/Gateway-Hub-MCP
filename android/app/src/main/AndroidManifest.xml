@@ -35,8 +35,10 @@
     <permission android:name="com.zirakusa.family.permission.ACT" android:protectionLevel="signature"
         android:label="@string/act_permission" />
     <uses-permission android:name="com.zirakusa.family.permission.ACT" />
-    <!-- Package visibility limited to apps that declare Gateway Hub support and the family apps (no QUERY_ALL_PACKAGES). -->
+    <!-- Package visibility limited to apps that declare Gateway Hub support, the family apps and the home screen's icons
+         («abre Spotify»), never QUERY_ALL_PACKAGES. -->
     <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <provider android:authorities="com.zirakusa.stone.localmcp;com.zirakusa.stone.kotlin.preview.localmcp" />
         <!-- Where a finished transcription goes back (Grabadora). -->
         <provider android:authorities="com.zirakusa.grabadora.transcripts" />

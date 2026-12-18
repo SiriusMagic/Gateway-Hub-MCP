@@ -47,6 +47,16 @@ class AndroidHands(context: Context) : Hands {
         return try { this.app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: ActivityNotFoundException) { false }
     }
 
+    /** Every icon of the home screen (visible through the launcher `<queries>` of the manifest). */
+    override fun openInstalled(name: String): String? {
+        val icons = runCatching { pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0) }
+            .getOrDefault(emptyList()).filter { it.activityInfo.packageName != app.packageName }
+            .map { InstalledApps.Entry(it.loadLabel(pm).toString(), it.activityInfo.packageName) }
+        val found = InstalledApps.best(name, icons) ?: return null
+        val launch = pm.getLaunchIntentForPackage(found.pkg) ?: return null
+        return if (launchExternal(launch)) found.label else null
+    }
+
     private val stone get() = Catalog.byId("stone")
 
     /** Android's «play from search»: an empty query means «anything», which Stone plays shuffled. */

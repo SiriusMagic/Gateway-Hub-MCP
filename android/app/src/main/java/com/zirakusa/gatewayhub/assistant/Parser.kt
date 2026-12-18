@@ -154,6 +154,8 @@ object Parser {
         if (has(t, "prueba de velocidad", "velocidad de internet", "test de velocidad") || t.contains("que tan rapido")) return Command(Action.SPEED)
         Regex("^(abre|abrir|abreme|inicia|lanza|muestrame|ve a|ir a|entra a|entra en)( la app| la aplicacion)?( de| del| el| la| los| las| mis)? (.+)$").find(t)?.let { m ->
             Catalog.find(m.groupValues[4])?.let { return Command(Action.OPEN, mapOf("app" to it.id)) }
+            // Any other app on the phone (Spotify, YouTube, TikTok…): looked for among the home screen's icons.
+            if (InstalledApps.valid(m.groupValues[4])) return Command(Action.OPEN, mapOf("app_name" to m.groupValues[4]))
             return Command(Action.UNKNOWN, mapOf("app_name" to m.groupValues[4]))
         }
         Catalog.find(t)?.takeIf { t.split(' ').size <= 3 }?.let { return Command(Action.OPEN, mapOf("app" to it.id)) }
