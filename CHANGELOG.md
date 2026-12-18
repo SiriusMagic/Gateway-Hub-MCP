@@ -1,10 +1,10 @@
-# Arka 0.10.9: idioma y aleatorio en el asistente
+# Arka 0.11.0: Claude en el chat API, que ya abre apps y pone música
 
-- **Idioma de las canciones:** «ordena mis canciones por idioma» y «cambia el idioma de esta canción a spa» (Stone).
-- **Listas en aleatorio:** «pon la lista rock en aleatorio» reproduce la playlist mezclada.
-
-## Sin publicar
-
+- **Firma de la familia:** desde esta versión Arka se firma con la misma clave que la Tienda y el resto de apps
+  (SHA-256 `63:c0:40:4f…`). Las versiones anteriores usaban otra clave, así que **hay que desinstalar Arka una vez**
+  antes de instalar esta (se pierden sus ajustes y claves guardadas); después la Tienda la instala y la actualiza.
+- **Modelo local y Whisper de vuelta:** se vuelve a compilar la parte en C++ (CMake 3.31.6); sin ella el APK salía sin
+  `liblucia_llama.so` ni `liblucia_whisper.so`.
 - **Claude en el chat «API»:** Ajustes › Rellenado › API tiene la opción «Claude»: pegas tu clave de Anthropic
   (`sk-ant-…`), se guarda cifrada en el Keystore y el chat API habla con `claude-opus-5-5` por el SDK oficial de
   Anthropic (`com.anthropic:anthropic-java`). Solo el chat la usa; Rellenado sigue con la clave de DeepSeek. Si Claude
@@ -20,6 +20,11 @@
 - **Silueta de carga en vez de barra sola:** Apps del ecosistema, «Apps y protocolos», «Historial de accesos» y la búsqueda de modelos en Hugging Face.
 - **Errores bajo su campo, al escribir:** acceso del hub (enlace de agente, token de Stone, `http://`), nombre y apps de un enlace nuevo, enlace de agente del hub remoto, repositorio de Hugging Face, dirección y modelo de la API propia, nombre de un nodo y comando de prueba de Contratos Gosbi (antes «play bohemian» se enviaba sin la canción y el error salía en verde).
 - **Franja «Sin conexión»:** en la administración del hub (entrada y pestañas), el chat «API», Reconocimiento de intenciones y las páginas de Configuración que usan la red (Modelos y Voz, Reconocimiento de intenciones y Harness, API externa y límites).
+
+# Arka 0.10.9: idioma y aleatorio en el asistente
+
+- **Idioma de las canciones:** «ordena mis canciones por idioma» y «cambia el idioma de esta canción a spa» (Stone).
+- **Listas en aleatorio:** «pon la lista rock en aleatorio» reproduce la playlist mezclada.
 
 # Sin publicar: Arka con diseño nuevo «Marea»
 
