@@ -2,6 +2,7 @@ package com.zirakusa.gatewayhub
 
 import com.zirakusa.gatewayhub.assistant.Action
 import com.zirakusa.gatewayhub.assistant.Brain
+import com.zirakusa.gatewayhub.assistant.Catalog
 import com.zirakusa.gatewayhub.assistant.FamilyApp
 import com.zirakusa.gatewayhub.assistant.Graph
 import com.zirakusa.gatewayhub.assistant.Parser
@@ -10,6 +11,7 @@ import com.zirakusa.gatewayhub.assistant.Skills
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -133,6 +135,22 @@ class AllToolsTest {
         args("haz un qr de zirakusa punto com barra tienda").let { assertEquals("link", it.getString("type")); assertEquals("zirakusa.com/tienda", it.getString("url")) }
         // Read-only ones answer at once; a card change says what it did.
         assertTrue(Brain(Apps()).handle("salud del canal").ok)
+    }
+
+    /** Walkie-Talkie: each of its four tools by voice; writing asks first, and the channel is a whole number from 1 to 16. */
+    @Test fun walkiePhrases() {
+        mapOf("quién está en el walkie" to "walkie_status", "estado del walkie talkie" to "walkie_status",
+            "qué dicen en el walkie" to "walkie_messages", "lee los mensajes del walkie" to "walkie_messages",
+            "manda por el walkie voy en camino" to "walkie_send", "escribe en el walkie que ya llegué" to "walkie_send",
+            "pon el walkie en el canal 3" to "walkie_channel", "cambia el walkie al canal 12" to "walkie_channel",
+        ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
+        assertEquals("voy en camino", args("manda por el walkie voy en camino").getString("text"))
+        assertEquals("ya llegue", args("escribe en el walkie que ya llegué").getString("text")) // the parser drops accents (keeps ñ)
+        assertEquals(12, args("cambia el walkie al canal 12").getInt("channel"))
+        assertNotEquals("walkie_channel", p("pon el walkie en el canal 40")["tool"])
+        assertTrue(Skills.every.first { it.tool == "walkie_send" }.confirm != null)
+        assertEquals("walkie", Catalog.find("abre el walkie talkie")?.id)
+        assertEquals(Action.OPEN, p("abre el walkie").action)
     }
 
     @Test fun moreRulesLookUpAndAskFirst() {

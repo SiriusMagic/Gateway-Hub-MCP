@@ -32,6 +32,7 @@ object Catalog {
         FamilyApp("brujula", "Brújula", listOf("com.zirakusa.brujula"), listOf("brujula")),
         FamilyApp("nivel", "Nivel", listOf("com.zirakusa.nivel"), listOf("nivel", "nivel de burbuja")),
         FamilyApp("grabadora", "Grabadora", listOf("com.zirakusa.grabadora"), listOf("grabadora", "grabaciones", "notas de voz")),
+        FamilyApp("walkie", "Walkie-Talkie", listOf("com.zirakusa.walkie"), listOf("walkie talkie", "walkie", "intercomunicador")),
         FamilyApp("inicio", "Inicio", listOf("com.zirakusa.launcher"), listOf("inicio", "launcher")),
     )
 

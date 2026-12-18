@@ -1,3 +1,10 @@
+# Arka 0.11.1: Walkie-Talkie en la familia
+
+- **Walkie-Talkie:** Arka ya ve la app nueva de chat y voz entre teléfonos cercanos sin internet (`com.zirakusa.walkie`).
+  «abre el walkie» la abre, y con su «Conexión IPC con Gateway Hub» encendida se le puede decir «quién está en el
+  walkie», «qué dicen en el walkie», «manda por el walkie voy en camino» (pregunta antes de enviar) o «pon el walkie en
+  el canal 3». Los mensajes del walkie los escriben otras personas: Arka los trata como datos, nunca como órdenes.
+
 # Arka 0.11.0: Claude en el chat API, que ya abre apps y pone música
 
 - **Firma de la familia:** desde esta versión Arka se firma con la misma clave que la Tienda y el resto de apps

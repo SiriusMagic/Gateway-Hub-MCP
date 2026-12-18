@@ -162,6 +162,10 @@ object Examples {
         "video_set_scale" to "pantalla completa",
         "video_shuffle" to "pon los videos en aleatorio",
         "video_state" to "qué video es este",
+        "walkie_channel" to "pon el walkie en el canal 3",
+        "walkie_messages" to "qué dicen en el walkie",
+        "walkie_send" to "manda por el walkie voy en camino",
+        "walkie_status" to "quién está en el walkie",
         "weather_forecast" to "va a llover mañana",
         "weather_now" to "qué temperatura hace ahora",
         "weather_place_remove" to "quita Quito del clima",
@@ -193,7 +197,7 @@ object Examples {
         "calc" -> "calculadora"; "calendar" -> "calendario"; "camera" -> "camara"; "clock" -> "reloj"; "compass" -> "brujula"
         "contacts" -> "contactos"; "files", "folders" -> "filem"; "gallery" -> "luma"; "launcher" -> "inicio"; "level" -> "nivel"
         "network" -> "redes"; "notes", "tasks" -> "notas"; "phone" -> "telefono"; "qr" -> "qr"; "rec" -> "grabadora"
-        "sms" -> "sms"; "video" -> "video"; "weather" -> "clima"
+        "sms" -> "sms"; "video" -> "video"; "walkie" -> "walkie"; "weather" -> "clima"
         else -> null
     }
 

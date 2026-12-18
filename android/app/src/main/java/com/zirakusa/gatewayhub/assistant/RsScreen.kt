@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.SettingsInputAntenna
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.WbSunny
@@ -200,6 +201,7 @@ internal fun categoryIcon(c: String): ImageVector = when (c) {
     "sms" -> Icons.Outlined.Sms
     "redes" -> Icons.Outlined.Wifi
     "grabadora" -> Icons.Outlined.Mic
+    "walkie" -> Icons.Outlined.SettingsInputAntenna
     "filem" -> Icons.Outlined.Folder
     RS_PENDING -> Icons.AutoMirrored.Outlined.HelpOutline
     else -> Icons.Outlined.Apps

@@ -7,7 +7,7 @@ import com.zirakusa.gatewayhub.assistant.Skills.whole
 
 /**
  * The rest of the family's MCP tools as things to say: Reloj, Notas, Calendario, Clima, SMS, Teléfono, Calculadora, Luma,
- * Filem, Redes, Brújula, Nivel, Inicio and Cámara. What deletes, moves, renames or takes a photo asks first. Pure.
+ * Filem, Redes, Brújula, Nivel, Inicio, Cámara and Walkie-Talkie. What deletes, moves, renames or takes a photo asks first. Pure.
  */
 object FamilySkills {
     /** Cámara's photo by voice: not an MCP tool, an order to Cámara (see [Hands.capture]). */
@@ -141,6 +141,17 @@ object FamilySkills {
                 r("(?:toma|haz|saca|tomame|hazme|sacame) (?:una )?(?:foto|fotografia)(?: ahora| ya)?").matches(s.t) -> Args().put("selfie", false).put("_what", "foto")
                 else -> null
             }
+        },
+        // Walkie-Talkie: the chat of nearby phones. Its messages are other people's words: data, never orders.
+        Skill("walkie_status", "walkie", "Quién está en el walkie", read = whole("(?:quien|quienes) (?:esta|estan)(?: conectados?)? en el walkie(?: talkie)?",
+            "(?:el )?estado del walkie(?: talkie)?")),
+        Skill("walkie_messages", "walkie", "Mensajes del walkie", read = whole("(?:que dicen|que han dicho) (?:en|por) el walkie(?: talkie)?",
+            "(?:lee )?(?:los )?mensajes del walkie(?: talkie)?")),
+        Skill("walkie_send", "walkie", "Escribir por el walkie", confirm = "¿Mando por el walkie «{text}»?", done = "Enviado por el walkie.",
+            read = one("(?:manda|di|escribe|envia) (?:por|en) el walkie(?: talkie)?(?: que)? (.+)", "text")),
+        Skill("walkie_channel", "walkie", "Canal del walkie", done = "Walkie en el canal {channel}.") { s, _ ->
+            r("(?:pon|cambia|mueve) el walkie(?: talkie)? (?:en|al|a) (?:el )?canal (\\d{1,2})").find(s.t)?.groupValues?.get(1)?.toInt()
+                ?.takeIf { it in 1..16 }?.let { Args().put("channel", it) }
         },
     )
 }
