@@ -1,4 +1,4 @@
-# Sin publicar
+# Arka 0.13.1: sensor de movimiento de Redes por voz
 
 - **Redes › sensor de movimiento (beta):** «hay movimiento en la casa», «qué dice el sensor de movimiento» o «hay alguien
   moviéndose» leen `network_motion` de Redes 0.8.3 (solo lectura). La persona enciende el sensor en el teléfono, en
