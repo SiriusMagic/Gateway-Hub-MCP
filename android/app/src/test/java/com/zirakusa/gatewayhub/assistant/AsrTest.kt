@@ -152,6 +152,15 @@ class AsrTest {
         assertEquals(AsrFormat.UNKNOWN, AsrFormat.of("x.bin", 0x12345678))
     }
 
+    @Test fun aTapSendsWhatWasSaidSinceTheLastWindow() {
+        val r = 16_000
+        val c = LiveChunker(rate = r)
+        assertEquals(Plan.Commit(0, 4 * r), c.next(4 * r, 4 * r, false))
+        c.committed(4 * r)
+        // Tapped 1 s after the last window with voice in it: the rest is sent now, not after the pause.
+        assertEquals(Plan.Final(4 * r - c.overlap, 5 * r), c.finish(5 * r, 5 * r))
+        assertEquals(Plan.Nothing, LiveChunker(rate = r).finish(3 * r, -1))   // tapped in silence: nothing to send
+    }
     @Test fun whisperAnnotationsAreDropped() {
         assertEquals("pon música", WhisperText.clean(" [Música] pon  música ♪ "))
         assertNull(WhisperText.clean("(aplausos)"))

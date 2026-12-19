@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +73,17 @@ private const val MODELS = "models"
     val needs = needsModel || needsApi
     fun setUp() { if (needsModel) state.openModels() else state.openSettings(SettingsSection.API) }
     fun send() { if (needs) setUp() else if (state.typed.isNotBlank()) state.sendTyped() }
+    // The microphone: hold it to talk (release sends), tap it to start and tap again to send; a pause sends by itself.
+    val mic = remember { MicGesture() }
+    fun micDown() {
+        if (needs) return setUp()
+        when (mic.down(SystemClock.uptimeMillis(), state.listening)) {
+            MicGesture.Action.START -> actions.listen()
+            MicGesture.Action.FINISH -> actions.finish()
+            MicGesture.Action.NONE -> Unit
+        }
+    }
+    fun micUp() { if (mic.up(SystemClock.uptimeMillis()) == MicGesture.Action.FINISH) actions.finish() }
     // A floating glass capsule: the words on top, the controls under them.
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp).glass(RoundedCornerShape(28.dp), alpha = 0.96f)
         .padding(horizontal = 8.dp, vertical = 6.dp)) {
@@ -96,9 +109,8 @@ private const val MODELS = "models"
             Spacer(Modifier.weight(1f))
             // The microphone: a glass disc; listening, it fills with the current and a ring grows with the voice.
             RoundAction(if (listening) Icons.Default.Stop else Icons.Default.Mic, stringResource(if (listening) R.string.stop_listening else R.string.speak),
-                filled = listening, enabled = !busy, energy = if (listening) state.level else 0f) {
-                if (needs) setUp() else if (listening) actions.stop() else actions.listen()
-            }
+                filled = listening, enabled = !busy, energy = if (listening) state.level else 0f,
+                onDown = ::micDown, onUp = ::micUp) { micDown(); micUp() }
             RoundAction(Icons.Default.ArrowUpward, stringResource(R.string.send), filled = true,
                 enabled = !busy && !listening && (state.typed.isNotBlank() || needs)) { send() }
         }

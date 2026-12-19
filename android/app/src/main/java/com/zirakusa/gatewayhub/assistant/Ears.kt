@@ -17,7 +17,8 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
     private val failed: (Int) -> Unit, private val decoding: () -> Unit = {}, private val compared: (DictationComparison) -> Unit = {}) {
     // Each recording owns its callbacks, even when a new recording starts as the old one is closing.
     private class Recording(val shape: (String) -> String) {
-        val cancelled = AtomicBoolean(false)
+        val cancelled = AtomicBoolean(false)   // stop(): the words are dropped
+        val finishing = AtomicBoolean(false)   // finish(): the words heard so far are sent
     }
     private val current = AtomicReference<Recording?>(null)
 
@@ -48,7 +49,7 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
             engine.transcriber.transcribe(pcm.copyOfRange(from, to), to - from, recording.cancelled, precise)
         try {
             mic.startRecording()
-            while (current.get() === recording) {
+            while (current.get() === recording && !recording.finishing.get()) {
                 val n = mic.read(buffer, 0, buffer.size)
                 if (n <= 0) continue
                 val rms = gate.rms(buffer, n)
@@ -80,7 +81,7 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
             runCatching { mic.stop() }; mic.release()
         }
         level(0f)
-        val ended = plan
+        val ended = if (recording.finishing.get()) chunker.finish(total, lastVoice) else plan
         if (ended !is LiveChunker.Plan.Final || current.get() !== recording) {
             worker.shutdown()
             if (current.compareAndSet(recording, null)) heard("", true)
@@ -117,6 +118,10 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
         Thread({ listen(recording, engine) }, "lucia-ears").start()
     }
 
+    /** Ends the order now and sends what was heard so far (a tap or the release of a press). */
+    fun finish() { current.get()?.finishing?.set(true) }
+
+    /** Drops the order: nothing is sent. */
     fun stop() { current.getAndSet(null)?.cancelled?.set(true) }
 
     companion object { const val NO_MODEL = 1001; const val NO_MIC = 1002 }

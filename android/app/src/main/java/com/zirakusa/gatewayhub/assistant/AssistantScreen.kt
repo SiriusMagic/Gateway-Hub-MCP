@@ -60,7 +60,7 @@ import com.zirakusa.gatewayhub.ui.aurora
 import com.zirakusa.gatewayhub.ui.glass
 
 /** What the screen asks of the phone. */
-class AssistantActions(val listen: () -> Unit = {}, val stop: () -> Unit = {}, val makeDefault: () -> Unit = {},
+class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {}, val makeDefault: () -> Unit = {},
     val setVoice: (Boolean) -> Unit = {}, val installVoice: () -> Unit = {},
     val manageHub: () -> Unit = {}, val setMode: (AnswerMode) -> Unit = {}, val setRulesWhenLocked: (Boolean) -> Unit = {},
     val setInterpreter: (Interpreter) -> Unit = {},

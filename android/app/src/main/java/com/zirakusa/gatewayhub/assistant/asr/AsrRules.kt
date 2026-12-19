@@ -85,6 +85,9 @@ internal class LiveChunker(
     /** The window up to [to] was transcribed and kept. */
     fun committed(to: Int) { committed = to }
 
+    /** The person ended it by hand (a tap or a release): what was said since the last window, or nothing if no voice. */
+    fun finish(total: Int, lastVoice: Int): Plan = if (lastVoice >= 0) Plan.Final(start(), total) else Plan.Nothing
+
     private fun start() = max(0, committed - overlap)
 }
 

@@ -11,6 +11,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,7 +43,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -145,15 +151,18 @@ fun Modifier.aurora(): Modifier = background(HubColors.Backdrop).drawBehind {
  * glass disc. [energy] (0–1) adds a ring that grows with the voice.
  */
 @Composable fun RoundAction(icon: ImageVector, label: String, filled: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true,
-    energy: Float = 0f, size: Dp = 44.dp, onClick: () -> Unit) =
+    energy: Float = 0f, size: Dp = 44.dp, onDown: (() -> Unit)? = null, onUp: (() -> Unit)? = null, onClick: () -> Unit) =
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         if (energy > 0f) Box(Modifier.size(size).scale(1f + 0.35f * energy).clip(CircleShape)
             .background(HubColors.Gold.copy(alpha = 0.18f + 0.2f * energy)))
         val shape = CircleShape
         val base = Modifier.size(size).clip(shape)
+        // With [onDown] and [onUp] the press itself is the action (hold, release, tap); the plain tap stays for the rest.
+        val press = if (onDown != null && onUp != null) Modifier.holdable(enabled, label, onDown, onUp, onClick)
+            else Modifier.clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick)
         Box((if (filled) base.background(HubColors.Current, alpha = if (enabled) 1f else 0.35f)
             else base.background(HubColors.Raised.copy(alpha = if (enabled) 1f else 0.5f)).border(1.dp, HubColors.Rim, shape))
-            .clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+            .then(press), contentAlignment = Alignment.Center) {
             Icon(icon, label, tint = when {
                 filled -> HubColors.Background
                 enabled -> HubColors.Text
@@ -161,3 +170,22 @@ fun Modifier.aurora(): Modifier = background(HubColors.Backdrop).drawBehind {
             })
         }
     }
+
+/**
+ * A press that is more than a tap: [onDown] when the finger lands, [onUp] when it lifts or is cancelled. TalkBack's
+ * double tap calls [tap] (the whole press, once). Disabled, it takes no presses.
+ */
+@Composable private fun Modifier.holdable(enabled: Boolean, label: String, onDown: () -> Unit, onUp: () -> Unit, tap: () -> Unit): Modifier {
+    val down by rememberUpdatedState(onDown)
+    val up by rememberUpdatedState(onUp)
+    return (if (enabled) semantics { role = Role.Button; onClick(label = label, action = { tap(); true }) } else this)
+        .pointerInput(enabled) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                awaitFirstDown()
+                down()
+                waitForUpOrCancellation()
+                up()
+            }
+        }
+}

@@ -158,7 +158,7 @@ class AssistantActivity : ComponentActivity() {
             compared = { result -> runOnUiThread { if (state.listening) state.dictationComparison = result } })
         setContent {
             HubTheme {
-                AssistantScreen(state, AssistantActions(listen = ::listen, stop = ::stop, makeDefault = ::makeDefault,
+                AssistantScreen(state, AssistantActions(listen = ::listen, finish = ::finishListening, makeDefault = ::makeDefault,
                     setVoice = { prefs.voiceAnswers = it; state.voiceAnswers = it },
                     installVoice = ::installVoice, setMode = { prefs.mode = it; state.mode = it }, chatChosen = { prefs.chat = it },
                     setRulesWhenLocked = { prefs.rulesWhenLocked = it; state.rulesWhenLocked = it },
@@ -196,6 +196,9 @@ class AssistantActivity : ComponentActivity() {
         voice.quiet()
         startRecording(confirmCall = state.askingToCall)
     }
+
+    /** The press ended (a tap or a release): what was heard is sent; the listening stops by itself once it is. */
+    private fun finishListening() = ears.finish()
 
     private fun speakReplies(replies: List<Reply>) {
         val prompt = replies.lastOrNull()?.takeIf { it.asksToCall || it.asksCallName }
