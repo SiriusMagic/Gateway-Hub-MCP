@@ -1,3 +1,9 @@
+# Arka 0.13.2: micrófono con mantener, pulsar y silencio a la vez
+
+- **Micrófono en tres formas a la vez:** mantenerlo pulsado graba y al soltar envía; una pulsación empieza y la
+  siguiente envía lo dicho; y en cualquiera de las dos, una pausa de silencio (0,7, 1,2 o 2 s, según Ajustes) corta y
+  envía sola. Antes, pulsar «parar» descartaba lo grabado.
+
 # Arka 0.13.1: sensor de movimiento de Redes por voz
 
 - **Redes › sensor de movimiento (beta):** «hay movimiento en la casa», «qué dice el sensor de movimiento» o «hay alguien
@@ -113,9 +119,6 @@
 
 # Arka (sin publicar): Qwen3.5 2B, Nanbeige4.3 3B, micrófono al abrir y transcripciones más ágiles
 
-- **Micrófono en tres formas a la vez:** mantenerlo pulsado graba y al soltar envía; una pulsación empieza y la
-  siguiente envía lo dicho; y en cualquiera de las dos, una pausa de silencio (0,7, 1,2 o 2 s, según Ajustes) corta y
-  envía sola. Antes, pulsar «parar» descartaba lo grabado.
 - **Transcribir desde la Grabadora ya no se queda en silencio:** Arka avisa al momento que empezó (0 %), luego avanza
   de 1 en 1 % por cada bloque de 30 s. Al detectar el idioma en el primer bloque con voz lo deja fijo para el resto del
   archivo, así Whisper ya no repite la detección en cada bloque (casi la mitad del trabajo del codificador). Si el
