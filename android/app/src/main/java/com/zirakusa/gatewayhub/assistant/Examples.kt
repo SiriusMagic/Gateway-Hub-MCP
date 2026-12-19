@@ -88,6 +88,8 @@ object Examples {
         "level_calibration" to "cómo está calibrado el nivel",
         "level_distance" to "a qué distancia está",
         "level_area" to "área de un triángulo de 3, 4 y 5",
+        "level_plan" to "haz el plano de un cuarto de 3 por 4",
+        "level_ar_tape" to "qué mide el metro AR",
         "level_measurements" to "mis mediciones",
         "level_reading" to "está nivelado",
         "library_browse" to "mis artistas",

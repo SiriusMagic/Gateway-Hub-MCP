@@ -1,3 +1,16 @@
+# Arka 0.13.0: dictado con Cohere Transcribe nano (beta) y plano de Nivel por voz
+
+- **Cohere Transcribe nano (beta):** nuevo motor de dictado en el teléfono, sin internet. Se usa poniendo **dos
+  archivos** en `Descargas/model/`: el decodificador (`cohere-transcribe-2.0-nano-Q8_0.gguf`, unos 90 MB) y el
+  codificador de audio (`mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf`, unos 380 MB), de `ggml-org/cohere-transcribe-2.0-nano-GGUF`.
+  Con los dos, aparece «Cohere Transcribe nano» en Ajustes › Dictado. Transcribe en español por frases enteras.
+  Arka nunca borra esos archivos (son de la persona). La transcripción de archivos sigue con Whisper. Aún no se ha probado
+  en un teléfono real: los testers dirán qué tal va de velocidad y de acierto frente a Whisper.
+- **llama.cpp al día** (commit `e922afc`), que trae Cohere ASR y la librería `mtmd` para el audio. Se descarga con
+  `git` por commit fijo en vez de un tarball.
+- **Nivel por voz:** «haz el plano de una habitación de 4 por 3 con techo a 2,5» usa la herramienta nueva `level_plan`
+  de Nivel 0.10.0 (plano, área, paredes y volumen), y «qué mide el metro AR» lee `level_ar_tape` (el Metro AR beta).
+
 # Arka 0.12.0: «cierra Stone», música en Spotify y YouTube, mejor dictado en español y área de Nivel
 
 - **«Cerrar» ya no abre:** «cerrar Stone», «cierra Spotify», «sal de YouTube» eran una frase desconocida que Lucía

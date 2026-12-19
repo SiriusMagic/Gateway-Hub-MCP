@@ -138,6 +138,25 @@ object FamilySkills {
                 Args().put("width", metres(m.groupValues[1])).put("length", metres(m.groupValues[2]))
             }
         },
+        // Nivel › Plano: a room by its two sides (or a triangle by its three) drawn as a plan, with walls and volume.
+        Skill("level_plan", "nivel", "Plano") { s, _ ->
+            r("(?:haz|hazme|dibuja|dibujame|crea|saca|genera)(?: el| un)? plano (?:de |del )?(?:un |una |el |la |mi |1 )?" +
+                "triangulo(?: de lados| con lados| de)? $AREA_NUM(?: metros)? $AREA_NUM(?: metros)?(?: y)? $AREA_NUM(?: metros)?").find(s.t)?.let { m ->
+                Args().put("a", metres(m.groupValues[1])).put("b", metres(m.groupValues[2])).put("c", metres(m.groupValues[3]))
+            } ?: r("(?:haz|hazme|dibuja|dibujame|crea|saca|genera)(?: el| un)? plano (?:de |del )?" +
+                "(?:(?:un |una |el |la |mi |1 )?(?:rectangulo|cuarto|habitacion|dormitorio|cuadrado|terreno|lote|piso|sala|cocina|patio|baño|bano|oficina|local) )?(?:de )?" +
+                "$AREA_NUM(?: metros)? (?:por|x) $AREA_NUM(?: metros)?(?: (?:con|y) (?:el )?techo (?:a|de) $AREA_NUM(?: metros)?)?").find(s.t)?.let { m ->
+                Args().put("width", metres(m.groupValues[1])).put("length", metres(m.groupValues[2])).apply {
+                    m.groupValues[3].takeIf(String::isNotEmpty)?.let { put("ceiling_height_m", metres(it)) }
+                }
+            }
+        },
+        // Nivel › Metro AR (beta): what it measures now, to any surface, and the tape from the mark (a roof's slope).
+        Skill("level_ar_tape", "nivel", "Metro AR", read = whole(
+            "(?:que|cuanto) (?:mide|marca|dice) (?:el )?metro (?:ar|a r|de realidad aumentada)",
+            "(?:lectura|medida) del metro (?:ar|a r|de realidad aumentada)",
+            "(?:que|cual es la) pendiente (?:tiene |del |de la )?(?:el |la )?(?:tejado|techo|cubierta|rampa)(?: que (?:mido|marque))?",
+            "cuanto mide (?:la cinta|desde la marca)")),
         Skill("launcher_apps", "inicio", "Mis apps", read = whole("que (?:apps|aplicaciones) tengo", "mis (?:apps|aplicaciones)")),
         Skill("launcher_dock", "inicio", "Mi dock", read = whole("que (?:hay|apps hay) en (?:mi )?(?:dock|barra)", "mi dock")),
         // Cámara: settings, the flash, and the photo by voice (asked first, with a countdown on the phone).

@@ -17,16 +17,19 @@ set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
 set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
 set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+# mtmd (llama.cpp's audio and image encoders), library only, for Cohere Transcribe (lucia_cohere.cpp).
+set(LLAMA_BUILD_MTMD ON CACHE BOOL "" FORCE)
+set(MTMD_VIDEO OFF CACHE BOOL "" FORCE)
+# Pinned by its full commit id (git checks it): this one has Cohere Transcribe 2.0 (cohere_asr_v2).
 FetchContent_Declare(llama_cpp
-    URL https://codeload.github.com/ggml-org/llama.cpp/tar.gz/12d47ba2f462439240329b4e34a5e173e3267d66
-    URL_HASH SHA256=117507da255be0194eba1ed8c5d27cf4a43ae9c461fb19dc43f0e1535fec4894
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
+    GIT_TAG e922afc6eaafefa3aafe1ef5a806643171b46841
 )
 FetchContent_MakeAvailable(llama_cpp)
 
-add_library(lucia_llama SHARED lucia_llama.cpp)
+add_library(lucia_llama SHARED lucia_llama.cpp lucia_cohere.cpp)
 target_compile_features(lucia_llama PRIVATE cxx_std_17)
-target_link_libraries(lucia_llama PRIVATE llama)
+target_link_libraries(lucia_llama PRIVATE llama mtmd)
 
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)

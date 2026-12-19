@@ -64,7 +64,13 @@ internal object WhisperEngine {
 
     fun warm(key: String, file: File): Boolean = use { safely { NativeWhisper.load(key, file.absolutePath) } ?: false }
 
-    fun release() { safely { NativeWhisper.release() } }
+    /** Cohere Transcribe was loaded (its library is only touched then). */
+    @Volatile var cohereUsed = false
+
+    fun release() {
+        safely { NativeWhisper.release() }
+        if (cohereUsed) safely { NativeCohere.release() }
+    }
 
     internal fun <T> safely(work: () -> T): T? = try {
         work()

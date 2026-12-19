@@ -61,9 +61,14 @@ internal class SpeechModels(private val context: Context, private val scope: Cor
     val installed: Set<WhisperModel> get() = local + inFolder.keys
     /** Other Whisper files, imported into Arka or found in the shared folder. */
     val custom: List<VoiceChoice>
-        get() = imported.map { VoiceChoice(it.name, voiceModelLabel(it), file = it) } +
+        get() = listOfNotNull(cohere?.let { VoiceChoice(CohereFiles.ID_PREFIX + it.encoder.uri, cohereLabel(it), uri = it.uris) }) +
+            imported.map { VoiceChoice(it.name, voiceModelLabel(it), file = it) } +
             folderVoices.filter { v -> WhisperModel.entries.none { it.matches(v.name, v.size) } }
                 .map { VoiceChoice(it.uri, voiceModelLabel(it.name), uri = it.uri) }
+    /** Cohere Transcribe (beta) when both of its files are in the shared folder. */
+    private val cohere get() = if (folder.linked) CohereFiles.pick(folder.folder?.speech.orEmpty()) else null
+    private fun cohereLabel(p: CohereFiles.Pair) =
+        context.getString(if (p.nano) R.string.cohere_nano_label else R.string.cohere_label)
     val selectedChoice get() = custom.firstOrNull { it.id == chosenId }
     /** The model chosen (Turbo Q5 at first), else another installed level, else the basic recognizer. */
     val selected: DictationMode get() = chosen.takeIf(::available)
@@ -110,13 +115,16 @@ internal class SpeechModels(private val context: Context, private val scope: Cor
     fun engines(): List<DictationEngine> {
         val live = if (!supported) null else when (val mode = selected) {
             DictationMode.NONE -> null
-            DictationMode.IMPORTED -> selectedChoice?.let { VoiceSource(it.id, it.label, it.file?.takeIf(File::isFile)?.absolutePath, it.uri) }
+            DictationMode.IMPORTED -> selectedChoice?.let {
+                if (it.id.startsWith(CohereFiles.ID_PREFIX)) VoiceSource(CohereFiles.KEY, it.label, uri = it.uri)
+                else VoiceSource(it.id, it.label, it.file?.takeIf(File::isFile)?.absolutePath, it.uri)
+            }
             else -> WhisperModel.of(mode)?.let(::source)
         }
-        val file = FileModel.pick(installed, WhisperModel.of(selected))?.let(::source) ?: live
+        // Whole files are always Whisper's (Cohere gives no timestamps).
+        val file = FileModel.pick(installed, WhisperModel.of(selected))?.let(::source) ?: live?.takeIf { it.key != CohereFiles.KEY }
         publish(context, live, file)
-        val path = live?.let { resolve(it, documents) } ?: return emptyList()
-        return listOf(DictationEngine(live.label, WhisperDictation(live.key, path)))
+        return listOfNotNull(live?.let { engine(it, documents) })
     }
 
     private fun source(preset: WhisperModel): VoiceSource? {
@@ -203,7 +211,7 @@ internal class SpeechModels(private val context: Context, private val scope: Cor
     }
 
     fun delete(choice: VoiceChoice) {
-        if (downloading || choice !in custom) return
+        if (downloading || choice !in custom || choice.id.startsWith(CohereFiles.ID_PREFIX)) return
         choice.uri?.let { documents.close(listOf(it)) }
         val ok = choice.file?.delete() ?: choice.uri?.let(shared::delete) ?: false
         if (!ok) {
@@ -253,6 +261,17 @@ internal fun resolve(source: VoiceSource, documents: LinkedModelFiles): File? =
 internal fun savedEngines(context: Context, documents: LinkedModelFiles): List<DictationEngine> {
     if (!WhisperModel.supported) return emptyList()
     val source = savedVoice(context, file = false) ?: return emptyList()
-    val path = resolve(source, documents) ?: return emptyList()
-    return listOf(DictationEngine(source.label, WhisperDictation(source.key, path)))
+    return listOfNotNull(engine(source, documents))
+}
+
+/** The live engine for a saved choice: Cohere Transcribe (two documents) or a Whisper file; null when it is missing. */
+internal fun engine(source: VoiceSource, documents: LinkedModelFiles): DictationEngine? {
+    if (source.key == CohereFiles.KEY) {
+        val (decoder, encoder) = CohereFiles.split(source.uri) ?: return null
+        val d = documents.path(decoder) ?: return null
+        val e = documents.path(encoder) ?: return null
+        return DictationEngine(source.label, CohereDictation(d, e))
+    }
+    val path = resolve(source, documents) ?: return null
+    return DictationEngine(source.label, WhisperDictation(source.key, path))
 }

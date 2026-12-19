@@ -144,6 +144,15 @@ class AllToolsTest {
         assertFalse(args("a qué distancia está").has("surface"))
         args("área de un triángulo de 3, 4 y 5").let { assertEquals(3.0, it.getDouble("a"), 0.0); assertEquals(4.0, it.getDouble("b"), 0.0); assertEquals(5.0, it.getDouble("c"), 0.0) }
         args("área de 2 coma 5 por 3").let { assertEquals(2.5, it.getDouble("width"), 0.0); assertEquals(3.0, it.getDouble("length"), 0.0) }
+        // Nivel › Plano and Metro AR.
+        mapOf("haz el plano de un cuarto de 3 por 4" to "level_plan", "dibuja el plano de la cocina de 2 coma 5 por 3 con techo a 2 coma 4" to "level_plan",
+            "hazme un plano de un triángulo de 3, 4 y 5" to "level_plan", "qué mide el metro AR" to "level_ar_tape",
+            "qué pendiente tiene el tejado" to "level_ar_tape").forEach { (said, want) -> assertEquals(said, want, tool(said)) }
+        args("dibuja el plano de la cocina de 2 coma 5 por 3 con techo a 2 coma 4").let {
+            assertEquals(2.5, it.getDouble("width"), 0.0); assertEquals(3.0, it.getDouble("length"), 0.0); assertEquals(2.4, it.getDouble("ceiling_height_m"), 0.0)
+        }
+        assertFalse(args("haz el plano de un cuarto de 3 por 4").has("ceiling_height_m"))
+        args("hazme un plano de un triángulo de 3, 4 y 5").let { assertEquals(5.0, it.getDouble("c"), 0.0) }
         // Read-only ones answer at once; a card change says what it did.
         assertTrue(Brain(Apps()).handle("salud del canal").ok)
     }

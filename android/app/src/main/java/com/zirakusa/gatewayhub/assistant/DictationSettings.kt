@@ -100,6 +100,7 @@ private sealed interface Removal {
         else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         TextButton(models::cancel) { Text(stringResource(R.string.local_cancel)) }
     }
+    if (models.supported) Hint(stringResource(R.string.cohere_hint))
     ListenPaceField(canChange)
     ManageModels(models, canChange, importFile = { importer.launch(arrayOf("*/*")) }, huggingFace = { huggingFace = true },
         remove = { if (it is Removal.Download) offer = it.model else removal = it })
@@ -227,7 +228,8 @@ private sealed interface Removal {
                     pick { remove(Removal.Download(m)) }
                 }
             }
-            models.custom.forEach { c ->
+            // Cohere's two files stay where the person put them (Arka never deletes them).
+            models.custom.filterNot { it.id.startsWith(CohereFiles.ID_PREFIX) }.forEach { c ->
                 Item(stringResource(R.string.dictation_delete, c.label), Icons.Default.Delete) { pick { remove(Removal.Other(c)) } }
             }
         }
