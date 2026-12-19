@@ -121,6 +121,7 @@ class AllToolsTest {
             "qué lugares tengo guardados en la brújula" to "compass_points", "mapa de nodos" to "compass_points",
             "la ruta de mis lugares" to "compass_route", "qué distancia hay de casa al coche" to "compass_route_between", "a qué distancia está el coche" to "compass_route_to",
             "crea un qr con el texto feliz cumpleaños Ana" to "qr_create", "cuál es el mejor canal para mi router" to "network_channel_health", "salud del canal" to "network_channel_health",
+            "hay movimiento en la casa" to "network_motion", "qué dice el sensor de movimiento" to "network_motion", "hay alguien moviéndose" to "network_motion",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
         args("qué resistencia necesito para un led azul a 5 voltios").let { assertEquals(5.0, it.getDouble("supply_v"), 0.0); assertEquals("blue", it.getString("led_color")) }
         args("caída de tensión de 1500 vatios a 120 voltios en 30 metros con cable 12").let {

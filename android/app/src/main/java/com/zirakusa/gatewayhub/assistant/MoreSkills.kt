@@ -137,6 +137,9 @@ object MoreSkills {
             }
         },
         // Redes
+        // Redes › Descubrir › Movimiento (beta): only reads it; the person starts it on the phone.
+        Skill("network_motion", "redes", "Sensor de movimiento", read = whole("(?:hay |se detecta |detectas |se ve )?(?:algun )?movimiento(?: en (?:la )?casa| en el cuarto| en la sala)?",
+            "(?:que dice |como va |como esta )?el sensor de movimiento(?: de redes| del wifi)?", "(?:hay )?alguien (?:se mueve|moviendose)(?: en (?:la )?casa)?")),
         Skill("network_channel_health", "redes", "Salud del canal", read = whole("(?:la )?salud del canal(?: del wifi)?", "(?:cual es el |que )?mejor canal (?:del wifi|para mi router)")),
         // Brújula: the saved points (a map of nodes) and the distance and direction between them or from here.
         Skill("compass_points", "brujula", "Mis puntos", read = whole("(?:que |mis )?(?:lugares|puntos) (?:guardados|tengo guardados|de la brujula)(?: en la brujula)?",

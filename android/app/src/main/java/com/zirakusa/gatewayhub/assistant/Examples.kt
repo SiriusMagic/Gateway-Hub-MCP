@@ -107,6 +107,7 @@ object Examples {
         "network_channel_health" to "cuál es el mejor canal para mi router",
         "network_latency" to "cuál es mi ping",
         "network_latency_test" to "mide la latencia",
+        "network_motion" to "hay movimiento en la casa",
         "network_signal" to "qué tal mi señal",
         "network_speed_history" to "mis pruebas de velocidad",
         "network_speed_test" to "mide la velocidad de internet",

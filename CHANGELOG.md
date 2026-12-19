@@ -1,3 +1,9 @@
+# Sin publicar
+
+- **Redes › sensor de movimiento (beta):** «hay movimiento en la casa», «qué dice el sensor de movimiento» o «hay alguien
+  moviéndose» leen `network_motion` de Redes 0.8.3 (solo lectura). La persona enciende el sensor en el teléfono, en
+  Redes › Descubrir › Movimiento; Arka no puede encenderlo.
+
 # Arka 0.13.0: dictado con Cohere Transcribe nano (beta) y plano de Nivel por voz
 
 - **Cohere Transcribe nano (beta):** nuevo motor de dictado en el teléfono, sin internet. Se usa poniendo **dos
