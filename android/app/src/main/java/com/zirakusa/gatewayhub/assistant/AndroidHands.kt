@@ -47,14 +47,49 @@ class AndroidHands(context: Context) : Hands {
         return try { this.app.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: ActivityNotFoundException) { false }
     }
 
-    /** Every icon of the home screen (visible through the launcher `<queries>` of the manifest). */
-    override fun openInstalled(name: String): String? {
+    /** Every icon of the home screen (visible through the launcher `<queries>` of the manifest), Arka's own left out. */
+    private fun icon(name: String): InstalledApps.Entry? {
         val icons = runCatching { pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0) }
             .getOrDefault(emptyList()).filter { it.activityInfo.packageName != app.packageName }
             .map { InstalledApps.Entry(it.loadLabel(pm).toString(), it.activityInfo.packageName) }
-        val found = InstalledApps.best(name, icons) ?: return null
+        return InstalledApps.best(name, icons)
+    }
+
+    override fun openInstalled(name: String): String? {
+        val found = icon(name) ?: return null
         val launch = pm.getLaunchIntentForPackage(found.pkg) ?: return null
         return if (launchExternal(launch)) found.label else null
+    }
+
+    /**
+     * Android lets no app force another one shut: what a family player plays is stopped first (a playing app stays alive
+     * as a foreground service), then Android is asked to close the app's processes, which it does while the app is not on
+     * screen (Lucía is in front when she hears the order).
+     */
+    override fun close(app: FamilyApp?, name: String?): String? {
+        val (label, target) = app?.let { a -> pkg(a)?.let { a.name to it } } ?: name?.let(::icon)?.let { it.label to it.pkg } ?: return null
+        if (target == this.app.packageName) return null
+        if (app != null && app.id in setOf("stone", "video") && activePlayer() == app.id) button(KeyEvent.KEYCODE_MEDIA_STOP)
+        runCatching { this.app.getSystemService(android.app.ActivityManager::class.java)?.killBackgroundProcesses(target) }
+        return label
+    }
+
+    /**
+     * Spotify and YouTube Music: Android's «play from search» (an empty query plays or resumes what the app chooses).
+     * YouTube: its search with the query, or the app alone. Null when the app is not installed.
+     */
+    override fun playIn(player: OutsidePlayers.Player, query: String?): Boolean? {
+        val launch = pm.getLaunchIntentForPackage(player.pkg) ?: return null
+        if (player.plays) {
+            val play = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(player.pkg)
+                .putExtra(SearchManager.QUERY, query.orEmpty())
+                .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+            if (play.resolveActivity(pm) != null && launchExternal(play)) return true
+        } else if (query != null) {
+            val search = Intent(Intent.ACTION_SEARCH).setPackage(player.pkg).putExtra(SearchManager.QUERY, query)
+            if (search.resolveActivity(pm) != null && launchExternal(search)) return true
+        }
+        return launchExternal(launch)
     }
 
     private val stone get() = Catalog.byId("stone")

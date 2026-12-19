@@ -148,8 +148,8 @@ object MoreSkills {
                 ?.let { m -> Args().put("from", s.group(m, 1)).put("to", s.group(m, 2)) }
         },
         Skill("compass_route_to", "brujula", "Distancia a un punto", "compass_route") { s, _ ->
-            r("(?:a que distancia (?:esta|queda)|cuanto falta para llegar a|cuanto me falta para) (?:el |la |mi |al )?(.+?)(?: en la brujula)?").find(s.t)
-                ?.let { m -> Args().put("to", s.group(m, 1)) }
+            r("(?:a que distancia (?:esta|queda)|cuanto falta para llegar a|cuanto me falta para) (?!(?:el |ese punto del )?techo$)(?:el |la |mi |al )?(.+?)(?: en la brujula)?").find(s.t)
+                ?.let { m -> Args().put("to", s.group(m, 1)) }   // «el techo» is Nivel's metro (level_distance)
         },
         // Grabadora: details and a new name (recording and deleting stay on the phone).
         Skill("rec_get", "grabadora", "Detalles de grabación", lookup = RECORDING) { s, _ ->

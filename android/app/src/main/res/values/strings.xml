@@ -98,6 +98,10 @@
     <string name="ex_open">Abre la cámara</string>
     <string name="ex_count">Vamos a contar</string>
     <string name="say_opening">Abriendo %1$s.</string>
+    <string name="say_closing">Cerrando %1$s.</string>
+    <string name="say_playing_in">Poniendo música en %1$s.</string>
+    <string name="say_playing_query_in">Poniendo «%1$s» en %2$s.</string>
+    <string name="say_searching_in">Buscando «%1$s» en %2$s.</string>
     <string name="say_not_installed">%1$s no está instalada.</string>
     <string name="say_playing">Reproduciendo tu música en aleatorio.</string>
     <string name="say_playing_query">Buscando «%1$s» en Stone.</string>
@@ -204,6 +208,12 @@
     <string name="do_scan">Escanear</string>
     <string name="do_speed">Velocidad</string>
     <string name="do_open">Abrir app</string>
+    <string name="do_close">Cerrar app</string>
+    <string name="listen_pace">Espera al terminar de hablar</string>
+    <string name="listen_pace_quick">Rápida · 0,7 s</string>
+    <string name="listen_pace_normal">Normal · 1,2 s</string>
+    <string name="listen_pace_patient">Paciente · 2 s</string>
+    <string name="listen_pace_hint">Normal y Paciente esperan más antes de cortar y repasan la frase completa con más cuidado (mejor español, un poco más lento). Rápida es la forma anterior.</string>
     <string name="do_unknown">Sin entender</string>
     <string name="do_count">Conteo</string>
     <string name="do_volume">Volumen</string>
@@ -286,4 +296,7 @@
     <string name="tile_lucia_off">Inactiva</string>
     <string name="tile_talk">Hablar con Arka</string>
     <string name="tile_talk_hint">Micrófono al abrir</string>
+    <string name="cohere_nano_label">Cohere Transcribe nano (beta)</string>
+    <string name="cohere_label">Cohere Transcribe 2.0 (beta, lento)</string>
+    <string name="cohere_hint">Beta: Cohere Transcribe nano entiende mejor el español. Pon en la carpeta compartida los dos archivos de huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF («cohere-transcribe-2.0-nano-Q8_0.gguf» y «mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf», unos 470 MB) y elígelo aquí. Las transcripciones de archivos siguen con Whisper.</string>
 </resources>

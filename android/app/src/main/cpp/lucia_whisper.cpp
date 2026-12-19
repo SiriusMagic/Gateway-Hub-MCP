@@ -230,7 +230,7 @@ Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_release(JNIEnv *, jobject) 
 /** Live order: [pcm] is 16 kHz mono, already in [-1, 1]. Returns the UTF-8 text, or null. */
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_live(
-        JNIEnv * env, jobject, jstring key, jstring path, jfloatArray pcm, jint length, jint threads, jobject stop) {
+        JNIEnv * env, jobject, jstring key, jstring path, jfloatArray pcm, jint length, jint threads, jboolean precise, jobject stop) {
     if (length <= 0 || length > env->GetArrayLength(pcm) || length > WHISPER_SAMPLE_RATE * 30) return nullptr;
     std::vector<float> samples(length);
     env->GetFloatArrayRegion(pcm, 0, length, samples.data());
@@ -241,8 +241,11 @@ Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_live(
 
     Signal signal{};
     if (!setUp(env, signal, stop, nullptr)) { tearDown(env, signal); return nullptr; }
-    auto params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
+    // [precise]: the last pass of an order, once the person stopped talking. Beam search over the whole audio context, with
+    // Spanish words of orders as the prompt, so names and verbs come out right; the partial passes stay greedy and quick.
+    auto params = whisper_full_default_params(precise ? WHISPER_SAMPLING_BEAM_SEARCH : WHISPER_SAMPLING_GREEDY);
     params.greedy.best_of = 1;
+    params.beam_search.beam_size = 5;
     params.language = "es";
     params.translate = false;
     params.n_threads = threads;
@@ -251,10 +254,13 @@ Java_com_zirakusa_gatewayhub_assistant_NativeWhisper_live(
     params.no_timestamps = true;
     params.suppress_blank = true;
     params.suppress_nst = true;
-    params.max_tokens = 64;
-    params.temperature_inc = 0.0f;   // no slow retries: the next window comes soon anyway
-    // Each encoder position is 20 ms; one second of padding keeps short orders accurate.
-    params.audio_ctx = std::min(whisper_n_audio_ctx(model), std::max(160, (length + 319) / 320 + 50));
+    params.max_tokens = precise ? 96 : 64;
+    params.temperature_inc = precise ? 0.2f : 0.0f;   // partials: no slow retries, the next window comes soon anyway
+    // Each encoder position is 20 ms; one second of padding keeps short partials quick. The precise pass uses all of it
+    // (0): the model was trained on 30 s windows and a cut one loses words, above all in Spanish.
+    params.audio_ctx = precise ? 0 : std::min(whisper_n_audio_ctx(model), std::max(160, (length + 319) / 320 + 50));
+    if (precise) params.initial_prompt = "Órdenes en español para el teléfono: abre, cierra, pon música, reproduce en Spotify, "
+        "YouTube, llama a, manda un mensaje, pon una alarma, temporizador, linterna, volumen, Stone.";
     params.print_realtime = params.print_progress = params.print_timestamps = params.print_special = false;
     params.abort_callback = aborted;
     params.abort_callback_user_data = &signal;

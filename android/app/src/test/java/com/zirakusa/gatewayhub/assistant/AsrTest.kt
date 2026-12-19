@@ -2,6 +2,7 @@ package com.zirakusa.gatewayhub.assistant
 
 import com.zirakusa.gatewayhub.assistant.asr.AsrThreads
 import com.zirakusa.gatewayhub.assistant.asr.FileModel
+import com.zirakusa.gatewayhub.assistant.asr.ListenPace
 import com.zirakusa.gatewayhub.assistant.asr.LiveChunker
 import com.zirakusa.gatewayhub.assistant.asr.LiveChunker.Plan
 import com.zirakusa.gatewayhub.assistant.asr.Pcm
@@ -66,6 +67,38 @@ class AsrTest {
         assertEquals(Plan.Final(4 * r - c.overlap, 5 * r + c.silence), c.next(5 * r + c.silence, 5 * r, false))   // 700 ms quiet
         assertEquals(Plan.Nothing, LiveChunker(rate = r).next(4 * r, -1, false))   // 4 s and nothing said
         assertEquals(Plan.Final(0, 15 * r), LiveChunker(rate = r).next(15 * r, 15 * r, true))   // 15 s at most
+    }
+
+    @Test fun thePauseGivesTimeToThink() {
+        val r = 100
+        assertEquals(ListenPace.NORMAL, ListenPace.from(null)); assertEquals(ListenPace.QUICK, ListenPace.from("QUICK"))
+        assertFalse(ListenPace.QUICK.precise); assertTrue(ListenPace.NORMAL.precise && ListenPace.PATIENT.precise)
+        // One second of quiet after speaking: «Rápida» ends the order, «Normal» still listens.
+        assertEquals(Plan.Final(0, 2 * r), LiveChunker(rate = r, silence = r * ListenPace.QUICK.pauseMs / 1000).next(2 * r, r, true))
+        val normal = LiveChunker(rate = r, silence = r * ListenPace.NORMAL.pauseMs / 1000)
+        assertEquals(Plan.Wait, normal.next(2 * r, r, true))
+        assertEquals(Plan.Final(0, 2 * r + r / 5), normal.next(2 * r + r / 5, r, true))
+    }
+
+    /** Cohere Transcribe (beta): its two files in the shared folder make a pair; it is speech, not a chat model. */
+    @Test fun cohereFilesMakeAPair() {
+        fun f(name: String, mb: Long) = com.zirakusa.gatewayhub.assistant.local.FolderVoice("content://x/$name", name, mb * 1_000_000)
+        val nano = listOf(f("cohere-transcribe-2.0-nano-Q4_K_M.gguf", 54), f("cohere-transcribe-2.0-nano-Q8_0.gguf", 90),
+            f("mmproj-cohere-transcribe-2.0-nano-BF16.gguf", 719), f("mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 383))
+        val pair = CohereFiles.pick(nano)!!
+        assertEquals("cohere-transcribe-2.0-nano-Q8_0.gguf", pair.decoder.name); assertEquals("mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", pair.encoder.name)
+        assertTrue(pair.nano)
+        assertEquals("content://x/cohere-transcribe-2.0-nano-Q8_0.gguf" to "content://x/mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", CohereFiles.split(pair.uris))
+        // Without its encoder, or with the big model's encoder, there is no pair; nano is preferred over the big one.
+        assertNull(CohereFiles.pick(nano.take(2)))
+        assertNull(CohereFiles.pick(listOf(f("cohere-transcribe-2.0-nano-Q8_0.gguf", 90), f("mmproj-cohere-transcribe-2.0-Q8_0.gguf", 900))))
+        val both = nano + listOf(f("cohere-transcribe-2.0-Q4_K_M.gguf", 1300), f("mmproj-cohere-transcribe-2.0-Q8_0.gguf", 900))
+        assertTrue(CohereFiles.pick(both)!!.nano)
+        assertFalse(CohereFiles.pick(both.filterNot { "nano" in it.name })!!.nano)
+        assertFalse(CohereFiles.accepts("cohere-transcribe-2.0-nano-Q8_0.gguf", 1_000)); assertFalse(CohereFiles.accepts("qwen3-1.7b.gguf", 90_000_000))
+        assertNull(CohereFiles.split("solo-uno")); assertNull(CohereFiles.split(null))
+        assertFalse(com.zirakusa.gatewayhub.assistant.local.standaloneGguf("cohere-transcribe-2.0-nano-Q8_0.gguf"))
+        assertTrue(com.zirakusa.gatewayhub.assistant.local.standaloneGguf("qwen3-1.7b-q4_k_m.gguf"))
     }
 
     @Test fun theSeamIsSaidOnce() {

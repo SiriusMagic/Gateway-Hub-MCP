@@ -17,6 +17,10 @@ class Prefs(context: Context) {
     /** «Aprender intenciones nuevas»: what the model teaches the rules is kept. On by default. */
     var learnIntents: Boolean get() = p.getBoolean("learn_intents", true); set(v) = p.edit { putBoolean("learn_intents", v) }
     var interpreter: Interpreter get() = Interpreter.from(p.getString("interpreter", null)); set(v) = p.edit { putString("interpreter", v.name) }
+    /** Ajustes › Dictado › «Espera al terminar de hablar» ([com.zirakusa.gatewayhub.assistant.asr.ListenPace]). */
+    var listenPace: com.zirakusa.gatewayhub.assistant.asr.ListenPace
+        get() = com.zirakusa.gatewayhub.assistant.asr.ListenPace.from(p.getString("listen_pace", null))
+        set(v) = p.edit { putString("listen_pace", v.name) }
     var voiceAnswers: Boolean get() = p.getBoolean("voice", true); set(v) = p.edit { putBoolean("voice", v) }
     /** Arka › MCP › «Permitir MCP local»: Lucía may run the family apps' tools on the phone. Off by default. */
     var localMcp: Boolean get() = p.getBoolean("local_mcp", false); set(v) = p.edit { putBoolean("local_mcp", v) }

@@ -16,6 +16,8 @@ object Parser {
 
     fun parse(raw: String, today: java.time.LocalDate = java.time.LocalDate.now()): Command {
         val recognized = basic(raw, today)
+        // «… en Spotify / YouTube»: the order is that app's, never Stone's ([OutsidePlayers]).
+        if (recognized["player"] != null) return recognized
         if (recognized.action in setOf(Action.PLAY_MUSIC, Action.UNKNOWN) ||
             recognized.action == Action.TOOL && recognized["tool"] == "player_play_song") {
             MusicOrder.parse(raw)?.let { return it }
@@ -56,6 +58,9 @@ object Parser {
             Regex("^(?:continua|continuar|sigue|seguir|reanuda|reanudar|play|dale play|quita (?:la )?pausa|vuelve a poner|despausa|resume)$what$").matches(t) -> return media(MediaKey.RESUME)
         }
 
+        // Another app's music or videos: «reproduce música en Spotify», «pon un video de gatos en YouTube».
+        OutsidePlayers.parse(t)?.let { return it }
+
         // The phone itself: «apaga la pantalla», «captura de pantalla», «baja el brillo» (before the tools: a bare «brillo al
         // 40 %» stays Stone Video's, and Brain gives it to the phone when no video plays).
         if (screenOff.matches(t)) return Command(Action.SCREEN_OFF)
@@ -88,6 +93,15 @@ object Parser {
         if (has(t, "linterna", "flash", "luz")) {
             if (Regex("^(?:enciende|encender|prende|prender|activa|activar|pon|abre)").containsMatchIn(t)) return Command(Action.TORCH, mapOf("on" to "1"))
             if (Regex("^(?:apaga|apagar|desactiva|desactivar|quita|cierra)").containsMatchIn(t)) return Command(Action.TORCH, mapOf("on" to "0"))
+        }
+
+        // Closing an app: «cierra Stone», «cerrar Spotify», «sal de YouTube» (the torch's «cierra la linterna» is above).
+        close.find(t)?.let { m ->
+            val name = m.groupValues[1].trim()
+            if (name == "llamada" || name == "esta llamada") return Command(Action.HANG_UP)
+            Catalog.find(name)?.let { return Command(Action.CLOSE, mapOf("app" to it.id)) }
+            if (InstalledApps.valid(name)) return Command(Action.CLOSE, mapOf("app_name" to name))
+            return Command(Action.UNKNOWN, mapOf("app_name" to name))
         }
 
         // Timer before alarm: «pon un temporizador de 10 minutos», «avísame en 5 minutos».
@@ -163,6 +177,8 @@ object Parser {
     }
 
 
+    private val close = Regex("^(?:cierra|cierrame|cerrar|cierre|sal de|salir de|salte de|sacame de|mata|matar|fuerza el cierre de|forzar el cierre de|forzar cierre de)" +
+        "(?: la app| la aplicacion)?(?: de| del| el| la| a)? (.+)$")
     private val screenOff = Regex("^(?:apaga|apagar|apagame|bloquea|bloquear|bloqueame)(?: (?:la|el|mi))? (?:pantalla|telefono|celular|movil)$")
     private val security = Regex("^(?:(?:revisa|revisar|analiza|analizar|comprueba|comprobar|chequea|verifica|mira|haz|hazme|haz un|hazme un|inicia|empieza)(?: un| una| el| la| los| mi| mis)? )?" +
         "(?:seguridad|analisis de seguridad|escaneo de seguridad|escaneo de puertos|puertos|puertos abiertos|protocolos)" +

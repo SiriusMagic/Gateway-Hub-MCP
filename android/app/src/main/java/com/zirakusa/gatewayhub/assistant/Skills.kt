@@ -184,7 +184,8 @@ object Skills {
         Skill("sms_unread", "sms", "Sin leer", read = whole("(?:tengo |hay )?(?:mensajes|sms)(?: nuevos| sin leer)", "(?:tengo|hay) (?:mensajes|sms)", "lee mis mensajes(?: nuevos)?")),
         // Calculadora
         Skill("calc_evaluate", "calculadora", "Calcular") { s, _ ->
-            r("(?:cuanto es|cuanto son|calcula|calcular|resuelve) (.+)").find(s.t)?.let { Args().put("expression", expression(it.groupValues[1])) }
+            // «Calcula el área de…» is Nivel's (level_area), not an expression.
+            r("(?:cuanto es|cuanto son|calcula|calcular|resuelve) (?!(?:el |la )?(?:area|superficie|metros cuadrados)\\b)(.+)").find(s.t)?.let { Args().put("expression", expression(it.groupValues[1])) }
         },
         // Luma, Filem, QR
         Skill("gallery_stats", "luma", "Cuántas fotos", read = whole("cuantas fotos tengo", "cuantos videos tengo", "cuantas fotos y videos tengo")),

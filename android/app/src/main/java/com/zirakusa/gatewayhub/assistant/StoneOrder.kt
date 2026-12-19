@@ -20,7 +20,7 @@ internal object StoneOrder {
     const val PROBE = "player_state"
 
     fun matches(command: Command) = command.action == Action.PLAY_MUSIC &&
-        !command["query"].isNullOrBlank() && command["artist_search"] != "1"
+        !command["query"].isNullOrBlank() && command["artist_search"] != "1" && command["player"] == null
 
     private val choice = Regex("""^(?:opci[oó]n|n[uú]mero|elige|pon la opci[oó]n) (.+)$""", RegexOption.IGNORE_CASE)
 

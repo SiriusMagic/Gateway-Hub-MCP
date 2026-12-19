@@ -12,7 +12,8 @@ import org.json.JSONObject
 private val splitFile = Regex("-[0-9]{5}-of-[0-9]{5}\\.gguf$", RegexOption.IGNORE_CASE)
 internal fun standaloneGguf(name: String): Boolean =
     name.endsWith(".gguf", ignoreCase = true) &&
-        !name.startsWith("mmproj", ignoreCase = true) && !splitFile.containsMatchIn(name)
+        !name.startsWith("mmproj", ignoreCase = true) && !splitFile.containsMatchIn(name) &&
+        !com.zirakusa.gatewayhub.assistant.CohereFiles.isDecoder(name)   // speech, not a chat model
 
 internal data class RepositoryModel(
     val repository: String,

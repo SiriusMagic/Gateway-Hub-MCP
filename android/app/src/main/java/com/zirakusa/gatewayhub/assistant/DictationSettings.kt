@@ -100,6 +100,8 @@ private sealed interface Removal {
         else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         TextButton(models::cancel) { Text(stringResource(R.string.local_cancel)) }
     }
+    if (models.supported) Hint(stringResource(R.string.cohere_hint))
+    ListenPaceField(canChange)
     ManageModels(models, canChange, importFile = { importer.launch(arrayOf("*/*")) }, huggingFace = { huggingFace = true },
         remove = { if (it is Removal.Download) offer = it.model else removal = it })
     models.error?.let { Hint(stringResource(it), HubColors.Bad) }
@@ -144,6 +146,22 @@ private sealed interface Removal {
         },
         confirmButton = { TextButton({ huggingFace = false }) { Text(stringResource(R.string.local_cancel)) } },
     )
+}
+
+/** «Espera al terminar de hablar»: how long a pause ends an order, and whether the last pass is the precise one. */
+@Composable private fun ListenPaceField(canChange: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { Prefs(context) }
+    var pace by remember { mutableStateOf(prefs.listenPace) }
+    Text(stringResource(R.string.listen_pace), color = HubColors.Muted, fontSize = 14.sp)
+    ChipGrid(com.zirakusa.gatewayhub.assistant.asr.ListenPace.entries.map { p ->
+        ChipItem(stringResource(when (p) {
+            com.zirakusa.gatewayhub.assistant.asr.ListenPace.QUICK -> R.string.listen_pace_quick
+            com.zirakusa.gatewayhub.assistant.asr.ListenPace.NORMAL -> R.string.listen_pace_normal
+            com.zirakusa.gatewayhub.assistant.asr.ListenPace.PATIENT -> R.string.listen_pace_patient
+        }), pace == p, canChange) { prefs.listenPace = p; pace = p }
+    }, columns = 3)
+    Hint(stringResource(R.string.listen_pace_hint))
 }
 
 /** The path field (read only: Android grants folders through its own picker), «Elegir carpeta» and what was found. */
@@ -210,7 +228,8 @@ private sealed interface Removal {
                     pick { remove(Removal.Download(m)) }
                 }
             }
-            models.custom.forEach { c ->
+            // Cohere's two files stay where the person put them (Arka never deletes them).
+            models.custom.filterNot { it.id.startsWith(CohereFiles.ID_PREFIX) }.forEach { c ->
                 Item(stringResource(R.string.dictation_delete, c.label), Icons.Default.Delete) { pick { remove(Removal.Other(c)) } }
             }
         }

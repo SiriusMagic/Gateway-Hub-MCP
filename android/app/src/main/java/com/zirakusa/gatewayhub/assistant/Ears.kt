@@ -24,7 +24,8 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
     /**
      * Live mode: AudioRecord at 16 kHz mono 16-bit, turned into floats in [-1, 1]; the [EnergyGate] decides what is voice;
      * [LiveChunker] asks for a partial about every second, commits 4 s windows (0.8 s overlap, joined by [Stitch]) and
-     * ends after 700 ms of quiet. Whisper runs on its own thread, so the microphone never waits for it.
+     * ends after the pause chosen in Ajustes ([ListenPace]: 0.7, 1.2 or 2 s of quiet). The last pass is the precise one
+     * unless the pace is «Rápida». Whisper runs on its own thread, so the microphone never waits for it.
      */
     private fun listen(recording: Recording, engine: DictationEngine) {
         val mic = Mic.microphone() ?: run {
@@ -34,7 +35,8 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
         val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "lucia-whisper") }
         val busy = AtomicBoolean(false)
         worker.execute { engine.transcriber.warm() }       // loads the model while the person talks
-        val chunker = LiveChunker()
+        val pace = Prefs(context).listenPace
+        val chunker = LiveChunker(silence = Mic.RATE * pace.pauseMs / 1000)
         val pcm = FloatArray(chunker.longest + Mic.RATE)
         val buffer = ShortArray(Mic.RATE / 10)
         val gate = EnergyGate()
@@ -42,7 +44,8 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
         var lastVoice = -1
         val committed = AtomicReference("")
         var plan: LiveChunker.Plan = LiveChunker.Plan.Wait
-        fun pass(from: Int, to: Int) = engine.transcriber.transcribe(pcm.copyOfRange(from, to), to - from, recording.cancelled)
+        fun pass(from: Int, to: Int, precise: Boolean = false) =
+            engine.transcriber.transcribe(pcm.copyOfRange(from, to), to - from, recording.cancelled, precise)
         try {
             mic.startRecording()
             while (current.get() === recording) {
@@ -86,7 +89,7 @@ internal class Ears(private val context: Context, private val heard: (String, Bo
         decoding()
         val endedAt = SystemClock.elapsedRealtime()
         val result = java.util.concurrent.FutureTask {
-            val tail = pass(ended.from, ended.to)
+            val tail = pass(ended.from, ended.to, pace.precise)
             if (tail == null && committed.get().isBlank()) null else Stitch.join(committed.get(), tail.orEmpty())
         }
         worker.execute(result)
