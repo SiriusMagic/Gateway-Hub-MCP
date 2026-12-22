@@ -44,10 +44,12 @@ class AttachPickers(val image: () -> Unit, val file: () -> Unit)
 
 /** Registered where the chat bar always is (not inside a menu, which closes before the picker answers). */
 @Composable fun rememberAttachPickers(tray: AttachTray): AttachPickers {
-    val resolver = LocalContext.current.contentResolver
-    val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { tray.add(resolver, it) } }
+    val context = LocalContext.current
+    val resolver = context.contentResolver
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val photo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { tray.add(resolver, it, scope, context.packageName) } }
     val doc = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        uris.take(AttachRules.MAX_FILES).forEach { tray.add(resolver, it) }
+        uris.take(AttachRules.MAX_FILES).forEach { tray.add(resolver, it, scope, context.packageName) }
     }
     return remember(photo, doc) {
         AttachPickers({ photo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },

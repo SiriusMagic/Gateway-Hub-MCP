@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.HubColors
 import com.zirakusa.gatewayhub.ui.SoftKind
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun LocalModelSettings(local: LocalAssistant) {
@@ -40,6 +41,20 @@ import com.zirakusa.gatewayhub.ui.SoftKind
     val download = stringResource(R.string.local_download)
     val use = stringResource(R.string.local_use)
     val active = stringResource(R.string.local_active)
+    // «Cabe / justo / no cabe» with this model's context, before downloading or loading it.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ram = remember { android.app.ActivityManager.MemoryInfo().also { context.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(it) } }
+    val ctx = local.settings().contextSize; val q8 = local.settings().kvQ8
+    fun fit(bytes: Long) = if (bytes <= 0) null else MemoryFit.verdict(MemoryFit.need(bytes, ctx, q8), ram.availMem, ram.totalMem)
+    // «Liberar modelo»: the weights leave memory now (they load again with the next question).
+    val engine = LocalLanguageModel.shared
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    engine.loadedName?.let { name ->
+        Text(stringResource(R.string.model_in_memory, name), color = HubColors.Muted, fontSize = 13.sp)
+        com.zirakusa.gatewayhub.ui.SoftButton(stringResource(R.string.model_release), SoftKind.LOAD, enabled = canChange) {
+            scope.launch { engine.close() }
+        }
+    }
     for (model in LocalModel.entries) {
         val downloading = models.downloads.builtIn == model
         val installed = model in models.installed
@@ -54,7 +69,8 @@ import com.zirakusa.gatewayhub.ui.SoftKind
             progress = models.downloads.progress.takeIf { downloading },
             progressDetail = if (downloading) "${(models.downloads.progress * 100).toInt()} %" else null,
             settings = if (selected) ({ sheet = true }) else null, settingsLabel = settingsLabel,
-            remove = if (installed && canChange) ({ models.delete(model) }) else null, removeLabel = stringResource(R.string.local_delete))
+            remove = if (installed && canChange) ({ models.delete(model) }) else null, removeLabel = stringResource(R.string.local_delete),
+            fit = fit(model.size))
     }
     models.downloads.message?.let { Text(stringResource(it), color = HubColors.Bad) }
 
@@ -65,14 +81,15 @@ import com.zirakusa.gatewayhub.ui.SoftKind
             action = if (selected) CardAction(active, SoftKind.READY, false) {} else CardAction(use, SoftKind.LOAD, canChange) { models.selectLinked(model) },
             settings = if (selected) ({ sheet = true }) else null, settingsLabel = settingsLabel,
             remove = if (canChange && !models.downloads.active) ({ models.unlink(model) }) else null,
-            removeLabel = stringResource(if (models.isRepositoryModel(model)) R.string.local_delete else R.string.local_unlink))
+            removeLabel = stringResource(if (models.isRepositoryModel(model)) R.string.local_delete else R.string.local_unlink),
+            fit = fit(model.size))
     }
     // The shared folder's models (Descargas/model/), used where they are.
     for (model in models.directory.folder?.models.orEmpty().filter { m -> models.linked.none { it.id == m.id } }) {
         val selected = models.selectedLinked == model
         ModelCard(model.name, model.sizeLabel, vision = VisionFiles.pick(model.name, models.directory.folder?.projectors.orEmpty()) != null,
             action = if (selected) CardAction(active, SoftKind.READY, false) {} else CardAction(use, SoftKind.LOAD, canChange) { models.selectLinked(model) },
-            settings = if (selected) ({ sheet = true }) else null, settingsLabel = settingsLabel)
+            settings = if (selected) ({ sheet = true }) else null, settingsLabel = settingsLabel, fit = fit(model.size))
     }
     Text(stringResource(R.string.vision_hint), color = HubColors.Muted, fontSize = 13.sp)
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->

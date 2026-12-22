@@ -8,7 +8,8 @@ import kotlinx.coroutines.withContext
 /**
  * The «API» chat's view of the person's MCP servers: the tools of each server that is on (read again after
  * [FRESH_MS]); a server that fails is left out of that question. A tool is marked read-only for the API only when the
- * person trusts it (so the API is told every other one waits for the person).
+ * person trusts it (so the API is told every other one waits for the person). Results come back marked as untrusted
+ * data ([RemoteMcpRules.untrusted]) whether the tool ran at once or after «Confirmar».
  */
 internal class RemoteToolbox(private val store: AgentStore) : RemoteTools {
     private val clients = mutableMapOf<Long, Pair<RemoteServer, RemoteMcp>>()
@@ -25,7 +26,11 @@ internal class RemoteToolbox(private val store: AgentStore) : RemoteTools {
                 ?: runCatching { client(s).tools() }.getOrNull()?.also { cache[s.id] = now to it } ?: return@flatMap emptyList()
             tools.map { t ->
                 val trusted = t.name in s.trusted
-                RemoteTool(s.name, ServerRules.toolName(s, t.name), t.copy(readOnly = trusted), trusted) { args -> client(s).call(t.name, args) }
+                // Its description is the server's text: marked as untrusted data. «Read-only» is what the API is told runs
+                // without asking: only trusted tools.
+                RemoteTool(s.name, ServerRules.toolName(s, t.name),
+                    t.copy(readOnly = trusted, description = RemoteMcpRules.untrusted(s.name, t.description.take(300))), trusted,
+                    { args -> client(s).call(t.name, args) }, readOnly = t.readOnly)
             }
         }.take(RemoteMcpRules.MAX_TOOLS)
     }

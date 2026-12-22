@@ -71,10 +71,12 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
     }
 
     /** A change another chat (the API) chose: the same card; [run] only after «Confirmar». */
-    fun review(assistant: LocalAssistant, turn: Turn, title: String, arguments: String, run: suspend () -> String) {
-        if (assistant.pending != null) return
+    /** Shows the card; false (nothing shown) when another card is still waiting for its «Confirmar». */
+    fun review(assistant: LocalAssistant, turn: Turn, title: String, arguments: String, run: suspend () -> String): Boolean {
+        if (assistant.pending != null) return false
         reviewTurn = turn
         assistant.review(LocalAssistant.Pending(title, arguments, false, run))
+        return true
     }
 
     /**

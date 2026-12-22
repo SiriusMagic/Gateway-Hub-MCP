@@ -84,6 +84,10 @@ object ScheduleRules {
         at <= now.toInstant().toEpochMilli()
     }
 
+    /** About how many times a month [task] runs (each run is one paid question to the person's API). */
+    fun runsPerMonth(task: ScheduledTask): Int =
+        if (task.days.isEmpty()) 1 else Math.round(task.days.size * 30.44 / 7).toInt()
+
     /** What the model is asked: the person's prompt, with the date so «hoy» means something. */
     fun question(task: ScheduledTask, now: ZonedDateTime) =
         "Tarea programada «${task.title}» (${now.toLocalDate()} ${"%02d:%02d".format(task.hour, task.minute)}). " +

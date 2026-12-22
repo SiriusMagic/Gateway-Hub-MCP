@@ -45,7 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -248,9 +247,9 @@ private fun DrawScope.node(n: MapNode, lit: Boolean, selected: Boolean, pulse: F
         n.kind == MapNode.Kind.ACTION -> gold.copy(alpha = if (lit) 1f else 0.78f)
         else -> gold
     }
-    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.55f), fill, fill), Offset(c.x - n.radius * 0.35f, c.y - n.radius * 0.35f), n.radius * 1.6f), n.radius, c)
-    if (n.kind == MapNode.Kind.CUSTOM) drawCircle(Color.White.copy(alpha = 0.7f), n.radius, c, style = Stroke(1.5f))
-    if (selected) drawCircle(Color.White.copy(alpha = 0.6f + 0.4f * pulse), n.radius + 5f + 3f * pulse, c, style = Stroke(2f))
+    drawCircle(Brush.radialGradient(listOf(HubColors.Raised.copy(alpha = 0.55f), fill, fill), Offset(c.x - n.radius * 0.35f, c.y - n.radius * 0.35f), n.radius * 1.6f), n.radius, c)
+    if (n.kind == MapNode.Kind.CUSTOM) drawCircle(HubColors.Text.copy(alpha = 0.7f), n.radius, c, style = Stroke(1.5f))
+    if (selected) drawCircle(HubColors.Text.copy(alpha = 0.6f + 0.4f * pulse), n.radius + 5f + 3f * pulse, c, style = Stroke(2f))
     // Names: always for Lucía and the apps; the small ones only when close enough to read.
     if (n.kind == MapNode.Kind.ACTION && zoom < 0.55f && !selected && !lit) return
     val size = when (n.kind) { MapNode.Kind.CENTER -> 17f; MapNode.Kind.APP -> 14f; else -> 12f }

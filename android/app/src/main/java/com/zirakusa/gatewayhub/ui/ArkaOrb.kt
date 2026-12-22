@@ -47,8 +47,9 @@ import kotlin.math.sin
     Canvas(modifier.size(size)) { drawOrb(turn = if (busy) fast else slow, breath = breath, energy = level) }
 }
 
-private val Deep = Color(0xFF06222A)
-private val Abyss = Color(0xFF030A0C)
+// The sphere follows the palette (PocketPal's light and dark): deep water at night, a pale glass by day.
+private val Deep get() = if (ArkaAppearance.dark) Color(0xFF06222A) else HubColors.Raised
+private val Abyss get() = if (ArkaAppearance.dark) Color(0xFF030A0C) else HubColors.Line
 
 private fun DrawScope.drawOrb(turn: Float, breath: Float, energy: Float) {
     val c = Offset(size.width / 2, size.height / 2)

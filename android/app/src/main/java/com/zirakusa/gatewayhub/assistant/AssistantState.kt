@@ -135,6 +135,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     /** Orders said after one that asks «¿…?»: they run after the «sí». */
     private var waiting = emptyList<String>()
+    /** Who wrote [waiting]: a model's orders keep [Origin.MODEL] after the «sí» to the first one. */
+    private var waitingSource = TurnSource.RULE
     private var callNameUntil = 0L
     internal var local: LocalAssistant? = null
     /** «Benchmark» (local only). */
@@ -261,6 +263,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             }
         }
         // The orders left after a question: they go on only after «sí».
+        val afterSource = waitingSource.also { waitingSource = TurnSource.RULE }
         val after = waiting.also { waiting = emptyList() }.takeIf {
             if (brain.askingToCall) Confirmation.callAnswer(heard) == true else brain.asking && Intents.yes(heard)
         }.orEmpty()
@@ -311,13 +314,13 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         }
         val turn = brain.handle(heard, byVoice, command)
         if (turn.reply.say == Say.NEED_CALL_PERMISSION) {
-            waiting = after
+            waiting = after; waitingSource = afterSource
             complete(turn)
         } else if (turn.reply.say == Say.NOT_UNDERSTOOD && mode == AnswerMode.BOTH && assistant != null) {
             // The model says it in Lucía's own orders; only when there are none, it talks.
             askModel(assistant, heard, byVoice)
         } else if (after.isNotEmpty()) {
-            runAll(after, byVoice, first = turn)
+            runAll(after, byVoice, first = turn, source = afterSource)
         } else {
             complete(turn)
         }
@@ -350,8 +353,9 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             // A family tool that changes something: the same card as the model's, and nothing runs without «Confirmar».
             val assistant = local
             if (assistant == null) complete(turn(message(com.zirakusa.gatewayhub.R.string.chat_api_failed), false))
-            else localTurns.review(assistant, turn(message(com.zirakusa.gatewayhub.R.string.local_hub_review), false, Action.PHONE_MCP),
-                change.title, change.arguments, change.run)
+            // Another card still waits: say so (BUSY), never drop this one silently.
+            else if (!localTurns.review(assistant, turn(message(com.zirakusa.gatewayhub.R.string.local_hub_review), false, Action.PHONE_MCP),
+                    change.title, change.arguments, change.run)) complete(turn(message(com.zirakusa.gatewayhub.R.string.review_busy), false))
         }) { answer, why -> complete(turn(answer ?: message(why), answer != null)) }
     }
 
@@ -430,7 +434,9 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         }
         fun next(index: Int) {
             val order = orders.getOrNull(index) ?: return speakResults()
-            val command = brain.commandFor(order)
+            // What a model or a rule it taught produced is the model's, not the person's: Brain asks before what a
+            // model may not do alone (memory, answering or hanging up, a family tool that changes something).
+            val command = brain.commandFor(order).let { if (Origin.of(source) == Origin.MODEL) it.copy(origin = Origin.MODEL) else it }
             val done: (Turn) -> Unit = { handled ->
                 executingStone = false
                 val turn = if (source == TurnSource.RULE) handled
@@ -440,7 +446,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
                 when {
                     turn.reply.asksCallName -> speakResults()
                     turn.reply.asksToCall || turn.reply.say in setOf(Say.CONFIRM, Say.NEED_CALL_PERMISSION) -> {
-                        waiting = orders.drop(index + 1)
+                        waiting = orders.drop(index + 1); waitingSource = source
                         speakResults()
                     }
                     else -> next(index + 1)
@@ -462,11 +468,12 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     internal fun finishCallPermission(granted: Boolean) {
         val turn = last?.takeIf { it.reply.say == Say.NEED_CALL_PERMISSION } ?: return
         val rest = waiting.also { waiting = emptyList() }
+        val restSource = waitingSource.also { waitingSource = TurnSource.RULE }
         val (reply, ok) = brain.finishCallPermission(granted) ?: return
         turns = turns.dropLast(1) + turn.copy(reply = reply, ok = ok)
         keep()
         if (turn.byVoice && voiceAnswers) speak(reply)
-        if (reply.say == Say.CALL_STARTED && rest.isNotEmpty()) runAll(rest, turn.byVoice)
+        if (reply.say == Say.CALL_STARTED && rest.isNotEmpty()) runAll(rest, turn.byVoice, source = restSource)
     }
 
     fun confirmHub(confirmed: Boolean) { local?.let { localTurns.confirm(it, confirmed) } }

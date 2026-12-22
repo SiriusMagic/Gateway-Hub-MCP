@@ -145,8 +145,17 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         }
         // The answer to a question Lucía just asked («¿Borro la lista Rock?» → «sí»).
         pending?.let { p -> answer(Words.normalize(heard).replace('ñ', 'n'))?.let { (reply, ok) ->
-            return Turn(heard, byVoice, Command(Action.TOOL, mapOf("app" to p.app.id, "tool" to p.tool)), p.app, reply, ok, clock() - start)
+            val asked = p.command ?: Command(Action.TOOL, mapOf("app" to p.app!!.id, "tool" to p.tool))
+            return Turn(heard, byVoice, asked, p.app, reply, ok, clock() - start)
         } }
+        // A model's order that only the person may give: the exact thing first, then «sí» ([OriginRules]).
+        if (c.origin == Origin.MODEL) OriginRules.question(c)?.let { question ->
+            val app = c["app"]?.let(Catalog::byId)
+            pending = Pending(app, c["tool"] ?: c.action.name, clock() + CONFIRM_MS, c) {
+                handle(heard, byVoice, c.copy(origin = Origin.PERSON)).let { it.reply to it.ok }
+            }
+            return Turn(heard, byVoice, c, app, Reply(Say.CONFIRM, listOf(question)), true, clock() - start)
+        }
         if (c.action == Action.CALL && (c["who"].isNullOrBlank() || byVoice && PhoneSpeech.missingName(c["who"].orEmpty()))) {
             return Turn(heard, byVoice, c, Catalog.byId("telefono"), Reply(Say.ASK_CALL_CONTACT), false, clock() - start)
         }
@@ -312,7 +321,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
     }
 
     /** A tool waiting for the user's «sí» (it deletes, edits or takes a photo), and until when it waits; [go] does it. */
-    private class Pending(val app: FamilyApp, val tool: String, val until: Long, val go: () -> Pair<Reply, Boolean>)
+    private class Pending(val app: FamilyApp?, val tool: String, val until: Long, val command: Command? = null, val go: () -> Pair<Reply, Boolean>)
     private var pending: Pending? = null
     /** Lucía asked «¿…?» and waits for «sí» or «no». */
     val askingToCall get() = outgoingCalls.asking
@@ -351,7 +360,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             }
             run(app, name, skill, sent, args)
         } catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(app.name)) to false
-        } catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(app.name, e.message.orEmpty())) to false }
+        } catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(app.name, ToolStatus.errorText(app, e.code) ?: e.message.orEmpty())) to false }
     }
 
     private fun run(app: FamilyApp, name: String, skill: Skill?, sent: org.json.JSONObject, said: Map<String, Any?>): Pair<Reply, Boolean> {
@@ -360,6 +369,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             return if (hands.capture(sent.optBoolean("selfie"))) Reply(Say.TOOL_RESULT, listOf(fill(skill?.done.orEmpty(), said))) to true
                 else Reply(Say.TOOL_OLD, listOf(app.name)) to false
         val r = hands.tool(app, skill?.call ?: name, sent) ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
+        // Not done yet: the person still has to confirm it on the app ([ToolStatus]); never its «hecho».
+        if (ToolStatus.isWaiting(r)) return Reply(Say.TOOL_RESULT, listOf(ToolStatus.waitingText(app))) to true
         FollowUp.shown(app, skill?.call ?: name, r, clock())?.let { shown = it }
         val text = skill?.done?.let { fill(it, said) } ?: Speech.say(skill?.call ?: name, r, hands.now().toLocalDate(), org.json.JSONObject(said.filterValues { it != null }))
         return Reply(Say.TOOL_RESULT, listOf(text)) to true
@@ -373,8 +384,9 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             Confirmation.yes.matches(t) -> {
                 pending = null
                 try { p.go() }
-                catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(p.app.name)) to false }
-                catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(p.app.name, e.message.orEmpty())) to false }
+                catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(p.app?.name.orEmpty())) to false }
+                catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(p.app?.name.orEmpty(),
+                    p.app?.let { ToolStatus.errorText(it, e.code) } ?: e.message.orEmpty())) to false }
             }
             Confirmation.no.matches(t) -> { pending = null; Reply(Say.CANCELLED) to true }
             else -> { pending = null; null }
@@ -406,7 +418,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             pending = Pending(app, s.kind.join!!, clock() + CONFIRM_MS) { join(app, s, items) }
             Reply(Say.CONFIRM, listOf("¿Junto las ${items.size} ${s.kind.noun} en una nueva? Las originales se quedan como están.")) to true
         } catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(app.name)) to false
-        } catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(app.name, e.message.orEmpty())) to false }
+        } catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(app.name, ToolStatus.errorText(app, e.code) ?: e.message.orEmpty())) to false }
     }
 
     /** Each one read whole, then one new note with all of them. */

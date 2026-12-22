@@ -29,8 +29,15 @@ data class GenerationSettings(
     val systemPrompt: String = "",
     /** «Pensar»: reasoning models (Qwen3, Qwen3.5…) think before they answer; the thought shows in a folded block. */
     val thinking: Boolean = false,
+    /** The chat template by name ([Template]); empty: the model's own. */
+    val template: String = "",
+    /** Text that ends the answer as soon as the model writes it (each 1–32 characters, at most [MAX_STOPS]). */
+    val stopWords: List<String> = emptyList(),
+    /** KV cache: false = f16 (llama.cpp's default), true = q8_0 (about half the memory, Flash Attention on). */
+    val kvQ8: Boolean = false,
 ) {
-    enum class Field { TEMPERATURE, TOP_P, TOP_K, MIN_P, REPEAT_PENALTY, REPEAT_LAST_N, MAX_TOKENS, CONTEXT, THREADS, SEED, SYSTEM_PROMPT }
+    enum class Field { TEMPERATURE, TOP_P, TOP_K, MIN_P, REPEAT_PENALTY, REPEAT_LAST_N, MAX_TOKENS, CONTEXT, THREADS, SEED, SYSTEM_PROMPT,
+        TEMPLATE, STOP_WORDS }
 
     /** Every field out of its range (empty when all is well), in the order they appear on screen. */
     fun problems(cores: Int = MAX_THREADS): List<Field> = buildList {
@@ -45,6 +52,8 @@ data class GenerationSettings(
         if (threads !in 0..cores.coerceIn(1, MAX_THREADS)) add(Field.THREADS)
         if (seed < -1) add(Field.SEED)
         if (systemPrompt.length > MAX_PROMPT) add(Field.SYSTEM_PROMPT)
+        if (template.isNotEmpty() && Template.entries.none { it.name == template }) add(Field.TEMPLATE)
+        if (stopWords.size > MAX_STOPS || stopWords.any { it.isEmpty() || it.length > 32 }) add(Field.STOP_WORDS)
     }
 
     /** The nearest valid settings (what the slider's text field does when it loses focus). */
@@ -57,17 +66,20 @@ data class GenerationSettings(
             contextSize = context, maxTokens = maxTokens.coerceIn(MIN_TOKENS, maxAnswer(context)),
             threads = threads.coerceIn(0, cores.coerceIn(1, MAX_THREADS)), seed = seed.coerceAtLeast(-1),
             systemPrompt = systemPrompt.take(MAX_PROMPT),
+            template = template.takeIf { t -> Template.entries.any { it.name == t } } ?: "",
+            stopWords = cleanStops(stopWords),
         )
     }
 
     /** What the native sampler takes: {temperature, top-p, min-p, repeat penalty} and {top-k, context, seed, last n}. */
     internal fun floats() = floatArrayOf(temperature, topP, minP, repeatPenalty)
-    internal fun ints() = intArrayOf(topK, contextSize, seed, repeatLastN)
+    internal fun ints() = intArrayOf(topK, contextSize, seed, repeatLastN, if (kvQ8) 1 else 0)
 
     fun toJson(): JSONObject = JSONObject().put("temperature", temperature.toDouble()).put("top_p", topP.toDouble())
         .put("top_k", topK).put("min_p", minP.toDouble()).put("repeat_penalty", repeatPenalty.toDouble())
         .put("repeat_last_n", repeatLastN).put("max_tokens", maxTokens).put("context", contextSize).put("threads", threads)
-        .put("seed", seed).put("system_prompt", systemPrompt).put("thinking", thinking)
+        .put("seed", seed).put("system_prompt", systemPrompt).put("thinking", thinking).put("template", template)
+        .put("stop", org.json.JSONArray(stopWords)).put("kv_q8", kvQ8)
 
     companion object {
         const val MIN_CONTEXT = 512
@@ -76,6 +88,24 @@ data class GenerationSettings(
         const val MAX_THREADS = 16
         const val MAX_PROMPT = 4000
         const val MIN_PENALTY = 0.1f
+        const val MAX_STOPS = 8
+
+        /** Stop words as kept: 1–32 characters (line breaks count), no repeats, at most [MAX_STOPS]. */
+        fun cleanStops(list: List<String>) = list.filter { it.isNotEmpty() && it.length <= 32 }.distinct().take(MAX_STOPS)
+
+        /** «<|im_end|>, ###, Usuario:» → the list (comma-separated; «\\n» is a line break). */
+        fun parseStops(text: String) = cleanStops(text.split(',').map { it.trim().replace("\\n", "\n") })
+
+        /**
+         * [text] up to the first stop word (and whether one was found). A stop word only partly written at the end is
+         * held back too, so it never flashes on screen.
+         */
+        fun cut(text: String, stops: List<String>): Pair<String, Boolean> {
+            val hit = stops.mapNotNull { s -> text.indexOf(s).takeIf { it >= 0 } }.minOrNull()
+            if (hit != null) return text.substring(0, hit) to true
+            val partial = stops.flatMap { s -> (1 until s.length).filter { text.endsWith(s.substring(0, it)) } }.maxOrNull() ?: 0
+            return text.substring(0, text.length - partial) to false
+        }
 
         /** At most half the context goes to the answer: the prompt and the conversation need the rest. */
         fun maxAnswer(context: Int) = (context.coerceIn(MIN_CONTEXT, MAX_CONTEXT) / 2)
@@ -92,6 +122,8 @@ data class GenerationSettings(
                 o.optDouble("repeat_penalty", d.repeatPenalty.toDouble()).toFloat(), o.optInt("repeat_last_n", d.repeatLastN),
                 o.optInt("max_tokens", d.maxTokens), o.optInt("context", d.contextSize), o.optInt("threads", d.threads),
                 o.optInt("seed", d.seed), o.optString("system_prompt", ""), o.optBoolean("thinking", false),
+                o.optString("template", ""), o.optJSONArray("stop")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(),
+                o.optBoolean("kv_q8", false),
             ).fixed()
         }
     }

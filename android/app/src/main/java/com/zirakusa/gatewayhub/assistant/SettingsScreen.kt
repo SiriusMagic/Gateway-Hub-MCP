@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -75,6 +76,8 @@ internal enum class SettingsSection(val title: Int, val icon: ImageVector, val h
     API(R.string.cfg_api, Icons.Outlined.Cloud, R.string.cfg_api_hint),
     STORAGE(R.string.cfg_storage, Icons.Outlined.FolderOpen, R.string.cfg_storage_hint),
     SECURITY(R.string.cfg_security, Icons.Outlined.Shield, R.string.cfg_security_hint),
+    /** «Acerca de»: the version and every licence in assets/licenses. */
+    ABOUT(R.string.cfg_about, Icons.Outlined.Info, R.string.cfg_about_hint),
     /** «Puertos y accesos»: inside Seguridad y apps conectadas; «revisa la seguridad» (voice) opens it straight away. */
     PORTS(R.string.cfg_review, Icons.Outlined.Router, R.string.cfg_review_hint),
 }
@@ -89,7 +92,7 @@ internal object SettingsIndex {
         SettingsSection.ASSISTANT to R.string.cfg_personality, SettingsSection.ASSISTANT to R.string.mode_title,
         SettingsSection.ASSISTANT to R.string.interpreter_title, SettingsSection.ASSISTANT to R.string.mode_locked,
         SettingsSection.GENERAL to R.string.arka_icon_title, SettingsSection.GENERAL to R.string.default_title,
-        SettingsSection.GENERAL to R.string.appearance_title, SettingsSection.MODELS to R.string.gen_title,
+        SettingsSection.GENERAL to R.string.appearance_title, SettingsSection.ABOUT to R.string.about_licences, SettingsSection.MODELS to R.string.gen_title,
         SettingsSection.MODELS to R.string.voice_title, SettingsSection.MODELS to R.string.dictation_model,
         SettingsSection.MODELS to R.string.local_models,
         SettingsSection.INTENTS to R.string.brain_title, SettingsSection.INTENTS to R.string.rs_menu,
@@ -303,6 +306,7 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                     FileLine(stringResource(R.string.drawer_recent), stringResource(R.string.cfg_inside))
                     Hint(stringResource(R.string.cfg_files_hint))
                 }
+                com.zirakusa.gatewayhub.assistant.agent.BackupCard(state)
                 SettingsCard(stringResource(R.string.cfg_permissions)) {
                     PermissionLine(stringResource(R.string.default_title), state.isDefault)
                     if (!state.isDefault) GoldButton(stringResource(R.string.default_go), actions.makeDefault)
@@ -322,6 +326,7 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                 }
                 ConnectedApps()
             }
+            SettingsSection.ABOUT -> AboutPage()
             SettingsSection.PORTS -> Unit   // a page of its own (PortsPage)
         }
     }

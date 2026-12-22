@@ -47,6 +47,8 @@ void quiet(ggml_log_level, const char *, void *) {}
 struct Settings {
     float temperature = 0.7f, top_p = 0.8f, min_p = 0.0f, repeat = 1.0f;
     int top_k = 20, context = default_context, seed = -1, last_n = 64;
+    // KV cache: 0 = f16 (llama.cpp's default), 1 = q8_0 for K and V (half the memory; needs Flash Attention, on CPU too).
+    int kv = 0;
 };
 
 Settings read(JNIEnv * env, jfloatArray floats, jintArray ints) {
@@ -61,11 +63,21 @@ Settings read(JNIEnv * env, jfloatArray floats, jintArray ints) {
         env->GetIntArrayRegion(ints, 0, 4, i);
         s.top_k = i[0]; s.context = std::clamp(static_cast<int>(i[1]), 512, 32768); s.seed = i[2]; s.last_n = i[3];
     }
+    if (ints && env->GetArrayLength(ints) >= 5) {
+        jint kv;
+        env->GetIntArrayRegion(ints, 4, 1, &kv);
+        s.kv = kv == 1 ? 1 : 0;
+    }
     return s;
 }
 
-llama_context * open_context(llama_model * weights, int context, int batch, int threads) {
+llama_context * open_context(llama_model * weights, int context, int batch, int threads, int kv = 0) {
     auto params = llama_context_default_params();
+    if (kv == 1) {
+        params.type_k = GGML_TYPE_Q8_0;
+        params.type_v = GGML_TYPE_Q8_0;
+        params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    }
     params.n_ctx = context;
     params.n_batch = batch;
     params.n_ubatch = batch;
@@ -152,7 +164,7 @@ Java_com_zirakusa_gatewayhub_assistant_local_NativeLlama_begin(
     session->prompt.resize(count);
     session->prompt_tokens = count;
 
-    session->context = open_context(weights, s.context, batch_size, threads);
+    session->context = open_context(weights, s.context, batch_size, threads, s.kv);
     if (!session->context) return 0;
     add_sampler(env, *session, s, deterministic, grammar);
     return reinterpret_cast<jlong>(session.release());
@@ -169,7 +181,7 @@ Java_com_zirakusa_gatewayhub_assistant_local_NativeLlama_beginImage(
     auto session = std::make_unique<Session>();
     session->vocab = llama_model_get_vocab(weights);
     session->remaining = limit;
-    session->context = open_context(weights, s.context, vision_batch, threads);
+    session->context = open_context(weights, s.context, vision_batch, threads, s.kv);
     if (!session->context) return 0;
 
     const char * path = env->GetStringUTFChars(projector, nullptr);

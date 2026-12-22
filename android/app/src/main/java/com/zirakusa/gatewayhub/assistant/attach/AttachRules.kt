@@ -40,6 +40,14 @@ object AttachRules {
 
     enum class Refusal { TOO_MANY, TOO_BIG, UNSUPPORTED, EMPTY }
 
+    /**
+     * Only a document the person picked or shared (`content://`), and never one of Arka's own providers (a share could
+     * otherwise point Arka at its own files): `file://` and anything else are refused.
+     */
+    fun acceptable(scheme: String?, authority: String?, ownPackage: String): Boolean =
+        scheme == "content" && !authority.isNullOrBlank() &&
+            authority.split(';').none { it == ownPackage || it.startsWith("$ownPackage.") }
+
     /** Why a file of [kind] and [size] cannot join [count] others; null when it can. */
     fun refuse(count: Int, kind: AttachKind, size: Long): Refusal? = when {
         count >= MAX_FILES -> Refusal.TOO_MANY

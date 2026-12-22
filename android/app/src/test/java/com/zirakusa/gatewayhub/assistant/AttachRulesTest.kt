@@ -54,3 +54,14 @@ class AttachRulesTest {
         assertEquals(2000, AttachRules.sharedText(null, "y".repeat(3000)).length)
     }
 }
+
+class AttachUriTest {
+    @org.junit.Test fun onlyOutsideContentUris() {
+        val own = "com.zirakusa.gatewayhub"
+        org.junit.Assert.assertTrue(com.zirakusa.gatewayhub.assistant.attach.AttachRules.acceptable("content", "com.android.providers.media.documents", own))
+        org.junit.Assert.assertFalse(com.zirakusa.gatewayhub.assistant.attach.AttachRules.acceptable("file", "", own))
+        org.junit.Assert.assertFalse(com.zirakusa.gatewayhub.assistant.attach.AttachRules.acceptable("content", "com.zirakusa.gatewayhub.files", own))
+        org.junit.Assert.assertFalse(com.zirakusa.gatewayhub.assistant.attach.AttachRules.acceptable("content", own, own))
+        org.junit.Assert.assertFalse(com.zirakusa.gatewayhub.assistant.attach.AttachRules.acceptable("http", "evil.com", own))
+    }
+}

@@ -14,8 +14,12 @@ object Parser {
     /** «… en segundo plano», «… de fondo», «… sin abrir la app»: do it, and Lucía stays in front. */
     private val behind = Regex("[,\\s]+(?:en segundo plano|de fondo|en el fondo|sin abrir(?: la app| la aplicacion| la aplicación| stone)?|sin salir de aqui|sin salir de aquí)[.!]*$", RegexOption.IGNORE_CASE)
 
+    /** Free text an order carries (a message, a note, a walkie alias): sent as the person wrote it, not normalized. */
+    private val freeText = setOf("text", "arg:text", "arg:alias", "arg:name", "arg:title", "arg:content", "arg:message", "arg:item")
+
     fun parse(raw: String, today: java.time.LocalDate = java.time.LocalDate.now()): Command {
-        val recognized = basic(raw, today)
+        val parsed = basic(raw, today)
+        val recognized = parsed.copy(slots = parsed.slots.mapValues { (k, v) -> if (k in freeText) Words.original(raw, v) ?: v else v })
         // «… en Spotify / YouTube»: the order is that app's, never Stone's ([OutsidePlayers]).
         if (recognized["player"] != null) return recognized
         if (recognized.action in setOf(Action.PLAY_MUSIC, Action.UNKNOWN) ||

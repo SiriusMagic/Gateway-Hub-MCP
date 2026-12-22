@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -290,6 +291,9 @@ private fun displayName(context: android.content.Context, uri: Uri): String = ru
                             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HubColors.Gold, selectedLabelColor = HubColors.Background))
                     }
                 }
+                // Before saving: each run is a question to the person's API (it may cost money), with memory and skills.
+                Hint(pluralStringResource(R.plurals.tasks_runs, ScheduleRules.runsPerMonth(t), ScheduleRules.runsPerMonth(t)), HubColors.Text)
+                Text(stringResource(R.string.tasks_cost), color = HubColors.Muted, fontSize = 13.sp)
                 if (ScheduleRules.Problem.FULL in problems) Hint(stringResource(R.string.tasks_full), HubColors.Bad)
                 if (ScheduleRules.Problem.PAST in problems) Hint(stringResource(R.string.tasks_past), HubColors.Bad)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -394,6 +398,7 @@ private fun problemText(p: ServerRules.Problem) = when (p) {
                     label = { Text(stringResource(R.string.servers_secret)) },
                     placeholder = { Text(stringResource(if (start.id != 0L && start.header.isNotEmpty()) R.string.servers_secret_kept else R.string.servers_secret_hint)) },
                     singleLine = true, visualTransformation = PasswordVisualTransformation())
+                if (ServerRules.privateHost(s.url)) Hint(stringResource(R.string.servers_private), HubColors.Bad)
                 problems.forEach { Hint(stringResource(problemText(it)), HubColors.Bad) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton({ editing = null }) { Text(stringResource(R.string.agent_cancel)) }

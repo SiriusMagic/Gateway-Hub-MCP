@@ -195,7 +195,7 @@
         </service>
         <!-- «Tareas programadas»: the alarm (private), the job that asks the API, and re-arming after boot. -->
         <receiver android:name=".assistant.agent.TaskAlarmReceiver" android:exported="false" />
-        <receiver android:name=".assistant.agent.TaskBootReceiver" android:exported="true">
+        <receiver android:name=".assistant.agent.TaskBootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />

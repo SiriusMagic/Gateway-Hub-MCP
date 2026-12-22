@@ -8,6 +8,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 data class ChatMessage(val role: String, val text: String)
 
@@ -77,10 +79,13 @@ class LocalLanguageModel {
                 release()
                 weights = NativeLlama.load(file.absolutePath)
                 check(weights != 0L)
-                loadedFile = file
+                loadedFile = file; loadedName = file.name
             }
             ensureActive()
             val custom = settings?.takeUnless { deterministic }
+            // The person's template for this model, if they chose one; their stop words end the answer.
+            @Suppress("NAME_SHADOWING") val template = custom?.template?.let { t -> Template.entries.firstOrNull { it.name == t } } ?: template
+            val stops = custom?.stopWords.orEmpty()
             val thinking = custom?.thinking == true
             val tokens = custom?.maxTokens ?: limit?.coerceIn(64, MAX_LIMIT) ?: if (deterministic) 512 else 320
             val threads = custom?.threads?.takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
@@ -102,11 +107,13 @@ class LocalLanguageModel {
                     val piece = NativeLlama.next(session) ?: break
                     if (count++ == 0) first = System.nanoTime()
                     output.write(piece)
-                    val parts = ReplyParts.split(output.toString(Charsets.UTF_8.name()))
+                    val (written, stopped) = GenerationSettings.cut(output.toString(Charsets.UTF_8.name()), stops)
+                    val parts = ReplyParts.split(written)
                     if (parts != last) {
                         last = parts
                         onText(parts.answer, parts.reasoning)
                     }
+                    if (stopped) break
                 }
                 val end = System.nanoTime()
                 val ms = { t: Long -> (t - start) / 1_000_000 }
@@ -126,7 +133,7 @@ class LocalLanguageModel {
                     release()
                     weights = NativeLlama.load(file.absolutePath)
                     check(weights != 0L)
-                    loadedFile = file
+                    loadedFile = file; loadedName = file.name
                 }
                 (1..repetitions).map { i ->
                     ensureActive()
@@ -140,9 +147,13 @@ class LocalLanguageModel {
 
     private fun release() {
         if (weights != 0L) NativeLlama.unload(weights)
-        loadedFile = null
+        loadedFile = null; loadedName = null
         weights = 0L
     }
+
+    /** The model file now in memory (null: none), for «Liberar modelo». */
+    var loadedName by androidx.compose.runtime.mutableStateOf<String?>(null)
+        private set
 
     companion object {
         /** The native context is 4096 tokens: at most this many go to the answer. */

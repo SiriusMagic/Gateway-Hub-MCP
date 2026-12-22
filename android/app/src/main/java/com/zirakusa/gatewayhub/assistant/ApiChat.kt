@@ -53,7 +53,18 @@ internal interface ApiTools {
 }
 
 /** A tool of an MCP server the person added («Servidores MCP»), under the name the API sees ([name]). */
-internal class RemoteTool(val server: String, val name: String, val tool: McpTool, val trusted: Boolean, val run: (JSONObject) -> String)
+internal class RemoteTool(val server: String, val name: String, val tool: McpTool, val trusted: Boolean, val run: (JSONObject) -> String,
+    /** What the server says of the tool (its annotation): it only reads. */
+    val readOnly: Boolean = false)
+
+/** Whether a person-added server's tool runs now or waits for «Confirmar». Pure. */
+internal object RemoteGate {
+    /**
+     * Only a tool the person trusts runs at once, and once a person-added server's answer is in the conversation
+     * ([tainted]: data nobody vouches for, which could be steering the model) only if it also just reads.
+     */
+    fun runsNow(tool: RemoteTool, tainted: Boolean) = tool.trusted && (!tainted || tool.readOnly)
+}
 
 /** The tools of the person's own MCP servers (only those switched on). Blocking calls: run off the main thread. */
 internal interface RemoteTools {
@@ -204,6 +215,7 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                     .filter { it.isNotEmpty() }.joinToString("\n\n")
                 val wire = wire(text, system, offered) ?: return@launch done(null, com.zirakusa.gatewayhub.R.string.chat_api_needed)
                 var reply: String? = null
+                var tainted = false
                 for (step in 0..ApiChatRules.MAX_STEPS) {
                     // The socket ignores cancellation: the call runs apart and «Detener» stops waiting at once.
                     val call = io.async { wire.send(last = step == ApiChatRules.MAX_STEPS) }
@@ -221,8 +233,10 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                         servers[c.name]?.let { t ->
                             val args = ApiChatRules.arguments(t.tool, c.arguments)
                                 ?: return@let wire.result(c.id, JSONObject().put("error", "BAD_ARGUMENTS").toString())
-                            if (t.trusted) {
-                                wire.result(c.id, runCatching { io.async { t.run(args) }.await() }.getOrElse { "ERROR: FAILED" })
+                            if (RemoteGate.runsNow(t, tainted)) {
+                                val out = runCatching { io.async { t.run(args) }.await() }.getOrElse { "ERROR: FAILED" }
+                                wire.result(c.id, com.zirakusa.gatewayhub.assistant.agent.RemoteMcpRules.untrusted(t.server, out))
+                                tainted = true
                                 return@let
                             }
                             history = (history + ChatMessage("user", text)).takeLast(ApiChatRules.MAX_HISTORY)

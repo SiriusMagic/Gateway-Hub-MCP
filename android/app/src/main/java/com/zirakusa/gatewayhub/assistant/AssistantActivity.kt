@@ -182,7 +182,7 @@ class AssistantActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen(); opened(intent) }
 
-    /** «Compartir con» Arka (read at once: the permission to read lasts while this screen does), or a task's notification. */
+    /** «Compartir con» Arka (read now, off the main thread, while the permission to read lasts), or a task's notification. */
     private fun opened(intent: Intent) {
         intent.getStringExtra(com.zirakusa.gatewayhub.assistant.agent.TaskAlarm.EXTRA_PAGE)?.let { state.openArkaPage(it); return }
         if (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE) return
@@ -190,7 +190,7 @@ class AssistantActivity : ComponentActivity() {
             intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
         val uris = if (intent.action == Intent.ACTION_SEND) listOfNotNull(androidx.core.content.IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java))
             else androidx.core.content.IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java).orEmpty()
-        state.shared(text) { tray -> uris.take(com.zirakusa.gatewayhub.assistant.attach.AttachRules.MAX_FILES).forEach { tray.add(contentResolver, it) } }
+        state.shared(text) { tray -> uris.take(com.zirakusa.gatewayhub.assistant.attach.AttachRules.MAX_FILES).forEach { tray.add(contentResolver, it, lifecycleScope, packageName) } }
     }
 
     override fun onStart() {

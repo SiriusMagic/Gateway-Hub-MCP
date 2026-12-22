@@ -27,7 +27,12 @@ object Speech {
     private val presets = mapOf("bass" to "más graves", "treble" to "más agudos", "voice" to "la voz resaltada", "normal" to "sonido normal")
 
     /** [args]: what was asked (the answer of some tools is only «ok»). */
-    fun say(tool: String, r: JSONObject, today: LocalDate, args: JSONObject = JSONObject()): String = when (tool) {
+    fun say(tool: String, r: JSONObject, today: LocalDate, args: JSONObject = JSONObject()): String =
+        // Still waiting for the person on the app: say so, never «Listo» ([ToolStatus]).
+        if (ToolStatus.isWaiting(r)) (if (tool.startsWith("walkie_")) "Falta que lo confirmes en el walkie." else "Falta que lo confirmes en la app.")
+        else said(tool, r, today, args)
+
+    private fun said(tool: String, r: JSONObject, today: LocalDate, args: JSONObject): String = when (tool) {
         "player_set_shuffle", "player_set_shuffle_off" -> if (args.optBoolean("enabled")) "Modo aleatorio activado." else "Aleatorio desactivado: en orden."
         "player_set_repeat" -> when (args.optString("mode")) { "one" -> "Repetiré esta canción."; "all" -> "Repetiré toda la lista."; else -> "Sin repetir." }
         "player_state" -> if (!r.optBoolean("playing") && r.optString("title").isBlank()) "No está sonando nada." else

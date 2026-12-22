@@ -47,7 +47,7 @@ internal class CardAction(val label: String, val kind: SoftKind, val enabled: Bo
  */
 @Composable internal fun ModelCard(name: String, size: String, vision: Boolean, action: CardAction?, progress: Float? = null,
     progressDetail: String? = null, settings: (() -> Unit)? = null, settingsLabel: String = "", remove: (() -> Unit)? = null,
-    removeLabel: String = "") {
+    removeLabel: String = "", fit: MemoryFit.Verdict? = null) {
     val shape = RoundedCornerShape(24.dp)
     Column(Modifier.padding(vertical = 6.dp).fillMaxWidth().clip(shape).background(HubColors.Background).border(1.dp, HubColors.Line, shape)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -57,6 +57,14 @@ internal class CardAction(val label: String, val kind: SoftKind, val enabled: Bo
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Outlined.Memory, null, Modifier.size(14.dp), tint = HubColors.Muted)
             Text(size, Modifier.padding(start = 4.dp), color = HubColors.Muted, fontSize = 12.sp)
+        }
+        fit?.let { v ->
+            val (text, color) = when (v) {
+                MemoryFit.Verdict.FITS -> androidx.compose.ui.res.stringResource(com.zirakusa.gatewayhub.R.string.fit_yes) to HubColors.Good
+                MemoryFit.Verdict.TIGHT -> androidx.compose.ui.res.stringResource(com.zirakusa.gatewayhub.R.string.fit_tight) to HubColors.Amber
+                MemoryFit.Verdict.NO -> androidx.compose.ui.res.stringResource(com.zirakusa.gatewayhub.R.string.fit_no) to HubColors.Bad
+            }
+            Text(text, Modifier.padding(horizontal = 18.dp), color = color, fontSize = 12.sp)
         }
         if (progress != null) DownloadBar(progress, progressDetail, Modifier.padding(horizontal = 18.dp))
         Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -75,6 +75,15 @@ import com.zirakusa.gatewayhub.ui.PocketDialog
                     label = { Text(stringResource(R.string.gen_system)) }, placeholder = { Text(stringResource(R.string.gen_system_hint)) },
                     minLines = 3, maxLines = 6, isError = bad(Field.SYSTEM_PROMPT))
                 SettingSwitch(stringResource(R.string.think_chip), stringResource(R.string.gen_think_hint), s.thinking) { s = s.copy(thinking = it) }
+                // Chat template and stop words for this model (PocketPal's «plantilla» and «palabras de parada»).
+                Text(stringResource(R.string.gen_template), color = HubColors.Text, fontSize = 15.sp)
+                ChipGrid(listOf(ChipItem(stringResource(R.string.gen_template_auto), s.template.isEmpty()) { s = s.copy(template = "") }) +
+                    com.zirakusa.gatewayhub.assistant.local.Template.entries.map { t -> ChipItem(t.name, s.template == t.name) { s = s.copy(template = t.name) } }, 3)
+                var stops by remember(id) { mutableStateOf(s.stopWords.joinToString(", ") { it.replace("\n", "\\n") }) }
+                OutlinedTextField(stops, { stops = it.take(400); s = s.copy(stopWords = GenerationSettings.parseStops(it)) }, Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.gen_stops)) }, placeholder = { Text("<|im_end|>, Usuario:") },
+                    supportingText = { Text(stringResource(R.string.gen_stops_hint)) }, isError = bad(Field.STOP_WORDS))
+                SettingSwitch(stringResource(R.string.gen_kv), stringResource(R.string.gen_kv_hint), s.kvQ8) { s = s.copy(kvQ8 = it) }
             }
             if (tried && problems.isNotEmpty()) Text(stringResource(R.string.gen_errors, problems.joinToString { fieldName(it) }),
                 Modifier.padding(top = 8.dp), color = HubColors.Bad, fontSize = 13.sp)
@@ -91,4 +100,5 @@ private fun fieldName(f: Field) = when (f) {
     Field.TEMPERATURE -> "temperatura"; Field.TOP_P -> "top-p"; Field.TOP_K -> "top-k"; Field.MIN_P -> "min-p"
     Field.REPEAT_PENALTY -> "penalización"; Field.REPEAT_LAST_N -> "últimos tokens"; Field.MAX_TOKENS -> "máx. tokens"
     Field.CONTEXT -> "contexto"; Field.THREADS -> "hilos"; Field.SEED -> "semilla"; Field.SYSTEM_PROMPT -> "prompt de sistema"
+    Field.TEMPLATE -> "plantilla"; Field.STOP_WORDS -> "palabras de parada"
 }

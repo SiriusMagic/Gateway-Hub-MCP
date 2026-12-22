@@ -166,7 +166,8 @@ class AllToolsTest {
             "pon el walkie en el canal 3" to "walkie_channel", "cambia el walkie al canal 12" to "walkie_channel",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
         assertEquals("voy en camino", args("manda por el walkie voy en camino").getString("text"))
-        assertEquals("ya llegue", args("escribe en el walkie que ya llegué").getString("text")) // the parser drops accents (keeps ñ)
+        assertEquals("ya llegué", args("escribe en el walkie que ya llegué").getString("text")) // as written, accents kept
+        assertEquals("¿Llegaste bien, Ana?", args("manda por el walkie ¿Llegaste bien, Ana?").getString("text"))
         assertEquals(12, args("cambia el walkie al canal 12").getInt("channel"))
         assertNotEquals("walkie_channel", p("pon el walkie en el canal 40")["tool"])
         assertTrue(Skills.every.first { it.tool == "walkie_send" }.confirm != null)
@@ -181,8 +182,8 @@ class AllToolsTest {
             "que nadie me llame en el walkie" to "walkie_calls_from", "qué tan lejos está Luis en el walkie" to "walkie_link",
             "qué tengo guardado en el walkie" to "walkie_history", "borra el historial del walkie" to "walkie_forget",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
-        assertEquals("Luis", args("llama a luis por el walkie").getString("name"))
-        args("en el walkie llama Papá a Luis").let { assertEquals("Luis", it.getString("name")); assertEquals("Papa", it.getString("alias")) }
+        assertEquals("Luis", args("llama a Luis por el walkie").getString("name"))
+        args("en el walkie llama Papá a Luis").let { assertEquals("Luis", it.getString("name")); assertEquals("Papá", it.getString("alias")) }
         assertEquals("favorites", args("que solo me llamen mis favoritos en el walkie").getString("who"))
         assertEquals("nobody", args("que nadie me llame en el walkie").getString("who"))
         assertEquals(3, args("borra el historial del walkie del canal 3").getInt("channel"))

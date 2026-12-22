@@ -102,6 +102,15 @@ class AgentStore private constructor(context: Context) {
     @Synchronized fun deleteServer(id: Long) { secret(id).clear(); saveServers(servers.filterNot { it.id == id }) }
     private fun saveServers(list: List<RemoteServer>) { servers = list; write(SERVERS, ServerRules.toJson(list)) }
 
+    /** Everything a backup restores (replacing what is here); servers come back without their header values. */
+    @Synchronized internal fun restore(p: BackupRules.Parts) {
+        saveMemory(p.facts, p.memoryOn)
+        saveSkills(p.skills)
+        saveTasks(p.tasks)
+        servers.forEach { secret(it.id).clear() }
+        saveServers(p.servers)
+    }
+
     companion object {
         const val MEMORY = "memory.json"
         const val SKILLS = "skills.json"

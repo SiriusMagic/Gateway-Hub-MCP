@@ -10,7 +10,17 @@ enum class Action {
 enum class MediaKey { PAUSE, RESUME, NEXT, PREVIOUS, RESTART }
 
 /** One understood order: the action and its pieces («hour», «minute», «seconds», «who», «text», «query», «app», «key», «title», «volume» 0–100 or «volume_step» up/down, said with any order; «brightness» 0–100 or «brightness_step» up/down). */
-data class Command(val action: Action, val slots: Map<String, String> = emptyMap()) {
+/**
+ * Who an order comes from: the person's own words ([PERSON]: the rules, or a phrase they taught with a tap) or a model
+ * ([MODEL]: the phone's model, or a rule it learned). Brain asks «¿…?» before what a model may not do alone.
+ */
+enum class Origin { PERSON, MODEL;
+    companion object {
+        fun of(source: TurnSource) = if (source == TurnSource.RULE || source == TurnSource.HUMAN) PERSON else MODEL
+    }
+}
+
+data class Command(val action: Action, val slots: Map<String, String> = emptyMap(), val origin: Origin = Origin.PERSON) {
     operator fun get(key: String) = slots[key]
     fun int(key: String) = slots[key]?.toIntOrNull()
 }

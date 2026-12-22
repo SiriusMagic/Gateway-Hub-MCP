@@ -15,6 +15,32 @@ object Words {
         "treinta" to 30, "cuarenta" to 40, "cuarenta y cinco" to 45, "cincuenta" to 50, "sesenta" to 60, "setenta" to 70, "ochenta" to 80, "noventa" to 90,
     )
 
+    /**
+     * [fragment] (cut from the normalized text) as the person wrote it in [raw]: accents, capitals and signs kept
+     * («papa» → «Papá», «ya llegue» → «¡Ya llegué!»). Null when it can't be found there (a number said in words, a filler
+     * inside it): then the normalized text is used.
+     */
+    fun original(raw: String, fragment: String): String? {
+        if (fragment.isBlank()) return null
+        val folded = StringBuilder(); val at = ArrayList<Int>()
+        raw.forEachIndexed { i, ch ->
+            var f = if (ch == 'ñ' || ch == 'Ñ') "ñ" else Normalizer.normalize(ch.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+            if (f.isEmpty()) return@forEachIndexed
+            if (f.length == 1 && (f[0] in "¿?¡!.,;:\"()" || f[0].isWhitespace())) f = " "
+            if (f == " " && (folded.isEmpty() || folded.last() == ' ')) return@forEachIndexed
+            f.forEach { folded.append(it); at.add(i) }
+        }
+        val frag = fragment.trim().lowercase()
+        val start = Regex("(?:^| )" + Regex.escape(frag) + "(?= |$)").find(folded)?.range?.let { r -> if (folded[r.first] == ' ') r.first + 1 else r.first }
+            ?: return null
+        val endFolded = start + frag.length - 1
+        var from = at[start]; var to = at[endFolded] + 1
+        // The signs normalizing took off: «¿…?», «¡…!» and a final «.» or «!» stay with the words.
+        if (from > 0 && raw[from - 1] in "¿¡") from--
+        if (endFolded == folded.trimEnd().length - 1) to = raw.trimEnd().length
+        return raw.substring(from, to).trim().takeIf { it.isNotEmpty() }
+    }
+
     fun normalize(text: String): String {
         var t = text.lowercase().replace('ñ', '\u0001')
         t = Normalizer.normalize(t, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace('\u0001', 'ñ')

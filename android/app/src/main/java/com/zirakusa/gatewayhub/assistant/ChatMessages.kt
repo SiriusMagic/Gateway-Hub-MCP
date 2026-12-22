@@ -29,6 +29,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.DataUsage
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -108,7 +111,10 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
     Column(Modifier.fillMaxWidth()) {
         turn.reasoning?.let { ReasoningBlock(it, live = false, title = stringResource(R.string.reasoning_title)) }
         Box {
-            Text(reply, Modifier.fillMaxWidth().holdToOpen(key, label) { menus.open = key }, color = if (turn.ok) HubColors.Text else HubColors.Bad,
+            // A model's words (the phone's or the API's) in Markdown; Lucía's own answers stay plain.
+            if (turn.ok && turn.reply.say == Say.GENERATED) com.zirakusa.gatewayhub.ui.MarkdownText(reply,
+                Modifier.fillMaxWidth().holdToOpen(key, label) { menus.open = key })
+            else Text(reply, Modifier.fillMaxWidth().holdToOpen(key, label) { menus.open = key }, color = if (turn.ok) HubColors.Text else HubColors.Bad,
                 fontSize = 16.sp, lineHeight = 24.sp)
             ChatPopover(open, menus::close) {
                 if (origin) OriginPanel(turn, state.name.shown, state.memory?.where, state.dataset?.where)
@@ -194,6 +200,15 @@ private fun Modifier.holdToOpen(key: Any, label: String, open: () -> Unit) =
                 if (state.chat == ChatKind.MODEL && state.local?.models?.currentId != null)
                     PopoverItem(stringResource(R.string.gen_title), Icons.Default.Tune, menus, idle) { sheet = true }
                 PopoverItem(stringResource(R.string.chat_save), Icons.Default.Save, menus, save != null) { save?.invoke() }
+                val pdf = rememberExportPdf(state)
+                PopoverItem(stringResource(R.string.export_pdf), Icons.Default.PictureAsPdf, menus, pdf != null) { pdf?.invoke() }
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val text = chatText(state)
+                PopoverItem(stringResource(R.string.export_share), Icons.Default.Share, menus, state.turns.isNotEmpty()) { shareChat(context, text) }
+                // Token use of this chat: exact for the phone's model, estimated for the API.
+                val use = ChatExport.usage(state.turns)
+                if (use.exact + use.estimated > 0) PopoverItem(stringResource(R.string.export_tokens, use.exact, use.estimated),
+                    Icons.Default.DataUsage, menus, enabled = false) {}
                 // Only in «Modelo»: the phone's model stops answering and leaves memory until «Reanudar modelo».
                 if (state.chat == ChatKind.MODEL) PopoverItem(stringResource(if (state.modelPaused) R.string.chat_model_resume else R.string.chat_model_pause),
                     if (state.modelPaused) Icons.Default.PlayArrow else Icons.Default.Pause, menus,
