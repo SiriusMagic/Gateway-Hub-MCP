@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arka 1.0: PocketPal's design and its local-model features (MIT, see assets/licenses/PocketPal.txt). -->
+<resources>
+    <string name="appearance_title">Apariencia</string>
+    <string name="appearance_hint">Claro u oscuro. «Sistema» sigue el modo del teléfono.</string>
+    <string name="appearance_system">Sistema</string>
+    <string name="appearance_light">Claro</string>
+    <string name="appearance_dark">Oscuro</string>
+
+    <string name="reasoning_title">Razonamiento</string>
+    <string name="think_chip">Pensar</string>
+
+    <string name="gen_title">Ajustes del modelo</string>
+    <string name="gen_temperature">Temperatura</string>
+    <string name="gen_temperature_hint">Más alta, respuestas más variadas; 0, siempre la misma.</string>
+    <string name="gen_top_p_hint">Solo las palabras más probables hasta sumar esta probabilidad.</string>
+    <string name="gen_top_k_hint">Solo entre las K palabras más probables.</string>
+    <string name="gen_min_p_hint">Descarta las palabras con menos de esta probabilidad relativa (0: apagado).</string>
+    <string name="gen_repeat">Penalización por repetir</string>
+    <string name="gen_repeat_hint">Por encima de 1 evita repetir palabras (1: apagado).</string>
+    <string name="gen_repeat_last">Tokens que mira al repetir</string>
+    <string name="gen_repeat_last_hint">Cuántos tokens recientes cuentan para la penalización.</string>
+    <string name="gen_max_tokens">Máximo de tokens</string>
+    <string name="gen_max_tokens_hint">Lo más largo que puede responder (hasta %1$d con este contexto).</string>
+    <string name="gen_context">Tamaño del contexto</string>
+    <string name="gen_context_hint">Tokens de memoria de la conversación. Más contexto usa más RAM.</string>
+    <string name="gen_threads">Hilos</string>
+    <string name="gen_threads_hint">Núcleos que usa el modelo (0: automático, como mucho 4). Este teléfono tiene %1$d.</string>
+    <string name="gen_gpu_note">Capas en GPU: no disponibles. El llama.cpp de Arka corre solo en la CPU.</string>
+    <string name="gen_seed">Semilla (vacía: al azar)</string>
+    <string name="gen_system">Prompt de sistema</string>
+    <string name="gen_system_hint">Vacío: el de Arka («Eres Lucía…»)</string>
+    <string name="gen_think_hint">Los modelos que razonan (Qwen3, Qwen3.5…) piensan antes de responder; el razonamiento aparece plegado.</string>
+    <string name="gen_errors">Fuera de rango: %1$s.</string>
+    <string name="gen_reset">Restablecer</string>
+    <string name="gen_save">Guardar</string>
+
+    <string name="vision_missing">Este modelo no ve imágenes: pon su proyector de visión (mmproj-…gguf con el mismo nombre) en la carpeta compartida.</string>
+    <string name="vision_hint">Visión: un modelo lee imágenes si su proyector («mmproj-» + el nombre del modelo, .gguf) está en la carpeta compartida. Por ejemplo SmolVLM-500M-Instruct-Q8_0.gguf y mmproj-SmolVLM-500M-Instruct-Q8_0.gguf (ggml-org).</string>
+
+    <string name="bench_title">Benchmark</string>
+    <string name="bench_no_model">Elige un modelo en Modelos para medirlo.</string>
+    <string name="bench_default">Predeterminado</string>
+    <string name="bench_fast">Rápido</string>
+    <string name="bench_start">Iniciar prueba</string>
+    <string name="bench_running">Midiendo… repetición %1$d de %2$d</string>
+    <string name="bench_keep_on">La pantalla se queda encendida mientras mide.</string>
+    <string name="bench_failed">No se pudo medir este modelo (¿poca memoria?).</string>
+    <string name="bench_local_only">Los resultados se quedan en este teléfono: no se envían a ninguna clasificación.</string>
+    <string name="bench_results">Resultados</string>
+    <string name="bench_clear">Borrar todo</string>
+    <string name="bench_clear_ask">¿Borrar todos los resultados guardados?</string>
+    <string name="bench_delete">Borrar</string>
+    <string name="bench_device">Dispositivo</string>
+    <string name="bench_pp">Lectura del prompt</string>
+    <string name="bench_tg">Generación</string>
+    <string name="bench_total">Tiempo total</string>
+    <string name="bench_peak">Pico de RAM (%1$s %%)</string>
+
+    <string name="drawer_today">Hoy</string>
+    <string name="drawer_yesterday">Ayer</string>
+    <string name="drawer_week">Esta semana</string>
+    <string name="drawer_older">Anteriores</string>
+
+    <string name="attach_image">Adjuntar imagen</string>
+    <string name="attach_image_hint">Para un modelo que ve</string>
+    <string name="attach_image_hint_vision">El modelo elegido necesita su proyector de visión</string>
+    <string name="attach_file">Adjuntar archivo</string>
+    <string name="attach_file_hint">Texto, código, CSV, JSON o una imagen</string>
+    <string name="attach_remove">Quitar %1$s</string>
+    <string name="attach_default_question">¿Qué hay en lo que adjunto?</string>
+    <string name="attach_api_no_images">Las imágenes solo van al modelo del teléfono (chat Modelo, con visión).</string>
+    <string name="attach_other_chats">Los adjuntos van al chat Modelo o API.</string>
+    <string name="attach_too_many">Como mucho 5 adjuntos.</string>
+    <string name="attach_too_big">Demasiado grande (imágenes hasta 8 MB, texto hasta 400 KB).</string>
+    <string name="attach_unsupported">Ese tipo de archivo no se puede adjuntar (solo imágenes y texto).</string>
+    <string name="attach_empty">El archivo está vacío.</string>
+    <string name="say_open_page">Te lo abro.</string>
+    <string name="do_arka_page">Abrir página de Arka</string>
+</resources>

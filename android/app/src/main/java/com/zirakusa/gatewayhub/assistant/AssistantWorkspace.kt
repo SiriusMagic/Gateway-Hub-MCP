@@ -29,6 +29,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -80,6 +83,10 @@ import kotlinx.coroutines.launch
  */
 internal enum class AssistantPage(val label: Int, val icon: ImageVector, val parent: SettingsSection? = null) {
     CHAT(R.string.assistant_chat_tab, Icons.AutoMirrored.Outlined.Chat),
+    /** «Modelos»: a shortcut in the side menu to Configuración › Modelos y Voz (PocketPal's «Models»). */
+    MODELS(R.string.local_models, Icons.Outlined.Memory),
+    /** «Benchmark»: how fast the chosen model runs on this phone (local only). */
+    BENCH(R.string.bench_title, Icons.Outlined.Speed),
     /** «Reconocimiento de intenciones» (it was «RS», Regla de Sentimiento): opened from Reconocimiento de intenciones y Harness. */
     RS(R.string.rs_menu, Icons.Outlined.Psychology, SettingsSection.INTENTS),
     /** «Apps del ecosistema (IPC)»: opened from Seguridad y apps conectadas. */
@@ -113,9 +120,13 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
     }
     CompositionLocalProvider(LocalOpenModels provides { state.openModels() }) {
         ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = drawer.isOpen, drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = HubColors.Background, drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)) {
+            ModalDrawerSheet(Modifier.width(320.dp), drawerContainerColor = HubColors.Card, drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)) {
                 DrawerContent(state, actions) { page ->
-                    if (page == AssistantPage.SETTINGS) state.openSettings() else state.page = page
+                    when (page) {
+                        AssistantPage.SETTINGS -> state.openSettings()
+                        AssistantPage.MODELS -> state.openModels()
+                        else -> state.page = page
+                    }
                     if (page == AssistantPage.RS) state.rsCategory = null
                     scope.launch { drawer.close() }
                 }
@@ -126,8 +137,10 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                 AssistantPage.SETTINGS -> SettingsScreen(state, actions)
                 AssistantPage.RS -> IntentsScreen(state) { state.openSettings(SettingsSection.INTENTS) }
                 else -> Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
-                    CenteredTopBar(stringResource(state.page.label), Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cfg_back), onNav = { state.openSettings(state.page.parent) })
+                    if (state.page.parent == null) CenteredTopBar(stringResource(state.page.label), Icons.Default.Menu, stringResource(R.string.assistant_menu), onNav = openMenu)
+                    else CenteredTopBar(stringResource(state.page.label), Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cfg_back), onNav = { state.openSettings(state.page.parent) })
                     when (state.page) {
+                        AssistantPage.BENCH -> state.bench?.let { com.zirakusa.gatewayhub.assistant.bench.BenchScreen(it, state.local?.models?.currentName) }
                         AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
                         AssistantPage.GOSBI -> GosbiScreen()
                         else -> Unit
@@ -157,15 +170,15 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
             }
         }
         val q = Words.normalize(query).trim()
-        // Only «Chat»: everything else lives in Configuración (the gear at the bottom).
-        val pages = listOf(AssistantPage.CHAT).filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
+        // PocketPal's menu: Chat, Modelos, Benchmark; the rest lives in Configuración (the gear at the bottom).
+        val pages = listOf(AssistantPage.CHAT, AssistantPage.MODELS, AssistantPage.BENCH).filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             pages.forEach { page ->
                 DrawerRow(page.icon, stringResource(page.label),
                     selected = state.page == page) { go(page) }
             }
         }
-        HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), thickness = 0.5.dp, color = HubColors.Line)
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), thickness = 1.dp, color = HubColors.Text.copy(alpha = 0.1f))
         Text(stringResource(R.string.drawer_recent), Modifier.padding(horizontal = 24.dp, vertical = 4.dp), color = HubColors.Muted,
             fontSize = 13.sp, fontWeight = FontWeight.Medium)
         val recent = ChatHistory.search(state.history, query)
@@ -174,27 +187,32 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                 Text(stringResource(if (state.history.isEmpty()) R.string.drawer_no_chats else R.string.drawer_no_match),
                     Modifier.padding(horizontal = 12.dp, vertical = 10.dp), color = HubColors.Muted, fontSize = 14.sp)
             }
-            items(recent, key = { it.id }) { c ->
+            ChatHistory.groups(recent, System.currentTimeMillis()).forEach { (group, chats) ->
+            item(key = "g-" + group.name) {
+                Text(stringResource(group.label), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = HubColors.Muted, fontSize = 12.sp)
+            }
+            items(chats, key = { it.id }) { c ->
                 var menu by remember(c.id) { mutableStateOf(false) }
                 val open = state.page == AssistantPage.CHAT && c.id == state.currentId
                 Box {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(8.dp))
                         .background(if (open) HubColors.Raised else androidx.compose.ui.graphics.Color.Transparent)
                         .combinedClickable(onLongClickLabel = stringResource(R.string.drawer_chat_delete), onLongClick = { menu = true }) {
                             state.openSaved(c.id); actions.chatChosen(c.kind); go(AssistantPage.CHAT)
                         }
                         .semantics { selected = open }
-                        .padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(chatIcon(c.kind), stringResource(chatLabel(c.kind)), Modifier.size(16.dp), tint = HubColors.Muted)
-                        Text(c.title, Modifier.weight(1f).padding(start = 12.dp), color = HubColors.Text, fontSize = 15.sp,
+                        Text(c.title, Modifier.weight(1f).padding(start = 12.dp), color = HubColors.Text, fontSize = 14.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    DropdownMenu(menu, { menu = false }, containerColor = HubColors.Card) {
+                    DropdownMenu(menu, { menu = false }, containerColor = HubColors.Menu) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.drawer_chat_delete), color = HubColors.Bad) },
                             leadingIcon = { Icon(Icons.Outlined.DeleteOutline, null, tint = HubColors.Bad) },
                             onClick = { menu = false; state.deleteSaved(c.id) })
                     }
                 }
+            }
             }
         }
         // Fixed at the bottom: «Nuevo chat» (the current-coloured pill) and «Configuración».
@@ -202,11 +220,11 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             val newChat = stringResource(R.string.chat_new)
-            Row(Modifier.clip(RoundedCornerShape(50)).background(HubColors.Current)
+            Row(Modifier.clip(RoundedCornerShape(12.dp)).background(HubColors.Gold)
                 .combinedClickable(onClickLabel = newChat, role = Role.Button) { state.newChat(); go(AssistantPage.CHAT) }
                 .padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Edit, null, Modifier.size(18.dp), tint = HubColors.Background)
-                Text(newChat, Modifier.padding(start = 8.dp), color = HubColors.Background, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(newChat, Modifier.padding(start = 8.dp), color = HubColors.Background, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
             Spacer(Modifier.weight(1f))
             CircleButton(Icons.Outlined.Settings, stringResource(R.string.settings_title), selected = state.page == AssistantPage.SETTINGS,
@@ -214,15 +232,15 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
         }
     }
 
-/** One page in the side menu: outlined icon and its name, the open one softly highlighted. */
+/** One page in the side menu (PocketPal: 44 dp rows, a 24 dp outlined icon in the primary colour), the open one highlighted. */
 @Composable private fun DrawerRow(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) =
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-        .background(if (selected) HubColors.Gold.copy(alpha = 0.14f) else androidx.compose.ui.graphics.Color.Transparent)
+    Row(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(8.dp))
+        .background(if (selected) HubColors.Raised else androidx.compose.ui.graphics.Color.Transparent)
         .clickable(onClick = onClick).semantics { this.selected = selected; role = Role.Tab }
-        .padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(22.dp), tint = if (selected) HubColors.Gold else HubColors.Text)
+        .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(24.dp), tint = HubColors.Gold)
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(label, color = if (selected) HubColors.Gold else HubColors.Text, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, color = HubColors.Text, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 

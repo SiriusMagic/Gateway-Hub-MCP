@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Alarm
@@ -50,14 +49,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
-import com.zirakusa.gatewayhub.ui.ArkaOrb
 import com.zirakusa.gatewayhub.ui.GreetingHero
 import com.zirakusa.gatewayhub.ui.HubColors
-import com.zirakusa.gatewayhub.ui.ReplyBubbleShape
 import com.zirakusa.gatewayhub.ui.SuggestionTile
 import com.zirakusa.gatewayhub.ui.TypingDots
 import com.zirakusa.gatewayhub.ui.aurora
-import com.zirakusa.gatewayhub.ui.glass
 
 /** What the screen asks of the phone. */
 class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {}, val makeDefault: () -> Unit = {},
@@ -134,18 +130,17 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
                 }
             }
             if (busy) item {
-                // Working: her orb turns faster in the top bar; here, three dots and whatever she has written so far.
-                Row(verticalAlignment = Alignment.Top) {
-                    ArkaOrb(Modifier.padding(top = 2.dp, end = 8.dp), size = 28.dp, busy = true)
-                    Column(Modifier.widthIn(max = 290.dp).glass(ReplyBubbleShape, alpha = 0.9f).padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TypingDots()
-                        Text((if (apiBusy) null else local?.draft).orEmpty().ifBlank { stringResource(R.string.local_working) },
-                            color = HubColors.Text, fontSize = 15.sp, lineHeight = 21.sp)
+                // Working: three pulsing dots, what the model is thinking (a live window) and what it has written so far.
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!apiBusy) local?.draftReasoning?.let {
+                        com.zirakusa.gatewayhub.ui.ReasoningBlock(it, live = local.draft.isNullOrBlank(), title = stringResource(R.string.reasoning_title))
                     }
+                    TypingDots()
+                    Text((if (apiBusy) null else local?.draft).orEmpty().ifBlank { stringResource(R.string.local_working) },
+                        color = HubColors.Text, fontSize = 16.sp, lineHeight = 24.sp)
                 }
-                if (apiBusy) TextButton({ state.api?.stop() }, Modifier.padding(start = 30.dp)) { Text(stringResource(R.string.local_stop)) }
-                else if (local?.canStop == true) TextButton(local::stop, Modifier.padding(start = 30.dp)) { Text(stringResource(R.string.local_stop)) }
+                if (apiBusy) TextButton({ state.api?.stop() }) { Text(stringResource(R.string.local_stop)) }
+                else if (local?.canStop == true) TextButton(local::stop) { Text(stringResource(R.string.local_stop)) }
             }
         }
         // What she is hearing, live, just above the box.
@@ -178,7 +173,7 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
 }
 
 /** The suggestions, each with its icon and its tone (mint, cyan or the amber spark). */
-private val EXAMPLES: List<Triple<Int, ImageVector, Color>> = listOf(
+private val EXAMPLES: List<Triple<Int, ImageVector, Color>> get() = listOf(
     Triple(R.string.ex_music, Icons.Default.MusicNote, HubColors.Gold),
     Triple(R.string.ex_volume, Icons.AutoMirrored.Filled.VolumeUp, HubColors.Cyan),
     Triple(R.string.ex_recommended, Icons.Default.AutoAwesome, HubColors.Amber),

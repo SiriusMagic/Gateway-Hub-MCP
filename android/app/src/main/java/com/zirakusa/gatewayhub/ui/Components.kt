@@ -21,8 +21,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable fun HubCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier.fillMaxWidth().padding(vertical = 6.dp), shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = HubColors.Card), border = androidx.compose.foundation.BorderStroke(1.dp, HubColors.Rim)) {
+    Card(modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = HubColors.Background), border = androidx.compose.foundation.BorderStroke(1.dp, HubColors.Line)) {
         Column(Modifier.padding(16.dp), content = content)
     }
 }

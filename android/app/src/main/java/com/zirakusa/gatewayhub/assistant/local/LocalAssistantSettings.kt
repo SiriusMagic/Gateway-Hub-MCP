@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.HubColors
+import com.zirakusa.gatewayhub.ui.SoftKind
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun LocalModelSettings(local: LocalAssistant) {
@@ -33,38 +33,48 @@ import com.zirakusa.gatewayhub.ui.HubColors
     }
 
     val models = local.models
+    val canChange = !local.busy && local.pending == null
+    var sheet by remember { mutableStateOf(false) }
+    if (sheet) com.zirakusa.gatewayhub.assistant.GenerationSheet(local) { sheet = false }
+    val settingsLabel = stringResource(R.string.gen_title)
+    val download = stringResource(R.string.local_download)
+    val use = stringResource(R.string.local_use)
+    val active = stringResource(R.string.local_active)
     for (model in LocalModel.entries) {
-        Text(stringResource(R.string.local_model_size, model.title, model.sizeLabel), color = HubColors.Text)
-        val canChange = !local.busy && local.pending == null
-        when {
-            models.downloads.builtIn == model -> {
-                LinearProgressIndicator(progress = { models.downloads.progress }, modifier = Modifier.fillMaxWidth())
-                TextButton(models.downloads::cancel) { Text(stringResource(R.string.local_cancel)) }
-            }
-            model in models.installed -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(models.selected == model, { models.select(model) }, enabled = canChange,
-                    label = { Text(stringResource(if (models.selected == model) R.string.local_active else R.string.local_use)) })
-                TextButton({ models.delete(model) }, enabled = canChange) { Text(stringResource(R.string.local_delete)) }
-            }
-            else -> TextButton({ models.download(model) }, enabled = !models.downloads.active) {
-                Text(stringResource(R.string.local_download))
-            }
-        }
+        val downloading = models.downloads.builtIn == model
+        val installed = model in models.installed
+        val selected = models.selected == model
+        ModelCard(model.title, model.sizeLabel, vision = false,
+            action = when {
+                downloading -> CardAction(stringResource(R.string.local_cancel), SoftKind.LOAD, true, models.downloads::cancel)
+                selected -> CardAction(active, SoftKind.READY, false) {}
+                installed -> CardAction(use, SoftKind.LOAD, canChange) { models.select(model) }
+                else -> CardAction(download, SoftKind.DOWNLOAD, !models.downloads.active) { models.download(model) }
+            },
+            progress = models.downloads.progress.takeIf { downloading },
+            progressDetail = if (downloading) "${(models.downloads.progress * 100).toInt()} %" else null,
+            settings = if (selected) ({ sheet = true }) else null, settingsLabel = settingsLabel,
+            remove = if (installed && canChange) ({ models.delete(model) }) else null, removeLabel = stringResource(R.string.local_delete))
     }
     models.downloads.message?.let { Text(stringResource(it), color = HubColors.Bad) }
 
     // A .gguf already on the phone (downloaded with the browser, or by another app into Descargas): used in place.
-    val canChange = !local.busy && local.pending == null
     for (model in models.linked) {
-        Text(stringResource(R.string.local_model_size, model.name, model.sizeLabel), color = HubColors.Text)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(models.selectedLinked == model, { models.selectLinked(model) }, enabled = canChange,
-                label = { Text(stringResource(if (models.selectedLinked == model) R.string.local_active else R.string.local_use)) })
-            TextButton({ models.unlink(model) }, enabled = canChange && !models.downloads.active) {
-                Text(stringResource(if (models.isRepositoryModel(model)) R.string.local_delete else R.string.local_unlink))
-            }
-        }
+        val selected = models.selectedLinked == model
+        ModelCard(model.name, model.sizeLabel, vision = selected && models.canSee,
+            action = if (selected) CardAction(active, SoftKind.READY, false) {} else CardAction(use, SoftKind.LOAD, canChange) { models.selectLinked(model) },
+            settings = if (selected) ({ sheet = true }) else null, settingsLabel = settingsLabel,
+            remove = if (canChange && !models.downloads.active) ({ models.unlink(model) }) else null,
+            removeLabel = stringResource(if (models.isRepositoryModel(model)) R.string.local_delete else R.string.local_unlink))
     }
+    // The shared folder's models (Descargas/model/), used where they are.
+    for (model in models.directory.folder?.models.orEmpty().filter { m -> models.linked.none { it.id == m.id } }) {
+        val selected = models.selectedLinked == model
+        ModelCard(model.name, model.sizeLabel, vision = VisionFiles.pick(model.name, models.directory.folder?.projectors.orEmpty()) != null,
+            action = if (selected) CardAction(active, SoftKind.READY, false) {} else CardAction(use, SoftKind.LOAD, canChange) { models.selectLinked(model) },
+            settings = if (selected) ({ sheet = true }) else null, settingsLabel = settingsLabel)
+    }
+    Text(stringResource(R.string.vision_hint), color = HubColors.Muted, fontSize = 13.sp)
     val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(models::link)
     }

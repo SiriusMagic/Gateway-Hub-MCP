@@ -88,7 +88,7 @@ enum class Say {
     ANSWERED, HUNG_UP, NO_CALL, NEED_PHONE, NOTED, TORCH_ON, TORCH_OFF,
     TOOL_RESULT, TOOL_OFF, TOOL_OLD, TOOL_ERROR, NOT_PLAYING, CONFIRM, CANCELLED, GENERATED, QUICK, CALCULATED, MATH_ERROR,
     WEB_OPENED, WEB_QUERY, WEB_UNAVAILABLE, CONFIRM_CALL, CONFIRM_SPEAKER_CALL, CALL_SPEAKER_MANUAL, CALL_STARTED, NEED_CALL_PERMISSION,
-    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, CLOSING, PLAYING_IN, PLAYING_QUERY_IN, SEARCHING_IN, SECURITY, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
+    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, CLOSING, PLAYING_IN, PLAYING_QUERY_IN, SEARCHING_IN, SECURITY, OPEN_PAGE, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
 }
 
 /** [volume]: the volume set along with the order («pon música al 30 %»), said after the answer. */
@@ -110,7 +110,11 @@ enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, HUB, SAVED, API, HU
  * order ([heard]); [model] the local model that answered.
  */
 data class Turn(val heard: String, val byVoice: Boolean, val command: Command, val app: FamilyApp?, val reply: Reply, val ok: Boolean, val millis: Long,
-    internal val mcp: McpOrder? = null, val source: TurnSource = TurnSource.RULE, val asked: String? = null, val model: String? = null) {
+    internal val mcp: McpOrder? = null, val source: TurnSource = TurnSource.RULE, val asked: String? = null, val model: String? = null,
+    /** The phone's model: what it thought (folded block) and its numbers (tok/s, TTFT) under the answer. */
+    val reasoning: String? = null, val metrics: com.zirakusa.gatewayhub.assistant.local.ReplyMetrics? = null,
+    /** The names of what the person attached (images, files), shown on their bubble. */
+    val attachments: List<String> = emptyList()) {
     /** What to retry, edit or regenerate: the person's own words. */
     val said get() = asked ?: heard
 
@@ -283,6 +287,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             } catch (_: Hands.NeedWriteSettings) { Reply(Say.NEED_WRITE_SETTINGS) to false }
             // The screen opens «Puertos» (AssistantActivity): the scan runs there, off the main thread, and nothing leaves.
             Action.SECURITY -> Reply(Say.SECURITY) to true
+            // The screen opens the page (AssistantActivity); nothing changes until the person does it there.
+            Action.ARKA_PAGE -> Reply(Say.OPEN_PAGE, listOf(c["page"].orEmpty())) to true
             Action.TOOL -> c["follow"]?.let { follow(it, app!!) } ?: tool(c, app!!)
             Action.TIME -> hands.now().let { Reply(Say.TIME, listOf("${it.hour}", "${it.minute}")) to true }
             Action.DATE -> Reply(Say.DATE, listOf(hands.now().toLocalDate().toString())) to true

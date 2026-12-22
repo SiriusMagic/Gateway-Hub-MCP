@@ -27,6 +27,23 @@ internal object ChatHistory {
 
     fun remove(list: List<SavedChat>, id: Long) = list.filterNot { it.id == id }
 
+    /** The side menu's date groups (PocketPal's: Hoy, Ayer, Esta semana, Anteriores). */
+    enum class Group(val label: Int) {
+        TODAY(com.zirakusa.gatewayhub.R.string.drawer_today), YESTERDAY(com.zirakusa.gatewayhub.R.string.drawer_yesterday),
+        WEEK(com.zirakusa.gatewayhub.R.string.drawer_week), OLDER(com.zirakusa.gatewayhub.R.string.drawer_older)
+    }
+
+    /** [list] (newest first) in its date groups, in order, as seen on [now]'s day in [zone]; empty groups are left out. */
+    fun groups(list: List<SavedChat>, now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): List<Pair<Group, List<SavedChat>>> {
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        fun group(at: Long): Group {
+            val days = java.time.temporal.ChronoUnit.DAYS.between(java.time.Instant.ofEpochMilli(at).atZone(zone).toLocalDate(), today)
+            return when { days <= 0 -> Group.TODAY; days == 1L -> Group.YESTERDAY; days < 7 -> Group.WEEK; else -> Group.OLDER }
+        }
+        val by = list.groupBy { group(it.at) }
+        return Group.entries.mapNotNull { g -> by[g]?.let { g to it } }
+    }
+
     /** The conversations whose title or words contain [query] (accents and case aside). */
     fun search(list: List<SavedChat>, query: String): List<SavedChat> {
         val q = Words.normalize(query).trim()
@@ -57,7 +74,8 @@ internal object ChatHistory {
         .put("action", t.command.action.name).put("slots", JSONObject(t.command.slots))
         .put("app", t.app?.id).put("say", t.reply.say.name).put("args", JSONArray(t.reply.args)).put("lines", JSONArray(t.reply.lines))
         .put("volume", t.reply.volume).put("ok", t.ok).put("millis", t.millis).put("source", t.source.name)
-        .put("asked", t.asked).put("model", t.model)
+        .put("asked", t.asked).put("model", t.model).put("reasoning", t.reasoning).put("metrics", t.metrics?.toJson())
+        .put("attachments", JSONArray(t.attachments))
 
     private fun turn(o: JSONObject): Turn {
         fun strings(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }
@@ -68,6 +86,9 @@ internal object ChatHistory {
                 if (o.has("volume") && !o.isNull("volume")) o.getInt("volume") else null),
             o.optBoolean("ok"), o.optLong("millis"), source = TurnSource.valueOf(o.optString("source", TurnSource.RULE.name)),
             asked = o.optString("asked").takeIf { o.has("asked") && !o.isNull("asked") && it.isNotBlank() },
-            model = o.optString("model").takeIf { o.has("model") && !o.isNull("model") && it.isNotBlank() })
+            model = o.optString("model").takeIf { o.has("model") && !o.isNull("model") && it.isNotBlank() },
+            reasoning = o.optString("reasoning").takeIf { o.has("reasoning") && !o.isNull("reasoning") && it.isNotBlank() },
+            metrics = com.zirakusa.gatewayhub.assistant.local.ReplyMetrics.fromJson(o.optJSONObject("metrics")),
+            attachments = strings(o.optJSONArray("attachments")).take(10))
     }
 }

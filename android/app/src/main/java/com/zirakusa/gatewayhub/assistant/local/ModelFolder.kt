@@ -18,6 +18,8 @@ internal data class ModelFolder(
     val path: String = "$name/",
     /** Cohere Transcribe's GGUF files (decoder and audio encoder), for dictation. */
     val speech: List<FolderVoice> = emptyList(),
+    /** Vision projectors (mmproj-…gguf) for chat models that read images ([VisionFiles]). */
+    val projectors: List<FolderVoice> = emptyList(),
 )
 
 /** Pure rules of the shared folder: how its path is written in Spanish. */
@@ -71,6 +73,7 @@ internal fun scanModelFolder(resolver: ContentResolver, tree: Uri): ModelFolder 
     val models = mutableListOf<LinkedModel>()
     val voices = mutableListOf<FolderVoice>()
     val speech = mutableListOf<FolderVoice>()
+    val projectors = mutableListOf<FolderVoice>()
     fun uri(row: Row) = DocumentsContract.buildDocumentUriUsingTree(tree, row.id).toString()
     fun voice(row: Row) {
         if (!row.directory && acceptsVoiceModel(row.name, row.size)) voices += FolderVoice(uri(row), row.name, row.size)
@@ -79,6 +82,7 @@ internal fun scanModelFolder(resolver: ContentResolver, tree: Uri): ModelFolder 
     for (row in top) {
         if (row.directory) continue
         if (com.zirakusa.gatewayhub.assistant.CohereFiles.accepts(row.name, row.size)) { speech += FolderVoice(uri(row), row.name, row.size); continue }
+        if (VisionFiles.isProjector(row.name, row.size)) { projectors += FolderVoice(uri(row), row.name, row.size); continue }
         if (LinkedModel.accepts(row.name, row.size) && standaloneGguf(row.name)) {
             models += LinkedModel(uri(row), row.name, row.size, Template.guess(row.name))
         } else voice(row)
@@ -89,7 +93,7 @@ internal fun scanModelFolder(resolver: ContentResolver, tree: Uri): ModelFolder 
     }
     return ModelFolder(
         name, models.sortedBy { it.name.lowercase() }, voices.sortedBy { it.name.lowercase() },
-        SharedFolder.displayPath(tree.authority, root, name), speech,
+        SharedFolder.displayPath(tree.authority, root, name), speech, projectors,
     )
 }
 

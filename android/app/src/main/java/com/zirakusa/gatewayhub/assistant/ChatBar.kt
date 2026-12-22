@@ -2,6 +2,8 @@ package com.zirakusa.gatewayhub.assistant
 
 import android.os.SystemClock
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +27,9 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -32,6 +37,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +52,6 @@ import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.ui.ArkaSegmented
 import com.zirakusa.gatewayhub.ui.HubColors
 import com.zirakusa.gatewayhub.ui.RoundAction
-import com.zirakusa.gatewayhub.ui.glass
 
 private const val PLUS = "plus"
 private const val MODELS = "models"
@@ -72,7 +78,7 @@ private const val MODELS = "models"
     val needsApi = state.chat == ChatKind.API && !state.chatApiReady
     val needs = needsModel || needsApi
     fun setUp() { if (needsModel) state.openModels() else state.openSettings(SettingsSection.API) }
-    fun send() { if (needs) setUp() else if (state.typed.isNotBlank()) state.sendTyped() }
+    fun send() { if (needs) setUp() else if (state.typed.isNotBlank() || state.attachments.isNotEmpty()) state.sendTyped() }
     // The microphone: hold it to talk (release sends), tap it to start and tap again to send; a pause sends by itself.
     val mic = remember { MicGesture() }
     fun micDown() {
@@ -84,35 +90,53 @@ private const val MODELS = "models"
         }
     }
     fun micUp() { if (mic.up(SystemClock.uptimeMillis()) == MicGesture.Action.FINISH) actions.finish() }
-    // A floating glass capsule: the words on top, the controls under them.
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp).glass(RoundedCornerShape(28.dp), alpha = 0.96f)
-        .padding(horizontal = 8.dp, vertical = 6.dp)) {
-        OutlinedTextField(state.typed, { state.typed = it.take(200) }, Modifier.fillMaxWidth(), maxLines = 4, enabled = !busy && !listening,
+    // PocketPal's input panel: anchored at the bottom, full width, the surface colour, top corners 16; the words on top,
+    // the controls under them.
+    val panel = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+    Column(Modifier.fillMaxWidth().clip(panel).background(HubColors.Card).border(1.dp, HubColors.Line, panel)
+        .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 6.dp)) {
+        val pickers = com.zirakusa.gatewayhub.assistant.attach.rememberAttachPickers(state.tray)
+        if (state.attachments.isNotEmpty() || state.tray.refused != null) com.zirakusa.gatewayhub.assistant.attach.AttachmentStrip(state.tray)
+        OutlinedTextField(state.typed, { state.typed = it.take(2000) }, Modifier.fillMaxWidth().heightIn(max = 150.dp), maxLines = 6, enabled = !busy && !listening,
             placeholder = { Text(stringResource(when { needsModel -> R.string.chat_model_needed; needsApi -> R.string.chat_api_needed
                 state.chat == ChatKind.MODEL && state.modelPaused -> R.string.chat_model_paused; else -> R.string.assistant_write }),
                 color = HubColors.Muted) },
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp),
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send() }),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent,
                 disabledBorderColor = Color.Transparent, focusedTextColor = HubColors.Text, unfocusedTextColor = HubColors.Text,
                 cursorColor = HubColors.Gold))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box {
-                RoundAction(Icons.Default.Add, stringResource(R.string.chat_more_options), filled = false, size = 40.dp) { menus.open = PLUS }
+                RoundAction(Icons.Default.Add, stringResource(R.string.chat_more_options), filled = false, size = 32.dp) { menus.open = PLUS }
                 ChatPopover(menus.open == PLUS, menus::close) {
                     PopoverItem(stringResource(R.string.chat_new), Icons.Default.AddComment, menus, idle && state.turns.isNotEmpty(),
                         hint = stringResource(R.string.chat_new_hint)) { state.newChat() }
+                    // Files go to «Modelo» (images only to a model that sees) and «API».
+                    val takes = state.chat == ChatKind.MODEL || state.chat == ChatKind.API
+                    PopoverItem(stringResource(R.string.attach_image), Icons.Default.Image, menus, idle && takes,
+                        hint = stringResource(if (state.chat == ChatKind.MODEL && state.local?.models?.canSee != true) R.string.attach_image_hint_vision
+                            else R.string.attach_image_hint)) { pickers.image() }
+                    PopoverItem(stringResource(R.string.attach_file), Icons.Default.AttachFile, menus, idle && takes,
+                        hint = stringResource(R.string.attach_file_hint)) { pickers.file() }
                     PopoverItem(stringResource(R.string.local_models), Icons.Default.Apps, menus) { state.openModels() }
                 }
             }
             ModelChip(state, menus, Modifier.weight(1f, fill = false))
+            if (state.chat == ChatKind.MODEL && state.chatModelReady) ThinkChip(state)
             Spacer(Modifier.weight(1f))
             // The microphone: a glass disc; listening, it fills with the current and a ring grows with the voice.
             RoundAction(if (listening) Icons.Default.Stop else Icons.Default.Mic, stringResource(if (listening) R.string.stop_listening else R.string.speak),
-                filled = listening, enabled = !busy, energy = if (listening) state.level else 0f,
+                filled = listening, enabled = !busy, energy = if (listening) state.level else 0f, size = 40.dp,
                 onDown = ::micDown, onUp = ::micUp) { micDown(); micUp() }
-            RoundAction(Icons.Default.ArrowUpward, stringResource(R.string.send), filled = true,
-                enabled = !busy && !listening && (state.typed.isNotBlank() || needs)) { send() }
+            // «Enviar» turns into «Detener» while an answer is being written (PocketPal's SendButton / StopButton).
+            val stoppable = busy && (state.api?.busy == true || state.local?.canStop == true)
+            if (stoppable) RoundAction(Icons.Default.Stop, stringResource(R.string.local_stop), filled = true, size = 40.dp) {
+                if (state.api?.busy == true) state.api?.stop() else state.local?.stop()
+            }
+            else RoundAction(Icons.Default.ArrowUpward, stringResource(R.string.send), filled = true, size = 40.dp,
+                enabled = !busy && !listening && (state.typed.isNotBlank() || state.attachments.isNotEmpty() || needs)) { send() }
         }
     }
 }
@@ -126,9 +150,9 @@ private const val MODELS = "models"
         ChatKind.CONTRACTS -> stringResource(R.string.chat_contracts_name)
         else -> (models?.currentName ?: stringResource(R.string.chat_no_model)) + if (state.modelPaused) " · " + stringResource(R.string.chat_paused) else ""
     }
-    Row(Modifier.clip(CircleShape).background(HubColors.Raised).clickable { menus.open = MODELS }
-        .padding(start = 10.dp, end = 8.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(HubColors.Current))
+    Row(Modifier.clip(RoundedCornerShape(16.dp)).border(1.dp, HubColors.Line, RoundedCornerShape(16.dp)).clickable { menus.open = MODELS }
+        .padding(start = 10.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(if (state.chat == ChatKind.MODEL && !state.chatModelReady) HubColors.Muted else HubColors.Good))
         Text(name, Modifier.widthIn(max = 150.dp).padding(start = 8.dp), color = HubColors.Text, fontSize = 13.sp, maxLines = 1,
             overflow = TextOverflow.Ellipsis)
         Icon(Icons.Default.ExpandMore, null, Modifier.size(18.dp), tint = HubColors.Muted)
@@ -142,5 +166,24 @@ private const val MODELS = "models"
             PopoverItem(m.name, if (m.selected) Icons.Default.Check else Icons.Default.Memory, menus) { models?.choose(m) }
         }
         PopoverItem(stringResource(R.string.chat_models_more), Icons.Default.Apps, menus) { state.openModels() }
+    }
+}
+
+/**
+ * «Pensar»: PocketPal's Think chip (1 dp border, radius 16, atom icon 14 + 12 sp; filled when on). It turns the chosen
+ * model's thinking on or off ([com.zirakusa.gatewayhub.assistant.local.GenerationSettings.thinking]).
+ */
+@Composable private fun ThinkChip(state: AssistantState) {
+    val local = state.local ?: return
+    val id = local.models.currentId ?: return
+    var on by androidx.compose.runtime.remember(id) { androidx.compose.runtime.mutableStateOf(local.settings().thinking) }
+    val shape = RoundedCornerShape(16.dp)
+    Row(Modifier.clip(shape).background(if (on) HubColors.Gold else Color.Transparent).border(1.dp, if (on) HubColors.Gold else HubColors.Line, shape)
+        .clickable(onClickLabel = stringResource(R.string.think_chip)) {
+            on = !on
+            local.generation.save(id, local.settings().copy(thinking = on))
+        }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.Psychology, null, Modifier.size(14.dp), tint = if (on) HubColors.Background else HubColors.Text)
+        Text(stringResource(R.string.think_chip), Modifier.padding(start = 4.dp), color = if (on) HubColors.Background else HubColors.Text, fontSize = 12.sp)
     }
 }

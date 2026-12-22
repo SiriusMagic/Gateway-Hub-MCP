@@ -22,12 +22,22 @@ internal object NativeLlama {
 
     external fun load(path: String): Long
     external fun unload(model: Long)
-    /** [grammar]: GBNF the answer must follow (null: free text). */
-    external fun begin(model: Long, prompt: ByteArray, threads: Int, limit: Int, deterministic: Boolean, grammar: String?): Long
+    /** [grammar]: GBNF the answer must follow (null: free text). [floats]/[ints]: [GenerationSettings] (null: Arka's fixed ones). */
+    external fun begin(model: Long, prompt: ByteArray, threads: Int, limit: Int, deterministic: Boolean, grammar: String?,
+        floats: FloatArray?, ints: IntArray?): Long
+    /** Like [begin] with one image, read by the model's vision projector ([projector], an mmproj GGUF). */
+    external fun beginImage(model: Long, projector: String, prompt: ByteArray, image: ByteArray, threads: Int, limit: Int,
+        floats: FloatArray?, ints: IntArray?): Long
     external fun prefill(session: Long): Boolean
+    external fun promptTokens(session: Long): Int
     external fun next(session: Long): ByteArray?
     external fun end(session: Long)
+    /** One benchmark repetition: {prompt ms, generation ms}, or null. */
+    external fun bench(model: Long, pp: Int, tg: Int, threads: Int): DoubleArray?
 }
+
+/** One image for a vision model: its bytes (JPEG/PNG…) and the projector file that reads it. */
+class VisionInput(val image: ByteArray, val projector: File)
 
 /** Serializes native work so closing, changing models, or cancelling cannot free an in-use handle. */
 class LocalLanguageModel {
@@ -44,7 +54,23 @@ class LocalLanguageModel {
         /** Most tokens to write (null: 512 when [deterministic], else 320); the prompt gets the rest of the context. */
         limit: Int? = null,
         onText: suspend (String) -> Unit = {}
-    ): String = withContext(Dispatchers.IO) {
+    ): String = generateFull(template, file, messages, deterministic, grammar, limit, null, null) { text, _ -> onText(text) }.text
+
+    /**
+     * Like [generate], with the model's [settings] (sampling, context, threads, «Pensar») and an optional [vision] image.
+     * [onText] gets the answer so far and the reasoning so far (null when there is none).
+     */
+    suspend fun generateFull(
+        template: Template,
+        file: File,
+        messages: List<ChatMessage>,
+        deterministic: Boolean = false,
+        grammar: String? = null,
+        limit: Int? = null,
+        settings: GenerationSettings? = null,
+        vision: VisionInput? = null,
+        onText: suspend (String, String?) -> Unit = { _, _ -> }
+    ): Generation = withContext(Dispatchers.IO) {
         mutex.withLock {
             ensureActive()
             if (loadedFile != file || weights == 0L) {
@@ -54,30 +80,61 @@ class LocalLanguageModel {
                 loadedFile = file
             }
             ensureActive()
-            val session = NativeLlama.begin(weights, prompt(template, messages).toByteArray(),
-                Runtime.getRuntime().availableProcessors().coerceIn(1, 4), limit?.coerceIn(64, MAX_LIMIT) ?: if (deterministic) 512 else 320,
-                deterministic, grammar)
+            val custom = settings?.takeUnless { deterministic }
+            val thinking = custom?.thinking == true
+            val tokens = custom?.maxTokens ?: limit?.coerceIn(64, MAX_LIMIT) ?: if (deterministic) 512 else 320
+            val threads = custom?.threads?.takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
+            val start = System.nanoTime()
+            val session = if (vision != null) NativeLlama.beginImage(weights, vision.projector.absolutePath,
+                prompt(template, messages, thinking, image = true).toByteArray(), vision.image, threads, tokens,
+                custom?.floats(), custom?.ints())
+            else NativeLlama.begin(weights, prompt(template, messages, thinking).toByteArray(), threads, tokens, deterministic, grammar,
+                custom?.floats(), custom?.ints())
             check(session != 0L)
             try {
                 do { ensureActive() } while (NativeLlama.prefill(session))
                 val output = ByteArrayOutputStream()
-                var last = ""
+                var last = ReplyParts(null, "", false)
+                var count = 0
+                var first = 0L
                 while (true) {
                     ensureActive()
                     val piece = NativeLlama.next(session) ?: break
+                    if (count++ == 0) first = System.nanoTime()
                     output.write(piece)
-                    val text = visible(output.toString(Charsets.UTF_8.name()))
-                    if (text != last) {
-                        last = text
-                        onText(text)
+                    val parts = ReplyParts.split(output.toString(Charsets.UTF_8.name()))
+                    if (parts != last) {
+                        last = parts
+                        onText(parts.answer, parts.reasoning)
                     }
                 }
-                last
+                val end = System.nanoTime()
+                val ms = { t: Long -> (t - start) / 1_000_000 }
+                Generation(last.answer, last.reasoning,
+                    ReplyMetrics(NativeLlama.promptTokens(session), count, if (count > 0) ms(first) else ms(end), ms(end)))
             } finally {
                 NativeLlama.end(session)
             }
         }
     }
+
+    /** [repetitions] runs of [pp] prompt and [tg] written tokens on [file]: each {prompt ms, generation ms}. */
+    suspend fun bench(file: File, pp: Int, tg: Int, repetitions: Int, threads: Int, onRun: suspend (Int) -> Unit = {}): List<DoubleArray> =
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                if (loadedFile != file || weights == 0L) {
+                    release()
+                    weights = NativeLlama.load(file.absolutePath)
+                    check(weights != 0L)
+                    loadedFile = file
+                }
+                (1..repetitions).map { i ->
+                    ensureActive()
+                    onRun(i)
+                    checkNotNull(NativeLlama.bench(weights, pp, tg, threads))
+                }
+            }
+        }
 
     suspend fun close() = withContext(Dispatchers.IO) { mutex.withLock { release() } }
 
@@ -85,12 +142,6 @@ class LocalLanguageModel {
         if (weights != 0L) NativeLlama.unload(weights)
         loadedFile = null
         weights = 0L
-    }
-
-    private fun visible(text: String): String {
-        val response = text.trimStart().trimEnd('\uFFFD')
-        if (response.startsWith("<think>")) return response.substringAfter("</think>", "").trimStart()
-        return response.takeUnless { it.isNotEmpty() && "<think>".startsWith(it) }.orEmpty()
     }
 
     companion object {
@@ -110,14 +161,23 @@ class LocalLanguageModel {
         /** Special markers people could type are removed, so a message can't pretend to be another turn. */
         private val markers = Regex("<\\|[a-z_]+\\|>|<(?:start|end)_of_turn>|</?s>|\\[/?INST]|<bos>|<eos>")
 
-        internal fun prompt(template: Template, messages: List<ChatMessage>): String = buildString {
-            val safe = messages.map { it.copy(text = it.text.replace(markers, "")) }
+        /** mtmd's default marker: where an image goes in the prompt. */
+        const val IMAGE_MARKER = "<__media__>"
+
+        /**
+         * The chat in [template]'s format. [thinking]: Qwen3's thinking block is left open for the model (otherwise an
+         * empty one selects the non-thinking mode). [image]: the person's last message starts with [IMAGE_MARKER].
+         */
+        internal fun prompt(template: Template, messages: List<ChatMessage>, thinking: Boolean = false, image: Boolean = false): String = buildString {
+            val clean = messages.map { it.copy(text = it.text.replace(markers, "").replace(IMAGE_MARKER, "")) }
+            val lastUser = clean.indexOfLast { it.role == "user" }
+            val safe = if (image && lastUser >= 0) clean.mapIndexed { i, m -> if (i == lastUser) m.copy(text = IMAGE_MARKER + "\n" + m.text) else m } else clean
             when (template) {
                 // Qwen2.5, Qwen3, Qwen3.5 and Nanbeige4.3 use ChatML. The empty thinking block selects the non-thinking mode.
                 Template.CHATML, Template.QWEN3 -> {
                     for ((role, text) in safe) append("<|im_start|>").append(role).append('\n').append(text).append("<|im_end|>\n")
                     append("<|im_start|>assistant\n")
-                    if (template == Template.QWEN3) append("<think>\n\n</think>\n\n")
+                    if (template == Template.QWEN3 && !thinking) append("<think>\n\n</think>\n\n")
                 }
                 Template.LLAMA3 -> {
                     append("<|begin_of_text|>")

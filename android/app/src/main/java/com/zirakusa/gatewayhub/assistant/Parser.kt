@@ -67,6 +67,8 @@ object Parser {
         if (screenshot.matches(t)) return Command(Action.SCREENSHOT)
         // «Revisa la seguridad», «escanea los puertos»: Arka › MCP › Puertos (ports, apps and protocols, who tried to get in).
         if (security.matches(t)) return Command(Action.SECURITY)
+        // Arka's own pages (Benchmark, the model's settings): they only open; changes there are the person's.
+        ArkaOrders.page(t)?.let { return Command(Action.ARKA_PAGE, mapOf("page" to it.name)) }
         Brightness.take(t)?.let { b ->
             return Command(Action.BRIGHTNESS, when (b) { is Brightness.Change.To -> mapOf("brightness" to "${b.percent}")
                 is Brightness.Change.Step -> mapOf("brightness_step" to if (b.up) "up" else "down") })

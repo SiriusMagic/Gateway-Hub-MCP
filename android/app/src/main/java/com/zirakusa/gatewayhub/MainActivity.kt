@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         }
         // Links and the owner token are on screen: no screenshots, no previews in Recents.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        com.zirakusa.gatewayhub.ui.ArkaAppearance.load(this)
         enableEdgeToEdge()
         setContent {
             HubTheme {

@@ -37,6 +37,12 @@ class LocalModels(
     val hasModel get() = selected != null || selectedLinked != null
     /** The chosen model's name, for «Ver origen». */
     val currentName get() = selected?.title ?: selectedLinked?.name
+    /** The chosen model's id (its [GenerationSettings] are kept under it). */
+    val currentId get() = selected?.name ?: selectedLinked?.id
+    /** The chosen model's file name, to find its vision projector. */
+    private val currentFile get() = selected?.fileName ?: selectedLinked?.name
+    /** Whether the chosen model has a vision projector in the shared folder (it can read images). */
+    val canSee get() = currentFile?.let { VisionFiles.pick(it, directory.folder?.projectors.orEmpty()) } != null
     internal val directory = ModelFolderAccess(app, prefs, scope, canChange, ::updateFolder)
     internal val downloads = ModelDownloads(scope, supported)
     var linkMessage by mutableStateOf<Int?>(null)
@@ -139,6 +145,10 @@ class LocalModels(
         }
         return documents.path(m)?.let { m.template to it }
     }
+
+    /** The chosen model's vision projector, opened for the native code; null when it has none. */
+    fun projector(): java.io.File? = currentFile?.let { VisionFiles.pick(it, directory.folder?.projectors.orEmpty()) }
+        ?.let { documents.path(it.uri) }
 
     internal fun closeDocuments() = documents.closeAll()
 

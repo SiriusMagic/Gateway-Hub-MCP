@@ -89,6 +89,7 @@ internal object SettingsIndex {
         SettingsSection.ASSISTANT to R.string.cfg_personality, SettingsSection.ASSISTANT to R.string.mode_title,
         SettingsSection.ASSISTANT to R.string.interpreter_title, SettingsSection.ASSISTANT to R.string.mode_locked,
         SettingsSection.GENERAL to R.string.arka_icon_title, SettingsSection.GENERAL to R.string.default_title,
+        SettingsSection.GENERAL to R.string.appearance_title, SettingsSection.MODELS to R.string.gen_title,
         SettingsSection.MODELS to R.string.voice_title, SettingsSection.MODELS to R.string.dictation_model,
         SettingsSection.MODELS to R.string.local_models,
         SettingsSection.INTENTS to R.string.brain_title, SettingsSection.INTENTS to R.string.rs_menu,
@@ -200,7 +201,7 @@ private val NETWORK_SECTIONS = setOf(SettingsSection.MODELS, SettingsSection.INT
 
 /** «Personalizar asistente»: the featured card, with the active name, its personality and how it answers. */
 @Composable private fun AssistantCard(state: AssistantState, open: () -> Unit) =
-    Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(28.dp)).clickable(onClick = open)
+    Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(12.dp)).clickable(onClick = open)
         .padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
         com.zirakusa.gatewayhub.ui.ArkaOrb(size = 60.dp)
         Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -241,6 +242,17 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                 state.local?.takeIf { it.models.supported }?.let { local -> AnswerCard(state, actions, name, local.models.hasModel) }
             }
             SettingsSection.GENERAL -> {
+                SettingsCard(stringResource(R.string.appearance_title)) {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    Hint(stringResource(R.string.appearance_hint))
+                    ChipGrid(com.zirakusa.gatewayhub.ui.Appearance.entries.map { a ->
+                        ChipItem(stringResource(when (a) {
+                            com.zirakusa.gatewayhub.ui.Appearance.SYSTEM -> R.string.appearance_system
+                            com.zirakusa.gatewayhub.ui.Appearance.LIGHT -> R.string.appearance_light
+                            com.zirakusa.gatewayhub.ui.Appearance.DARK -> R.string.appearance_dark
+                        }), com.zirakusa.gatewayhub.ui.ArkaAppearance.mode == a) { com.zirakusa.gatewayhub.ui.ArkaAppearance.choose(context, a) }
+                    }, 3)
+                }
                 com.zirakusa.gatewayhub.ArkaIconCard()
                 SettingsCard(stringResource(R.string.default_title)) {
                     Hint(stringResource(if (state.isDefault) R.string.default_yes else R.string.default_hint))

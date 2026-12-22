@@ -41,13 +41,15 @@ import com.zirakusa.gatewayhub.ui.HubColors
 import com.zirakusa.gatewayhub.ui.IconBadge
 import com.zirakusa.gatewayhub.ui.glass
 
-/** Pieces shared by every card in Ajustes («Marea»): glass cards, mint accents, hints of at most two lines. */
+// Adaptado de PocketPal (MIT): the settings cards and switch rows of src/screens/SettingsScreen. Copyright (c) 2024
+// Asghar Ghorbani. See assets/licenses/PocketPal.txt.
+/** Pieces shared by every card in Ajustes (PocketPal's design): flat cards, radius 12, hints of at most two lines. */
 
-/** A settings card (tarjeta) with an optional title. */
+/** A settings card (tarjeta) with an optional title: the background colour, radius 12, 1 dp outline, no elevation. */
 @Composable internal fun SettingsCard(title: String? = null, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)).padding(18.dp),
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(12.dp), color = HubColors.Background).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        title?.let { Text(it, color = HubColors.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp) }
+        title?.let { Text(it, color = HubColors.Text, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium) }
         content()
     }
 
@@ -63,8 +65,8 @@ import com.zirakusa.gatewayhub.ui.glass
             Hint(hint)
         }
         Switch(on, change, colors = SwitchDefaults.colors(checkedTrackColor = HubColors.Gold, checkedThumbColor = HubColors.Background,
-            checkedBorderColor = HubColors.Gold, uncheckedTrackColor = HubColors.Raised, uncheckedThumbColor = HubColors.Muted,
-            uncheckedBorderColor = HubColors.Line))
+            checkedBorderColor = HubColors.Gold, uncheckedTrackColor = HubColors.Background, uncheckedThumbColor = HubColors.Muted,
+            uncheckedBorderColor = HubColors.Muted))
     }
 
 /** The main pill button, filled with the current (the name stays from the gold days). */
@@ -90,7 +92,7 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = HubColors.Gold,
                             selectedLabelColor = HubColors.Background, containerColor = HubColors.Raised, labelColor = HubColors.Text))
                 }
@@ -101,7 +103,7 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
 
 /** One elevated dark container for a list of rows, with fine dividers between them (iOS‑style grouped list). */
 @Composable internal fun GroupedCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    Column(modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)), content = content)
+    Column(modifier.fillMaxWidth().glass(RoundedCornerShape(12.dp), color = HubColors.Background), content = content)
 
 /** The thin line between two rows of a [GroupedCard], starting after the icon. */
 @Composable internal fun GroupDivider() =
@@ -131,7 +133,7 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
     selected: Boolean = false, size: androidx.compose.ui.unit.Dp = 40.dp, tint: androidx.compose.ui.graphics.Color = HubColors.Text,
     onClick: () -> Unit) =
     androidx.compose.foundation.layout.Box((if (selected) Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(HubColors.Current)
-        else Modifier.size(size).glass(androidx.compose.foundation.shape.CircleShape, color = HubColors.Raised))
+        else Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape))
         .clickable(onClickLabel = description, onClick = onClick)
         .semantics { contentDescription = description; role = Role.Button }, contentAlignment = Alignment.Center) {
         androidx.compose.material3.Icon(icon, null, Modifier.size(20.dp), tint = if (selected) HubColors.Background else tint)

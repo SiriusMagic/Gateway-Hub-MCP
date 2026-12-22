@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The popover surface: a step above the cards, with a rim of light, so it never blends into the history behind it. */
-internal val PopoverColor = HubColors.Raised
+internal val PopoverColor get() = HubColors.Menu
 
 /**
  * Which popover is open on the chat screen (one at a time). It closes when an option is chosen, on a tap outside
@@ -51,8 +51,8 @@ internal class ChatMenus {
 /** A floating contextual menu: dark elevated surface, rounded, subtle border. */
 @Composable internal fun ChatPopover(expanded: Boolean, onDismiss: () -> Unit, offset: DpOffset = DpOffset(0.dp, 4.dp),
     content: @Composable ColumnScope.() -> Unit) =
-    DropdownMenu(expanded, onDismiss, offset = offset, shape = RoundedCornerShape(20.dp), containerColor = PopoverColor,
-        tonalElevation = 0.dp, shadowElevation = 16.dp, border = BorderStroke(1.dp, HubColors.Rim), content = content)
+    DropdownMenu(expanded, onDismiss, offset = offset, shape = RoundedCornerShape(12.dp), containerColor = PopoverColor,
+        tonalElevation = 0.dp, shadowElevation = 8.dp, border = BorderStroke(1.dp, HubColors.Line), content = content)
 
 /** One action in a popover; choosing it closes the popover first. */
 @Composable internal fun PopoverItem(text: String, icon: ImageVector, menus: ChatMenus, enabled: Boolean = true, hint: String? = null,

@@ -125,6 +125,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     private var waiting = emptyList<String>()
     private var callNameUntil = 0L
     internal var local: LocalAssistant? = null
+    /** «Benchmark» (local only). */
+    internal var bench: com.zirakusa.gatewayhub.assistant.bench.BenchRunner? = null
     internal var message: (Int) -> String = { "" }
     private val localTurns = LocalTurns({ message(it) }, { t -> complete(t.copy(model = local?.models?.currentName)) },
         { said, why -> missed?.add(said, why) })
@@ -186,6 +188,12 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     internal fun openSettings(section: SettingsSection? = null) { settingsSection = section; page = AssistantPage.SETTINGS }
     /** «Elegir modelo» from the chat: Configuración › Modelos y Voz (the shared folder is in Almacenamiento). */
     internal fun openModels() = openSettings(SettingsSection.MODELS)
+    /** A page Lucía was asked to open ([ArkaOrders]). */
+    internal fun openArkaPage(name: String?) = when (ArkaOrders.Page.entries.firstOrNull { it.name == name }) {
+        ArkaOrders.Page.BENCH -> page = AssistantPage.BENCH
+        ArkaOrders.Page.MODEL_SETTINGS -> openModels()
+        null -> Unit
+    }
     /** The tab open in MCP (General, Analítica, Diagnóstico). */
     internal var mcpTab by mutableIntStateOf(0)
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
@@ -314,14 +322,15 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     }
 
     /** «API»: DeepSeek (or the person's own server) answers; nothing runs on the phone. */
-    private fun talkToApi(heard: String, byVoice: Boolean) {
+    private fun talkToApi(heard: String, byVoice: Boolean, question: String = heard, names: List<String> = emptyList()) {
         val talk = api
         if (talk == null || !talk.ready) return note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_api_needed), TurnSource.API)
         val start = System.currentTimeMillis()
         val name = talk.name
         fun turn(text: String, ok: Boolean, action: Action = Action.CHAT) = Turn(heard, byVoice, Command(action), null,
-            Reply(Say.GENERATED, listOf(text)), ok, System.currentTimeMillis() - start, source = TurnSource.API, model = name)
-        talk.ask(heard, review = { change ->
+            Reply(Say.GENERATED, listOf(text)), ok, System.currentTimeMillis() - start, source = TurnSource.API, model = name,
+            attachments = names)
+        talk.ask(question, review = { change ->
             // A family tool that changes something: the same card as the model's, and nothing runs without «Confirmar».
             val assistant = local
             if (assistant == null) complete(turn(message(com.zirakusa.gatewayhub.R.string.chat_api_failed), false))
@@ -494,7 +503,40 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         if (t.byVoice && voiceAnswers) speak(reply)
     }
 
-    fun sendTyped() { send(typed, byVoice = false); typed = "" }
+    /** Files waiting under the chat box (chat «+» › Adjuntar, or «Compartir con Arka»). */
+    internal val tray = com.zirakusa.gatewayhub.assistant.attach.AttachTray()
+    val attachments get() = tray.items
+
+    fun sendTyped() {
+        if (tray.items.isNotEmpty()) sendAttached(typed) else send(typed, byVoice = false)
+        typed = ""
+    }
+
+    /**
+     * What was written plus the attached files: «Modelo» gets the text files inside the question and one image for a
+     * model that sees; «API» gets the text files (images only go to the phone's model). Other chats don't take files.
+     */
+    private fun sendAttached(text: String) {
+        val files = tray.take()
+        val names = files.map { it.name }
+        val said = text.trim().ifBlank { message(com.zirakusa.gatewayhub.R.string.attach_default_question) }
+        val prompt = com.zirakusa.gatewayhub.assistant.attach.AttachRules.prompt(said, files)
+        val image = files.firstOrNull { it.kind == com.zirakusa.gatewayhub.assistant.attach.AttachKind.IMAGE }?.bytes
+        fun refuse(id: Int) = complete(Turn(said, false, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf(message(id))), false, 0,
+            source = TurnSource.LOCAL_MODEL, attachments = names))
+        val assistant = local
+        when (chat) {
+            ChatKind.MODEL -> when {
+                modelPaused -> refuse(com.zirakusa.gatewayhub.R.string.chat_model_paused)
+                assistant == null || !chatModelReady -> refuse(com.zirakusa.gatewayhub.R.string.chat_model_needed)
+                image != null && !assistant.models.canSee -> refuse(com.zirakusa.gatewayhub.R.string.vision_missing)
+                else -> localTurns.chatWith(assistant, said, prompt, image, names)
+            }
+            ChatKind.API -> if (image != null) refuse(com.zirakusa.gatewayhub.R.string.attach_api_no_images)
+                else talkToApi(said, false, prompt, names)
+            else -> refuse(com.zirakusa.gatewayhub.R.string.attach_other_chats)
+        }
+    }
     fun heard(text: String, final: Boolean) {
         partial = text
         if (final) {

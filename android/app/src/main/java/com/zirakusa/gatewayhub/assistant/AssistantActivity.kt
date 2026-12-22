@@ -63,6 +63,7 @@ class AssistantActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.zirakusa.gatewayhub.ui.ArkaAppearance.load(this)
         enableEdgeToEdge()
         prefs = Prefs(this)
         voice = Voice(this) { ready -> if (::state.isInitialized) state.offlineVoiceReady = ready }
@@ -71,6 +72,7 @@ class AssistantActivity : ComponentActivity() {
         local.hands = hands
         state = AssistantState(Brain(hands), { if (it.say != Say.COUNTING) speakReplies(listOf(it)) }, ::speakReplies)
         state.local = local
+        state.bench = com.zirakusa.gatewayhub.assistant.bench.BenchRunner(this, lifecycleScope, local)
         state.memory = com.zirakusa.gatewayhub.assistant.local.IntentStore(this, local.models.directory, lifecycleScope)
         val dataset = com.zirakusa.gatewayhub.assistant.local.DatasetStore(this, local.models.directory, lifecycleScope,
             local = { local.fallback })
@@ -112,6 +114,7 @@ class AssistantActivity : ComponentActivity() {
                 Say.SCREENSHOT -> moveTaskToBack(true)
                 // «Revisa la seguridad»: MCP › Puertos, which scans at once.
                 Say.SECURITY -> state.openSettings(SettingsSection.PORTS)
+                Say.OPEN_PAGE -> state.openArkaPage(t.reply.args.firstOrNull())
                 Say.NEED_ACCESSIBILITY -> SystemActions.openSettings(this)
                 Say.NEED_WRITE_SETTINGS -> runCatching {
                     startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, "package:$packageName".toUri()))

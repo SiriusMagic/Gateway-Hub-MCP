@@ -36,7 +36,20 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
     fun chat(assistant: LocalAssistant, heard: String, query: String, byVoice: Boolean) {
         val start = SystemClock.elapsedRealtime()
         assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, message(it), false)) }) {
-            complete(generated(heard, byVoice, Action.CHAT, start, assistant.chat(query)))
+            complete(talk(assistant, heard, byVoice, start, query))
+        }
+    }
+
+    /** The model's answer with its reasoning and numbers; [image] for a vision model. */
+    private suspend fun talk(assistant: LocalAssistant, heard: String, byVoice: Boolean, start: Long, query: String,
+        image: ByteArray? = null) = generated(heard, byVoice, Action.CHAT, start, assistant.chat(query, image))
+            .copy(reasoning = assistant.lastReasoning, metrics = assistant.lastMetrics)
+
+    /** «Modelo» with attachments: the text files go inside [query]; one image goes to a vision model. */
+    fun chatWith(assistant: LocalAssistant, heard: String, query: String, image: ByteArray?, names: List<String>) {
+        val start = SystemClock.elapsedRealtime()
+        assistant.work(onFailure = { complete(generated(heard, false, Action.CHAT, start, message(it), false).copy(attachments = names)) }) {
+            complete(talk(assistant, heard, false, start, query, image).copy(attachments = names))
         }
     }
 
@@ -50,7 +63,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
         assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, message(it), false)) }) {
             val call = assistant.mcpPlan(heard, family)
             when {
-                call == null -> complete(generated(heard, byVoice, Action.CHAT, start, assistant.chat(heard)))
+                call == null -> complete(talk(assistant, heard, byVoice, start, heard))
                 call.readOnly -> complete(generated(heard, byVoice, Action.PHONE_MCP, start, assistant.execute(call).ifBlank { message(R.string.local_hub_done) }))
                 else -> { reviewTurn = generated(heard, byVoice, Action.PHONE_MCP, start, message(R.string.local_hub_review), false); assistant.review(call) }
             }
@@ -89,7 +102,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
                 }
             }
             missed(heard, MissReason.MODEL_NO_ORDER)
-            complete(generated(heard, byVoice, Action.CHAT, start, assistant.chat(heard)))
+            complete(talk(assistant, heard, byVoice, start, heard))
         }
     }
 

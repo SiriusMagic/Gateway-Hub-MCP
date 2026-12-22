@@ -36,6 +36,21 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     var pending by mutableStateOf<Pending?>(null)
         private set
     val models = LocalModels(app, scope, canChange = { !busy && pending == null }, onUnselected = { engine.close() })
+    /** Each model's sampling, context, threads, system prompt and «Pensar» ([GenerationSettings]). */
+    val generation = GenerationStore(app)
+    /** What the model has thought so far in the answer being written (null: no reasoning). */
+    var draftReasoning by mutableStateOf<String?>(null)
+        private set
+    /** The last chat answer's reasoning and numbers, for its bubble. */
+    internal var lastReasoning: String? = null
+        private set
+    internal var lastMetrics: ReplyMetrics? = null
+        private set
+    /** What the person chose to tell every model (Memoria, Habilidades): added to the system prompt; empty: nothing. */
+    var context: () -> String = { "" }
+
+    /** The chosen model's settings (Arka's defaults when it has none). */
+    fun settings(): GenerationSettings = generation.load(models.currentId)
 
     /** The local stand-in for DeepSeek: a JSON object only, from the downloaded model. */
     internal val fallback = object : com.zirakusa.gatewayhub.assistant.LocalFallback {
@@ -64,6 +79,7 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
                 onFailure(R.string.local_model_error)
             } catch (error: Exception) {
                 onFailure(when (error) {
+                    is VisionMissing -> R.string.vision_missing
                     is McpFailure -> error.hubMessage()
                     is PhoneMcpError -> error.status.label
                     else -> R.string.local_model_error
@@ -72,6 +88,7 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
                 busy = false
                 canStop = false
                 draft = null
+                draftReasoning = null
             }
         }
     }
@@ -79,16 +96,34 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     /** «Nuevo chat»: the model starts without the previous conversation. */
     internal fun forgetConversation() { history = emptyList() }
 
-    internal suspend fun chat(query: String): String {
-        val messages = listOf(ChatMessage("system", "Eres Lucía, una asistente en Android. Responde brevemente en español. " +
-            "No afirmes que has ejecutado acciones ni que tienes sentimientos propios. ${tone.instruction}")) +
-            history + ChatMessage("user", query)
+    /**
+     * The model talks, with its [settings] (and its own system prompt if the person wrote one) and what the person chose
+     * to tell it ([context]). [image]: a picture for a model with a vision projector (else it is refused).
+     */
+    internal suspend fun chat(query: String, image: ByteArray? = null): String {
+        val settings = settings()
+        val system = settings.systemPrompt.ifBlank { "Eres Lucía, una asistente en Android. Responde brevemente en español. " +
+            "No afirmes que has ejecutado acciones ni que tienes sentimientos propios. ${tone.instruction}" } +
+            context().let { if (it.isBlank()) "" else "\n\n$it" }
+        val messages = listOf(ChatMessage("system", system)) + history + ChatMessage("user", query)
         draft = ""
-        val response = generate(messages) { draft = it }.trim()
+        lastReasoning = null
+        lastMetrics = null
+        val vision = image?.let { VisionInput(it, models.projector() ?: throw VisionMissing()) }
+        val (template, file) = models.current() ?: throw UnsupportedOperationException()
+        val result = engine.generateFull(template, file, messages, settings = settings, vision = vision) { text, thought ->
+            withContext(Dispatchers.Main.immediate) { draft = text; draftReasoning = thought }
+        }
+        val response = result.text.trim().ifBlank { result.reasoning.orEmpty().trim() }
         check(response.isNotBlank())
+        lastReasoning = result.reasoning?.takeIf { result.text.isNotBlank() }
+        lastMetrics = result.metrics
         history = (history + ChatMessage("user", query) + ChatMessage("assistant", response)).takeLast(8)
         return response
     }
+
+    /** An image for a model without a vision projector. */
+    class VisionMissing : IllegalStateException()
 
     /**
      * What was said, as Lucía's own orders («llama a Luis», «qué hora es»): the model only rewrites, with her examples in
