@@ -139,6 +139,6 @@ class PocketPalTest {
         assertEquals("pensé", back.reasoning); assertEquals(ReplyMetrics(3, 4, 5, 6), back.metrics); assertEquals(listOf("a.txt"), back.attachments)
     }
 
-    private fun turn() = Turn("hola", false, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf("¡hola!")), true, 10,
+    private fun turn() = Turn("hola", false, Command(Action.CHAT, origin = Origin.PERSON), null, Reply(Say.GENERATED, listOf("¡hola!")), true, 10,
         source = TurnSource.LOCAL_MODEL, reasoning = "pensé", metrics = ReplyMetrics(3, 4, 5, 6), attachments = listOf("a.txt"))
 }

@@ -114,6 +114,13 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
         val result = engine.generateFull(template, file, messages, settings = settings, vision = vision) { text, thought ->
             withContext(Dispatchers.Main.immediate) { draft = text; draftReasoning = thought }
         }
+        if (result.kvFellBack) {
+            // The q8_0 cache is switched off for this model, and the person is told why.
+            models.currentId?.let { generation.save(it, settings.copy(kvQ8 = false)) }
+            withContext(Dispatchers.Main.immediate) {
+                android.widget.Toast.makeText(app, com.zirakusa.gatewayhub.R.string.gen_kv_failed, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
         val response = result.text.trim().ifBlank { result.reasoning.orEmpty().trim() }
         check(response.isNotBlank())
         lastReasoning = result.reasoning?.takeIf { result.text.isNotBlank() }

@@ -20,7 +20,7 @@ enum class Origin { PERSON, MODEL;
     }
 }
 
-data class Command(val action: Action, val slots: Map<String, String> = emptyMap(), val origin: Origin = Origin.PERSON) {
+data class Command(val action: Action, val slots: Map<String, String> = emptyMap(), val origin: Origin) {
     operator fun get(key: String) = slots[key]
     fun int(key: String) = slots[key]?.toIntOrNull()
 }

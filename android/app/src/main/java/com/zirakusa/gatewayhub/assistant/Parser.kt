@@ -39,10 +39,10 @@ object Parser {
             return if (c.action == Action.UNKNOWN) c else c.copy(slots = c.slots + ("background" to "1"))
         }
         // «Guarda en tu memoria que mi hija se llama Ana»: Arka's Memoria (the fact keeps its accents and capitals).
-        ArkaOrders.fact(raw)?.let { return Command(Action.REMEMBER, mapOf("fact" to it)) }
+        ArkaOrders.fact(raw)?.let { return Command(Action.REMEMBER, mapOf("fact" to it), origin = Origin.PERSON) }
         QuickOrders.parse(raw)?.let { return it }
         val t = Words.normalize(raw)
-        if (t.isEmpty()) return Command(Action.UNKNOWN)
+        if (t.isEmpty()) return Command(Action.UNKNOWN, origin = Origin.PERSON)
         // «Brillo al 40 por ciento» is the screen's, not the volume.
         if (Regex("(^| )brillo( |$)").containsMatchIn(t)) return one(t, today)
         // «El 15 por ciento de 200» is a calculation (calc_percent), not the volume.
@@ -50,8 +50,8 @@ object Parser {
         val (volume, rest) = Volume.take(t)
         if (volume == null) return one(t, today)
         val slot = when (volume) { is Volume.Change.To -> "volume" to "${volume.percent}"; is Volume.Change.Step -> "volume_step" to if (volume.up) "up" else "down" }
-        val c = if (rest.isEmpty()) Command(Action.UNKNOWN) else one(rest, today)
-        if (rest.isEmpty() || c.action == Action.VOLUME) return Command(Action.VOLUME, mapOf(slot))
+        val c = if (rest.isEmpty()) Command(Action.UNKNOWN, origin = Origin.PERSON) else one(rest, today)
+        if (rest.isEmpty() || c.action == Action.VOLUME) return Command(Action.VOLUME, mapOf(slot), origin = Origin.PERSON)
         return if (c.action == Action.UNKNOWN) c else c.copy(slots = c.slots + slot)
     }
 
@@ -73,79 +73,79 @@ object Parser {
 
         // The phone itself: «apaga la pantalla», «captura de pantalla», «baja el brillo» (before the tools: a bare «brillo al
         // 40 %» stays Stone Video's, and Brain gives it to the phone when no video plays).
-        if (screenOff.matches(t)) return Command(Action.SCREEN_OFF)
-        if (screenshot.matches(t)) return Command(Action.SCREENSHOT)
+        if (screenOff.matches(t)) return Command(Action.SCREEN_OFF, origin = Origin.PERSON)
+        if (screenshot.matches(t)) return Command(Action.SCREENSHOT, origin = Origin.PERSON)
         // «Revisa la seguridad», «escanea los puertos»: Arka › MCP › Puertos (ports, apps and protocols, who tried to get in).
-        if (security.matches(t)) return Command(Action.SECURITY)
+        if (security.matches(t)) return Command(Action.SECURITY, origin = Origin.PERSON)
         // Arka's own pages (Benchmark, the model's settings): they only open; changes there are the person's.
-        ArkaOrders.page(t)?.let { return Command(Action.ARKA_PAGE, mapOf("page" to it.name)) }
+        ArkaOrders.page(t)?.let { return Command(Action.ARKA_PAGE, mapOf("page" to it.name), origin = Origin.PERSON) }
         Brightness.take(t)?.let { b ->
             return Command(Action.BRIGHTNESS, when (b) { is Brightness.Change.To -> mapOf("brightness" to "${b.percent}")
-                is Brightness.Change.Step -> mapOf("brightness_step" to if (b.up) "up" else "down") })
+                is Brightness.Change.Step -> mapOf("brightness_step" to if (b.up) "up" else "down") }, origin = Origin.PERSON)
         }
 
         // A family app's own tool («¿cuál es mi próxima alarma?», «agrega tarea comprar pan», «¿cuánto es 25 por 4?»): before the
         // other rules, which would only open the app. Arguments go as «arg:…» slots (numbers as «num:…»).
         Skills.find(t, today)?.let { (skill, args) ->
-            return Command(Action.TOOL, mapOf("app" to skill.app, "tool" to skill.tool) + args.values.map { e -> (when (e.value) { is Int -> "num:"; is Boolean -> "bool:"; is Double -> "dbl:"; else -> "arg:" } + e.key) to e.value.toString() })
+            return Command(Action.TOOL, mapOf("app" to skill.app, "tool" to skill.tool) + args.values.map { e -> (when (e.value) { is Int -> "num:"; is Boolean -> "bool:"; is Double -> "dbl:"; else -> "arg:" } + e.key) to e.value.toString() }, origin = Origin.PERSON)
         }
 
         // The call ringing now: «contesta», «atiende la llamada», «cuelga», «rechaza la llamada». The user's own voice only;
         // remote AIs never get this (it is not an MCP tool).
         val call = "(?: (?:la |esta |el )?(?:llamada|telefono|celular))?"
-        if (Regex("^(?:contesta|contestar|contestale|atiende|atender|responde|responder|acepta|aceptar|coge|toma)$call$").matches(t)) return Command(Action.ANSWER)
-        if (Regex("^(?:cuelga|colgar|cuelgale|rechaza|rechazar|rechazala|corta|cortar|termina|terminar|no contestes)$call$").matches(t)) return Command(Action.HANG_UP)
+        if (Regex("^(?:contesta|contestar|contestale|atiende|atender|responde|responder|acepta|aceptar|coge|toma)$call$").matches(t)) return Command(Action.ANSWER, origin = Origin.PERSON)
+        if (Regex("^(?:cuelga|colgar|cuelgale|rechaza|rechazar|rechazala|corta|cortar|termina|terminar|no contestes)$call$").matches(t)) return Command(Action.HANG_UP, origin = Origin.PERSON)
 
         // A quick note in Notas: «anota que mañana compro pan», «crea una nota comprar leche», «apunta llamar a Ana».
         Regex("^(?:anota|apunta|toma nota|guarda una nota|crea una nota|nueva nota|haz una nota|escribe una nota|recuerda)(?: (?:de )?que| de)? (.+)$").find(t)?.let { m ->
-            return Command(Action.NOTE, mapOf("text" to m.groupValues[1].trim()))
+            return Command(Action.NOTE, mapOf("text" to m.groupValues[1].trim()), origin = Origin.PERSON)
         }
 
         // The torch: «enciende la linterna», «apaga la linterna», «prende la luz».
         if (has(t, "linterna", "flash", "luz")) {
-            if (Regex("^(?:enciende|encender|prende|prender|activa|activar|pon|abre)").containsMatchIn(t)) return Command(Action.TORCH, mapOf("on" to "1"))
-            if (Regex("^(?:apaga|apagar|desactiva|desactivar|quita|cierra)").containsMatchIn(t)) return Command(Action.TORCH, mapOf("on" to "0"))
+            if (Regex("^(?:enciende|encender|prende|prender|activa|activar|pon|abre)").containsMatchIn(t)) return Command(Action.TORCH, mapOf("on" to "1"), origin = Origin.PERSON)
+            if (Regex("^(?:apaga|apagar|desactiva|desactivar|quita|cierra)").containsMatchIn(t)) return Command(Action.TORCH, mapOf("on" to "0"), origin = Origin.PERSON)
         }
 
         // Closing an app: «cierra Stone», «cerrar Spotify», «sal de YouTube» (the torch's «cierra la linterna» is above).
         close.find(t)?.let { m ->
             val name = m.groupValues[1].trim()
-            if (name == "llamada" || name == "esta llamada") return Command(Action.HANG_UP)
-            Catalog.find(name)?.let { return Command(Action.CLOSE, mapOf("app" to it.id)) }
-            if (InstalledApps.valid(name)) return Command(Action.CLOSE, mapOf("app_name" to name))
-            return Command(Action.UNKNOWN, mapOf("app_name" to name))
+            if (name == "llamada" || name == "esta llamada") return Command(Action.HANG_UP, origin = Origin.PERSON)
+            Catalog.find(name)?.let { return Command(Action.CLOSE, mapOf("app" to it.id), origin = Origin.PERSON) }
+            if (InstalledApps.valid(name)) return Command(Action.CLOSE, mapOf("app_name" to name), origin = Origin.PERSON)
+            return Command(Action.UNKNOWN, mapOf("app_name" to name), origin = Origin.PERSON)
         }
 
         // Timer before alarm: «pon un temporizador de 10 minutos», «avísame en 5 minutos».
         if (has(t, "temporizador", "cuenta regresiva") || Regex("^(avisame|recuerdame|despiertame) en ").containsMatchIn(t)) {
-            Words.duration(t)?.let { return Command(Action.TIMER, mapOf("seconds" to "$it")) }
-            if (has(t, "temporizador")) return Command(Action.OPEN, mapOf("app" to "reloj"))
+            Words.duration(t)?.let { return Command(Action.TIMER, mapOf("seconds" to "$it"), origin = Origin.PERSON) }
+            if (has(t, "temporizador")) return Command(Action.OPEN, mapOf("app" to "reloj"), origin = Origin.PERSON)
         }
 
         // Counting aloud: «a contar», «vamos a contar», «nuevo conteo casa Pérez», «modo conteo».
         Regex("^(?:a contar|contar|vamos a contar|empieza a contar|empezar a contar|quiero contar|ayudame a contar|modo conteo|modo contar|(?:nuevo |inicia (?:un )?|empieza (?:un )?|haz (?:un )?|un )?conteo)(?: (?:de la|en la|del|de|para|en) (.+)| (.+))?$").find(t)?.let { m ->
             val title = m.groupValues[1].ifEmpty { m.groupValues[2] }.trim()
-            return Command(Action.COUNT, if (title.isEmpty()) emptyMap() else mapOf("title" to title))
+            return Command(Action.COUNT, if (title.isEmpty()) emptyMap() else mapOf("title" to title), origin = Origin.PERSON)
         }
 
         // Alarm: «pon una alarma a las 7», «despiértame a las 6 y media», «alarma para mañana a las 5».
         if (has(t, "alarma", "despiertame", "levantame", "despertador")) {
             val at = t.substringAfter(" a las ", "").ifEmpty { t.substringAfter(" a la ", "") }.ifEmpty { t.substringAfter(" para las ", "") }
                 .ifEmpty { t.substringAfter(" las ", "") }.ifEmpty { t.substringAfter("alarma ", "") }
-            Words.clock(at)?.let { (h, m) -> return Command(Action.ALARM, mapOf("hour" to "$h", "minute" to "$m")) }
-            return Command(Action.OPEN, mapOf("app" to "reloj"))
+            Words.clock(at)?.let { (h, m) -> return Command(Action.ALARM, mapOf("hour" to "$h", "minute" to "$m"), origin = Origin.PERSON) }
+            return Command(Action.OPEN, mapOf("app" to "reloj"), origin = Origin.PERSON)
         }
 
         // Messages: «manda un mensaje a Ana que llego tarde», «escríbele a Ana».
         Regex("^(manda|mandale|envia|enviale|escribe|escribele)( un)?( mensaje| sms| texto)?( a)? (.+?)(?: (?:que|diciendo|diciendole|con el texto) (.+))?$").find(t)?.let { m ->
             val who = m.groupValues[5].trim()
-            if (who.isNotEmpty() && !has(who, "mensaje", "sms")) return Command(Action.MESSAGE, buildMap { put("who", who); m.groupValues[6].takeIf { it.isNotBlank() }?.let { put("text", it) } })
+            if (who.isNotEmpty() && !has(who, "mensaje", "sms")) return Command(Action.MESSAGE, buildMap { put("who", who); m.groupValues[6].takeIf { it.isNotBlank() }?.let { put("text", it) } }, origin = Origin.PERSON)
         }
 
         if (Regex("^(?:pon(?:la|lo)?|activa|enciende|pasa(?:la|lo)?|cambia) (?:la llamada )?(?:(?:en|al|el) )?altavoz$").matches(t) ||
-            t == "en altavoz" || t == "altavoz") return Command(Action.CALL_SPEAKER)
+            t == "en altavoz" || t == "altavoz") return Command(Action.CALL_SPEAKER, origin = Origin.PERSON)
 
-        if (Regex("^(?:llama|llamar|llamale)(?: a| al)?$").matches(t)) return Command(Action.CALL)
+        if (Regex("^(?:llama|llamar|llamale)(?: a| al)?$").matches(t)) return Command(Action.CALL, origin = Origin.PERSON)
 
         // Calls: «llama a Ana», «llama al 099 123 4567», «marca 611».
         Regex("^(llama|llamale|llamar|marca|marcale|telefonea)( a| al)? (.+)$").find(t)?.let { m ->
@@ -155,37 +155,37 @@ object Parser {
                 put("who", if (speaker) target.removeSuffix(" en altavoz") else target)
                 if (speaker) put("speaker", "1")
                 if (m.groupValues[1] in setOf("marca", "marcale")) put("dial_only", "1")
-            })
+            }, origin = Origin.PERSON)
         }
 
         // Music: recommendations first, then «reproduce música (de X)», «pon a X».
-        if (has(t, "recomendaciones", "recomendado", "recomendada", "recomiendame", "mix del dia", "mezcla del dia", "descubrimiento")) return Command(Action.PLAY_RECOMMENDED)
+        if (has(t, "recomendaciones", "recomendado", "recomendada", "recomiendame", "mix del dia", "mezcla del dia", "descubrimiento")) return Command(Action.PLAY_RECOMMENDED, origin = Origin.PERSON)
         Regex("^(reproduce|reproducir|pon|ponme|coloca|colocame|toca|escuchar|quiero escuchar|play)( algo de| un poco de)?( la)? (musica|canciones|una cancion|algo)(?:( de)? (.+))?$").find(t)?.let { m ->
-            return Command(Action.PLAY_MUSIC, m.groupValues[6].takeIf { it.isNotBlank() }?.let { mapOf("query" to it) } ?: emptyMap())
+            return Command(Action.PLAY_MUSIC, m.groupValues[6].takeIf { it.isNotBlank() }?.let { mapOf("query" to it) } ?: emptyMap(), origin = Origin.PERSON)
         }
         Regex("^(reproduce|pon|ponme|coloca|colocame|toca) (.+)$").find(t)?.let { m ->
-            if (Catalog.find(m.groupValues[2]) == null) return Command(Action.PLAY_MUSIC, mapOf("query" to m.groupValues[2]))
+            if (Catalog.find(m.groupValues[2]) == null) return Command(Action.PLAY_MUSIC, mapOf("query" to m.groupValues[2]), origin = Origin.PERSON)
         }
 
         // Questions the assistant answers itself, with the family's summaries.
-        if (has(t, "que hora es", "hora es", "dime la hora")) return Command(Action.TIME)
-        if (has(t, "que dia es", "que fecha es", "dia es hoy", "fecha de hoy")) return Command(Action.DATE)
-        if (t == "tiempo" || has(t, "clima", "tiempo hace", "que tiempo", "va a llover", "va llover", "llovera", "temperatura", "hace frio", "hace calor")) return Command(Action.WEATHER)
-        if (has(t, "que tengo", "tengo hoy", "mi agenda", "mis eventos", "tengo hoy", "eventos de hoy", "citas")) return Command(Action.AGENDA)
-        if (has(t, "buenos dias", "buenas tardes", "buenas noches", "resumen", "que hay hoy", "mi dia", "como va mi dia")) return Command(Action.TODAY)
+        if (has(t, "que hora es", "hora es", "dime la hora")) return Command(Action.TIME, origin = Origin.PERSON)
+        if (has(t, "que dia es", "que fecha es", "dia es hoy", "fecha de hoy")) return Command(Action.DATE, origin = Origin.PERSON)
+        if (t == "tiempo" || has(t, "clima", "tiempo hace", "que tiempo", "va a llover", "va llover", "llovera", "temperatura", "hace frio", "hace calor")) return Command(Action.WEATHER, origin = Origin.PERSON)
+        if (has(t, "que tengo", "tengo hoy", "mi agenda", "mis eventos", "tengo hoy", "eventos de hoy", "citas")) return Command(Action.AGENDA, origin = Origin.PERSON)
+        if (has(t, "buenos dias", "buenas tardes", "buenas noches", "resumen", "que hay hoy", "mi dia", "como va mi dia")) return Command(Action.TODAY, origin = Origin.PERSON)
 
         // Opening things.
-        if (has(t, "foto", "selfie", "fotografia") && has(t, "toma", "tomar", "haz", "hazme", "saca", "sacar")) return Command(Action.PHOTO)
-        if (has(t, "escanea", "escanear", "lee") && has(t, "qr", "codigo", "codigo de barras")) return Command(Action.SCAN)
-        if (has(t, "prueba de velocidad", "velocidad de internet", "test de velocidad") || t.contains("que tan rapido")) return Command(Action.SPEED)
+        if (has(t, "foto", "selfie", "fotografia") && has(t, "toma", "tomar", "haz", "hazme", "saca", "sacar")) return Command(Action.PHOTO, origin = Origin.PERSON)
+        if (has(t, "escanea", "escanear", "lee") && has(t, "qr", "codigo", "codigo de barras")) return Command(Action.SCAN, origin = Origin.PERSON)
+        if (has(t, "prueba de velocidad", "velocidad de internet", "test de velocidad") || t.contains("que tan rapido")) return Command(Action.SPEED, origin = Origin.PERSON)
         Regex("^(abre|abrir|abreme|inicia|lanza|muestrame|ve a|ir a|entra a|entra en)( la app| la aplicacion)?( de| del| el| la| los| las| mis)? (.+)$").find(t)?.let { m ->
-            Catalog.find(m.groupValues[4])?.let { return Command(Action.OPEN, mapOf("app" to it.id)) }
+            Catalog.find(m.groupValues[4])?.let { return Command(Action.OPEN, mapOf("app" to it.id), origin = Origin.PERSON) }
             // Any other app on the phone (Spotify, YouTube, TikTok…): looked for among the home screen's icons.
-            if (InstalledApps.valid(m.groupValues[4])) return Command(Action.OPEN, mapOf("app_name" to m.groupValues[4]))
-            return Command(Action.UNKNOWN, mapOf("app_name" to m.groupValues[4]))
+            if (InstalledApps.valid(m.groupValues[4])) return Command(Action.OPEN, mapOf("app_name" to m.groupValues[4]), origin = Origin.PERSON)
+            return Command(Action.UNKNOWN, mapOf("app_name" to m.groupValues[4]), origin = Origin.PERSON)
         }
-        Catalog.find(t)?.takeIf { t.split(' ').size <= 3 }?.let { return Command(Action.OPEN, mapOf("app" to it.id)) }
-        return Command(Action.UNKNOWN)
+        Catalog.find(t)?.takeIf { t.split(' ').size <= 3 }?.let { return Command(Action.OPEN, mapOf("app" to it.id), origin = Origin.PERSON) }
+        return Command(Action.UNKNOWN, origin = Origin.PERSON)
     }
 
 
@@ -199,5 +199,5 @@ object Parser {
         "|^(?:hay|tengo) (?:algun )?puertos? abiertos?$|^(?:esta|es) (?:mi|el) (?:telefono|celular) (?:seguro|protegido)$")
     private val screenshot = Regex("^(?:(?:toma|tomar|tomame|haz|hazme|hacer|saca|sacar|sacame|guarda) (?:una |un )?)?(?:captura(?: de pantalla| de la pantalla)?|pantallazo|screenshot|foto (?:de|a) la pantalla)$|^captura (?:la|mi) pantalla$")
 
-    private fun media(k: MediaKey) = Command(Action.MEDIA, mapOf("key" to k.name))
+    private fun media(k: MediaKey) = Command(Action.MEDIA, mapOf("key" to k.name), origin = Origin.PERSON)
 }

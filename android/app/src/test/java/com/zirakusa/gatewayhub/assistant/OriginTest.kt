@@ -56,9 +56,57 @@ class OriginTest {
         val hands = Hands(); val brain = Brain(hands)
         assertEquals(Say.CONFIRM, model(brain, "cuelga la llamada").reply.say)
         assertTrue("hang up" !in hands.done.joinToString())
-        assertNull(OriginRules.question(Command(Action.ANSWER)))   // the person's own words: no question
+        assertNull(OriginRules.question(Command(Action.ANSWER, origin = Origin.PERSON)))   // the person's own words: no question
         assertTrue(OriginRules.question(Command(Action.ANSWER, origin = Origin.MODEL))!!.contains("contestar"))
         assertNull(OriginRules.question(Command(Action.ARKA_PAGE, mapOf("page" to "SERVERS"), Origin.MODEL)))
+    }
+
+    /** Fails closed: every skill says whether it only reads; a new one fails here until it is listed. */
+    @Test fun everySkillIsDeclaredReadOrWrite() {
+        val undeclared = Skills.every.map { it.tool }.distinct().filter { (it in SkillEffects.READS) == (it in SkillEffects.WRITES) }
+        assertEquals("sin declarar (o en las dos listas)", emptyList<String>(), undeclared)
+        val unknown = (SkillEffects.READS + SkillEffects.WRITES) - Skills.every.map { it.tool }.toSet()
+        assertEquals("declaradas pero sin habilidad", emptySet<String>(), unknown)
+    }
+
+    @Test fun writingToolsWithoutTheirOwnQuestionAskWhenAModelProposesThem() {
+        for (tool in listOf("tasks_create", "calendar_event_create", "clock_alarm_enable", "camera_settings_set")) {
+            val skill = Skills.byTool(tool)!!
+            val c = Command(Action.TOOL, mapOf("app" to skill.app, "tool" to tool, "arg:text" to "x"), origin = Origin.MODEL)
+            assertTrue(tool, OriginRules.question(c)!!.startsWith("El modelo propone"))
+            assertNull(OriginRules.question(c.copy(origin = Origin.PERSON)))
+        }
+        // A tool Lucía doesn't know asks too.
+        assertTrue(OriginRules.question(Command(Action.TOOL, mapOf("tool" to "nueva_cosa"), origin = Origin.MODEL)) != null)
+        val hands = Hands(); val brain = Brain(hands)
+        assertEquals(Say.CONFIRM, model(brain, "agrega tarea comprar pan").reply.say)
+        assertTrue(hands.tools.isEmpty())
+    }
+
+    @Test fun everyActionIsDecidedAndOnlyHarmlessOnesRunAlone() {
+        for (a in Action.entries) {
+            val asks = OriginRules.question(Command(a, mapOf("tool" to "x"), origin = Origin.MODEL)) != null
+            // Every action that doesn't ask has its reason written down.
+            if (!asks && a != Action.TOOL) assertTrue(a.name, a in OriginRules.HARMLESS)
+        }
+        for (a in listOf(Action.NOTE, Action.ALARM, Action.VOLUME, Action.CALL, Action.MESSAGE, Action.SCREENSHOT, Action.UNDO, Action.WEB_SEARCH))
+            assertTrue(a.name, OriginRules.question(Command(a, emptyMap(), origin = Origin.MODEL)) != null)
+        for (a in listOf(Action.TORCH, Action.BRIGHTNESS, Action.TIMER, Action.OPEN, Action.PLAY_MUSIC))
+            assertNull(a.name, OriginRules.question(Command(a, emptyMap(), origin = Origin.MODEL)))
+        val hands = Hands(); val brain = Brain(hands)
+        assertEquals(Say.CONFIRM, model(brain, "anota comprar leche").reply.say)
+    }
+
+    /** What the person saw is what runs: the step is turned into the number before asking. */
+    @Test fun aModelsVolumeIsWorkedOutBeforeAsking() {
+        val hands = Hands(); val brain = Brain(hands)
+        val before = hands.volume()
+        val t = model(brain, "sube el volumen")
+        assertEquals(Say.CONFIRM, t.reply.say)
+        val shown = Regex("al (\\d+) %").find(t.reply.args[0])!!.groupValues[1].toInt()
+        assertEquals(Volume.apply(Volume.Change.Step(true), before), shown)
+        brain.handle("sí")
+        assertEquals(shown, hands.volume())
     }
 
     @Test fun sourcesThatAreAModels() {

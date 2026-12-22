@@ -38,8 +38,14 @@ interface ApiTalk {
     /** As [ask]; a tool that changes something is handed to [review] (instead of [done]) to be confirmed. */
     fun ask(text: String, review: (ApiChange) -> Unit, done: (String?, Int) -> Unit) = ask(text, done)
     fun stop()
-    /** «Nuevo chat»: the API forgets the conversation. */
+    /** «Nuevo chat»: the API forgets the conversation (and its taint). */
     fun forget()
+    /**
+     * A person-added server answered in this conversation: from then on, until a new chat, its tools ask «Confirmar»
+     * even if trusted. Kept with the saved chat ([restoreTaint] when it is opened again).
+     */
+    val tainted: Boolean get() = false
+    fun restoreTaint(on: Boolean) = Unit
 }
 
 /** A family tool the API chose that changes something: shown on the card; [run] only after «Confirmar». */
@@ -54,16 +60,17 @@ internal interface ApiTools {
 
 /** A tool of an MCP server the person added («Servidores MCP»), under the name the API sees ([name]). */
 internal class RemoteTool(val server: String, val name: String, val tool: McpTool, val trusted: Boolean, val run: (JSONObject) -> String,
-    /** What the server says of the tool (its annotation): it only reads. */
+    /** What the server says of the tool (its annotation): shown only; it never spares a «Confirmar» ([RemoteGate]). */
     val readOnly: Boolean = false)
 
 /** Whether a person-added server's tool runs now or waits for «Confirmar». Pure. */
 internal object RemoteGate {
     /**
-     * Only a tool the person trusts runs at once, and once a person-added server's answer is in the conversation
-     * ([tainted]: data nobody vouches for, which could be steering the model) only if it also just reads.
+     * Only a tool the person trusts runs at once, and never once a person-added server's answer is in the conversation
+     * ([tainted]: data nobody vouches for, which could be steering the model). The server's own «read-only» hint counts
+     * for nothing: only the person's trust does.
      */
-    fun runsNow(tool: RemoteTool, tainted: Boolean) = tool.trusted && (!tainted || tool.readOnly)
+    fun runsNow(tool: RemoteTool, tainted: Boolean) = tool.trusted && !tainted
 }
 
 /** The tools of the person's own MCP servers (only those switched on). Blocking calls: run off the main thread. */
@@ -188,6 +195,8 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
     private var history = emptyList<ChatMessage>()
     private var job: Job? = null
     override var busy by mutableStateOf(false); private set
+    @Volatile override var tainted = false; private set
+    override fun restoreTaint(on: Boolean) { tainted = on }
 
     private val claude get() = RefillStore.provider(app) == ApiProvider.CLAUDE
     override val ready get() = if (claude) RefillStore.claudeKey(app).present else RefillStore.api(app) != null
@@ -215,7 +224,6 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                     .filter { it.isNotEmpty() }.joinToString("\n\n")
                 val wire = wire(text, system, offered) ?: return@launch done(null, com.zirakusa.gatewayhub.R.string.chat_api_needed)
                 var reply: String? = null
-                var tainted = false
                 for (step in 0..ApiChatRules.MAX_STEPS) {
                     // The socket ignores cancellation: the call runs apart and «Detener» stops waiting at once.
                     val call = io.async { wire.send(last = step == ApiChatRules.MAX_STEPS) }
@@ -240,7 +248,9 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                                 return@let
                             }
                             history = (history + ChatMessage("user", text)).takeLast(ApiChatRules.MAX_HISTORY)
-                            review(ApiChange("${t.server}: ${t.tool.title}", args.toString(2)) { kotlinx.coroutines.withContext(Dispatchers.IO) { t.run(args) } })
+                            review(ApiChange("${t.server}: ${t.tool.title}", args.toString(2)) {
+                                kotlinx.coroutines.withContext(Dispatchers.IO) { t.run(args) }.also { tainted = true }
+                            })
                             return@launch
                         }
                         if (c.name in servers) continue
@@ -284,5 +294,5 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
     }
 
     override fun stop() { job?.cancel(); busy = false }
-    override fun forget() { history = emptyList() }
+    override fun forget() { history = emptyList(); tainted = false }
 }

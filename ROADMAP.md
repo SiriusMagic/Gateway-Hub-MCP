@@ -31,8 +31,15 @@ especificaciones de referencia que Arka 1.0.0 no tiene (o tiene a medias), con s
 - Gestión de chats: fijar, grupos, títulos editables (19): hoy recientes por fecha, búsqueda y borrar.
 - Editar mensaje y resumir (20): hoy copiar, regenerar y leer en voz alta.
 - Compactar el contexto con un resumen (21): resumir exige otra llamada al modelo y decidir qué se pierde.
-- Exportar como imagen larga o JSON (22): hoy texto, PDF y compartir.
-- Fórmulas y bloques plegables en Markdown (24): el Markdown básico ya está; LaTeX necesita un motor de fórmulas.
+- Exportar como imagen larga o JSON e importar chats (22): hoy texto, PDF y compartir; la copia de seguridad guarda
+  y restaura los chats, pero no hay importación de un chat suelto ni exportación JSON de uno.
+- Personalidad completa (personas con nombre, avatar y varias por chat): hoy el tono (Natural, Cálido, Directo) y el
+  prompt de sistema por modelo; las personas guardadas quedan para otra versión.
+- Resaltado de sintaxis en los bloques de código (24): hoy el código va en monoespaciada sin colores (un resaltador
+  por lenguaje es otra dependencia).
+- Fórmulas en Markdown (24): el Markdown básico ya está; LaTeX necesita un motor de fórmulas.
+- Bloques plegables en Markdown (24): solo el razonamiento («Pensar») se pliega; los `<details>` de las respuestas se
+  muestran como texto.
 - Corrección del dictado con IA (26): mandaría el dictado a un modelo; queda para cuando haya un botón explícito.
 - Voces de proveedor (27): solo la voz del sistema; las de proveedor mandarían el texto fuera.
 - Generación de imágenes y audio/vídeo por modelo (28): ningún modelo local de Arka lo hace y la API no se ha conectado a eso.

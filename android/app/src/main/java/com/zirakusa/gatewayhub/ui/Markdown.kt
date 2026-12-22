@@ -13,7 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -86,38 +86,94 @@ object MarkdownRules {
         return out
     }
 
-    private val inline = Regex("!\\[([^\\]]*)]\\(([^)\\s]*)\\)|\\[([^\\]]+)]\\(([^)\\s]+)\\)|\\*\\*(.+?)\\*\\*|__(.+?)__|`([^`]+)`|" +
-        "(?<![\\w*])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![\\w*])|(?<!\\w)_(?!\\s)(.+?)(?<!\\s)_(?!\\w)|(https?://[^\\s)\\]>]+)")
-
     /** Only these open on a tap; anything else (javascript:, intent:, file:) stays text. */
     fun safe(url: String) = Regex("^(https?://|mailto:)[^\\s]+$", RegexOption.IGNORE_CASE).matches(url)
 
-    fun spans(text: String): List<Span> {
-        val out = mutableListOf<Span>()
-        var at = 0
-        for (m in inline.findAll(text)) {
-            if (m.range.first > at) out += Plain(text.substring(at, m.range.first))
-            val g = m.groupValues
-            out += when {
-                m.value.startsWith("![") -> Plain("[imagen: ${g[1].ifBlank { "sin descripción" }}]")
-                g[3].isNotEmpty() -> if (safe(g[4])) Link(g[3], g[4]) else Plain("${g[3]} (${g[4]})")
-                g[5].isNotEmpty() -> Bold(g[5])
-                g[6].isNotEmpty() -> Bold(g[6])
-                g[7].isNotEmpty() -> Mono(g[7])
-                g[8].isNotEmpty() -> Italic(g[8])
-                g[9].isNotEmpty() -> Italic(g[9])
-                else -> Link(g[10], g[10])
-            }
-            at = m.range.last + 1
-        }
-        if (at < text.length) out += Plain(text.substring(at))
+    /** At most this much is read as Markdown; the rest is shown as it came. */
+    const val MAX_PARSED = 20_000
+
+    /** For each position, the first index at or after it where [hit] is true (text.length when none). Linear. */
+    private fun next(text: String, hit: (Int) -> Boolean): IntArray {
+        val out = IntArray(text.length + 2) { text.length }
+        for (i in text.length - 1 downTo 0) out[i] = if (hit(i)) i else out[i + 1]
         return out
+    }
+
+    /**
+     * Inline Markdown by a hand scanner, linear in the length: every closing mark is looked up in tables built once
+     * from the right, so a reply full of unclosed «*» costs no more than a plain one.
+     */
+    fun spans(text: String): List<Span> {
+        val n = text.length
+        fun at(i: Int, s: String) = text.startsWith(s, i)
+        val star = next(text) { text[it] == '*' }
+        val under = next(text) { text[it] == '_' }
+        val tick = next(text) { text[it] == '`' }
+        val dStar = next(text) { at(it, "**") }
+        val dUnder = next(text) { at(it, "__") }
+        val bracket = next(text) { text[it] == ']' }
+        val paren = next(text) { text[it] == ')' }
+        val space = next(text) { text[it].isWhitespace() }
+        val stop = next(text) { text[it].isWhitespace() || text[it] in ")]>" }
+        val out = mutableListOf<Span>()
+        val plain = StringBuilder()
+        fun emit(span: Span) { if (plain.isNotEmpty()) { out += Plain(plain.toString()); plain.clear() }; out += span }
+        fun word(i: Int) = i in 0 until n && text[i].isLetterOrDigit()
+        /** «[text](url)» from [open] (the «[»): the end, the text and the address, or null. */
+        fun link(open: Int): Triple<Int, String, String>? {
+            val close = bracket[open + 1]
+            if (close >= n - 1 || text[close + 1] != '(') return null
+            val end = paren[close + 2]
+            if (end >= n || space[close + 2] < end) return null
+            return Triple(end + 1, text.substring(open + 1, close), text.substring(close + 2, end))
+        }
+        var i = 0
+        while (i < n) {
+            val c = text[i]
+            var to = -1
+            when {
+                c == '!' && at(i, "![") -> link(i + 1)?.let { (end, alt, _) -> emit(Plain("[imagen: ${alt.ifBlank { "sin descripción" }}]")); to = end }
+                c == '[' -> link(i)?.let { (end, label, url) ->
+                    if (label.isNotEmpty() && url.isNotEmpty()) { emit(if (safe(url)) Link(label, url) else Plain("$label ($url)")); to = end }
+                }
+                at(i, "**") -> dStar[i + 2].takeIf { it < n && it > i + 2 }?.let { emit(Bold(text.substring(i + 2, it))); to = it + 2 }
+                at(i, "__") -> dUnder[i + 2].takeIf { it < n && it > i + 2 }?.let { emit(Bold(text.substring(i + 2, it))); to = it + 2 }
+                c == '`' -> tick[i + 1].takeIf { it < n && it > i + 1 }?.let { emit(Mono(text.substring(i + 1, it))); to = it + 1 }
+                c == '*' && i + 1 < n && !text[i + 1].isWhitespace() && text[i + 1] != '*' && !word(i - 1) ->
+                    star[i + 1].takeIf { it < n && !text[it - 1].isWhitespace() && !word(it + 1) }
+                        ?.let { emit(Italic(text.substring(i + 1, it))); to = it + 1 }
+                c == '_' && i + 1 < n && !text[i + 1].isWhitespace() && text[i + 1] != '_' && !word(i - 1) ->
+                    under[i + 1].takeIf { it < n && !text[it - 1].isWhitespace() && !word(it + 1) }
+                        ?.let { emit(Italic(text.substring(i + 1, it))); to = it + 1 }
+                c == 'h' && !word(i - 1) && (at(i, "https://") || at(i, "http://")) -> stop[i].let { end ->
+                    if (end > i + 8) { val url = text.substring(i, end); emit(Link(url, url)); to = end }
+                }
+            }
+            if (to > i) i = to else { plain.append(c); i++ }
+        }
+        if (plain.isNotEmpty()) out += Plain(plain.toString())
+        return out
+    }
+
+    /** A block and its inline pieces, ready to draw. */
+    data class Parsed(val block: Block, val spans: List<Span>)
+
+    /** The whole reply, capped at [MAX_PARSED] (what is past it stays plain text). Run it off the main thread. */
+    fun parse(text: String): List<Parsed> {
+        val head = text.take(MAX_PARSED)
+        val parsed = blocks(head).map { b ->
+            Parsed(b, when (b) {
+                is Heading -> spans(b.text); is Paragraph -> spans(b.text); is Item -> spans(b.text); is Quote -> spans(b.text)
+                is Code, Rule -> emptyList()
+            })
+        }
+        return if (text.length > MAX_PARSED) parsed + Parsed(Paragraph(""), listOf(Plain(text.substring(MAX_PARSED)))) else parsed
     }
 }
 
-private fun annotated(text: String, ink: Color): AnnotatedString = buildAnnotatedString {
+private fun annotated(spans: List<MarkdownRules.Span>, ink: Color): AnnotatedString = buildAnnotatedString {
     val linkStyle = TextLinkStyles(SpanStyle(color = HubColors.Gold, textDecoration = TextDecoration.Underline))
-    for (s in MarkdownRules.spans(text)) when (s) {
+    for (s in spans) when (s) {
         is MarkdownRules.Plain -> append(s.text)
         is MarkdownRules.Bold -> withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(s.text) }
         is MarkdownRules.Italic -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(s.text) }
@@ -132,19 +188,23 @@ private fun annotated(text: String, ink: Color): AnnotatedString = buildAnnotate
 
 /** A reply in Markdown, in PocketPal's chat style. */
 @Composable fun MarkdownText(text: String, modifier: Modifier = Modifier, color: Color = HubColors.Text) {
-    val blocks = remember(text) { MarkdownRules.blocks(text) }
+    // Parsed off the main thread; until then (a moment) the reply shows as plain text.
+    val parsed by androidx.compose.runtime.produceState<List<MarkdownRules.Parsed>?>(null, text) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { MarkdownRules.parse(text) }
+    }
+    val list = parsed ?: return Text(text, modifier, color = color, fontSize = 16.sp, lineHeight = 24.sp)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (b in blocks) when (b) {
-            is MarkdownRules.Heading -> Text(annotated(b.text, color), color = color, fontWeight = FontWeight.SemiBold,
+        for ((b, spans) in list) when (b) {
+            is MarkdownRules.Heading -> Text(annotated(spans, color), color = color, fontWeight = FontWeight.SemiBold,
                 fontSize = when (b.level) { 1 -> 22.sp; 2 -> 19.sp; else -> 17.sp }, lineHeight = 28.sp)
-            is MarkdownRules.Paragraph -> Text(annotated(b.text, color), color = color, fontSize = 16.sp, lineHeight = 24.sp)
+            is MarkdownRules.Paragraph -> Text(annotated(spans, color), color = color, fontSize = 16.sp, lineHeight = 24.sp)
             is MarkdownRules.Item -> Row(Modifier.padding(start = (12 * b.depth).dp)) {
                 Text(b.marker, Modifier.width(22.dp), color = color, fontSize = 16.sp, lineHeight = 24.sp)
-                Text(annotated(b.text, color), color = color, fontSize = 16.sp, lineHeight = 24.sp)
+                Text(annotated(spans, color), color = color, fontSize = 16.sp, lineHeight = 24.sp)
             }
             is MarkdownRules.Quote -> Row {
                 androidx.compose.foundation.layout.Box(Modifier.width(3.dp).height(24.dp).background(HubColors.Line))
-                Text(annotated(b.text, color), Modifier.padding(start = 10.dp), color = HubColors.Muted, fontSize = 16.sp, lineHeight = 24.sp)
+                Text(annotated(spans, color), Modifier.padding(start = 10.dp), color = HubColors.Muted, fontSize = 16.sp, lineHeight = 24.sp)
             }
             is MarkdownRules.Code -> Text(b.text, Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(HubColors.Raised)
                 .horizontalScroll(rememberScrollState()).padding(12.dp), color = color, fontFamily = FontFamily.Monospace, fontSize = 13.sp)

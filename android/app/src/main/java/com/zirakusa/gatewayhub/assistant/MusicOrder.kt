@@ -68,6 +68,6 @@ internal object MusicOrder {
             slots["query"] = rest
             if (opening.value.endsWith(" de", ignoreCase = true)) slots["artist_search"] = "1"
         }
-        return Command(Action.PLAY_MUSIC, slots)
+        return Command(Action.PLAY_MUSIC, slots, origin = Origin.PERSON)
     }
 }

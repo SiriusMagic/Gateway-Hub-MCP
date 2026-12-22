@@ -154,7 +154,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
     }
 
     private fun generated(heard: String, byVoice: Boolean, action: Action, start: Long, text: String, ok: Boolean = true) =
-        Turn(heard, byVoice, Command(action), null, Reply(Say.GENERATED, listOf(text)), ok, SystemClock.elapsedRealtime() - start,
+        Turn(heard, byVoice, Command(action, origin = com.zirakusa.gatewayhub.assistant.Origin.MODEL), null, Reply(Say.GENERATED, listOf(text)), ok, SystemClock.elapsedRealtime() - start,
             source = if (action == Action.HUB) TurnSource.HUB else TurnSource.LOCAL_MODEL)
 
     companion object {

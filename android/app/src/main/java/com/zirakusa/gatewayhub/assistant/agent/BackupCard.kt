@@ -35,6 +35,7 @@ import kotlinx.coroutines.withContext
 /** Configuración › Almacenamiento › «Copia de seguridad»: save to a file the person chooses, or restore from one. */
 @Composable internal fun BackupCard(state: AssistantState) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val store = AgentStore.get(context)
     val scope = rememberCoroutineScope()
     var restoring by remember { mutableStateOf<BackupRules.Parts?>(null) }
@@ -80,10 +81,12 @@ import kotlinx.coroutines.withContext
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton({ restoring = null }) { Text(stringResource(R.string.agent_cancel)) }
                     TextButton({
-                        store.restore(p)
-                        state.history = p.chats; state.onHistory(p.chats)
                         restoring = null
-                        toast(R.string.backup_restored)
+                        if (store.restore(p)) {
+                            state.history = p.chats
+                            Toast.makeText(context, resources.getQuantityString(R.plurals.backup_restored, p.servers.size, p.servers.size),
+                                Toast.LENGTH_LONG).show()
+                        } else toast(R.string.backup_failed_restore)
                     }) { Text(stringResource(R.string.backup_restore), color = HubColors.Bad) }
                 }
             }

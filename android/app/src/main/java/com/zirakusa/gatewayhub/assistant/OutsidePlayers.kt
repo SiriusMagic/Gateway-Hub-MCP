@@ -39,6 +39,6 @@ object OutsidePlayers {
         return Command(Action.PLAY_MUSIC, buildMap {
             put("player", p.name)
             if (query.isNotEmpty()) put("query", query)
-        })
+        }, origin = Origin.PERSON)
     }
 }

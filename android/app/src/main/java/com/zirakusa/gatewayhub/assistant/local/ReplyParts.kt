@@ -61,4 +61,5 @@ data class ReplyMetrics(val promptTokens: Int, val tokens: Int, val firstTokenMs
 }
 
 /** What one generation produced: the answer, its reasoning (if any) and its numbers. */
-data class Generation(val text: String, val reasoning: String?, val metrics: ReplyMetrics)
+/** [kvFellBack]: the q8_0 KV cache didn't open and this answer used f16. */
+data class Generation(val text: String, val reasoning: String?, val metrics: ReplyMetrics, val kvFellBack: Boolean = false)

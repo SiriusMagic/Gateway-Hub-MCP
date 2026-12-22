@@ -90,11 +90,18 @@ class LocalLanguageModel {
             val tokens = custom?.maxTokens ?: limit?.coerceIn(64, MAX_LIMIT) ?: if (deterministic) 512 else 320
             val threads = custom?.threads?.takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
             val start = System.nanoTime()
-            val session = if (vision != null) NativeLlama.beginImage(weights, vision.projector.absolutePath,
+            fun begin(ints: IntArray?) = if (vision != null) NativeLlama.beginImage(weights, vision.projector.absolutePath,
                 prompt(template, messages, thinking, image = true).toByteArray(), vision.image, threads, tokens,
-                custom?.floats(), custom?.ints())
+                custom?.floats(), ints)
             else NativeLlama.begin(weights, prompt(template, messages, thinking).toByteArray(), threads, tokens, deterministic, grammar,
-                custom?.floats(), custom?.ints())
+                custom?.floats(), ints)
+            var session = begin(custom?.ints())
+            // The q8_0 KV cache didn't open (this build or phone can't): once more with f16, and the caller turns it off.
+            var kvFellBack = false
+            if (session == 0L && custom?.kvQ8 == true) {
+                session = begin(custom.copy(kvQ8 = false).ints())
+                kvFellBack = session != 0L
+            }
             check(session != 0L)
             try {
                 do { ensureActive() } while (NativeLlama.prefill(session))
@@ -118,7 +125,7 @@ class LocalLanguageModel {
                 val end = System.nanoTime()
                 val ms = { t: Long -> (t - start) / 1_000_000 }
                 Generation(last.answer, last.reasoning,
-                    ReplyMetrics(NativeLlama.promptTokens(session), count, if (count > 0) ms(first) else ms(end), ms(end)))
+                    ReplyMetrics(NativeLlama.promptTokens(session), count, if (count > 0) ms(first) else ms(end), ms(end)), kvFellBack)
             } finally {
                 NativeLlama.end(session)
             }

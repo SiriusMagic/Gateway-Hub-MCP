@@ -19,17 +19,17 @@ internal object QuickOrders {
 
     fun parse(raw: String): Command? {
         val phrase = raw.trim().trim('¿', '?', '¡', '!', '.').replace(Regex("\\s+"), " ").trim()
-        webQuery(phrase)?.let { return Command(Action.WEB_SEARCH, mapOf("query" to it)) }
+        webQuery(phrase)?.let { return Command(Action.WEB_SEARCH, mapOf("query" to it), origin = Origin.PERSON) }
         math.matchEntire(phrase)?.let { match ->
-            return calculate(match.groupValues[1])?.let { Command(Action.CALCULATE, it) }
+            return calculate(match.groupValues[1])?.let { Command(Action.CALCULATE, it, origin = Origin.PERSON) }
         }
         verb.matchEntire(phrase)?.let { match ->
-            return byVerb(match.groupValues[1].lowercase(), match.groupValues[2])?.let { Command(Action.CALCULATE, it) }
+            return byVerb(match.groupValues[1].lowercase(), match.groupValues[2])?.let { Command(Action.CALCULATE, it, origin = Origin.PERSON) }
         }
         // The assistant only does things: a greeting or a feeling gets «solo hago tareas», never a chat (that is «Modelo»/«API»).
         if (greeting.matches(phrase.replace(",", ""))) return quick("only_tasks")
         val normalized = Words.normalize(phrase)
-        if (bare.matches(normalized)) calculate(phrase)?.let { return Command(Action.CALCULATE, it) }
+        if (bare.matches(normalized)) calculate(phrase)?.let { return Command(Action.CALCULATE, it, origin = Origin.PERSON) }
         return when {
             image.matches(normalized) -> quick("image_unavailable")
             normalized in setOf("estoy triste", "me siento triste", "me siento solo", "me siento sola",
@@ -40,7 +40,7 @@ internal object QuickOrders {
 
     fun webQuery(phrase: String): String? = web.matchEntire(phrase)?.groupValues?.get(1)
 
-    private fun quick(kind: String) = Command(Action.CHAT, mapOf("quick" to kind))
+    private fun quick(kind: String) = Command(Action.CHAT, mapOf("quick" to kind), origin = Origin.PERSON)
 
     /**
      * The verb's operation between two numbers: «suma 5 y 3» / «suma 5 con 3» is 5 + 3, «resta 3 a 10» / «resta 3 de 10»

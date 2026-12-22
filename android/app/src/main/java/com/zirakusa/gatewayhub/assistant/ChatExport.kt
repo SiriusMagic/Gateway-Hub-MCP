@@ -28,6 +28,12 @@ import kotlinx.coroutines.withContext
 internal object ChatExport {
     data class Line(val who: String, val text: String)
 
+    const val MAX_SHARE = 100_000
+
+    /** What goes to the share sheet: the chat, or its first [MAX_SHARE] characters with [note] at the end. */
+    fun forSharing(text: String, note: String): Pair<String, Boolean> =
+        if (text.length <= MAX_SHARE) text to false else (text.take(MAX_SHARE) + "\n\n" + note) to true
+
     fun text(title: String, lines: List<Line>) = "$title\n\n" + lines.joinToString("\n\n") { "${it.who}:\n${it.text}" }
 
     /**
@@ -100,7 +106,9 @@ private fun writePdf(context: Context, uri: Uri, text: String): Boolean = runCat
     return { pending = text; create.launch("Chat-${state.name.shown}-${java.time.LocalDate.now()}.pdf") }
 }
 
-/** «Compartir chat»: Android's share sheet with the chat as text (the person picks the app). */
+/** «Compartir chat»: Android's share sheet with the chat as text (the person picks the app); a long chat is cut, and says so. */
 internal fun shareChat(context: Context, text: String) {
-    runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text.take(100_000)), null)) }
+    val (body, cut) = ChatExport.forSharing(text, context.getString(R.string.export_cut, ChatExport.MAX_SHARE))
+    if (cut) Toast.makeText(context, context.getString(R.string.export_cut, ChatExport.MAX_SHARE), Toast.LENGTH_LONG).show()
+    runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body), null)) }
 }

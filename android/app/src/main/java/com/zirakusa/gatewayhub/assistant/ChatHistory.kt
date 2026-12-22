@@ -7,7 +7,8 @@ import org.json.JSONObject
  * One conversation in the side menu's «Recientes»: its chat (Asistente, Modelo o API), a one-line [title] (the first
  * thing said), when it last moved, and its turns. [id] keeps it the same conversation while it grows.
  */
-internal data class SavedChat(val id: Long, val kind: ChatKind, val title: String, val at: Long, val turns: List<Turn>)
+/** [tainted]: a person-added MCP server answered in this chat; until a new chat, its tools with effects always ask. */
+internal data class SavedChat(val id: Long, val kind: ChatKind, val title: String, val at: Long, val turns: List<Turn>, val tainted: Boolean = false)
 
 /**
  * The recent conversations, newest first, as the side menu lists them. Kept only inside Arka (`chats.json`, out of
@@ -52,7 +53,7 @@ internal object ChatHistory {
     }
 
     fun toJson(list: List<SavedChat>): String = JSONObject().put("version", 1).put("chats", JSONArray(list.map { c ->
-        JSONObject().put("id", c.id).put("kind", c.kind.name).put("title", c.title).put("at", c.at)
+        JSONObject().put("id", c.id).put("kind", c.kind.name).put("title", c.title).put("at", c.at).put("tainted", c.tainted)
             .put("turns", JSONArray(c.turns.map(::turn)))
     })).toString()
 
@@ -65,13 +66,13 @@ internal object ChatHistory {
                 val t = o.getJSONArray("turns")
                 val turns = (0 until t.length()).mapNotNull { j -> runCatching { turn(t.getJSONObject(j)) }.getOrNull() }
                 SavedChat(o.getLong("id"), ChatKind.from(o.optString("kind")), o.optString("title").take(TITLE).ifBlank { title(turns) },
-                    o.optLong("at"), turns).takeIf { it.turns.isNotEmpty() }
+                    o.optLong("at"), turns, o.optBoolean("tainted", false)).takeIf { it.turns.isNotEmpty() }
             }.getOrNull()
         }.take(MAX)
     }.getOrDefault(emptyList())
 
     private fun turn(t: Turn): JSONObject = JSONObject().put("heard", t.heard).put("voice", t.byVoice)
-        .put("action", t.command.action.name).put("slots", JSONObject(t.command.slots))
+        .put("action", t.command.action.name).put("slots", JSONObject(t.command.slots)).put("origin", t.command.origin.name)
         .put("app", t.app?.id).put("say", t.reply.say.name).put("args", JSONArray(t.reply.args)).put("lines", JSONArray(t.reply.lines))
         .put("volume", t.reply.volume).put("ok", t.ok).put("millis", t.millis).put("source", t.source.name)
         .put("asked", t.asked).put("model", t.model).put("reasoning", t.reasoning).put("metrics", t.metrics?.toJson())
@@ -80,7 +81,8 @@ internal object ChatHistory {
     private fun turn(o: JSONObject): Turn {
         fun strings(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }
         val slots = o.optJSONObject("slots")?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty()
-        return Turn(o.getString("heard"), o.optBoolean("voice"), Command(Action.valueOf(o.getString("action")), slots),
+        return Turn(o.getString("heard"), o.optBoolean("voice"), Command(Action.valueOf(o.getString("action")), slots,
+            origin = if (o.optString("origin") == "MODEL") Origin.MODEL else Origin.PERSON),
             o.optString("app").takeIf { it.isNotBlank() }?.let { id -> Catalog.apps.firstOrNull { it.id == id } },
             Reply(Say.valueOf(o.getString("say")), strings(o.optJSONArray("args")), strings(o.optJSONArray("lines")),
                 if (o.has("volume") && !o.isNull("volume")) o.getInt("volume") else null),

@@ -26,7 +26,7 @@ internal object BackupRules {
         .put("servers", JSONObject(ServerRules.toJson(p.servers)))
         .toString()
 
-    /** The parts of a backup, or null when it isn't one of Arka's (or is too big). Tasks come back switched off. */
+    /** The parts of a backup, or null when it isn't one of Arka's (or is too big). Tasks and servers come back switched off. */
     fun read(text: String): Parts? {
         if (text.length > MAX_BYTES) return null
         val o = runCatching { JSONObject(text) }.getOrNull() ?: return null
@@ -37,7 +37,8 @@ internal object BackupRules {
             SkillRules.fromJson(o.optJSONObject("skills")?.toString()),
             // Restored tasks wait for the person to switch them on again (another phone, another time).
             ScheduleRules.fromJson(o.optJSONObject("tasks")?.toString()).map { it.copy(on = false) },
-            ServerRules.fromJson(o.optJSONObject("servers")?.toString()),
+            // A file can be crafted: servers come back off, trusting nothing, until the person looks at them again.
+            ServerRules.fromJson(o.optJSONObject("servers")?.toString()).map { it.copy(on = false, trusted = emptySet()) },
         )
     }
 }

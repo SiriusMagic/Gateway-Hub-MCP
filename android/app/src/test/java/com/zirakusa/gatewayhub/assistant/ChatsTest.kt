@@ -181,7 +181,7 @@ class ChatsTest {
     /** «Recientes» survives a restart: every turn written and read back the same; damaged entries are dropped. */
     @Test fun recentChatsRoundTrip() {
         val state = AssistantState(Brain(FakeHands())).apply { openChat(ChatKind.MODEL) }
-        val turn = Turn("qué hora es", true, Command(Action.TIME, mapOf("a" to "b")), Catalog.apps.first(), Reply(Say.TIME, listOf("7:30"),
+        val turn = Turn("qué hora es", true, Command(Action.TIME, mapOf("a" to "b"), origin = Origin.PERSON), Catalog.apps.first(), Reply(Say.TIME, listOf("7:30"),
             listOf("línea"), 5), true, 1234L, source = TurnSource.API, asked = "dime la hora", model = "DeepSeek")
         val chats = listOf(SavedChat(2, ChatKind.API, "dime la hora", 99L, listOf(turn)), SavedChat(1, ChatKind.ASSISTANT, "x", 9L,
             listOf(turn.copy(app = null, asked = null, model = null, reply = Reply(Say.DATE)))))

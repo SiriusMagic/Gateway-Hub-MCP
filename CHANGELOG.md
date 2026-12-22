@@ -26,12 +26,15 @@
 
 - **Más ajustes por modelo:** plantilla de chat (la del modelo o ChatML, Qwen3, Gemma, Llama 3, Phi-3, Mistral),
   palabras de parada (cortan la respuesta al escribirlas) y caché KV en q8_0 (la mitad de memoria para el contexto, con
-  Flash Attention; sin probar aún en teléfono).
+  Flash Attention; sin probar aún en teléfono). Si no se puede abrir, esa respuesta usa f16, la opción se apaga para
+  ese modelo y Arka lo dice.
 - **«Cabe / justo / no cabe»** en cada tarjeta de modelo antes de descargarlo o cargarlo: una estimación con el tamaño
   del archivo, el contexto elegido y la RAM libre. **«Liberar modelo»** en Modelos saca el modelo de la memoria.
-- **Markdown en las respuestas** del modelo y de la API: títulos, listas, citas, código y enlaces. No se descarga
+- **Markdown en las respuestas** del modelo y de la API: títulos, listas, citas, código y enlaces (se lee fuera del hilo
+  principal, hasta 20.000 caracteres; el resto queda como texto). No se descarga
   ninguna imagen (se muestra «[imagen: …]») y cada enlace enseña su dirección y solo se abre al tocarlo.
-- **Exportar a PDF y compartir el chat** desde el ⋮, que también muestra los **tokens del chat** (exactos con el modelo
+- **Exportar a PDF y compartir el chat** desde el ⋮ (al compartir, un chat de más de 100.000 caracteres se recorta y
+  se avisa), que también muestra los **tokens del chat** (exactos con el modelo
   del teléfono; estimados con la API).
 - **Acerca de** (Configuración): la versión y todas las licencias de la app (llama.cpp y whisper.cpp MIT, PocketPal
   MIT, tipografías OFL, AndroidX y Kotlin Apache-2.0, modelos).
@@ -45,7 +48,7 @@
 - **Memoria** (menú lateral): datos que quieres que los modelos sepan («Mi hija se llama Ana»). Los ves, editas y
   borras; se guardan en el teléfono. Con el modelo del teléfono no salen; **con una API salen del teléfono hacia ese
   proveedor** dentro de cada mensaje. Tiene interruptor. Por voz: «guarda en tu memoria que…», «memoriza que…» («recuerda que…» sigue siendo una nota
-  en Notas). Ningún modelo puede escribir en la memoria.
+  en Notas). Un modelo puede proponer guardar algo; solo se guarda con tu «sí», viendo el dato exacto.
 - **Tareas programadas** (menú lateral): un mensaje a una hora (una vez o ciertos días). Lo responde tu API y la
   respuesta llega como notificación. Antes de guardar, Arka dice cuántas veces al mes se ejecutará, que cada ejecución
   es una petición a tu API (puede costar dinero) y que van con ella tu memoria y tus habilidades. Las tareas no tienen herramientas, así que no cambian nada fuera del chat. Usa
@@ -55,17 +58,22 @@
   con instrucciones; las activas van al prompt. Arka solo lee su texto: no ejecuta código ni abre enlaces.
 - **Servidores MCP** (menú lateral): añades por su dirección un servidor MCP remoto (solo HTTPS), con un encabezado de
   autenticación opcional cuyo valor se guarda cifrado en el Keystore. Sus herramientas las usa el chat API y **cada una
-  pide «Confirmar»** salvo las que marques como de confianza; y en cuanto la respuesta de un servidor está en la
-  conversación, las que cambian algo vuelven a pedir «Confirmar» aunque sean de confianza. Sus respuestas y
+  pide «Confirmar»** salvo las que marques como de confianza (lo que el servidor diga de una herramienta, como «solo
+  lee», no cuenta). En cuanto la respuesta de un servidor está en la conversación, todas vuelven a pedir «Confirmar»
+  aunque sean de confianza, durante todo ese chat (también guardado y abierto otra vez) hasta un chat nuevo. Sus respuestas y
   descripciones llegan al modelo marcadas como datos no fiables. La dirección siempre la escribe la persona (nunca un
   modelo), Arka avisa si apunta al propio teléfono o a una red privada y no sigue redirecciones. Ningún modelo puede
   añadir ni cambiar servidores. Si ya hay una tarjeta esperando, Arka lo dice en vez de perder la nueva.
 - **Copia de seguridad local** (Configuración › Almacenamiento): chats, memoria, habilidades, tareas y la lista de
-  servidores en un archivo que eliges; se restaura desde él (pide confirmar). No lleva claves de API ni los valores de
-  los encabezados; las tareas vuelven apagadas.
-- **Lo que propone un modelo no se hace solo:** cada orden lleva su origen (la persona o un modelo). Si la propone el
-  modelo del teléfono (o una regla que aprendió), guardar en la memoria, contestar o colgar una llamada y las
-  herramientas de la familia que cambian algo piden «sí» mostrando exactamente qué se hará.
+  servidores en un archivo que eliges; se restaura desde él (pide confirmar y avisa de que se borran los tokens de los
+  servidores actuales). Se restaura todo o nada: se comprueba entero, se escribe aparte y se cambia de una vez. No lleva
+  claves de API ni los valores de los encabezados; las tareas y los servidores vuelven apagados, y los servidores sin
+  ninguna herramienta de confianza (un archivo preparado no puede saltarse «Confirmar»).
+- **Lo que propone un modelo no se hace solo:** cada orden lleva su origen (la persona o un modelo), sin valor por
+  defecto. Si la propone el modelo del teléfono (o una regla que aprendió), todo pide «sí» mostrando exactamente qué se
+  hará (el volumen ya calculado), salvo lo que solo lee o se deshace al momento: linterna, brillo, música, temporizador,
+  abrir una app o una página, la hora o el tiempo. Cada herramienta de la familia está declarada como «solo lee» o
+  «cambia algo»; una nueva sin declarar hace fallar las pruebas y, mientras, pide «sí».
 - **Intenciones nuevas:** «abre el benchmark», «ajustes del modelo», «abre la memoria», «tareas programadas», «abre mis
   habilidades», «abre los servidores MCP» (solo abren la página) y «guarda en tu memoria que…».
 - **Walkie-Talkie 1.0 por voz:** «llama a Luis por el walkie» (pide confirmar), «cuelga el walkie», «en el walkie llama

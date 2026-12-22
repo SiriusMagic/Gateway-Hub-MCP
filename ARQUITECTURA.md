@@ -126,4 +126,9 @@ gateway-hub-mcp/
 6. **Lo que la persona configura, solo lo cambia la persona:** memoria, habilidades, tareas y servidores MCP no tienen
    herramienta para los modelos (ni en `ApiHands` ni por MCP): un modelo no puede añadirse datos, instrucciones,
    horarios ni direcciones. Sus intenciones de Lucía solo abren la página, salvo «guarda en tu memoria que…», que dice
-   la persona.
+   la persona (si lo propone un modelo, pide «sí»).
+7. **Lo que propone un modelo pide «sí»** (`OriginRules`, falla cerrado): toda `Command` declara su `Origin`; una
+   herramienta de la familia corre sola solo si está en `SkillEffects.READS`. La pista «solo lee» (`readOnlyHint`) de
+   las apps de la familia se acepta porque llegan por IPC con la firma comprobada; la de los servidores MCP que añade
+   la persona no cuenta nunca: solo su marca de confianza, y una respuesta de servidor en el chat hace que todo pida
+   «Confirmar» hasta un chat nuevo.

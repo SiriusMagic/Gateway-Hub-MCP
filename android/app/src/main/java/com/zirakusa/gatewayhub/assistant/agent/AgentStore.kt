@@ -102,13 +102,22 @@ class AgentStore private constructor(context: Context) {
     @Synchronized fun deleteServer(id: Long) { secret(id).clear(); saveServers(servers.filterNot { it.id == id }) }
     private fun saveServers(list: List<RemoteServer>) { servers = list; write(SERVERS, ServerRules.toJson(list)) }
 
-    /** Everything a backup restores (replacing what is here); servers come back without their header values. */
-    @Synchronized internal fun restore(p: BackupRules.Parts) {
-        saveMemory(p.facts, p.memoryOn)
-        saveSkills(p.skills)
-        saveTasks(p.tasks)
+    /**
+     * Everything a backup restores, all or nothing ([AtomicFiles]): the files are written aside and swapped in together,
+     * the previous ones kept until the swap is done. Only then are the current servers' header values deleted and the
+     * screens updated. Servers come back switched off, with no trusted tools and no header values. False: nothing changed.
+     */
+    @Synchronized internal fun restore(p: BackupRules.Parts): Boolean {
+        val ok = AtomicFiles.replace(app.filesDir, mapOf(
+            MEMORY to MemoryRules.toJson(p.facts, p.memoryOn), SKILLS to SkillRules.toJson(p.skills),
+            TASKS to ScheduleRules.toJson(p.tasks), SERVERS to ServerRules.toJson(p.servers),
+            com.zirakusa.gatewayhub.assistant.ChatHistory.FILE to com.zirakusa.gatewayhub.assistant.ChatHistory.toJson(p.chats),
+        ))
+        if (!ok) return false
         servers.forEach { secret(it.id).clear() }
-        saveServers(p.servers)
+        facts = p.facts; memoryOn = p.memoryOn; skills = p.skills; tasks = p.tasks; servers = p.servers
+        TaskAlarm.arm(app, p.tasks)
+        return true
     }
 
     companion object {

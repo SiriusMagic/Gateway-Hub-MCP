@@ -47,7 +47,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         val kind = chat ?: return
         if (turns.isEmpty()) return
         val id = currentId ?: (System.currentTimeMillis().coerceAtLeast((history.maxOfOrNull { it.id } ?: 0L) + 1)).also { currentId = it }
-        history = ChatHistory.put(history, SavedChat(id, kind, ChatHistory.title(turns), System.currentTimeMillis(), turns))
+        history = ChatHistory.put(history, SavedChat(id, kind, ChatHistory.title(turns), System.currentTimeMillis(), turns,
+            tainted = kind == ChatKind.API && api?.tainted == true))
         onHistory(history)
     }
 
@@ -60,6 +61,8 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         deepSeekTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
         brain.cancelOutgoingCall()
         local?.forgetConversation(); api?.forget()
+        // A server's answer stays in that chat: its taint comes back with it.
+        if (saved.kind == ChatKind.API) api?.restoreTaint(saved.tainted)
         chat = saved.kind
         turns = saved.turns
         currentId = saved.id
@@ -269,7 +272,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         }.orEmpty()
         // «Mejor no», «el anterior»: the change just made is undone, whatever the mode (it is not a question for the model).
         if (brain.canUndo && brain.commandFor(heard).action == Action.UNDO) {
-            complete(brain.handle(heard, byVoice, Command(Action.UNDO)))
+            complete(brain.handle(heard, byVoice, Command(Action.UNDO, origin = Origin.PERSON)))
             return
         }
         // «Colócalas en una sola», «la primera»: about the list Lucía just read, not a question for the model.
@@ -327,7 +330,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     }
 
     private fun note(heard: String, byVoice: Boolean, text: String, source: TurnSource) =
-        complete(Turn(heard, byVoice, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf(text)), false, 0, source = source))
+        complete(Turn(heard, byVoice, Command(Action.CHAT, origin = Origin.PERSON), null, Reply(Say.GENERATED, listOf(text)), false, 0, source = source))
 
     /** «Modelo»: the phone's model answers in its own words, like a chat, and may use Arka's own hands ([ApiHands]). */
     private fun talkToModel(assistant: LocalAssistant?, heard: String, byVoice: Boolean) = when {
@@ -346,7 +349,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         if (talk == null || !talk.ready) return note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_api_needed), TurnSource.API)
         val start = System.currentTimeMillis()
         val name = talk.name
-        fun turn(text: String, ok: Boolean, action: Action = Action.CHAT) = Turn(heard, byVoice, Command(action), null,
+        fun turn(text: String, ok: Boolean, action: Action = Action.CHAT) = Turn(heard, byVoice, Command(action, origin = Origin.PERSON), null,
             Reply(Say.GENERATED, listOf(text)), ok, System.currentTimeMillis() - start, source = TurnSource.API, model = name,
             attachments = names)
         talk.ask(question, review = { change ->
@@ -545,7 +548,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         val said = text.trim().ifBlank { message(com.zirakusa.gatewayhub.R.string.attach_default_question) }
         val prompt = com.zirakusa.gatewayhub.assistant.attach.AttachRules.prompt(said, files)
         val image = files.firstOrNull { it.kind == com.zirakusa.gatewayhub.assistant.attach.AttachKind.IMAGE }?.bytes
-        fun refuse(id: Int) = complete(Turn(said, false, Command(Action.CHAT), null, Reply(Say.GENERATED, listOf(message(id))), false, 0,
+        fun refuse(id: Int) = complete(Turn(said, false, Command(Action.CHAT, origin = Origin.PERSON), null, Reply(Say.GENERATED, listOf(message(id))), false, 0,
             source = TurnSource.LOCAL_MODEL, attachments = names))
         val assistant = local
         when (chat) {

@@ -130,7 +130,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
     /** The rules first; what they don't know, said again in Lucía's own words ([Meaning], layer 2), before any model. */
     internal fun commandFor(heard: String): Command {
         // «Mejor no», «el anterior»: right after a change Lucía made, it is undone ([Conversation]).
-        if (canUndo && Conversation.undoes(Words.normalize(heard))) return Command(Action.UNDO)
+        if (canUndo && Conversation.undoes(Words.normalize(heard))) return Command(Action.UNDO, origin = Origin.PERSON)
         // «Colócalas en una sola», «la primera»: about the list just read out ([FollowUp]).
         followUp(heard)?.let { return it }
         val today = hands.now().toLocalDate()
@@ -141,14 +141,25 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
     fun handle(heard: String, byVoice: Boolean = false, c: Command = commandFor(heard)): Turn {
         val start = clock()
         outgoingCalls.answer(heard)?.let { (reply, ok) ->
-            return Turn(heard, byVoice, Command(Action.CALL), Catalog.byId("telefono"), reply, ok, clock() - start)
+            return Turn(heard, byVoice, Command(Action.CALL, origin = Origin.PERSON), Catalog.byId("telefono"), reply, ok, clock() - start)
         }
         // The answer to a question Lucía just asked («¿Borro la lista Rock?» → «sí»).
         pending?.let { p -> answer(Words.normalize(heard).replace('ñ', 'n'))?.let { (reply, ok) ->
-            val asked = p.command ?: Command(Action.TOOL, mapOf("app" to p.app!!.id, "tool" to p.tool))
+            val asked = p.command ?: Command(Action.TOOL, mapOf("app" to p.app!!.id, "tool" to p.tool), origin = Origin.PERSON)
             return Turn(heard, byVoice, asked, p.app, reply, ok, clock() - start)
         } }
-        // A model's order that only the person may give: the exact thing first, then «sí» ([OriginRules]).
+        // «Volumen al 50 %»: the player sounding now (Stone, Stone Video) before the phone's own (Sistema).
+        if (VolumeContext.needsPlayer(c) && c["target"] == null) {
+            return handle(heard, byVoice, c.copy(slots = c.slots + ("target" to VolumeContext.target(c, hands.activePlayer())!!)))
+        }
+        // A model's order that only the person may give: the exact thing first, then «sí» ([OriginRules]). The volume's
+        // target is worked out above, so what runs after «sí» is exactly what was shown.
+        // A step of the phone's own volume becomes the number it will be, so the question shows it.
+        if (c.origin == Origin.MODEL && c["volume_step"] != null && c["volume"] == null &&
+            (c.action != Action.VOLUME || c["target"] == Categories.SISTEMA)) {
+            val to = Volume.apply(Volume.Change.Step(c["volume_step"] == "up"), hands.volume())
+            return handle(heard, byVoice, c.copy(slots = c.slots - "volume_step" + ("volume" to to.toString())))
+        }
         if (c.origin == Origin.MODEL) OriginRules.question(c)?.let { question ->
             val app = c["app"]?.let(Catalog::byId)
             pending = Pending(app, c["tool"] ?: c.action.name, clock() + CONFIRM_MS, c) {
@@ -159,10 +170,6 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         if (c.action == Action.CALL && (c["who"].isNullOrBlank() || byVoice && PhoneSpeech.missingName(c["who"].orEmpty()))) {
             return Turn(heard, byVoice, c, Catalog.byId("telefono"), Reply(Say.ASK_CALL_CONTACT), false, clock() - start)
         }
-        // «Volumen al 50 %»: the player sounding now (Stone, Stone Video) before the phone's own (Sistema).
-        if (VolumeContext.needsPlayer(c) && c["target"] == null) {
-            return handle(heard, byVoice, c.copy(slots = c.slots + ("target" to VolumeContext.target(c, hands.activePlayer())!!)))
-        }
         val app = when (c.action) {
             Action.OPEN, Action.TOOL, Action.CLOSE -> c["app"]?.let(Catalog::byId)
             Action.PLAY_MUSIC -> if (c["player"] != null) null else Catalog.appFor(c.action)
@@ -172,7 +179,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         // «Brillo al 40 %» is Stone Video's while a video plays; otherwise the phone's screen.
         if (c.action == Action.TOOL && c["tool"] == "video_set_brightness" && hands.activePlayer() != "video") {
             val to = if (c["bool:auto"] == "true") null else c["num:percent"]
-            if (to != null) return handle(heard, byVoice, Command(Action.BRIGHTNESS, mapOf("brightness" to to)))
+            if (to != null) return handle(heard, byVoice, Command(Action.BRIGHTNESS, mapOf("brightness" to to), origin = c.origin))
         }
         if (StoneOrder.matches(c)) {
             val before = c.int("volume")?.let { hands.volume() }
@@ -400,8 +407,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         val s = shown?.takeIf { clock() - it.at <= FollowUp.WINDOW_MS } ?: return null
         return when (val ask = FollowUp.ask(Words.normalize(heard), s)) {
             null -> null
-            FollowUp.Ask.Join -> Command(Action.TOOL, mapOf("app" to s.app.id, "tool" to s.kind.join!!, "follow" to "join"))
-            is FollowUp.Ask.Read -> Command(Action.TOOL, mapOf("app" to s.app.id, "tool" to s.kind.read, "follow" to "${ask.index}"))
+            FollowUp.Ask.Join -> Command(Action.TOOL, mapOf("app" to s.app.id, "tool" to s.kind.join!!, "follow" to "join"), origin = Origin.PERSON)
+            is FollowUp.Ask.Read -> Command(Action.TOOL, mapOf("app" to s.app.id, "tool" to s.kind.read, "follow" to "${ask.index}"), origin = Origin.PERSON)
         }
     }
 
