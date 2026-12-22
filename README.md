@@ -35,9 +35,13 @@ Arka (teléfono) ──IPC firmado──▶ Stone · Luma · Calculadora · Tel�
 ## App Android
 
 La app del teléfono se llama **Arka** (antes Gateway Hub): el hub y **Mocos**, el asistente (antes Lucía/Luna), en **una sola app** con un solo
-icono. [Descarga Arka 0.10.8](android/Arka-0.10.8.apk): se instala encima de Gateway Hub (mismo paquete
-`com.zirakusa.gatewayhub` y misma firma que el resto de la familia). Ya no hay «Lucía Prueba» aparte. Consulta las
+icono. [Descarga Arka 1.0.0](android/Arka-1.0.0.apk): se instala encima de la versión anterior (mismo paquete
+`com.zirakusa.gatewayhub`; misma firma que 0.13.2, comprobada con `apksigner`: certificado SHA-256 `63c0404f…f09df986cd`). Ya no hay «Lucía Prueba» aparte. Consulta las
 instrucciones en [Arka para Android](android/README.md).
+
+El diseño de Arka 1.0 está adaptado de [PocketPal AI](https://github.com/a-ghorbani/pocketpal-ai) (MIT, Copyright (c)
+2024 Asghar Ghorbani; licencia completa en `android/app/src/main/assets/licenses/PocketPal.txt`). Tipografías Inter,
+Fraunces y JetBrains Mono bajo SIL OFL 1.1 (licencias en la misma carpeta). Lo que queda fuera: `ROADMAP.md`.
 
 ## Uso (desde el teléfono, sin pegar tokens en ningún chat)
 

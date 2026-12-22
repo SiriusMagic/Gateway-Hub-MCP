@@ -42,6 +42,17 @@ Al abrir Gateway Hub aparece el **Chat**. Desde el menú lateral abre **Modelos*
 
 La compilación de la rama experimental requiere Android SDK 36, NDK 29.0.13113456 y CMake 3.31.6. CMake descarga una revisión fija de [llama.cpp](https://github.com/ggml-org/llama.cpp) para la variante ARM64.
 
+## Arka 1.0
+
+- **Diseño** adaptado de PocketPal AI (MIT, Copyright (c) 2024 Asghar Ghorbani; `assets/licenses/PocketPal.txt`), con
+  Inter, Fraunces y JetBrains Mono (OFL). Apariencia en Configuración › General.
+- **Chat Modelo:** ⋮ › «Ajustes del modelo» (temperatura, top-p/k, min-p, repetición, tokens, contexto, hilos, semilla,
+  prompt de sistema, Pensar), razonamiento plegable, tok/s y TTFT bajo cada respuesta, imágenes con un `mmproj-*.gguf`
+  en `Descargas/model/`.
+- **Menú lateral:** Chat, Modelos, Benchmark (local, no se sube), Memoria, Tareas programadas, Habilidades y Servidores MCP.
+- **Compartir › Preguntar a Arka** desde cualquier app (texto, imágenes, archivos de texto).
+- Lo que no está y por qué: `ROADMAP.md` en la raíz.
+
 ## Seguridad
 
 - Habla solo con la API del propietario (`/api/admin/*`), **solo por HTTPS** (`network_security_config`

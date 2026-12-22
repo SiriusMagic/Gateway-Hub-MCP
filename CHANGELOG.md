@@ -1,3 +1,66 @@
+# Arka 1.0.0: diseño de PocketPal, ajustes del modelo, benchmark, adjuntos, memoria, tareas, habilidades y servidores MCP
+
+**Fase 1: PocketPal (MIT).** El diseño de [PocketPal AI](https://github.com/a-ghorbani/pocketpal-ai) (MIT, «Copyright
+(c) 2024 Asghar Ghorbani») adaptado a Compose en toda Arka; su licencia completa está en
+`assets/licenses/PocketPal.txt`. No se copió su marca, logo, ilustraciones ni modelos.
+
+- **Diseño nuevo en toda Arka:** paleta clara y oscura (Configuración › General › Apariencia: Sistema, Claro u Oscuro),
+  tipografías Inter, Fraunces y JetBrains Mono (SIL OFL 1.1, descargadas de su origen, licencias en `assets/licenses/`),
+  tarjetas planas con borde fino, burbujas del chat, menú lateral con recientes por fecha (Hoy, Ayer, Esta semana,
+  Anteriores), barra del chat con chip del modelo y «Pensar», tarjetas de modelo y barra de descarga. Ninguna pantalla
+  ni función se quitó.
+- **Ajustes de cada modelo** (⋮ del chat Modelo › «Ajustes del modelo», o «ajustes del modelo» por voz): temperatura,
+  top-p, top-k, min-p, penalización por repetición y su ventana, tokens máximos, tamaño de contexto, hilos, semilla,
+  prompt de sistema y «Pensar». Se validan antes de guardar (pruebas puras). Las capas en GPU no se ofrecen: la build
+  de llama.cpp de Arka es solo CPU.
+- **Razonamiento visible:** lo que el modelo piensa (`<think>…</think>`) va en un bloque plegable aparte, también en vivo.
+- **Métricas por respuesta:** tok/s, ms por token, tiempo hasta el primer token (TTFT) y tokens, bajo cada respuesta
+  del modelo del teléfono; se guardan con la conversación.
+- **Visión en el chat Modelo:** con un proyector `mmproj-<modelo>.gguf` en `Descargas/model/` junto a un modelo con
+  visión, el «+» deja adjuntar una imagen (llama.cpp `mtmd`). Sin proyector, Arka lo dice.
+- **Benchmark (menú lateral, o «abre el benchmark»):** mide la velocidad del modelo elegido en este teléfono como
+  `llama-bench` (procesado del prompt y generación, tok/s, memoria) con perfiles Rápido y Normal. Los resultados se
+  quedan en el teléfono: **no se suben a ningún sitio**.
+- **Adjuntos en el chat:** el «+» de los chats Modelo y API adjunta imágenes y archivos de texto con el selector del
+  sistema (sin permiso de almacenamiento). El texto va al modelo marcado como datos.
+
+**Fase 2.**
+
+- **Compartir con Arka:** desde cualquier app, «Compartir › Preguntar a Arka» con texto, imágenes o archivos de texto
+  los deja en el chat (Modelo o API) listos para enviar; nada sale hasta que tocas «Enviar».
+- **Memoria** (menú lateral): datos que quieres que los modelos sepan («Mi hija se llama Ana»). Los ves, editas y
+  borras; se guardan solo en el teléfono y solo salen dentro del prompt al modelo que elijas (el del teléfono o tu
+  API). Tiene interruptor. Por voz: «guarda en tu memoria que…», «memoriza que…» («recuerda que…» sigue siendo una nota
+  en Notas). Ningún modelo puede escribir en la memoria.
+- **Tareas programadas** (menú lateral): un mensaje a una hora (una vez o ciertos días). Lo responde tu API y la
+  respuesta llega como notificación. Las tareas no tienen herramientas, así que no cambian nada fuera del chat. Usa
+  AlarmManager (inexacto: puede llegar unos minutos tarde con el teléfono en reposo) y JobScheduler; se vuelven a
+  programar al reiniciar. Aún no se pueden responder con el modelo del teléfono.
+- **Habilidades** (menú lateral): importas un archivo de texto o Markdown (`SKILL.md` con `name:` y `description:`)
+  con instrucciones; las activas van al prompt. Arka solo lee su texto: no ejecuta código ni abre enlaces.
+- **Servidores MCP** (menú lateral): añades por su dirección un servidor MCP remoto (solo HTTPS), con un encabezado de
+  autenticación opcional cuyo valor se guarda cifrado en el Keystore. Sus herramientas las usa el chat API y **cada una
+  pide «Confirmar»** salvo las que marques como de confianza. La dirección siempre la escribe la persona (nunca un
+  modelo) y Arka no sigue redirecciones. Ningún modelo puede añadir ni cambiar servidores.
+- **Intenciones nuevas:** «abre el benchmark», «ajustes del modelo», «abre la memoria», «tareas programadas», «abre mis
+  habilidades», «abre los servidores MCP» (solo abren la página) y «guarda en tu memoria que…».
+- **Walkie-Talkie 1.0 por voz:** «llama a Luis por el walkie» (pide confirmar), «cuelga el walkie», «en el walkie llama
+  Papá a Luis», «que solo me llamen mis favoritos en el walkie» / «que nadie me llame en el walkie», «qué tan lejos está
+  Luis en el walkie», «qué tengo guardado en el walkie» y «borra el historial del walkie» (pide confirmar). «Llama a
+  Luis» sin «walkie» sigue llamando por teléfono.
+
+**Fuera de esta versión (a propósito):** cuentas, compras, enviar opiniones o resultados del benchmark, reglas remotas
+de dispositivos, búsqueda web, servidor de API local y el catálogo de «pals» de PocketPal; y de la fase 2, terminal
+Linux, navegador controlado por la IA, mini apps HTML, subagentes, copias remotas y Shizuku/Tailscale (motivos en
+`ROADMAP.md`).
+
+**Firma de 1.0.0:** comprobada con `apksigner verify --print-certs`: es la misma que la de 0.13.2 (certificado
+SHA-256 `63c0404f…f09df986cd`), así que se instala encima sin desinstalar. versionCode 77.
+
+**Sin probar en un teléfono real:** todo lo de esta versión se probó con pruebas automáticas (Robolectric) y la
+compilación; la visión, el benchmark, las tareas programadas con el teléfono en reposo, compartir desde otras apps y
+los servidores MCP remotos no se han probado aún en un teléfono.
+
 # Arka 0.13.2: micrófono con mantener, pulsar y silencio a la vez
 
 - **Micrófono en tres formas a la vez:** mantenerlo pulsado graba y al soltar envía; una pulsación empieza y la
