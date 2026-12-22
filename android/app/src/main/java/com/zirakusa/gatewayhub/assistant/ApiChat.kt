@@ -52,6 +52,14 @@ internal interface ApiTools {
     suspend fun call(tool: PhoneTool, arguments: JSONObject): JSONObject
 }
 
+/** A tool of an MCP server the person added («Servidores MCP»), under the name the API sees ([name]). */
+internal class RemoteTool(val server: String, val name: String, val tool: McpTool, val trusted: Boolean, val run: (JSONObject) -> String)
+
+/** The tools of the person's own MCP servers (only those switched on). Blocking calls: run off the main thread. */
+internal interface RemoteTools {
+    suspend fun list(): List<RemoteTool>
+}
+
 /**
  * One question to the API with its tool round trips, in the API's own format: OpenAI‑style ([OpenAiWire]: DeepSeek and
  * the person's server) or Claude's ([ClaudeWire]). Blocking: call [send] off the main thread.
@@ -163,7 +171,7 @@ internal object ApiChatRules {
  * are Arka's own ([ApiHands]); without them (tests) the API has only the family's tools.
  */
 internal class ApiChat(context: Context, private val scope: CoroutineScope, private val tools: ApiTools? = null,
-    private val hands: Hands? = null) : ApiTalk {
+    private val hands: Hands? = null, private val remote: RemoteTools? = null, private val extra: () -> String = { "" }) : ApiTalk {
     private val app = context.applicationContext
     private val io = CoroutineScope(Dispatchers.IO)
     private var history = emptyList<ChatMessage>()
@@ -189,8 +197,11 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
             try {
                 val family = if (tools?.on == true) ApiChatRules.pick(text, tools.list()) else emptyMap()
                 val own = if (hands != null) ApiHands.tools else emptyMap()
-                val offered = own + family.mapValues { it.value.tool }
-                val system = if (offered.isNotEmpty()) ApiChatRules.SYSTEM_TOOLS else ApiChatRules.SYSTEM
+                // The person's own servers: their tools, unless trusted, wait for «Confirmar» as the family's changes do.
+                val servers = runCatching { remote?.list().orEmpty() }.getOrDefault(emptyList()).associateBy { it.name }
+                val offered = own + family.mapValues { it.value.tool } + servers.mapValues { it.value.tool }
+                val system = listOf(if (offered.isNotEmpty()) ApiChatRules.SYSTEM_TOOLS else ApiChatRules.SYSTEM, extra())
+                    .filter { it.isNotEmpty() }.joinToString("\n\n")
                 val wire = wire(text, system, offered) ?: return@launch done(null, com.zirakusa.gatewayhub.R.string.chat_api_needed)
                 var reply: String? = null
                 for (step in 0..ApiChatRules.MAX_STEPS) {
@@ -207,6 +218,18 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                             wire.result(c.id, (args?.let { ApiHands.run(hands!!, c.name, it) } ?: JSONObject().put("error", "BAD_ARGUMENTS")).toString())
                             continue
                         }
+                        servers[c.name]?.let { t ->
+                            val args = ApiChatRules.arguments(t.tool, c.arguments)
+                                ?: return@let wire.result(c.id, JSONObject().put("error", "BAD_ARGUMENTS").toString())
+                            if (t.trusted) {
+                                wire.result(c.id, runCatching { io.async { t.run(args) }.await() }.getOrElse { "ERROR: FAILED" })
+                                return@let
+                            }
+                            history = (history + ChatMessage("user", text)).takeLast(ApiChatRules.MAX_HISTORY)
+                            review(ApiChange("${t.server}: ${t.tool.title}", args.toString(2)) { kotlinx.coroutines.withContext(Dispatchers.IO) { t.run(args) } })
+                            return@launch
+                        }
+                        if (c.name in servers) continue
                         val target = family[c.name]
                         val args = target?.let { ApiChatRules.arguments(it.tool, c.arguments) }
                         val result = when {

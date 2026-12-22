@@ -70,6 +70,9 @@ class AssistantActivity : ComponentActivity() {
         local = LocalAssistant(this, lifecycleScope)
         hands = AndroidHands(this)
         local.hands = hands
+        // Memoria and Habilidades go into every chat's system prompt (only inside the prompt to the chosen model).
+        val agent = com.zirakusa.gatewayhub.assistant.agent.AgentStore.get(this)
+        local.context = agent::context
         state = AssistantState(Brain(hands), { if (it.say != Say.COUNTING) speakReplies(listOf(it)) }, ::speakReplies)
         state.local = local
         state.bench = com.zirakusa.gatewayhub.assistant.bench.BenchRunner(this, lifecycleScope, local)
@@ -133,7 +136,7 @@ class AssistantActivity : ComponentActivity() {
             override suspend fun list() = local.phoneMcp.allTools()
             override suspend fun call(tool: com.zirakusa.gatewayhub.assistant.local.PhoneTool, arguments: org.json.JSONObject) =
                 local.phoneMcp.callFamily(tool, arguments)
-        }, hands)
+        }, hands, com.zirakusa.gatewayhub.assistant.agent.RemoteToolbox(agent), agent::context)
         state.onMcp = { model, api ->
             prefs.modelMcp = model; prefs.apiMcp = api
             // Using the tools needs «Permitir MCP local»: turning one on turns it on (turning off leaves it as it was).
@@ -174,9 +177,21 @@ class AssistantActivity : ComponentActivity() {
             }
         }
         if (savedInstanceState == null && wantsListening(intent)) listen()
+        if (savedInstanceState == null) opened(intent)
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen() }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen(); opened(intent) }
+
+    /** «Compartir con» Arka (read at once: the permission to read lasts while this screen does), or a task's notification. */
+    private fun opened(intent: Intent) {
+        intent.getStringExtra(com.zirakusa.gatewayhub.assistant.agent.TaskAlarm.EXTRA_PAGE)?.let { state.openArkaPage(it); return }
+        if (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE) return
+        val text = com.zirakusa.gatewayhub.assistant.attach.AttachRules.sharedText(intent.getStringExtra(Intent.EXTRA_SUBJECT),
+            intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
+        val uris = if (intent.action == Intent.ACTION_SEND) listOfNotNull(androidx.core.content.IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java))
+            else androidx.core.content.IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, android.net.Uri::class.java).orEmpty()
+        state.shared(text) { tray -> uris.take(com.zirakusa.gatewayhub.assistant.attach.AttachRules.MAX_FILES).forEach { tray.add(contentResolver, it) } }
+    }
 
     override fun onStart() {
         super.onStart()

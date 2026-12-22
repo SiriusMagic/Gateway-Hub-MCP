@@ -30,6 +30,8 @@ object Parser {
             val c = basic(raw.removeRange(m.range), today)
             return if (c.action == Action.UNKNOWN) c else c.copy(slots = c.slots + ("background" to "1"))
         }
+        // «Guarda en tu memoria que mi hija se llama Ana»: Arka's Memoria (the fact keeps its accents and capitals).
+        ArkaOrders.fact(raw)?.let { return Command(Action.REMEMBER, mapOf("fact" to it)) }
         QuickOrders.parse(raw)?.let { return it }
         val t = Words.normalize(raw)
         if (t.isEmpty()) return Command(Action.UNKNOWN)

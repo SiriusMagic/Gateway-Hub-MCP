@@ -76,6 +76,18 @@ gateway-hub-mcp/
 │       │                   # entradas y protocolos de cada app, permisos delicados, avisos; SecurityCheck), AppInspector
 │       │                   # (lo lee del PackageManager), CrashLog (errores que cerraron Arka, files/crashes.txt; ArkaApp
 │       │                   # lo instala) y SecurityScreen; los registros llegan por el canal con firma (`access_log`)
+│       ├── ui/ArkaPalette.kt · Theme.kt · PocketKit.kt  # Diseño adaptado de PocketPal (MIT): paleta clara/oscura
+│       │                   # (ArkaAppearance), Inter/Fraunces/JetBrains Mono (OFL), ReasoningBlock, InputSlider, PocketDialog
+│       ├── assistant/local/GenerationSettings.kt · GenerationStore.kt  # Ajustes por modelo (puros, validados) → JNI
+│       ├── assistant/local/ReplyParts.kt · VisionFiles.kt  # <think> aparte, métricas tok/s y TTFT; mmproj por familia
+│       ├── assistant/bench/ # Benchmark local (BenchRules puras, BenchRunner, BenchScreen); benchmarks.json, nada sale
+│       ├── assistant/attach/ # Adjuntos y «Compartir con» (AttachRules puras, AttachTray en memoria, selectores del sistema)
+│       ├── assistant/agent/ # Fase 2: MemoryRules, SkillRules, ScheduleRules, ServerRules/RemoteMcpRules (puras);
+│       │                   # AgentStore (memory.json, skills.json, tasks.json, mcp_servers.json; secretos en KeystoreSecret),
+│       │                   # TaskAlarm (AlarmManager → TaskJob de JobScheduler → API sin herramientas → notificación),
+│       │                   # RemoteMcp (Streamable HTTP solo a la URL de la persona, sin redirecciones) y RemoteToolbox
+│       │                   # (herramientas para ApiChat: «Confirmar» salvo las de confianza); AgentScreens
+│       ├── assistant/ArkaOrders.kt # Intenciones de las páginas de Arka (solo abren) y «guarda en tu memoria que…»
 │       ├── assistant/ChatBar.kt # Dos chats (ChatKind: Asistente = reglas, Modelo = solo el modelo; historial propio)
 │       │                   # y la barra: «+», el modelo que responde (LocalModels.choices), micrófono y enviar
 │       ├── text/           # Texto para la familia (FAMILIA.md §12, Notas «Generar»): TextProvider (<id>.text, ACT + firma
@@ -111,3 +123,7 @@ gateway-hub-mcp/
 3. **Nada de código oculto:** cada función se usa desde el panel o desde una herramienta.
 4. **Sin secretos en el código:** van en `wrangler secret` o en el panel.
 5. Archivos cerca de 100 líneas; divídelos antes de 150.
+6. **Lo que la persona configura, solo lo cambia la persona:** memoria, habilidades, tareas y servidores MCP no tienen
+   herramienta para los modelos (ni en `ApiHands` ni por MCP): un modelo no puede añadirse datos, instrucciones,
+   horarios ni direcciones. Sus intenciones de Lucía solo abren la página, salvo «guarda en tu memoria que…», que dice
+   la persona.

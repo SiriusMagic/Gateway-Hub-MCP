@@ -27,6 +27,10 @@ class AndroidHands(context: Context) : Hands {
     private val app = context.applicationContext
     private val pm = app.packageManager
 
+    override fun remember(fact: String): Boolean = com.zirakusa.gatewayhub.assistant.agent.AgentStore.get(app).remember(fact).let {
+        it is com.zirakusa.gatewayhub.assistant.agent.MemoryRules.Change.Done || it == com.zirakusa.gatewayhub.assistant.agent.MemoryRules.Change.Same
+    }
+
     private fun pkg(a: FamilyApp) = a.packages.firstOrNull { pm.getLaunchIntentForPackage(it) != null }
     override fun installed(app: FamilyApp) = pkg(app) != null
 

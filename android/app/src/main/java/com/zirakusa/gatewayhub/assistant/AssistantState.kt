@@ -86,6 +86,18 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         chat = kind
     }
 
+    /**
+     * «Compartir con» Arka: the shared text goes into the box and the files to the tray, in the chat that can take them
+     * (the current one if it is «Modelo» or «API», else «API» when set up, else «Modelo»). Nothing is sent until «Enviar».
+     */
+    fun shared(text: String, add: (com.zirakusa.gatewayhub.assistant.attach.AttachTray) -> Unit) {
+        page = AssistantPage.CHAT
+        val target = chat?.takeIf { it == ChatKind.MODEL || it == ChatKind.API } ?: if (chatApiReady) ChatKind.API else ChatKind.MODEL
+        openChat(target)
+        if (text.isNotEmpty()) typed = (if (typed.isBlank()) text else typed + "\n" + text).take(2000)
+        add(tray)
+    }
+
     /** A model is chosen and this phone can run it. */
     val chatModelReady get() = local?.models?.let { it.supported && it.hasModel } == true
 
@@ -192,6 +204,10 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     internal fun openArkaPage(name: String?) = when (ArkaOrders.Page.entries.firstOrNull { it.name == name }) {
         ArkaOrders.Page.BENCH -> page = AssistantPage.BENCH
         ArkaOrders.Page.MODEL_SETTINGS -> openModels()
+        ArkaOrders.Page.MEMORY -> page = AssistantPage.MEMORY
+        ArkaOrders.Page.TASKS -> page = AssistantPage.TASKS
+        ArkaOrders.Page.SKILLS -> page = AssistantPage.SKILLS
+        ArkaOrders.Page.SERVERS -> page = AssistantPage.SERVERS
         null -> Unit
     }
     /** The tab open in MCP (General, Analítica, Diagnóstico). */

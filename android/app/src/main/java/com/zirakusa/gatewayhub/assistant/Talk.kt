@@ -75,6 +75,8 @@ object Talk {
             Say.SCREENSHOT -> res.getString(R.string.say_screenshot)
             Say.SECURITY -> res.getString(R.string.say_security)
             Say.OPEN_PAGE -> res.getString(R.string.say_open_page)
+            Say.REMEMBERED -> res.getString(R.string.say_remembered, a[0])
+            Say.MEMORY_FULL -> res.getString(R.string.say_memory_full)
             Say.BRIGHTNESS_SET -> res.getString(R.string.say_brightness, a[0].toInt())
             Say.NEED_ACCESSIBILITY -> res.getString(R.string.say_need_accessibility)
             Say.NEED_WRITE_SETTINGS -> res.getString(R.string.say_need_write_settings)
@@ -106,6 +108,7 @@ object Talk {
         Action.SCREEN_OFF -> R.string.do_screen_off; Action.SCREENSHOT -> R.string.do_screenshot; Action.BRIGHTNESS -> R.string.do_brightness
         Action.SECURITY -> R.string.do_security
         Action.ARKA_PAGE -> R.string.do_arka_page
+        Action.REMEMBER -> R.string.do_remember
         Action.UNDO -> R.string.do_undo
         Action.CALCULATE -> R.string.do_calculate; Action.WEB_SEARCH -> R.string.do_web_search
         Action.PHONE_MCP -> R.string.phone_mcp_title; Action.CHAT -> R.string.local_chat; Action.HUB -> R.string.local_hub

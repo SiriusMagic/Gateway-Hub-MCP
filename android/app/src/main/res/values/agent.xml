@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arka 1.0, fase 2: compartir con Arka, Memoria, Tareas programadas, Habilidades y Servidores MCP. -->
+<resources>
+    <string name="agent_cancel">Cancelar</string>
+    <string name="agent_delete">Eliminar</string>
+    <string name="agent_edit">Editar</string>
+    <string name="agent_save">Guardar</string>
+    <string name="share_label">Preguntar a Arka</string>
+
+    <string name="memory_title">Memoria</string>
+    <string name="memory_on">Usar la memoria</string>
+    <string name="memory_on_hint">Los modelos leen estos datos en cada conversación.</string>
+    <string name="memory_privacy">Se guarda solo en este teléfono. Solo sale dentro del mensaje al modelo que elijas (el del teléfono o tu API). Ningún modelo puede escribir aquí.</string>
+    <string name="memory_add">Añadir un dato</string>
+    <string name="memory_add_hint">Mi hija se llama Ana</string>
+    <string name="memory_full">La memoria está llena: borra algún dato.</string>
+    <string name="memory_same">Ese dato ya está.</string>
+    <string name="memory_empty">Escribe el dato primero.</string>
+    <string name="memory_none">Aún no hay datos. También puedes decir «guarda en tu memoria que…».</string>
+    <string name="memory_clear">Borrar toda la memoria</string>
+    <string name="memory_clear_ask">¿Borrar todos los datos de la memoria?</string>
+    <string name="memory_delete_ask">¿Borrar «%1$s»?</string>
+    <string name="say_remembered">Lo recordaré: %1$s.</string>
+    <string name="say_memory_full">No pude guardarlo: la memoria está llena o el dato está vacío.</string>
+    <string name="do_remember">Guardar en la memoria</string>
+
+    <string name="skills_title">Habilidades</string>
+    <string name="skills_hint">Importa un archivo de texto o Markdown (SKILL.md) con instrucciones. Arka solo lee su texto: no ejecuta nada ni abre sus enlaces.</string>
+    <string name="skills_import">Importar habilidad</string>
+    <string name="skills_none">Aún no hay habilidades.</string>
+    <string name="skills_added">Habilidad importada.</string>
+    <string name="skills_unreadable">No pude leer el archivo.</string>
+    <string name="skills_empty">El archivo no tiene instrucciones.</string>
+    <string name="skills_too_big">El archivo pasa de 64 KB.</string>
+    <string name="skills_binary">No es un archivo de texto.</string>
+    <string name="skills_full">Ya hay 20 habilidades: borra alguna.</string>
+    <string name="skills_same">Ya hay una habilidad con ese nombre.</string>
+    <string name="skills_show">Ver instrucciones</string>
+    <string name="skills_hide">Ocultar</string>
+    <string name="skills_delete_ask">¿Eliminar la habilidad «%1$s»?</string>
+
+    <string name="tasks_title">Tareas programadas</string>
+    <string name="tasks_hint">Un mensaje que Arka pregunta a la hora que elijas; la respuesta llega como notificación. Las tareas no tienen herramientas: no cambian nada fuera del chat.</string>
+    <string name="tasks_api_only">Las responde tu API (Configuración › Rellenado). Android puede retrasarlas unos minutos si el teléfono está en reposo.</string>
+    <string name="tasks_new">Nueva tarea</string>
+    <string name="tasks_none">Aún no hay tareas.</string>
+    <string name="tasks_title_field">Nombre</string>
+    <string name="tasks_prompt_field">Qué preguntar</string>
+    <string name="tasks_hour">Hora</string>
+    <string name="tasks_minute">Min</string>
+    <string name="tasks_days_hint">Días en que se repite (ninguno: una sola vez).</string>
+    <string name="tasks_once">Una vez · %1$s · %2$s</string>
+    <string name="tasks_daily">Cada día · %1$s</string>
+    <string name="tasks_full">Ya hay 20 tareas.</string>
+    <string name="tasks_past">Esa hora ya pasó.</string>
+    <string name="tasks_delete_ask">¿Eliminar la tarea «%1$s»?</string>
+    <string name="tasks_channel">Tareas programadas</string>
+    <string name="tasks_no_api">No hay API configurada: configúrala en Rellenado para que Arka responda las tareas.</string>
+
+    <string name="servers_title">Servidores MCP</string>
+    <string name="servers_hint">Añade servidores MCP remotos (HTTPS) por su dirección. Solo tú puedes añadirlos o cambiarlos; ningún modelo puede. Los usa el chat «API».</string>
+    <string name="servers_confirm_hint">Cada herramienta pide tu «Confirmar» antes de ejecutarse, salvo las que marques como de confianza.</string>
+    <string name="servers_add">Añadir servidor</string>
+    <string name="servers_none">Aún no hay servidores.</string>
+    <string name="servers_name">Nombre</string>
+    <string name="servers_url">Dirección (https://…)</string>
+    <string name="servers_header">Encabezado de autenticación (opcional)</string>
+    <string name="servers_secret">Valor del encabezado</string>
+    <string name="servers_secret_hint">Bearer …</string>
+    <string name="servers_secret_kept">Vacío: se queda el guardado</string>
+    <string name="servers_tools">Ver herramientas</string>
+    <string name="servers_loading">Conectando…</string>
+    <string name="servers_failed">No se pudo conectar (%1$s).</string>
+    <string name="servers_no_tools">El servidor no ofrece herramientas.</string>
+    <string name="servers_trusted">Confianza</string>
+    <string name="servers_bad_name">Pon un nombre (hasta 40 letras).</string>
+    <string name="servers_bad_url">La dirección no es válida.</string>
+    <string name="servers_not_https">Solo se admiten direcciones https://.</string>
+    <string name="servers_credentials">No pongas usuario ni contraseña en la dirección: usa el encabezado.</string>
+    <string name="servers_bad_header">Ese nombre de encabezado no se puede usar.</string>
+    <string name="servers_bad_secret">Falta el valor del encabezado, o no se pudo guardar cifrado.</string>
+    <string name="servers_full">Ya hay 10 servidores.</string>
+    <string name="servers_same">Ese servidor ya está.</string>
+    <string name="servers_delete_ask">¿Eliminar el servidor «%1$s» y su clave?</string>
+</resources>

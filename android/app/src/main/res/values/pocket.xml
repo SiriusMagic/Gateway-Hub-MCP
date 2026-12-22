@@ -21,7 +21,7 @@
     <string name="gen_repeat_last">Tokens que mira al repetir</string>
     <string name="gen_repeat_last_hint">Cuántos tokens recientes cuentan para la penalización.</string>
     <string name="gen_max_tokens">Máximo de tokens</string>
-    <string name="gen_max_tokens_hint">Lo más largo que puede responder (hasta %1$d con este contexto).</string>
+    <string name="gen_max_tokens_hint">Lo más largo que puede responder, en tokens (máximo con este contexto: %1$d).</string>
     <string name="gen_context">Tamaño del contexto</string>
     <string name="gen_context_hint">Tokens de memoria de la conversación. Más contexto usa más RAM.</string>
     <string name="gen_threads">Hilos</string>

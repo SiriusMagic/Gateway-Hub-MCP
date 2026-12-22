@@ -17,6 +17,8 @@ interface Hands {
     fun open(app: FamilyApp): Boolean
     /** Opens any app on the home screen by the name said («Spotify», «tik tok»): its name as the phone shows it, or null. */
     fun openInstalled(name: String): String? = null
+    /** Keeps [fact] in Arka's Memoria (true when it is there now, also if it already was). */
+    fun remember(fact: String): Boolean = false
     /**
      * «Cierra Stone»: what [app] (a family app) or [name] (any other icon) plays stops, and Android closes it once it is not
      * on screen. Its name as the phone shows it, or null when no such app is installed.
@@ -88,7 +90,7 @@ enum class Say {
     ANSWERED, HUNG_UP, NO_CALL, NEED_PHONE, NOTED, TORCH_ON, TORCH_OFF,
     TOOL_RESULT, TOOL_OFF, TOOL_OLD, TOOL_ERROR, NOT_PLAYING, CONFIRM, CANCELLED, GENERATED, QUICK, CALCULATED, MATH_ERROR,
     WEB_OPENED, WEB_QUERY, WEB_UNAVAILABLE, CONFIRM_CALL, CONFIRM_SPEAKER_CALL, CALL_SPEAKER_MANUAL, CALL_STARTED, NEED_CALL_PERMISSION,
-    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, CLOSING, PLAYING_IN, PLAYING_QUERY_IN, SEARCHING_IN, SECURITY, OPEN_PAGE, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
+    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, CLOSING, PLAYING_IN, PLAYING_QUERY_IN, SEARCHING_IN, SECURITY, OPEN_PAGE, REMEMBERED, MEMORY_FULL, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
 }
 
 /** [volume]: the volume set along with the order («pon música al 30 %»), said after the answer. */
@@ -289,6 +291,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             Action.SECURITY -> Reply(Say.SECURITY) to true
             // The screen opens the page (AssistantActivity); nothing changes until the person does it there.
             Action.ARKA_PAGE -> Reply(Say.OPEN_PAGE, listOf(c["page"].orEmpty())) to true
+            // Memoria: only the person adds facts (by voice here, or on its page); a model never does.
+            Action.REMEMBER -> c["fact"].orEmpty().let { f -> if (hands.remember(f)) Reply(Say.REMEMBERED, listOf(f)) to true else Reply(Say.MEMORY_FULL) to false }
             Action.TOOL -> c["follow"]?.let { follow(it, app!!) } ?: tool(c, app!!)
             Action.TIME -> hands.now().let { Reply(Say.TIME, listOf("${it.hour}", "${it.minute}")) to true }
             Action.DATE -> Reply(Say.DATE, listOf(hands.now().toLocalDate().toString())) to true

@@ -126,6 +126,15 @@
                 <action android:name="android.intent.action.VOICE_COMMAND" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- «Compartir con» Arka: text, images and text files go to the chat's tray (nothing is sent until «Enviar»). -->
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
         </activity>
         <!-- Lucía as the phone's assistant: Android's gestures (bottom corner, power button) open her. -->
         <service android:name=".assistant.LuciaService" android:exported="true" android:label="@string/lucia"
@@ -184,5 +193,17 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <!-- «Tareas programadas»: the alarm (private), the job that asks the API, and re-arming after boot. -->
+        <receiver android:name=".assistant.agent.TaskAlarmReceiver" android:exported="false" />
+        <receiver android:name=".assistant.agent.TaskBootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".assistant.agent.TaskJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

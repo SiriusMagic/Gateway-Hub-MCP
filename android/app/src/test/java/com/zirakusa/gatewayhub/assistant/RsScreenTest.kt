@@ -54,8 +54,10 @@ class RsScreenTest {
         assertEquals(listOf(Categories.CAMARA), camara.map { it.category })
         assertTrue(camara.single().rules.single { it.intent == "lucia.flashlight_on" }.overridden)
         assertTrue(rsGroups("", filter = RsFilter(category = Categories.SISTEMA), learned = moved).single().rules.none { it.intent == "lucia.flashlight_on" })
-        // Arka's pages (the side menu only shows «Chat»; the rest open from Configuración, ← back there).
-        assertEquals(listOf(AssistantPage.CHAT, AssistantPage.RS, AssistantPage.MCP, AssistantPage.GOSBI, AssistantPage.SETTINGS),
+        // Arka's pages: the side menu shows Chat, Modelos, Benchmark, Memoria, Tareas, Habilidades and Servidores MCP;
+        // the rest open from Configuración, ← back there.
+        assertEquals(listOf(AssistantPage.CHAT, AssistantPage.MODELS, AssistantPage.BENCH, AssistantPage.MEMORY, AssistantPage.TASKS,
+            AssistantPage.SKILLS, AssistantPage.SERVERS, AssistantPage.RS, AssistantPage.MCP, AssistantPage.GOSBI, AssistantPage.SETTINGS),
             AssistantPage.entries.toList())
         assertEquals(setOf(AssistantPage.RS, AssistantPage.MCP, AssistantPage.GOSBI), FROM_SETTINGS)
         // One way in each: the rules from Reconocimiento de intenciones y Harness, the apps and Gosbi from Seguridad.

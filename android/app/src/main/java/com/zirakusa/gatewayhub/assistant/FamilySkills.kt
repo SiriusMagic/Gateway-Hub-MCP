@@ -194,5 +194,46 @@ object FamilySkills {
             r("(?:pon|cambia|mueve) el walkie(?: talkie)? (?:en|al|a) (?:el )?canal (\\d{1,2})").find(s.t)?.groupValues?.get(1)?.toInt()
                 ?.takeIf { it in 1..16 }?.let { Args().put("channel", it) }
         },
+        // Walkie-Talkie 1.0: calls one to one (the person taps «Llamar» on the walkie too), aliases, who may call, reach and
+        // history. «Llama a X» alone stays the phone's call: these need «walkie» in the phrase.
+        Skill("walkie_call", "walkie", "Llamar por el walkie", confirm = "¿Llamo a {name} por el walkie?",
+            done = "Llamada a {name} preparada: tócala en el walkie.") { s, _ ->
+            r("(?:llama|llamale|marca|marcale) a (.+?) (?:por|en|con) el walkie(?: talkie)?").find(s.t)?.groupValues?.get(1)
+                ?.let(::walkieName)?.let { Args().put("name", it) }
+        },
+        Skill("walkie_hangup", "walkie", "Colgar el walkie", done = "Walkie colgado.",
+            read = whole("(?:cuelga|corta|termina|rechaza)(?: la llamada)?(?: del| en el| el) walkie(?: talkie)?")),
+        Skill("walkie_contact", "walkie", "Contacto del walkie", done = "Contacto del walkie cambiado.") { s, _ ->
+            r("en el walkie(?: talkie)? (?:llama|ponle|nombra|di) (.+?) a (.+)").find(s.t)?.let { m ->
+                val alias = walkieName(m.groupValues[1]); val name = walkieName(m.groupValues[2])
+                if (alias != null && name != null) Args().put("name", name).put("alias", alias) else null
+            } ?: r("en el walkie(?: talkie)? (?:pon|marca|agrega|añade) a (.+?) (?:como|de|en) favorit[oa]s?").find(s.t)
+                ?.groupValues?.get(1)?.let(::walkieName)?.let { Args().put("name", it).put("favorite", true) }
+        },
+        Skill("walkie_calls_from", "walkie", "Quién me llama por el walkie", done = "Hecho: ya cambié quién te puede llamar por el walkie.") { s, _ ->
+            val t = s.t
+            if (!r(".*(?:en|por) el walkie(?: talkie)?").matches(t)) return@Skill null
+            when {
+                r("que (?:solo|solamente) me (?:llamen|puedan llamar) mis favoritos (?:en|por) el walkie(?: talkie)?").matches(t) -> Args().put("who", "favorites")
+                r("que nadie me (?:llame|pueda llamar) (?:en|por) el walkie(?: talkie)?").matches(t) -> Args().put("who", "nobody")
+                r("que (?:todos|cualquiera) me (?:llamen|llame|puedan llamar|pueda llamar) (?:en|por) el walkie(?: talkie)?").matches(t) -> Args().put("who", "everyone")
+                else -> null
+            }
+        },
+        Skill("walkie_link", "walkie", "Distancia en el walkie",
+            read = whole("(?:que tan|cuan|a que distancia) (?:lejos )?(?:esta|estan) (?:.+ )?(?:en|por) el walkie(?: talkie)?",
+                "(?:el )?alcance del walkie(?: talkie)?")),
+        Skill("walkie_history", "walkie", "Historial del walkie",
+            read = whole("que (?:tengo|hay) guardado en el walkie(?: talkie)?", "(?:el )?historial del walkie(?: talkie)?")),
+        Skill("walkie_forget", "walkie", "Borrar el historial del walkie", confirm = "¿Borro el historial guardado del walkie?",
+            done = "Historial del walkie borrado.") { s, _ ->
+            val m = r("(?:borra|elimina|limpia) (?:el )?historial del walkie(?: talkie)?(?: del canal (\\d{1,2}))?").find(s.t) ?: return@Skill null
+            val channel = m.groupValues[1].toIntOrNull()
+            when { channel == null -> Args(); channel in 1..16 -> Args().put("channel", channel); else -> null }
+        },
     )
+
+    /** A walkie name as said («luis» → «Luis»): the walkie compares names without accents or case; at most 24 letters. */
+    private fun walkieName(said: String): String? = said.trim().split(' ').filter { it.isNotEmpty() }
+        .joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }.takeIf { it.isNotEmpty() && it.length <= 24 }
 }

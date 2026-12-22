@@ -174,6 +174,25 @@ class AllToolsTest {
         assertEquals(Action.OPEN, p("abre el walkie").action)
     }
 
+    /** Walkie-Talkie 1.0's seven tools: calling and deleting the history ask first; «llama a X» alone is the phone's call. */
+    @Test fun walkieOnePhrases() {
+        mapOf("llama a Luis por el walkie" to "walkie_call", "cuelga el walkie" to "walkie_hangup",
+            "en el walkie llama Papá a Luis" to "walkie_contact", "que solo me llamen mis favoritos en el walkie" to "walkie_calls_from",
+            "que nadie me llame en el walkie" to "walkie_calls_from", "qué tan lejos está Luis en el walkie" to "walkie_link",
+            "qué tengo guardado en el walkie" to "walkie_history", "borra el historial del walkie" to "walkie_forget",
+        ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
+        assertEquals("Luis", args("llama a luis por el walkie").getString("name"))
+        args("en el walkie llama Papá a Luis").let { assertEquals("Luis", it.getString("name")); assertEquals("Papa", it.getString("alias")) }
+        assertEquals("favorites", args("que solo me llamen mis favoritos en el walkie").getString("who"))
+        assertEquals("nobody", args("que nadie me llame en el walkie").getString("who"))
+        assertEquals(3, args("borra el historial del walkie del canal 3").getInt("channel"))
+        assertFalse(args("borra el historial del walkie").has("channel"))
+        assertTrue(Skills.every.first { it.tool == "walkie_call" }.confirm != null)
+        assertTrue(Skills.every.first { it.tool == "walkie_forget" }.confirm != null)
+        p("llama a Luis").let { assertEquals(Action.CALL, it.action); assertEquals("luis", it["who"]) }
+        assertNotEquals("walkie_call", p("llama a Ana")["tool"])
+    }
+
     @Test fun moreRulesLookUpAndAskFirst() {
         val apps = Apps(); val brain = Brain(apps)
         // A note into a folder: two lookups (the note, the folder), then the question.

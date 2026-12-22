@@ -31,6 +31,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Cloud
@@ -87,6 +91,14 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
     MODELS(R.string.local_models, Icons.Outlined.Memory),
     /** «Benchmark»: how fast the chosen model runs on this phone (local only). */
     BENCH(R.string.bench_title, Icons.Outlined.Speed),
+    /** «Memoria»: the facts the person asked Arka to remember (they see, edit and delete them). */
+    MEMORY(R.string.memory_title, Icons.Outlined.Lightbulb),
+    /** «Tareas programadas»: a prompt at a set time, answered in a notification. */
+    TASKS(R.string.tasks_title, Icons.Outlined.Schedule),
+    /** «Habilidades»: text skill files the person imported. */
+    SKILLS(R.string.skills_title, Icons.Outlined.AutoStories),
+    /** «Servidores MCP»: remote servers the person added by address. */
+    SERVERS(R.string.servers_title, Icons.Outlined.Dns),
     /** «Reconocimiento de intenciones» (it was «RS», Regla de Sentimiento): opened from Reconocimiento de intenciones y Harness. */
     RS(R.string.rs_menu, Icons.Outlined.Psychology, SettingsSection.INTENTS),
     /** «Apps del ecosistema (IPC)»: opened from Seguridad y apps conectadas. */
@@ -141,6 +153,10 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                     else CenteredTopBar(stringResource(state.page.label), Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cfg_back), onNav = { state.openSettings(state.page.parent) })
                     when (state.page) {
                         AssistantPage.BENCH -> state.bench?.let { com.zirakusa.gatewayhub.assistant.bench.BenchScreen(it, state.local?.models?.currentName) }
+                        AssistantPage.MEMORY -> com.zirakusa.gatewayhub.assistant.agent.MemoryScreen()
+                        AssistantPage.TASKS -> com.zirakusa.gatewayhub.assistant.agent.TasksScreen()
+                        AssistantPage.SKILLS -> com.zirakusa.gatewayhub.assistant.agent.SkillsScreen()
+                        AssistantPage.SERVERS -> com.zirakusa.gatewayhub.assistant.agent.ServersScreen()
                         AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
                         AssistantPage.GOSBI -> GosbiScreen()
                         else -> Unit
@@ -170,8 +186,9 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
             }
         }
         val q = Words.normalize(query).trim()
-        // PocketPal's menu: Chat, Modelos, Benchmark; the rest lives in Configuración (the gear at the bottom).
-        val pages = listOf(AssistantPage.CHAT, AssistantPage.MODELS, AssistantPage.BENCH).filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
+        // PocketPal's menu: Chat, Modelos, Benchmark; then Memoria, Tareas, Habilidades and Servidores MCP; the rest lives in Configuración (the gear at the bottom).
+        val pages = listOf(AssistantPage.CHAT, AssistantPage.MODELS, AssistantPage.BENCH, AssistantPage.MEMORY,
+            AssistantPage.TASKS, AssistantPage.SKILLS, AssistantPage.SERVERS).filter { q.isEmpty() || Words.normalize(stringResource(it.label)).contains(q) }
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             pages.forEach { page ->
                 DrawerRow(page.icon, stringResource(page.label),
