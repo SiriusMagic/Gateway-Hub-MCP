@@ -19,40 +19,67 @@
 - **Visión en el chat Modelo:** con un proyector `mmproj-<modelo>.gguf` en `Descargas/model/` junto a un modelo con
   visión, el «+» deja adjuntar una imagen (llama.cpp `mtmd`). Sin proyector, Arka lo dice.
 - **Benchmark (menú lateral, o «abre el benchmark»):** mide la velocidad del modelo elegido en este teléfono como
-  `llama-bench` (procesado del prompt y generación, tok/s, memoria) con perfiles Rápido y Normal. Los resultados se
+  `llama-bench` (procesado del prompt y generación, tok/s, memoria) con perfiles Rápido y Predeterminado. Los resultados se
   quedan en el teléfono: **no se suben a ningún sitio**.
 - **Adjuntos en el chat:** el «+» de los chats Modelo y API adjunta imágenes y archivos de texto con el selector del
   sistema (sin permiso de almacenamiento). El texto va al modelo marcado como datos.
 
+- **Más ajustes por modelo:** plantilla de chat (la del modelo o ChatML, Qwen3, Gemma, Llama 3, Phi-3, Mistral),
+  palabras de parada (cortan la respuesta al escribirlas) y caché KV en q8_0 (la mitad de memoria para el contexto, con
+  Flash Attention; sin probar aún en teléfono).
+- **«Cabe / justo / no cabe»** en cada tarjeta de modelo antes de descargarlo o cargarlo: una estimación con el tamaño
+  del archivo, el contexto elegido y la RAM libre. **«Liberar modelo»** en Modelos saca el modelo de la memoria.
+- **Markdown en las respuestas** del modelo y de la API: títulos, listas, citas, código y enlaces. No se descarga
+  ninguna imagen (se muestra «[imagen: …]») y cada enlace enseña su dirección y solo se abre al tocarlo.
+- **Exportar a PDF y compartir el chat** desde el ⋮, que también muestra los **tokens del chat** (exactos con el modelo
+  del teléfono; estimados con la API).
+- **Acerca de** (Configuración): la versión y todas las licencias de la app (llama.cpp y whisper.cpp MIT, PocketPal
+  MIT, tipografías OFL, AndroidX y Kotlin Apache-2.0, modelos).
+- **ArkaOrb y Node** siguen la paleta clara u oscura.
+
 **Fase 2.**
 
 - **Compartir con Arka:** desde cualquier app, «Compartir › Preguntar a Arka» con texto, imágenes o archivos de texto
-  los deja en el chat (Modelo o API) listos para enviar; nada sale hasta que tocas «Enviar».
+  los deja en el chat (Modelo o API) listos para enviar; nada sale hasta que tocas «Enviar». Solo se aceptan documentos
+  `content://` de otras apps, leídos fuera del hilo principal y con tope de tamaño mientras se leen.
 - **Memoria** (menú lateral): datos que quieres que los modelos sepan («Mi hija se llama Ana»). Los ves, editas y
-  borras; se guardan solo en el teléfono y solo salen dentro del prompt al modelo que elijas (el del teléfono o tu
-  API). Tiene interruptor. Por voz: «guarda en tu memoria que…», «memoriza que…» («recuerda que…» sigue siendo una nota
+  borras; se guardan en el teléfono. Con el modelo del teléfono no salen; **con una API salen del teléfono hacia ese
+  proveedor** dentro de cada mensaje. Tiene interruptor. Por voz: «guarda en tu memoria que…», «memoriza que…» («recuerda que…» sigue siendo una nota
   en Notas). Ningún modelo puede escribir en la memoria.
 - **Tareas programadas** (menú lateral): un mensaje a una hora (una vez o ciertos días). Lo responde tu API y la
-  respuesta llega como notificación. Las tareas no tienen herramientas, así que no cambian nada fuera del chat. Usa
+  respuesta llega como notificación. Antes de guardar, Arka dice cuántas veces al mes se ejecutará, que cada ejecución
+  es una petición a tu API (puede costar dinero) y que van con ella tu memoria y tus habilidades. Las tareas no tienen herramientas, así que no cambian nada fuera del chat. Usa
   AlarmManager (inexacto: puede llegar unos minutos tarde con el teléfono en reposo) y JobScheduler; se vuelven a
   programar al reiniciar. Aún no se pueden responder con el modelo del teléfono.
 - **Habilidades** (menú lateral): importas un archivo de texto o Markdown (`SKILL.md` con `name:` y `description:`)
   con instrucciones; las activas van al prompt. Arka solo lee su texto: no ejecuta código ni abre enlaces.
 - **Servidores MCP** (menú lateral): añades por su dirección un servidor MCP remoto (solo HTTPS), con un encabezado de
   autenticación opcional cuyo valor se guarda cifrado en el Keystore. Sus herramientas las usa el chat API y **cada una
-  pide «Confirmar»** salvo las que marques como de confianza. La dirección siempre la escribe la persona (nunca un
-  modelo) y Arka no sigue redirecciones. Ningún modelo puede añadir ni cambiar servidores.
+  pide «Confirmar»** salvo las que marques como de confianza; y en cuanto la respuesta de un servidor está en la
+  conversación, las que cambian algo vuelven a pedir «Confirmar» aunque sean de confianza. Sus respuestas y
+  descripciones llegan al modelo marcadas como datos no fiables. La dirección siempre la escribe la persona (nunca un
+  modelo), Arka avisa si apunta al propio teléfono o a una red privada y no sigue redirecciones. Ningún modelo puede
+  añadir ni cambiar servidores. Si ya hay una tarjeta esperando, Arka lo dice en vez de perder la nueva.
+- **Copia de seguridad local** (Configuración › Almacenamiento): chats, memoria, habilidades, tareas y la lista de
+  servidores en un archivo que eliges; se restaura desde él (pide confirmar). No lleva claves de API ni los valores de
+  los encabezados; las tareas vuelven apagadas.
+- **Lo que propone un modelo no se hace solo:** cada orden lleva su origen (la persona o un modelo). Si la propone el
+  modelo del teléfono (o una regla que aprendió), guardar en la memoria, contestar o colgar una llamada y las
+  herramientas de la familia que cambian algo piden «sí» mostrando exactamente qué se hará.
 - **Intenciones nuevas:** «abre el benchmark», «ajustes del modelo», «abre la memoria», «tareas programadas», «abre mis
   habilidades», «abre los servidores MCP» (solo abren la página) y «guarda en tu memoria que…».
 - **Walkie-Talkie 1.0 por voz:** «llama a Luis por el walkie» (pide confirmar), «cuelga el walkie», «en el walkie llama
   Papá a Luis», «que solo me llamen mis favoritos en el walkie» / «que nadie me llame en el walkie», «qué tan lejos está
   Luis en el walkie», «qué tengo guardado en el walkie» y «borra el historial del walkie» (pide confirmar). «Llama a
-  Luis» sin «walkie» sigue llamando por teléfono.
+  Luis» sin «walkie» sigue llamando por teléfono. Los alias y mensajes van con tus palabras exactas (acentos y signos:
+  «Papá», «¿Llegaste bien?»), y si el walkie aún espera tu toque Lucía dice «Falta que lo confirmes en el walkie»
+  (también para cualquier app de la familia que responda «esperando»), nunca «Listo»; «Ese teléfono todavía no ha
+  demostrado que es el mismo de antes» cuando el walkie no puede verificarlo.
 
 **Fuera de esta versión (a propósito):** cuentas, compras, enviar opiniones o resultados del benchmark, reglas remotas
 de dispositivos, búsqueda web, servidor de API local y el catálogo de «pals» de PocketPal; y de la fase 2, terminal
-Linux, navegador controlado por la IA, mini apps HTML, subagentes, copias remotas y Shizuku/Tailscale (motivos en
-`ROADMAP.md`).
+Linux, navegador controlado por la IA, mini apps HTML, subagentes, copias remotas y Shizuku/Tailscale. Cada función
+de prioridad A de las dos especificaciones que falta tiene su línea y su motivo en `ROADMAP.md`.
 
 **Firma de 1.0.0:** comprobada con `apksigner verify --print-certs`: es la misma que la de 0.13.2 (certificado
 SHA-256 `63c0404f…f09df986cd`), así que se instala encima sin desinstalar. versionCode 77.

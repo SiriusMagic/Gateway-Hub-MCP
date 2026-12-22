@@ -93,7 +93,7 @@
     <string name="cfg_about">Acerca de</string>
     <string name="cfg_about_hint">Versión y licencias de terceros</string>
     <string name="about_version">Arka %1$s</string>
-    <string name="about_credits">Diseño adaptado de PocketPal AI (MIT, Copyright (c) 2024 Asghar Ghorbani). Modelos con llama.cpp y voz con whisper.cpp (MIT).</string>
+    <string name="about_credits">Diseño adaptado de PocketPal AI (MIT, Copyright © 2024 Asghar Ghorbani). Modelos con llama.cpp y voz con whisper.cpp (MIT).</string>
     <string name="about_licences">Licencias</string>
     <string name="about_close">Cerrar</string>
     <string name="gen_template">Plantilla de chat</string>
@@ -110,7 +110,7 @@
     <string name="export_title">Chat con %1$s · %2$s</string>
     <string name="export_pdf">Exportar a PDF</string>
     <string name="export_share">Compartir chat</string>
-    <string name="export_tokens">Tokens: %1$d del teléfono · ~%2$d de la API (estimado)</string>
+    <string name="export_tokens">Tokens del teléfono: %1$d · Tokens de la API (estimado): ~%2$d</string>
     <string name="backup_title">Copia de seguridad</string>
     <string name="backup_hint">Guarda en un archivo que eliges tus chats, memoria, habilidades, tareas y la lista de servidores MCP. No guarda claves de API ni los valores de los encabezados: tras restaurar, vuelve a ponerlos.</string>
     <string name="backup_save">Guardar copia</string>
@@ -119,5 +119,5 @@
     <string name="backup_failed">No se pudo guardar la copia.</string>
     <string name="backup_bad">Ese archivo no es una copia de Arka.</string>
     <string name="backup_restored">Copia restaurada. Las tareas quedan apagadas hasta que las enciendas.</string>
-    <string name="backup_ask">Esto sustituye lo que hay ahora por la copia: %1$d chats, %2$d datos de memoria, %3$d habilidades, %4$d tareas y %5$d servidores. ¿Restaurar?</string>
+    <string name="backup_ask">Esto sustituye lo que hay ahora por la copia (chats: %1$d; memoria: %2$d; habilidades: %3$d; tareas: %4$d; servidores: %5$d). ¿Restaurar?</string>
 </resources>

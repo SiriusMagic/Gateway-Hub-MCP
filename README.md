@@ -41,7 +41,7 @@ instrucciones en [Arka para Android](android/README.md).
 
 El diseño de Arka 1.0 está adaptado de [PocketPal AI](https://github.com/a-ghorbani/pocketpal-ai) (MIT, Copyright (c)
 2024 Asghar Ghorbani; licencia completa en `android/app/src/main/assets/licenses/PocketPal.txt`). Tipografías Inter,
-Fraunces y JetBrains Mono bajo SIL OFL 1.1 (licencias en la misma carpeta). Lo que queda fuera: `ROADMAP.md`.
+Fraunces y JetBrains Mono bajo SIL OFL 1.1 (licencias en la misma carpeta; todas se leen en Configuración › Acerca de). Lo que queda fuera, con su motivo: `ROADMAP.md`.
 
 ## Uso (desde el teléfono, sin pegar tokens en ningún chat)
 

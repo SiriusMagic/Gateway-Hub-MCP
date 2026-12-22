@@ -32,7 +32,8 @@ class PocketPalTest {
 
     @Test fun outOfRangeFieldsAreListedInScreenOrder() {
         val bad = GenerationSettings(temperature = 2.5f, topP = -0.1f, topK = 0, minP = 1.5f, repeatPenalty = 0f, repeatLastN = 300,
-            maxTokens = 5000, contextSize = 100, threads = 99, seed = -2, systemPrompt = "x".repeat(4001))
+            maxTokens = 5000, contextSize = 100, threads = 99, seed = -2, systemPrompt = "x".repeat(4001), template = "OTRA",
+            stopWords = List(9) { "s$it" })
         assertEquals(Field.entries.toList(), bad.problems(cores = 8))
         assertTrue(bad.fixed(cores = 8).problems(cores = 8).isEmpty())
         assertEquals(8, bad.fixed(cores = 8).threads)
@@ -58,7 +59,7 @@ class PocketPalTest {
     @Test fun nativeArraysCarryTheSettings() {
         val s = GenerationSettings(temperature = 0.3f, topP = 0.9f, minP = 0.1f, repeatPenalty = 1.2f, topK = 33, contextSize = 2048, seed = 5, repeatLastN = 32)
         assertEquals(listOf(0.3f, 0.9f, 0.1f, 1.2f), s.floats().toList())
-        assertEquals(listOf(33, 2048, 5, 32), s.ints().toList())
+        assertEquals(listOf(33, 2048, 5, 32, 0), s.ints().toList())   // the last: KV cache f16
     }
 
     @Test fun reasoningIsSplitFromTheAnswer() {

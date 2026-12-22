@@ -1,28 +1,66 @@
 # Arka: lo que falta y lo que no se hará
 
-Solo lo pendiente; lo hecho está en `CHANGELOG.md`.
+Solo lo pendiente; lo hecho está en `CHANGELOG.md`. Una línea por cada función de prioridad A de las dos
+especificaciones de referencia que Arka 1.0.0 no tiene (o tiene a medias), con su motivo.
 
-## Pendiente
+## De PocketPal (prioridad A)
 
-- Tareas programadas con el modelo del teléfono (hoy solo las responde la API: cargar el modelo desde un trabajo en
-  segundo plano necesita más memoria y tiempo del que Android da a un trabajo).
-- Servidores MCP de la persona también en el chat Modelo (hoy solo en el chat API).
-- Capas en GPU para el modelo del teléfono (la build de llama.cpp es solo CPU).
+- Buscar GGUF libremente en Hugging Face (3): hoy se añade por repositorio `autor/modelo`; la búsqueda libre queda para
+  otra versión (pantalla y filtros propios).
+- Ampliar el contexto cuando se llena (10): la estimación «cabe / justo / no cabe» ya está; ampliar en caliente obliga a
+  recargar el modelo a media conversación.
+- Decodificación especulativa (12): necesita un segundo modelo en memoria; en teléfonos de 6–8 GB no compensa todavía.
+- Capas en GPU (6): la build de llama.cpp de Arka es solo CPU (Vulkan/OpenCL sin probar en los teléfonos de la familia).
+- Estimación de memoria leída del GGUF (10): hoy se estima por el tamaño del archivo, no por sus capas.
 
-## No se hará (de PocketPal)
+## De la especificación de agente (prioridad A)
 
-- Cuentas, compras y suscripciones: Arka no tiene cuentas ni cobra.
+- Catálogo de modelos de cada proveedor (2): hoy se escribe el modelo; listar los de cada API pide una llamada por proveedor.
+- Grupos de modelos con respaldo y reparto (3): un modelo por chat; el respaldo automático queda para otra versión.
+- Nivel de razonamiento para la API (4): el «Pensar» está solo en el modelo del teléfono; cada API lo pide distinto.
+- Bucle de agente más largo y «Parar» por paso (5): sigue el límite de pasos actual; subirlo aumenta el coste.
+- Terminal Linux aislado y variables de entorno (6, 40): PRoot/BusyBox son GPL y pesan cientos de MB; además ejecutaría código.
+- Herramientas de archivos, explorador y carpetas montadas (7, 8, 9): darían a un modelo lectura y escritura de archivos
+  de la persona; necesita un modelo de permisos por carpeta que aún no existe.
+- Navegador para el agente (10): choca con la regla «nada de fetch a URLs que mande la IA».
+- Cliente MCP por STDIO (11): ejecutaría procesos en el teléfono; Arka solo habla HTTPS con servidores que añade la persona.
+- Subagentes (15): más llamadas y más superficie sin una necesidad clara en el teléfono.
+- Tarjetas con opciones y tiempo límite (17): hoy la tarjeta es «Confirmar» / «Cancelar».
+- Permisos por herramienta permitir/preguntar/negar (18): hoy «de confianza» o «Confirmar» por herramienta de servidor;
+  el «negar» por herramienta queda pendiente.
+- Gestión de chats: fijar, grupos, títulos editables (19): hoy recientes por fecha, búsqueda y borrar.
+- Editar mensaje y resumir (20): hoy copiar, regenerar y leer en voz alta.
+- Compactar el contexto con un resumen (21): resumir exige otra llamada al modelo y decidir qué se pierde.
+- Exportar como imagen larga o JSON (22): hoy texto, PDF y compartir.
+- Fórmulas y bloques plegables en Markdown (24): el Markdown básico ya está; LaTeX necesita un motor de fórmulas.
+- Corrección del dictado con IA (26): mandaría el dictado a un modelo; queda para cuando haya un botón explícito.
+- Voces de proveedor (27): solo la voz del sistema; las de proveedor mandarían el texto fuera.
+- Generación de imágenes y audio/vídeo por modelo (28): ningún modelo local de Arka lo hace y la API no se ha conectado a eso.
+- Mini apps HTML en la pantalla de inicio (29): ejecutar JavaScript en un WebView con lo que escribe un modelo es un riesgo.
+- Calendario, contactos, fotos y portapapeles como herramientas (30): ya llegan por las apps de la familia por IPC;
+  no se duplican en Arka.
+- Ubicación (31): Arka no pide permiso de ubicación; el clima lo resuelve la app Clima.
+- Notificaciones como herramienta del modelo (34): un modelo no debe avisar en nombre de la persona; solo las tareas.
+- Datos del dispositivo como herramienta (37): el benchmark los muestra a la persona; no se dan a un modelo.
+- Gráficas de uso y saldo (41): hoy tokens por chat (exactos en el teléfono, estimados en la API); sin saldo ni gráficas.
+- Widgets (42) y ventanas flotantes (43): fuera del alcance de 1.0 (hay accesos directos y mosaicos).
+- Copias a destinos remotos (44): Arka no sube datos de la persona a servidores; la copia local por archivo ya está.
+- Proxies, DNS, Tailscale y Shizuku (45, 39): dan permisos de sistema o abren red hacia el teléfono.
+- El agente cambia ajustes (46): lo que configura la persona solo lo cambia la persona (ARQUITECTURA, regla 6).
+- Enlaces internos `arka://` (47) y manual consultable por el agente (48): las intenciones de Lucía abren las páginas;
+  un esquema público abriría Arka desde cualquier app.
+- Idioma (49): Arka es solo en español.
+- Primer uso guiado (50): pendiente; hoy el chat explica qué falta (modelo o API).
+- Vista de registros y reintentos para compartir (51): hay registro de errores en Seguridad; compartirlo queda pendiente.
+- Tareas programadas con el modelo del teléfono (16): hoy solo las responde la API (cargar el modelo desde un trabajo en
+  segundo plano necesita más memoria y tiempo del que Android da).
+- Servidores MCP de la persona en el chat Modelo (11): hoy solo en el chat API.
+
+## No se hará (de PocketPal, prioridad C)
+
+- Cuentas, compras, Plus y PalsHub: Arka no tiene cuentas ni cobra.
 - Enviar opiniones o resultados del benchmark: nada sale del teléfono sin que la persona lo configure.
 - Reglas remotas de dispositivos: dependen de un servidor de PocketPal.
-- Búsqueda web: la IA no puede pedir URLs (regla de la familia).
+- Búsqueda web y leer URLs como herramienta: la IA no puede pedir URLs (regla de la familia).
 - Servidor de API local: abriría un puerto en el teléfono.
-- Catálogo de «pals»: depende del servicio de PocketPal; el prompt de sistema por modelo cubre lo mismo en local.
-
-## No se hará (fase 2)
-
-- Terminal Linux / sandbox (PRoot, BusyBox): licencias GPL y cientos de MB; además ejecutaría código.
-- Navegador controlado por la IA: choca con la regla «nada de fetch a URLs que mande la IA».
-- Mini apps HTML en la pantalla de inicio: ejecutar JavaScript en un WebView con lo que escribe un modelo es un riesgo.
-- Subagentes: más llamadas y más superficie sin una necesidad clara en el teléfono.
-- Destinos de copia remotos: Arka no sube datos de la persona a servidores.
-- Shizuku y Tailscale: dan permisos de sistema o abren red hacia el teléfono; fuera del modelo de seguridad de Arka.
+- Catálogo de «pals» (B): depende de su servicio; el prompt de sistema por modelo cubre lo mismo en local.
