@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
  * SHA-256 match, and the model is [files] only when both are there. A file that does not match is deleted, never loaded.
  */
 internal class CohereStore(private val directory: File, private val parts: List<CohereFiles.Part> = CohereFiles.DOWNLOAD,
-    private val free: (File) -> Long = { it.usableSpace }) {
+    private val free: (File) -> Long) {
     private fun file(p: CohereFiles.Part) = File(directory, p.name)
     private fun partial(p: CohereFiles.Part) = File(directory, "${p.name}.part")
     private fun ready(p: CohereFiles.Part) = file(p).let { it.isFile && it.length() == p.bytes }

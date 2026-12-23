@@ -27,7 +27,7 @@ internal fun LazyListScope.appsSection(reports: List<AppReport>?) {
 @Composable internal fun CheckSummary(check: SecurityCheck) = HubCard {
     Text(stringResource(if (check.ok) R.string.security_check_ok else R.string.security_check_watch),
         color = if (check.ok) HubColors.Good else HubColors.Bad, fontSize = 16.sp)
-    Text(stringResource(R.string.security_check_line, check.ports, check.network, check.apps, check.appsToWatch), color = HubColors.Muted, fontSize = 14.sp)
+    Text(stringResource(R.string.security_check_line, check.ports, check.network, check.apps, check.toReview), color = HubColors.Muted, fontSize = 14.sp)
 }
 
 @Composable private fun AppRow(r: AppReport) = HubCard {

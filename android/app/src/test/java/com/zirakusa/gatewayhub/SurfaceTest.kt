@@ -69,7 +69,7 @@ class SurfaceTest {
     /** Arka opens no port, in Kotlin or in C++. */
     @Test fun noPortIsEverOpened() {
         assertTrue(code.any { it.extension == "cpp" } && code.size > 50)
-        assertEquals(emptyList<String>(), where("ServerSocket|DatagramSocket|MulticastSocket|AsynchronousServer|NanoHTTPD|HttpServer|embeddedServer|LocalServerSocket|\\blisten\\s*\\(\\s*\\w*(?:sock|fd)|::?bind\\s*\\(\\s*\\w*(?:sock|fd)|sys/socket\\.h|java\\.nio\\.channels\\.Server"))
+        assertEquals(emptyList<String>(), where("ServerSocket|DatagramSocket|MulticastSocket|AsynchronousServer|Os\\.(?:bind|listen|socket)|SelectorProvider|listenUsing\\w+|NanoHTTPD|HttpServer|embeddedServer|LocalServerSocket|\\blisten\\s*\\(\\s*\\w*(?:sock|fd)|::?bind\\s*\\(\\s*\\w*(?:sock|fd)|sys/socket\\.h|java\\.nio\\.channels\\.Server"))
     }
 
     /** One door: only NetGate opens web connections, and no fixed address of a big model is left. */

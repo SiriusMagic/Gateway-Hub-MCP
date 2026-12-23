@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.data
 
+import android.annotation.SuppressLint
 import android.app.job.JobScheduler
 import android.content.Context
 import androidx.core.content.edit
@@ -75,6 +76,7 @@ internal object CredentialWipe {
     private fun names(app: Context): List<String> = File(app.applicationInfo.dataDir, "shared_prefs").list().orEmpty()
         .map { it.removeSuffix(".bak").removeSuffix(".xml") }.filter { it.startsWith(SECRETS) || it in OLD }.distinct()
 
+    @SuppressLint("UseKtx")   // whether it was written matters here, and the KTX version does not say
     private fun values(app: Context): Boolean {
         var ok = true
         for (name in names(app)) {

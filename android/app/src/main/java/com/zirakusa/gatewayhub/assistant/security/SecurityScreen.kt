@@ -92,7 +92,7 @@ internal class SecuritySource(
                     val network = found.count { it.exposure == Exposure.NETWORK }
                     Text(if (found.isEmpty()) stringResource(R.string.security_ports_none)
                         else stringResource(R.string.security_ports_summary, found.size, network),
-                        color = if (found.any { it.risk == Risk.HIGH }) HubColors.Bad else HubColors.Good, fontSize = 15.sp)
+                        color = riskColor(found.maxOfOrNull { it.risk } ?: Risk.OK), fontSize = 15.sp)
                 }
             }
         }

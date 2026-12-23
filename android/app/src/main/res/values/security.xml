@@ -2,12 +2,12 @@
 <!-- Arka › MCP › «Puertos y accesos». -->
 <resources>
     <string name="security_ports">Puertos abiertos</string>
-    <string name="security_ports_hint">Arka toca los puertos de este teléfono (solo los suyos): los abiertos en 127.0.0.1 los usan apps del teléfono; si también responden en tu Wi‑Fi, cualquiera de esa red puede llegar.</string>
+    <string name="security_ports_hint">Arka toca los puertos de este teléfono (solo los suyos) y solo cuenta los que responden dos veces: los abiertos en 127.0.0.1 los usan apps del teléfono; si también responden en tu Wi‑Fi, cualquiera de esa red puede llegar.</string>
     <string name="security_scan_quick">Rápido</string>
     <string name="security_scan_full">Completo (65 535)</string>
     <string name="security_ports_none">Ningún puerto abierto. Las apps de la familia solo hablan con Arka por IPC firmado, dentro del teléfono.</string>
     <string name="security_ports_summary">Abiertos: %1$d · abiertos a la red: %2$d</string>
-    <string name="security_port_unknown">Desconocido (otra app del teléfono)</string>
+    <string name="security_port_unknown">De otra app o del sistema. Android no permite saber cuál.</string>
     <string name="security_exposure_phone">Solo dentro del teléfono (127.0.0.1)</string>
     <string name="security_exposure_network">Abierto a tu red Wi‑Fi</string>
     <string name="security_risk_ok">Bien</string>

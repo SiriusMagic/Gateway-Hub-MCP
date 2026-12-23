@@ -98,12 +98,14 @@ object AppAudit {
 }
 
 /** The whole picture in a few numbers, for Lucía's answer: ports open, open to the Wi‑Fi, risky ones, apps to look at. */
-data class SecurityCheck(val ports: Int, val network: Int, val highPorts: Int, val apps: Int, val appsToWatch: Int, val alarm: Boolean) {
-    val ok get() = network == 0 && highPorts == 0 && appsToWatch == 0 && !alarm
+data class SecurityCheck(val ports: Int, val network: Int, val highPorts: Int, val apps: Int, val appsToWatch: Int, val alarm: Boolean, val portsToWatch: Int = 0) {
+    /** All that is marked «Revisar» or «Peligro» below: ports, apps, and who keeps trying to get in. */
+    val toReview get() = portsToWatch + appsToWatch + if (alarm) 1 else 0
+    val ok get() = toReview == 0
 
     companion object {
         fun of(ports: List<PortFinding>, apps: List<AppReport>, access: AccessStats?) = SecurityCheck(
             ports.size, ports.count { it.exposure == Exposure.NETWORK }, ports.count { it.risk == Risk.HIGH },
-            apps.size, apps.count { it.risk != Risk.OK }, access?.alarm == true)
+            apps.size, apps.count { it.risk != Risk.OK }, access?.alarm == true, ports.count { it.risk != Risk.OK })
     }
 }

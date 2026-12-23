@@ -27,7 +27,9 @@ import com.zirakusa.gatewayhub.assistant.security.SecurityScreen
 import com.zirakusa.gatewayhub.assistant.security.SecuritySource
 import com.zirakusa.gatewayhub.ui.HubTheme
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.ServerSocket
+import java.net.Socket
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -68,6 +70,50 @@ class SecurityTest {
         }
     }
 
+    /** 56998 on a real phone: the scanner's own connection, not another app. */
+    @Test fun aConnectionToItselfIsNotAnOpenPort() {
+        val loopback = InetAddress.getLoopbackAddress()
+        Socket().use { s ->
+            s.bind(InetSocketAddress(loopback, 0))
+            s.connect(InetSocketAddress(loopback, s.localPort), 1_000)              // nobody listens there, and it connects
+            assertTrue(s.isConnected); assertTrue(PortScanner.toItself(s))
+        }
+        ServerSocket(0, 5, loopback).use { server -> Socket(loopback, server.localPort).use { assertFalse(PortScanner.toItself(it)) } }
+        // Two of its connections that met: neither port is open; the one next to them is.
+        fun pair(local: Int, remote: Int) = PortScanner.Pair(local, remote)
+        assertEquals(listOf(8080), PortScanner.answered(listOf(pair(40001, 40002), pair(40002, 40001), pair(40003, 8080))))
+    }
+
+    @Test fun aPortThatClosesBeforeTheSecondLookIsNotShown() = runBlocking {
+        val gone = ServerSocket(0, 5, InetAddress.getLoopbackAddress())
+        ServerSocket(0, 5, InetAddress.getLoopbackAddress()).use { stays ->
+            var looked = 0
+            val found = PortScanner(timeoutMs = 300, bannerMs = 50, settle = { looked++; gone.close() }).scan(listOf(gone.localPort, stays.localPort))
+            assertEquals(1, looked); assertEquals(listOf(stays.localPort), found.map { it.port })
+        }
+    }
+
+    /** «Todo en orden» only when nothing on the list says «Revisar» or «Peligro». */
+    @Test fun theSummaryAgreesWithTheList() {
+        for (ports in listOf(emptyList(), Ports.findings(listOf(56998), emptyList()), Ports.findings(listOf(8080), emptyList()), Ports.findings(listOf(5555, 56998), listOf(5555)))) {
+            val check = SecurityCheck.of(ports, emptyList(), null)
+            assertEquals(ports.count { it.risk != Risk.OK }, check.toReview); assertEquals(ports.all { it.risk == Risk.OK }, check.ok)
+        }
+        val refused = (1..3).map { AccessEntry("SMS", now - it * 1000L, "com.example.spy", 403, "tools/list") }
+        SecurityCheck.of(emptyList(), emptyList(), AccessStats.of(refused, now)).let { assertFalse(it.ok); assertEquals(1, it.toReview) }
+    }
+
+    @Test fun anUnknownPortIsSaidAsItIs() {
+        val source = SecuritySource({ _, _ -> Ports.findings(listOf(56998), emptyList()) }, { emptyList() }, { now })
+        compose.setContent { HubTheme { SecurityScreen(source) } }
+        compose.waitForIdle()
+        compose.onNodeWithText("Hay cosas que revisar.").assertExists(); compose.onNodeWithText("Todo en orden.").assertDoesNotExist()
+        compose.onNodeWithText("Puertos abiertos: 1 · a la red: 0 · apps: 0 · por revisar: 1").assertExists()
+        compose.onNodeWithText("De otra app o del sistema. Android no permite saber cuál.").assertExists()
+        compose.onNodeWithText("Revisar").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/mcp-security-unknown.png")
+    }
+
     @Test fun protocolsFromTheGreeting() {
         assertEquals("SSH", Protocols.identify("SSH-2.0-OpenSSH_9.6\r\n".toByteArray()))
         assertEquals("FTP", Protocols.identify("220 ProFTPD Server ready\r\n".toByteArray()))
@@ -85,7 +131,7 @@ class SecurityTest {
     @Test fun scannerHearsTheProtocolWithoutSendingAnything() = runBlocking {
         ServerSocket(0, 5, InetAddress.getLoopbackAddress()).use { server ->
             val greeter = Thread {
-                repeat(2) { runCatching { server.accept().use { c -> c.getOutputStream().write("SSH-2.0-Test\r\n".toByteArray()); c.getOutputStream().flush(); Thread.sleep(200) } } }
+                repeat(3) { runCatching { server.accept().use { c -> c.getOutputStream().write("SSH-2.0-Test\r\n".toByteArray()); c.getOutputStream().flush(); Thread.sleep(200) } } }
             }.apply { isDaemon = true; start() }
             val found = PortScanner(timeoutMs = 300, bannerMs = 1_000).scan(listOf(server.localPort)).single()
             assertEquals("SSH", found.heard)

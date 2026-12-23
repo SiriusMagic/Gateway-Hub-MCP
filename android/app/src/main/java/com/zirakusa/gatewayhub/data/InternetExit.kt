@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.data
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -146,6 +147,7 @@ object InternetExit {
     fun forgetKey(context: Context) { secret(context).clear(); changes++ }
 
     /** «Borrar todas las credenciales»: off and empty. */
+    @SuppressLint("UseKtx")   // whether it was written matters here, and the KTX version does not say
     internal fun reset(context: Context): Boolean = prefs(context).edit().clear().commit().also { changes++; NetGate.cutExit() }
 
     /**
