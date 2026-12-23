@@ -248,5 +248,5 @@
     <string name="exit_test">Probar</string>
     <string name="exit_testing">Probando…</string>
     <string name="exit_works">Tu Worker respondió bien.</string>
-    <string name="exit_private">Los mensajes SMS y las notificaciones nunca salen. Los códigos, claves y números de tarjeta que reconoce se ocultan antes de enviar; no escribas ahí lo que no quieras que salga.</string>
+    <string name="exit_private">Nunca se ofrecen a la salida: SMS, notificaciones, llamadas, contactos y Walkie-Talkie. Sí puede salir lo que escribes o adjuntas, tu memoria y habilidades, y, con «MCP para la API», lo que lean Notas, Archivos, Calendario y las demás apps. Los códigos, claves, tarjetas y cuentas que Arka reconoce se ocultan antes; reconoce por patrones y alguno puede pasar.</string>
 </resources>

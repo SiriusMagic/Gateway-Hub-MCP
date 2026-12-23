@@ -70,8 +70,13 @@ class InternetExitTest {
         assertEquals("https://ia.example.com/v1/chat/completions", ExitRules.endpoint("https://ia.example.com/v1/"))
         assertEquals("https://ia.example.com:8443/api/chat/completions", ExitRules.endpoint("https://ia.example.com:8443/api/chat/completions"))
         for (bad in listOf("http://ia.example.com", "https://user:pw@ia.example.com/v1", "https://ia.example.com/v1?x=1", "https://ia.example.com/#a",
-            "https://..example.com", "ftp://ia.example.com", "https://ia.example.com:99999", "https://" + "a".repeat(300) + ".com", "javascript:alert(1)", ""))
+            "https://..example.com", "ftp://ia.example.com", "https://ia.example.com:99999", "https://" + "a".repeat(300) + ".com", "javascript:alert(1)", "",
+            "https://-a.com", "https://a-.com", "https://a.-b.com", "https://a.com.", "https://" + "a".repeat(64) + ".com", "https://a.com//evil.com", "https://a.com//", "https://a.com/v1//x",
+            "https://a.com/../x", "https://a.com/./x", "https://1.2.3", "https://1.2.3.256", "https://1.2.3.4.5", "https://a.com:0"))
             assertNull(bad, ExitRules.endpoint(bad))
+        // The person's own server may be in their network.
+        for (own in listOf("192.168.1.10:8443", "10.0.0.2", "localhost", "mi-pc.local", "a--b.example.com", "xn--bcher-kva.example"))
+            assertEquals("https://$own/v1/chat/completions", ExitRules.endpoint("https://$own"))
         assertTrue(ExitRules.validModel("meta-llama/Llama-3.3-70B")); assertFalse(ExitRules.validModel(""))
     }
 
@@ -222,5 +227,12 @@ class ExitFilterTest {
         assertTrue(ExitFilter.privateSource("sms", "anything")); assertTrue(ExitFilter.privateSource("x", "sms_unread"))
         assertTrue(ExitFilter.privateSource("x", "list_Notifications")); assertTrue(ExitFilter.privateSource("telefono", "call_message_last"))
         assertFalse(ExitFilter.privateSource("notas", "notes_search"))
+        // The call log, contacts and Walkie-Talkie: the whole app, under either name of «Teléfono», and by the tool's name too.
+        for ((app, tool) in listOf("telefono" to "phone_calls", "contactos" to "phone_missed", "contactos" to "contacts_search", "telefono" to "x", "walkie" to "walkie_history",
+            "walkie" to "walkie_messages", "preview" to "phone_call_stats", "x" to "contacts_get", "x" to "walkie_status", "inicio" to "missed_calls")) assertTrue(tool, ExitFilter.privateSource(app, tool))
+        for ((app, tool) in listOf("calendario" to "calendar_events", "filem" to "files_read", "calculadora" to "calc_eval", "nivel" to "level_emt_bend", "reloj" to "alarms_list", "stone" to "music_recall"))
+            assertFalse(tool, ExitFilter.privateSource(app, tool))
+        // The phone's own model still reads contacts as they are: only messages are hidden from it.
+        assertFalse(ExitFilter.messageSource("contactos", "contacts_search")); assertTrue(ExitFilter.messageSource("sms", "x"))
     }
 }

@@ -9,7 +9,6 @@ import androidx.core.content.edit
 import java.io.IOException
 import java.net.URI
 import java.net.URL
-import org.json.JSONArray
 import org.json.JSONObject
 
 /** «Salida a internet»: what the person may type, and what a chat completions answer holds. Pure. */
@@ -27,14 +26,23 @@ object ExitRules {
         val url = typed.trim().takeIf { it.length in 9..MAX_URL } ?: return null
         val m = Regex("^https://([A-Za-z0-9.-]+)(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$").matchEntire(url) ?: return null
         val host = m.groupValues[1]
-        if (host.startsWith('.') || host.endsWith('.') || ".." in host || '.' !in host && host != "localhost") return null
+        if ('.' !in host && host != "localhost" || !validHost(host)) return null
         if (m.groupValues[2].drop(1).let { it.isNotEmpty() && it.toInt() !in 1..65535 }) return null
+        if (m.groupValues[3].let { p -> "//" in p || p.split('/').any { it == "." || it == ".." } }) return null
         val path = m.groupValues[3].trimEnd('/')
         return "https://" + host.lowercase() + m.groupValues[2] + when {
             path.isEmpty() -> "/v1/chat/completions"
             path.endsWith("/chat/completions") -> path
             else -> "$path/chat/completions"
         }
+    }
+
+    /** Labels as DNS allows them (letters and digits at both ends, up to 63); only numbers must be a whole IPv4 address. */
+    private fun validHost(host: String): Boolean {
+        val labels = host.split('.')
+        if (labels.any { it.length !in 1..63 || it.startsWith('-') || it.endsWith('-') }) return false
+        if (labels.last().any { !it.isDigit() }) return true
+        return labels.size == 4 && labels.all { l -> l.length <= 3 && l.all(Char::isDigit) && l.toInt() <= 255 }
     }
 
     fun validModel(model: String) = Regex("^[A-Za-z0-9._:/@-]{1,100}$").matches(model.trim())
@@ -48,49 +56,6 @@ object ExitRules {
     fun content(answer: String): String? = runCatching {
         JSONObject(answer).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
     }.getOrNull()
-}
-
-/**
- * The last look before anything leaves the phone: verification codes, PINs and passwords are hidden in every text, and
- * the apps that hold messages or notifications are never read for the exit ([privateSource]). Pure.
- */
-object ExitFilter {
-    private val codeWords = Regex("(c[oó]digos?|code|verificaci[oó]n|verification|\\botp\\b|\\bpin\\b|contrase[nñ]as?|password|\\bclaves?\\b|token|2fa|" +
-        "autenticaci[oó]n|\\bcvv\\b|\\bcvc\\b|transferencia|tarjeta)", RegexOption.IGNORE_CASE)
-    /** 3–8 digits, whole, in one piece or split in groups («482 913», «48-29-13»); not a decimal nor part of a longer number. */
-    private val digits = Regex("(?<![\\d])(?<!\\d[.,])(?:\\d{3,8}|\\d{2,4}(?:[- ]\\d{2,4}){1,3})(?!\\d)(?![.,]\\d)")
-    /** Cards: 15 to 19 digits together that pass Luhn, or written in fours («4539 1488 0343 6467»). */
-    private val card = Regex("(?<!\\d)(?:\\d{15,19}|(?:\\d{4}[ -]){3}\\d{1,7})(?!\\d)")
-    private val bankWords = Regex("(\\bcuentas?\\b|\\bahorros?\\b|\\bcorriente\\b|\\bbancos?\\b|bancari|tarjeta|\\biban\\b|\\bcci\\b|\\bcbu\\b|\\bclabe\\b|transferencia)", RegexOption.IGNORE_CASE)
-    /** Account numbers: 9 to 24 digits, with or without separators, only next to [bankWords] (else it may be a phone or an id). */
-    private val account = Regex("(?<!\\d)\\d(?:[ -]?\\d){8,23}(?!\\d)")
-    /** «mi clave es Azul-22», «password: x», «tu código es AB12». */
-    private val secret = Regex("(\\b(?:contrase[nñ]a|clave|password|pin|token|c[oó]digo)\\b(?:[^\\n]{0,20}?\\ses\\s+|\\s*[:=]\\s*))(\\S+)", RegexOption.IGNORE_CASE)
-
-    private fun hide(m: String) = m.map { if (it.isDigit()) '•' else it }.joinToString("")
-
-    private fun luhn(number: String): Boolean = number.filter(Char::isDigit).reversed().mapIndexed { i, c ->
-        (c - '0').let { if (i % 2 == 0) it else (it * 2).let { d -> if (d > 9) d - 9 else d } }
-    }.sum() % 10 == 0
-
-    fun clean(text: String): String {
-        var a = card.replace(text) { if (it.value.any { c -> !c.isDigit() } || luhn(it.value)) hide(it.value) else it.value }
-        if (bankWords.containsMatchIn(a)) a = account.replace(a) { hide(it.value) }
-        if (!codeWords.containsMatchIn(a)) return a
-        return digits.replace(secret.replace(a) { it.groupValues[1] + "••••" }) { hide(it.value) }
-    }
-
-    /** Every text inside [value], cleaned; also JSON kept inside a text. */
-    fun clean(value: Any?): Any? = when (value) {
-        is String -> clean(value)
-        is JSONObject -> JSONObject().also { o -> value.keys().forEach { k -> o.put(k, clean(value.get(k))) } }
-        is JSONArray -> JSONArray().also { a -> (0 until value.length()).forEach { a.put(clean(value.get(it))) } }
-        else -> value
-    }
-
-    /** What is inside the family's messages app, and any tool about notifications: never offered to the exit nor read for it. */
-    fun privateSource(appKey: String, tool: String): Boolean =
-        appKey == "sms" || tool.startsWith("sms_") || "notif" in tool.lowercase() || "message" in tool.lowercase()
 }
 
 /**
@@ -152,26 +117,21 @@ object InternetExit {
 
     /**
      * One chat completions call with the person's model; blocking (off the main thread). [body] is the request without a
-     * model; its texts go through [ExitFilter] first.
+     * model; its texts go through [ExitFilter] first ([ExitBody]).
      */
     fun chat(context: Context, body: String): String {
         if (!on(context)) throw Failed(Failure.OFF)
         val endpoint = ExitRules.endpoint(address(context))?.takeIf { configured(context) } ?: throw Failed(Failure.OFF)
         val key = if (prefs(context).getString("key_origin", null) == ExitRules.origin(endpoint)) secret(context).load() else null
-        val request = JSONObject(body)
-        request.optJSONArray("messages")?.let { request.put("messages", ExitFilter.clean(it as Any)) }
-        val bytes = request.put("model", model(context)).toString().toByteArray()
         try {
-            return NetGate.exit(context, URL(endpoint), { c ->
+            return NetGate.exit(context, URL(endpoint), ExitBody.chat(body, model(context)), { c ->
                 c.requestMethod = "POST"
                 c.connectTimeout = 20_000
                 c.readTimeout = 180_000
-                c.doOutput = true
                 key?.let { c.setRequestProperty("Authorization", "Bearer $it") }
                 c.setRequestProperty("Content-Type", "application/json")
                 c.setRequestProperty("Accept", "application/json")
             }) { c ->
-                c.outputStream.use { it.write(bytes) }
                 when (val status = c.responseCode) {
                     200 -> c.inputStream.reader().use { it.readAtMost(MAX_ANSWER) } ?: throw Failed(Failure.FORMAT)
                     401, 403 -> throw Failed(Failure.KEY)

@@ -174,7 +174,7 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
             val target = named.getValue(s.tool.name)
             val answer = phoneMcp.callFamily(target, s.arguments)
             // Codes and account numbers in messages stay hidden also from the phone's own model.
-            if (ExitFilter.privateSource(target.key, target.tool.name)) ExitFilter.clean(answer as Any) as org.json.JSONObject else answer
+            if (ExitFilter.messageSource(target.key, target.tool.name)) ExitFilter.clean(answer as Any) as org.json.JSONObject else answer
         }
         val outcome = Planner({ done -> choose(query, listed, done) }, { s -> call(s) },
             { s -> s.tool.name in own || named[s.tool.name]?.tool?.readOnly == true }).plan()

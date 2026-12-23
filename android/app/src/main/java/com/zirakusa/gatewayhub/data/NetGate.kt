@@ -27,17 +27,20 @@ internal object NetGate {
     }
 
     /**
-     * One request of the exit. [prepare] sets it up, [read] sends and reads it; the switch is looked at again after
+     * One request of the exit. [prepare] sets it up (method, times, headers: never the person's words), [read] reads the
+     * answer. What is written is only an [ExitBody], which only exists filtered; the switch is looked at again after
      * connecting, before anything is written.
      */
-    fun <T> exit(context: Context, url: URL, prepare: (HttpsURLConnection) -> Unit, read: (HttpsURLConnection) -> T): T {
+    fun <T> exit(context: Context, url: URL, body: ExitBody, prepare: (HttpsURLConnection) -> Unit, read: (HttpsURLConnection) -> T): T {
         if (!InternetExit.on(context)) throw InternetExit.Failed(InternetExit.Failure.OFF)
         val connection = open(url)
         active += connection
         try {
             prepare(connection)
+            connection.doOutput = true
             connection.connect()
             if (!InternetExit.on(context)) throw InternetExit.Failed(InternetExit.Failure.OFF)
+            connection.outputStream.use { it.write(body.bytes) }
             return read(connection)
         } finally {
             active -= connection

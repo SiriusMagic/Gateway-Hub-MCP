@@ -87,7 +87,8 @@ internal class ApiWire(private val post: (String) -> String, history: List<ChatM
     fun send(last: Boolean): ApiChatRules.Answer = ApiChatRules.answer(post(ApiChatRules.body(messages, functions.takeIf { !last })))
     /** The answer that asked for tools joins the conversation, before their results. */
     fun called(answer: ApiChatRules.Answer.Calls) { messages.put(answer.message) }
-    fun result(id: String, content: String) { messages.put(ApiChatRules.toolMessage(id, content)) }
+    /** A tool's answer, hidden before it is cut to size: half a card number would no longer look like one. */
+    fun result(id: String, content: String) { messages.put(ApiChatRules.toolMessage(id, ExitFilter.clean(content))) }
 }
 
 /** Pure: the request, the tools as the API sees them, its answer, and the name of who answers. */
@@ -134,7 +135,7 @@ internal object ApiChatRules {
 
     /** The family tools that fit [text] best (at most [MAX_TOOLS]), keyed by their API name. */
     fun pick(text: String, all: List<PhoneTool>): Map<String, PhoneTool> {
-        // Messages and notifications (the bank's, codes…) are never read for a model outside the phone.
+        // Messages, notifications, calls, contacts and Walkie-Talkie are never read for a model outside the phone.
         val tools = all.filterNot { ExitFilter.privateSource(it.key, it.tool.name) }
         val named = tools.associateBy { toolName(it.key, it.tool.name) }
         val listed = named.map { (name, t) -> t.tool.copy(name = name, title = "${t.app.label}: ${t.tool.title}") }

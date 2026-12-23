@@ -3,7 +3,7 @@ package com.zirakusa.gatewayhub.assistant.agent
 import android.content.Context
 import com.zirakusa.gatewayhub.BuildConfig
 import com.zirakusa.gatewayhub.assistant.local.McpTool
-import com.zirakusa.gatewayhub.data.ExitFilter
+import com.zirakusa.gatewayhub.data.ExitBody
 import com.zirakusa.gatewayhub.data.InternetExit
 import com.zirakusa.gatewayhub.data.NetGate
 import com.zirakusa.gatewayhub.data.readAtMost
@@ -23,18 +23,16 @@ internal class RemoteMcp(private val context: Context, private val server: Remot
     private var ready = false
 
     private fun post(body: String, expectAnswer: Boolean): Pair<String?, String> = try {
-        NetGate.exit(context, URL(server.url), { c ->
+        NetGate.exit(context, URL(server.url), ExitBody.rpc(body), { c ->
             c.requestMethod = "POST"
             c.connectTimeout = 15_000
             c.readTimeout = 60_000
-            c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty("Accept", "application/json, text/event-stream")
             c.setRequestProperty("MCP-Protocol-Version", protocol)
             session?.let { c.setRequestProperty("Mcp-Session-Id", it) }
             if (server.header.isNotEmpty()) headerValue()?.let { c.setRequestProperty(server.header, it) }
         }) { c ->
-            c.outputStream.use { it.write(body.toByteArray()) }
             val status = c.responseCode
             c.getHeaderField("Mcp-Session-Id")?.takeIf { it.length <= 200 && it.all { ch -> ch.code in 0x21..0x7e } }?.let { session = it }
             when {
@@ -67,11 +65,10 @@ internal class RemoteMcp(private val context: Context, private val server: Remot
 
     fun tools(): List<McpTool> { start(); return RemoteMcpRules.tools(ask { RemoteMcpRules.request(it, "tools/list") }) }
 
-    /** The arguments leave the phone: codes and passwords in them are hidden first ([ExitFilter]). */
+    /** The arguments leave the phone: codes and passwords in them are hidden on the way ([ExitBody.rpc]). */
     fun call(tool: String, arguments: JSONObject): String {
         start()
-        val clean = ExitFilter.clean(arguments as Any) as JSONObject
-        return RemoteMcpRules.text(ask { RemoteMcpRules.call(it, tool, clean) })
+        return RemoteMcpRules.text(ask { RemoteMcpRules.call(it, tool, arguments) })
     }
 
     private companion object { const val MAX_BYTES = 1024 * 1024 }
