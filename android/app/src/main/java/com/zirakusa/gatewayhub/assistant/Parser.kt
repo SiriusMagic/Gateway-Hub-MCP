@@ -36,7 +36,6 @@ object Parser {
     private fun basic(raw: String, today: java.time.LocalDate): Command {
         // «Dobla un tubo de media: 12 3/8 abajo…», «una losa de 4 por 2,5…»: before the rules that drop decimals and signs.
         BuildSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
-        if (BuildSkills.unclear(raw)) return Command(Action.UNKNOWN, origin = Origin.PERSON)
         behind.find(raw)?.let { m ->
             val c = basic(raw.removeRange(m.range), today)
             return if (c.action == Action.UNKNOWN) c else c.copy(slots = c.slots + ("background" to "1"))
@@ -152,6 +151,7 @@ object Parser {
 
         // Calls: «llama a Ana», «llama al 099 123 4567», «marca 611».
         Regex("^(llama|llamale|llamar|marca|marcale|telefonea)( a| al)? (.+)$").find(t)?.let { m ->
+            if (BuildSkills.unclear(t)) return Command(Action.UNKNOWN, origin = Origin.PERSON)
             return Command(Action.CALL, buildMap {
                 val target = m.groupValues[3].replace(Regex("^(el|la) "), "").trim()
                 val speaker = m.groupValues[1] !in setOf("marca", "marcale") && target.endsWith(" en altavoz")

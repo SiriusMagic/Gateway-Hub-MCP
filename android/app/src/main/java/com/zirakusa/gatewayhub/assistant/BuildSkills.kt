@@ -62,8 +62,8 @@ object BuildSkills {
         },
     )
 
-    /** «Marca un tubo…» that was not understood: never a call («marca a Ana») with those numbers. */
-    fun unclear(raw: String) = Skills.r("(?:lucia )?(?:marca|marcame|marcar) (?:.* )?(?:tubo|emt|conduit|stub|desvio|offset|silla)\\b.*\\d.*").matches(Words.normalize(raw))
+    /** «Marca un tubo de media 12…» that no rule understood: never a call with those numbers («marca a Ana» still is). Asked only where [Parser] would call. */
+    fun unclear(t: String) = Skills.r("marca (?!al? )(?:.* )?(?:tubo|emt|conduit|stub|desvio|offset|silla)\\b.*\\d.*").matches(t)
 
     /** The skill [raw] asks for: looked at before anything else, because the rest of the rules lose the decimals and the fractions. */
     fun find(raw: String, today: LocalDate): Pair<Skill, Args>? =

@@ -9,8 +9,11 @@ grabados de su propio código; las de Brújula, escritas a mano según su códig
   sillas de 3 y 4 puntos y espalda con espalda. Entiende media, tres cuartos, una pulgada (y 1 1/4, 1 1/2 y 2), fracciones
   («12 y 3/8», «doce y media»), pulgadas, pies, cm y metros, «a 45 grados» y «desde el otro extremo».
 - **La respuesta** da el corte y cada marca en orden, con su ángulo y cuánto girar el tubo, los avisos, la toma de la
-  dobladora usada y las notas de la norma (NEC 358.26). Si no se puede doblar, dice por qué y no da marcas. Si falta el
+  dobladora con la que se calculó (para que la compruebes en la tuya) y las notas de la norma (NEC 358.26). Si no se puede doblar, dice por qué y no da marcas. Si falta el
   resto del tubo o la distancia, lo dice y no da el corte. Si un tramo no se entiende, no lo calcula a medias.
+- **Números sin unidad:** son pulgadas; junto a centímetros o milímetros toman esa unidad y la respuesta lo dice («Tomé 30
+  como centímetros»). Junto a metros, pies o yardas no se calcula: hay que decir la unidad de cada tramo. Si no dices el
+  tamaño del tubo, se avisa siempre, también cuando no se puede doblar.
 - **Tubos guardados** (`level_emt_routes`): «qué tubos tengo guardados», «¿dónde marco el tubo Cuadro?».
 - **Calculadoras de obra** (`level_build_calc`): «¿cuántos sacos para una losa de 4 por 3 metros y 10 centímetros?», «caída de
   tensión a 30 metros con 15 amperios en cable 12», «¿cabe un sofá de 200 por 90 por 80 por una puerta de 75?», y zapatas,
@@ -23,7 +26,7 @@ grabados de su propio código; las de Brújula, escritas a mano según su códig
   falta para el objetivo?» (`compass_turn`).
 - **App sin actualizar:** si una app de la familia contesta que no tiene esa herramienta, Arka pide actualizarla (antes
   mostraba el error en inglés). La app Nivel se llama ya Herramientas en Arka; «abre nivel» sigue sirviendo.
-- **«Marca … tubo … 12»** que no se entiende ya no se toma por una llamada.
+- **«Marca … tubo … 12»** que ninguna regla entiende ya no se toma por una llamada; las tareas y lo demás siguen igual.
 - **Sin frase todavía:** dibujar o guardar tubos y proyectos (se hace en la app); las calculadoras de volumen suelto,
   superficie de techo, potencia con factor, desvíos y curvas concéntricas (están en Herramientas); `compass_deviation` (lo
   responde Alineación), `compass_pressure` y las demás herramientas de Herramientas que ya no tenían frase.

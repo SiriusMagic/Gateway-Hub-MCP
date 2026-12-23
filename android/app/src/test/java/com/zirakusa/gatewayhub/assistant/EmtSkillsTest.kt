@@ -61,11 +61,11 @@ class EmtSkillsTest {
 
     @Test fun theAnswerGivesTheCutAndEachMark() {
         assertEquals("Tubo de 1/2 pulgada. Corta 51 1/8 pulgadas. Mide desde la punta por la que empiezas y pon ahí la flecha, con el gancho hacia ese extremo. " +
-            "Marca 1 a 7 pulgadas: dobla a 90 grados. Marca 2 a 34 9/16 pulgadas: sin girar el tubo, dobla a 90 grados. Es con la toma de 5 pulgadas de tu dobladora. " +
+            "Marca 1 a 7 pulgadas: dobla a 90 grados. Marca 2 a 34 9/16 pulgadas: sin girar el tubo, dobla a 90 grados. Calculado con una toma de 5 pulgadas; compruébala en tu dobladora. " +
             "Máximo 360 grados entre cajas (NEC 358.26). Comprueba la norma local; no sustituye a un electricista.",
             say("dobla un tubo de media: 12 pulgadas abajo, 30 a la derecha y 14 arriba"))
         has(say("dobla un tubo de tres cuartos: 12 al frente, 20 a la izquierda y 16 abajo"), "gira el tubo 90 grados a la izquierda y dobla a 90 grados", "toma de 6 pulgadas")
-        has(say("desvío de 6 pulgadas en tubo de media a 40 pulgadas del extremo"), "con 12 después de la última curva", "gira el tubo media vuelta y dobla a 30 grados", "No dijiste el ángulo: usé 30 grados.")
+        has(say("desvío de 6 pulgadas en tubo de media a 40 pulgadas del extremo"), "con 12 pulgadas después de la última curva", "gira el tubo media vuelta y dobla a 30 grados", "No dijiste el ángulo: usé 30 grados.")
         has(say("silla de 3 puntos de 2 pulgadas en tubo de media a 30 pulgadas del centro"), "Marca 3", "No dijiste el ángulo: usé 45 grados.")
     }
 
@@ -76,7 +76,8 @@ class EmtSkillsTest {
     }
 
     @Test fun impossibleAndWarnings() {
-        say("dobla un tubo de media 12 abajo y 3 derecha").let { has(it, "así no se puede doblar", "El tramo 2 es demasiado corto", "4 3/8 pulgadas"); assertFalse(it, "Marca" in it || "Corta" in it) }
+        say("dobla un tubo de media 12 abajo y 3 derecha").let { has(it, "así no se puede doblar", "El tramo 2 es demasiado corto", "4 3/8 pulgadas"); assertFalse(it, "Marca" in it || "Corta" in it || "no dijiste el tamaño" in it) }
+        has(say("dobla un tubo: 12 abajo y 3 a la derecha"), "Tubo de 1/2 pulgada (no dijiste el tamaño): así no se puede doblar")
         say("dobla un tubo de media: 12 abajo y 14 arriba").let { has(it, "El tramo 2 vuelve sobre el anterior"); assertFalse(it, "Marca" in it) }
         has(say("dobla un tubo de media: 12 abajo, 30 a la derecha a 45 grados, 20 arriba"), "Aviso: la curva 2 pasa de 90 grados (135 grados)")
         has(say("dobla un tubo de media: 24 arriba, 100 a la derecha y 40 abajo"), "del tubo 2)", "pon un cople a 115 1/4 pulgadas")
@@ -96,6 +97,30 @@ class EmtSkillsTest {
             assertEquals(it, listOf("level_emt_routes", "level_emt_routes"), hands.calls.map { c -> c.first }); assertEquals(7, hands.calls.last().second.getInt("route_id"))
         }
         assertNotEquals(Say.TOOL_RESULT, Brain(hands).handle("dónde marco el tubo Garaje").reply.say)
+    }
+
+    /** A plain number is inches; it takes centimetres or millimetres only saying so, and never metres, feet or yards. */
+    @Test fun plainNumbersNextToAUnit() {
+        assertEquals("down:30 cm right:80 cm", route("dobla un tubo de media: 30 centímetros abajo y 80 a la derecha"))
+        has(say("dobla un tubo de media: 30 centímetros abajo y 80 a la derecha"), "Tomé 80 como centímetros.")
+        assertEquals("down:300 mm right:800.5 mm up:400 mm", route("dobla un tubo de media: 300 milímetros abajo, 800,5 a la derecha y 400 arriba"))
+        has(say("dobla un tubo de media: 300 milímetros abajo, 800,5 a la derecha y 400 arriba"), "Tomé 800,5 y 400 como milímetros.")
+        has(say("desvío de 15 cm a 30 grados en tubo de media a 100 del extremo"), "Tomé 100 como centímetros.")
+        say("dobla un tubo de media: 30 centímetros abajo y 5 a la derecha").let { has(it, "así no se puede doblar", "Tomé 5 como centímetros."); assertFalse(it, "Marca" in it) }
+        listOf("dobla un tubo de media: 12 pulgadas abajo, 30 a la derecha y 14 arriba", "dobla un tubo de media: 12 abajo y 30 a la derecha", "dobla emt de media 30 cm abajo, 80 cm a la derecha")
+            .forEach { assertFalse(it, "Tomé" in say(it)) }
+        assertEquals("down:1.2 m right:80 cm", route("dobla un tubo de media: 1 metro 20 centímetros abajo y 80 centímetros a la derecha"))
+        listOf("dobla un tubo de media: 1 metro 20 centímetros abajo y 30 a la derecha", "dobla un tubo de media: 2 metros abajo y 30 a la derecha", "dobla un tubo de media: 1 metro 20 abajo y 30 cm a la derecha",
+            "dobla un tubo de media: 5 pies abajo y 30 a la derecha", "dobla un tubo de media: 30 cm abajo, 12 pulgadas a la derecha y 14 arriba", "desvío de 15 a 30 grados en tubo de media a 2 metros del extremo")
+            .forEach { assertEquals(it, null, EmtOrder.read(it)); assertFalse(it, Parser.parse(it)["tool"].orEmpty().startsWith("level_")) }
+    }
+
+    /** «Marca…» is a task's, a favourite's or a call's before it is a bend that was not understood. */
+    @Test fun markingOtherThings() {
+        mapOf("marca la tarea cambiar tubo de agua número 3 como hecha" to "tasks_complete", "marca la tarea comprar 2 tubos emt como completada" to "tasks_complete",
+            "marca la tarea arreglar la silla 4 como terminada" to "tasks_complete").forEach { (p, tool) -> assertEquals(p, tool, Parser.parse(p)["tool"]) }
+        listOf("marca 611", "marca a Ana", "marca al 099 123 4567", "marca a Tubo Centro 2").forEach { assertEquals(it, Action.CALL, Parser.parse(it).action) }
+        listOf("marca un stub de 10 en tubo de media desde el otro extremo", "marca un tubo de media 12 abajo y 5 pies a la derecha").forEach { assertEquals(it, Action.UNKNOWN, Parser.parse(it).action) }
     }
 
     /** What is not a whole order never becomes one: a leg is not dropped and a unit is not guessed. */

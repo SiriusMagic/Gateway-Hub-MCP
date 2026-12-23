@@ -20,11 +20,12 @@ internal object EmtSpeech {
         val open = args.optString("_open")
         // What only comes from the length that was not said is not said either.
         val warnings = r.optJSONArray("warnings").items().filter { open.isEmpty() || it.optString("code") != "COUPLING" }.map(::warning)
-        if (!r.optBoolean("possible")) return (listOf("$name: así no se puede doblar, no hay marcas.") + warnings).joinToString(" ")
+        val unsaid = if (args.has("size") || r.has("name")) "" else " (no dijiste el tamaño)"
+        val taken = args.optString("_taken").takeIf { it.isNotEmpty() }?.let { "Tomé $it." }
+        if (!r.optBoolean("possible")) return (listOfNotNull("$name$unsaid: así no se puede doblar, no hay marcas.", taken) + warnings).joinToString(" ")
         val marks = r.optJSONArray("marks").items()
         if (marks.any { it.number("mark_in") == null || it.number("angle_degrees") == null }) return "Herramientas no me dio las marcas completas: míralas en Herramientas › Doblado EMT."
         val out = mutableListOf<String>()
-        val unsaid = if (args.has("size") || r.has("name")) "" else " (no dijiste el tamaño)"
         when {
             marks.isEmpty() -> out += "$name$unsaid: no lleva curvas." + (r.number("cut_length_in")?.let { " Corta ${inches(it)}." } ?: "")
             open == "distance" -> {
@@ -33,7 +34,7 @@ internal object EmtSpeech {
             }
             else -> {
                 out += "$name$unsaid. " + if (open == "rest") "No dijiste cuánto sigue el tubo, así que no te doy el corte." else
-                    (r.number("cut_length_in")?.let { "Corta ${inches(it)}" } ?: "No me dio el corte") + (if (args.has("_after")) ", con ${args.optString("_after")} después de la última curva" else "") + "."
+                    (r.number("cut_length_in")?.let { "Corta ${inches(it)}" } ?: "No me dio el corte") + (if (args.has("_after")) ", con ${args.optString("_after")} pulgadas después de la última curva" else "") + "."
                 out += "Mide desde " + (if (r.optString("measured_from") == "end") "el final" else "la punta por la que empiezas") + " y pon ahí la flecha, con el gancho hacia ese extremo."
                 marks.forEachIndexed { i, m ->
                     val tube = m.optInt("tube", 1)
@@ -41,9 +42,11 @@ internal object EmtSpeech {
                 }
             }
         }
+        taken?.let { out += it }
         if (args.has("_angle") && marks.isNotEmpty()) out += "No dijiste el ángulo: usé ${args.optString("_angle")} grados."
         out += warnings
-        r.optJSONObject("bender")?.number("take_up_in")?.let { if (marks.isNotEmpty()) out += "Es con la toma de ${inches(it)} de tu dobladora." }
+        // The tool doesn't say whether this number is the person's own or the factory's: neither is claimed.
+        r.optJSONObject("bender")?.number("take_up_in")?.let { if (marks.isNotEmpty()) out += "Calculado con una toma de ${inches(it)}; compruébala en tu dobladora." }
         out += (if (warnings.any { "358.26" in it }) "" else "Máximo 360 grados entre cajas (NEC 358.26). ") + CODE
         return out.joinToString(" ")
     }
@@ -65,7 +68,7 @@ internal object EmtSpeech {
         return when (w.optString("code")) {
             "REVERSAL" -> "El tramo $leg vuelve sobre el anterior: ve antes en otra dirección."
             "TOO_SHORT" -> "El tramo $leg es demasiado corto para las curvas: necesita al menos ${inches(v)}."
-            "MARK_OFF" -> "El tramo $leg es más corto que la toma de tu dobladora: necesita al menos ${inches(v)}, o marca desde el otro extremo."
+            "MARK_OFF" -> "El tramo $leg es más corto que la toma de la dobladora: necesita al menos ${inches(v)}, o marca desde el otro extremo."
             "SHOE" -> "Aviso: en la curva $leg queda poco tubo recto para apoyar la zapata (${inches(v)})."
             "OVER_90" -> "Aviso: la curva $leg pasa de 90 grados (${degrees(v)}); muchas dobladoras de mano no llegan."
             "OVER_360" -> "Aviso: suma ${degrees(v)} de curvas y el máximo entre cajas es 360 (NEC 358.26): pon una caja en medio."

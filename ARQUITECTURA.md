@@ -90,7 +90,7 @@ gateway-hub-mcp/
 │       ├── assistant/BuildSkills.kt  # Frases de Herramientas 1.1.0 (doblado EMT, obra) y Brújula 1.1.0 (Alineación, Giro): leen la
 │       │                       # frase sin normalizar. Measures (puro: «12 y 3/8 pulgadas» → 12.375in; Json), EmtOrder/EmtWords (recorridos y
 │       │                       # desvíos), BuildOrder/BuildAsk/BuildMore (calculadoras, cuarto) y EmtSpeech/BuildSpeech/CompassSpeech (respuestas).
-│       │                       # Pruebas con los esquemas y respuestas reales: test/resources/herramientas-1.1.0.json
+│       │                       # Pruebas con los esquemas y respuestas reales: android/app/src/test/resources/herramientas-1.1.0.json
 │       ├── assistant/ArkaOrders.kt # Intenciones de las páginas de Arka (solo abren) y «guarda en tu memoria que…»
 │       ├── assistant/ChatBar.kt # Dos chats (ChatKind: Asistente = reglas, Modelo = solo el modelo; historial propio)
 │       │                   # y la barra: «+», el modelo que responde (LocalModels.choices), micrófono y enviar

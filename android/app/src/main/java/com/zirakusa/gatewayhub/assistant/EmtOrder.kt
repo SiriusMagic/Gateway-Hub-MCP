@@ -35,14 +35,16 @@ internal object EmtOrder {
     }
 
     /**
-     * What was said, in one unit: a plain number is inches, or takes the unit said for the others. Two units with a plain
-     * number, or feet with one, can be read two ways: null.
+     * What was said, in one unit: a plain number is inches, or takes the inches, centimetres or millimetres said for the others
+     * (these two go as «_taken», to be said in the answer). Next to metres, feet, yards or two units it can be read two ways: null.
      */
-    private fun lengths(said: List<String>): List<Any>? {
+    private fun lengths(said: List<String>, out: Args): List<Any>? {
         val all = said.map { Measures.length(it) ?: return null }
         val units = all.map { it.second }.filter { it.isNotEmpty() }.distinct()
-        val bare = all.any { it.second.isEmpty() }
-        if (bare && (units.size > 1 || units.any { it == "ft" || it == "yd" })) return null
+        val bare = all.filter { it.second.isEmpty() }.map { Measures.plain(it.first).replace('.', ',') }.distinct()
+        if (bare.isNotEmpty() && (units.size > 1 || units.any { it == "ft" || it == "yd" || it == "m" })) return null
+        val metric = mapOf("cm" to "centímetros", "mm" to "milímetros")[units.firstOrNull()]
+        if (bare.isNotEmpty() && metric != null) out.put("_taken", (if (bare.size == 1) bare[0] else bare.dropLast(1).joinToString("; ") + " y " + bare.last()) + " como $metric")
         return all.map { (v, u) -> val unit = u.ifEmpty { units.firstOrNull() ?: "in" }; if (unit == "in") v else "${Measures.plain(v)} $unit" }
     }
     private fun inches(v: Any): Double = if (v is Double) v else v.toString().split(' ').let { (n, u) ->
@@ -68,7 +70,7 @@ internal object EmtOrder {
         }
         // The first leg is not bent towards anything; a single one is a straight tube.
         if (legs.size !in 2..20 || legs.first().turn != null) return null
-        val lengths = lengths(legs.map { it.length }) ?: return null
+        val lengths = lengths(legs.map { it.length }, out) ?: return null
         out.put("route", Json.of(legs.mapIndexed { k, leg -> buildMap { put("direction", leg.dir); put("length", lengths[k]); leg.turn?.let { put("turn_degrees", it) } } }))
         legs.forEach { l -> t.take(Regex.escape(l.length)); l.turn?.let { a -> t.take(Regex.escape(Measures.plain(a)) + "deg") } }
         EmtWords.dirs.keys.forEach { d -> while (t.take(d) != null) Unit }
@@ -77,7 +79,7 @@ internal object EmtOrder {
 
     /** The preset with its lengths read together (one unit); [numbers] are the angle and the like. */
     private fun preset(out: Args, type: String, said: Map<String, String>, numbers: Map<String, Double> = emptyMap(), extra: (List<Any>) -> Map<String, Any> = { emptyMap() }): Args? {
-        val lengths = lengths(said.values.toList()) ?: return null
+        val lengths = lengths(said.values.toList(), out) ?: return null
         return out.put("preset", Json.of(mapOf<String, Any>("type" to type) + said.keys.zip(lengths) + numbers + extra(lengths)))
     }
 
