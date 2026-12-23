@@ -1,3 +1,27 @@
+# Arka 1.1.2: el canal estricto de SMS 1.0.2 y nada dicho como hecho si no lo está
+
+versionCode 81. Probado con pruebas automáticas (con el código real de los dos canales); **no probado en un teléfono real**.
+
+- **Encender, solo tú.** Las apps con el canal nuevo (SMS 1.0.2) solo se encienden dentro de la app y por unos días. Arka
+  muestra lo que dice la app y un botón («Encender en SMS») que la abre en esa pantalla, solo si tiene la firma de Arka.
+- **«Conexión IPC en todas» dice la verdad:** cuántas encendió, cuáles faltan por encender dentro de cada app, con su botón, y
+  cuáles no respondieron. «Encender las que faltan» no apaga las demás. Apagar todas sigue siendo un toque.
+- **El estado de cada app** se ve en «MCP» y en «Puertos y accesos»: hasta cuándo, cuánto queda, por qué está apagada (nunca
+  encendida, tú, Arka, se acabó el tiempo, cambió la hora, se actualizó) y dónde se enciende.
+- **Lo que solo está propuesto no se cuenta como hecho.** Un mensaje, un archivado o una llamada que la app deja para que lo
+  aceptes se dice así («falta que lo aceptes en SMS»), y así se le dice también al modelo. Arreglado de paso: al borrar un evento, Lucía decía «borrado» cuando
+  Calendario solo lo había preguntado en el teléfono.
+- **Los rechazos se explican:** demasiadas propuestas, notificaciones apagadas, conexión apagada, sesión, hora o firma no aceptadas, app
+  ocupada. Antes, con la conexión de la app apagada, Lucía mandaba a otro interruptor.
+- **Nunca sin firma.** Si la app no abre la sesión firmada, la petición no sale (antes salía sin firma); una app que no sabe firmar
+  pide «actualízala». Una respuesta sin firma válida se descarta y no se repite, porque pudo hacerse. Arka comprueba la firma de la app en cada llamada.
+- **El historial de accesos** se pide firmado y se comprueba su firma. Las apps con el canal anterior no lo firman y se siguen leyendo.
+- **Si cambia la hora del teléfono** o la app se reinicia, Arka abre una sesión nueva una sola vez por petición, y dos peticiones a la vez ya no se
+  cierran la sesión una a otra.
+
+**Límites:** «status», «connect» y los errores del canal no van firmados (no llevan datos ni hacen nada). El historial de una app con el
+canal anterior se muestra como llega. Los textos de una app se recortan y se limpian, pero son suyos.
+
 # Arka 1.1.1: los códigos que la salida a internet dejaba pasar
 
 versionCode 80. Probado con pruebas automáticas; **no probado en un teléfono real**.

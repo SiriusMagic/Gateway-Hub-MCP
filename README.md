@@ -15,7 +15,7 @@ Arka (teléfono) ──IPC firmado──▶ Stone · Luma · Notas · Teléfono 
 
 ## Descarga
 
-[Arka 1.1.1](android/Arka-1.1.1.apk) (versionCode 80). Se instala encima de la anterior: mismo paquete
+[Arka 1.1.2](android/Arka-1.1.2.apk) (versionCode 81). Se instala encima de la anterior: mismo paquete
 `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256 `63c0404f…f09df986cd`, comprobada con `apksigner`).
 Probada con pruebas automáticas, **no probado en un teléfono real**. Cambios: [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -33,7 +33,8 @@ Probada con pruebas automáticas, **no probado en un teléfono real**. Cambios: 
 - **Salida a internet (opcional):** la dirección `https` de tu propio Worker compatible con OpenAI
   (`/v1/chat/completions`), una clave opcional y el nombre del modelo. Encendida, funcionan el chat API, las tareas
   programadas y tus servidores MCP.
-- **MCP en el teléfono:** las herramientas de cada app, con interruptor, por IPC firmado.
+- **MCP en el teléfono:** las herramientas de cada app, con interruptor, por IPC firmado. Las apps con el canal nuevo (SMS
+  1.0.2) solo las enciendes tú, dentro de cada una y por unos días; Arka dice hasta cuándo y te lleva a la pantalla.
 
 ## Seguridad
 
