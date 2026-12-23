@@ -1,6 +1,12 @@
 package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -101,6 +107,24 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
         }
     }
 
+/**
+ * One choice in its own box, like PocketPal's «Set up voice input» sheet: 1 dp border, round corners, the name and below it
+ * «modelo · tamaño». The chosen one has its border marked in gold; [download] shows that it is not on the phone yet.
+ */
+@Composable internal fun OptionBox(item: ChipItem, download: Boolean = false) =
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(HubColors.Raised)
+        .border(if (item.selected) 2.dp else 1.dp, if (item.selected) HubColors.Gold else HubColors.Line, RoundedCornerShape(12.dp))
+        .selectable(item.selected, enabled = item.enabled, role = Role.RadioButton, onClick = item.onClick)
+        .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(item.label, color = if (item.enabled) HubColors.Text else HubColors.Muted, fontSize = 16.sp)
+            item.detail?.let { Text(it, color = HubColors.Muted, fontSize = 13.sp) }
+        }
+        val icon = if (item.selected) Icons.Default.Check
+            else if (download) Icons.Default.Download else return@Row
+        Icon(icon, null, Modifier.padding(start = 8.dp), tint = if (item.selected) HubColors.Gold else HubColors.Muted)
+    }
+
 /** One elevated dark container for a list of rows, with fine dividers between them (iOS‑style grouped list). */
 @Composable internal fun GroupedCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Column(modifier.fillMaxWidth().glass(RoundedCornerShape(12.dp), color = HubColors.Background), content = content)
@@ -166,7 +190,7 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
     Row(modifier.fillMaxWidth().padding(horizontal = if (inset) 16.dp else 0.dp, vertical = if (inset) 10.dp else 0.dp).padding(end = if (inset) 0.dp else 8.dp).clip(RoundedCornerShape(50))
         .glass(RoundedCornerShape(50)).padding(start = 16.dp, end = 6.dp)
         .height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search, null, Modifier.size(20.dp), tint = HubColors.Muted)
+        androidx.compose.material3.Icon(Icons.Default.Search, null, Modifier.size(20.dp), tint = HubColors.Muted)
         androidx.compose.foundation.layout.Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
             if (query.isEmpty()) Text(placeholder, color = HubColors.Muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             androidx.compose.foundation.text.BasicTextField(query, { onChange(it.take(60)) }, Modifier.fillMaxWidth()
@@ -175,7 +199,7 @@ internal class ChipItem(val label: String, val selected: Boolean, val enabled: B
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(HubColors.Gold))
         }
         if (query.isNotEmpty()) androidx.compose.material3.IconButton({ onChange("") }) {
-            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Close,
+            androidx.compose.material3.Icon(Icons.Default.Close,
                 androidx.compose.ui.res.stringResource(com.zirakusa.gatewayhub.R.string.search_clear), tint = HubColors.Muted)
         }
     }

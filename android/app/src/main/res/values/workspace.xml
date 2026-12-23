@@ -22,7 +22,7 @@
     <string name="cfg_general">General</string>
     <string name="cfg_general_hint">Apariencia e icono de Arka</string>
     <string name="cfg_models">Modelos y Voz</string>
-    <string name="cfg_models_hint">Whisper (voz) y modelo local del teléfono</string>
+    <string name="cfg_models_hint">Voz (Cohere o Whisper) y modelo local del teléfono</string>
     <string name="cfg_intents">Reconocimiento de intenciones y Harness</string>
     <string name="cfg_intents_hint">Reglas, Node, motor, aprendizaje y acceso de los chats</string>
     <string name="cfg_mcp">Acceso MCP de los chats</string>

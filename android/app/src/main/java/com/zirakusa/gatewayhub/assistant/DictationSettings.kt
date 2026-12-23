@@ -60,12 +60,14 @@ private val suggestedFolder = DocumentsContract.buildDocumentUri("com.android.ex
 private sealed interface Removal {
     /** Not a removal: «Descargar …» from the menu goes through the same question as tapping the chip. */
     data class Download(val model: WhisperModel) : Removal
+    data object DownloadCohere : Removal
+    data object Cohere : Removal
     data class Preset(val model: WhisperModel, val shared: Boolean) : Removal
     data class Other(val choice: VoiceChoice) : Removal
 }
 
 /**
- * «Reconocimiento de voz»: the shared model folder (path field and «Elegir carpeta»), the model chips and one
+ * «Reconocimiento de voz»: the shared model folder (path field and «Elegir carpeta»), each model in its own box and one
  * «Gestionar modelos» menu (importar, Hugging Face, descargar, eliminar con confirmación).
  */
 @Composable internal fun DictationSettings(models: SpeechModels, listening: Boolean, showFolder: Boolean = true) {
@@ -77,20 +79,27 @@ private sealed interface Removal {
     var removal by remember { mutableStateOf<Removal?>(null) }
     var huggingFace by remember { mutableStateOf(false) }
     var offer by remember { mutableStateOf<WhisperModel?>(null) }
+    var offerCohere by remember { mutableStateOf(false) }
 
     if (showFolder) SharedFolderField(folder, models, canChange) { pickFolder.launch(folder.uri ?: suggestedFolder) }
     Text(stringResource(R.string.dictation_model), color = HubColors.Muted, fontSize = 14.sp)
-    // The four levels in a 2 × 2 grid; a level not downloaded yet asks first (and warns when the phone has little RAM).
-    val chips = buildList {
-        WhisperModel.entries.forEach { m ->
-            add(ChipItem(stringResource(m.label), models.selected == m.mode, canChange && models.supported,
-                detail = stringResource(m.detail)) { offer = m })
-        }
-        if (models.supported) models.custom.forEach { c ->
-            add(ChipItem(c.label, models.selected == DictationMode.IMPORTED && models.selectedChoice == c, canChange) { models.select(c) })
-        }
+    if (models.smallQ8Notice) SmallQ8Notice(canChange && models.supported && !models.cohereReady,
+        offer = { models.smallQ8Seen(); offerCohere = true }, close = models::smallQ8Seen)
+    // A model not downloaded yet asks first (and warns when the phone has little RAM).
+    val half = remember(models.downloading, models.cohereReady) { (models.cohereHalf() * 100 / CohereFiles.BYTES).toInt() }
+    OptionBox(ChipItem(stringResource(R.string.cohere_nano), models.selected == DictationMode.COHERE, canChange && models.supported,
+        detail = if (half > 0 && !models.cohereReady) stringResource(R.string.cohere_nano_half, half) else stringResource(R.string.cohere_nano_detail)) {
+        if (models.cohereReady) models.select(DictationMode.COHERE) else offerCohere = true
+    }, download = !models.cohereReady)
+    WhisperModel.entries.forEach { m ->
+        OptionBox(ChipItem(stringResource(m.label), models.selected == m.mode, canChange && models.supported,
+            detail = stringResource(m.detail)) { offer = m }, download = m !in models.installed)
     }
-    ChipGrid(chips, columns = 2)
+    if (models.supported) models.custom.forEach { c ->
+        val size = c.file?.length()?.takeIf { it > 0 }?.let { stringResource(R.string.asr_other_size, (it + 500_000) / 1_000_000) }
+        OptionBox(ChipItem(c.label, models.selected == DictationMode.IMPORTED && models.selectedChoice == c, canChange,
+            detail = size ?: stringResource(R.string.asr_other)) { models.select(c) })
+    }
     when {
         !models.supported -> Hint(stringResource(R.string.asr_unsupported))
         models.selected == DictationMode.NONE -> Hint(stringResource(R.string.asr_basic_hint))
@@ -103,9 +112,16 @@ private sealed interface Removal {
     if (models.supported) Hint(stringResource(R.string.cohere_hint))
     ListenPaceField(canChange)
     ManageModels(models, canChange, importFile = { importer.launch(arrayOf("*/*")) }, huggingFace = { huggingFace = true },
-        remove = { if (it is Removal.Download) offer = it.model else removal = it })
+        remove = { when (it) { is Removal.Download -> offer = it.model; Removal.DownloadCohere -> offerCohere = true; else -> removal = it } })
     models.error?.let { Hint(stringResource(it), HubColors.Bad) }
 
+    if (offerCohere) AlertDialog(
+        onDismissRequest = { offerCohere = false },
+        title = { Text(stringResource(R.string.asr_download_ask, stringResource(R.string.cohere_nano))) },
+        text = { Text(stringResource(R.string.cohere_download_text, (CohereFiles.BYTES + 500_000) / 1_000_000)) },
+        confirmButton = { TextButton({ offerCohere = false; models.downloadCohere() }) { Text(stringResource(R.string.asr_download), color = HubColors.Gold) } },
+        dismissButton = { TextButton({ offerCohere = false }) { Text(stringResource(R.string.local_cancel)) } },
+    )
     offer?.let { m ->
         val installed = m in models.installed
         val lowMemory = remember(m) { models.lowMemory(m) }
@@ -129,7 +145,8 @@ private sealed interface Removal {
         when (target) {
             is Removal.Preset -> models.delete(target.model)
             is Removal.Other -> models.delete(target.choice)
-            is Removal.Download -> Unit
+            Removal.Cohere -> models.deleteCohere()
+            is Removal.Download, Removal.DownloadCohere -> Unit
         }
         removal = null
     } }
@@ -147,6 +164,18 @@ private sealed interface Removal {
         confirmButton = { TextButton({ huggingFace = false }) { Text(stringResource(R.string.local_cancel)) } },
     )
 }
+
+/** Once, to who used Whisper Small Q8: it still works, it is no longer offered, and Cohere nano takes its place. */
+@Composable private fun SmallQ8Notice(canDownload: Boolean, offer: () -> Unit, close: () -> Unit) =
+    GroupedCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.small_q8_gone), color = HubColors.Text, fontSize = 14.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (canDownload) TextButton(offer) { Text(stringResource(R.string.small_q8_offer), color = HubColors.Gold) }
+                TextButton(close) { Text(stringResource(R.string.small_q8_keep)) }
+            }
+        }
+    }
 
 /** «Espera al terminar de hablar»: how long a pause ends an order, and whether the last pass is the precise one. */
 @Composable private fun ListenPaceField(canChange: Boolean) {
@@ -220,6 +249,10 @@ private sealed interface Removal {
             Item(stringResource(R.string.dictation_import), Icons.Default.UploadFile) { pick(importFile) }
             Item(stringResource(R.string.local_hf_add), Icons.Default.CloudDownload) { pick(huggingFace) }
             HorizontalDivider()
+            val cohere = stringResource(R.string.cohere_nano)
+            if (models.cohereDownloaded || models.cohereHalf() > 0) Item(stringResource(R.string.dictation_delete, cohere), Icons.Default.Delete) { pick { remove(Removal.Cohere) } }
+            if (!models.cohereReady) Item(stringResource(R.string.dictation_download, cohere), Icons.Default.Download,
+                "${(CohereFiles.BYTES + 500_000) / 1_000_000} MB") { pick { remove(Removal.DownloadCohere) } }
             WhisperModel.entries.forEach { m ->
                 val label = stringResource(m.label)
                 if (m in models.installed) Item(stringResource(R.string.dictation_delete, label), Icons.Default.Delete) {
@@ -228,7 +261,7 @@ private sealed interface Removal {
                     pick { remove(Removal.Download(m)) }
                 }
             }
-            // Cohere's two files stay where the person put them (Arka never deletes them).
+            // The Cohere files the person put in the shared folder stay there (Arka never deletes them).
             models.custom.filterNot { it.id.startsWith(CohereFiles.ID_PREFIX) }.forEach { c ->
                 Item(stringResource(R.string.dictation_delete, c.label), Icons.Default.Delete) { pick { remove(Removal.Other(c)) } }
             }
@@ -246,7 +279,8 @@ private sealed interface Removal {
     val (label, shared) = when (target) {
         is Removal.Preset -> stringResource(target.model.label) to target.shared
         is Removal.Other -> target.choice.label to (target.choice.uri != null)
-        is Removal.Download -> return
+        Removal.Cohere -> stringResource(R.string.cohere_nano) to false
+        is Removal.Download, Removal.DownloadCohere -> return
     }
     AlertDialog(
         onDismissRequest = dismiss,

@@ -109,7 +109,7 @@ class AssistantScreenshotsTest {
         compose.onNodeWithText(context.getString(R.string.shared_folder_label)).assertExists()
         compose.onNodeWithText("Elegir carpeta").assertExists()
         compose.onNodeWithText("Whisper Turbo Q5").assertExists()
-        compose.onNodeWithText("~574 MB • Recomendado").assertExists()
+        compose.onNodeWithText("large-v3-turbo Q5 · 574 MB · recomendado").assertExists()
         compose.onNodeWithText("Vosk").assertDoesNotExist()
         compose.onNodeWithText("Eliminar Whisper Turbo Q5").assertDoesNotExist()      // no loose actions under the chips
         compose.onNodeWithText("Gestionar modelos").performScrollTo()

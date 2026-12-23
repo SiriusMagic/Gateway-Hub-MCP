@@ -195,6 +195,17 @@ class ChatsTest {
         assertTrue(state.history.isEmpty())
     }
 
+    /** A chat of 1.0.1 with the tab, the hub's orders and the screen orders that are gone still opens whole. */
+    @Test fun chatsOfOlderVersionsAreKept() {
+        val turn = Turn("busca mis notas", false, Command(Action.PHONE_MCP, origin = Origin.MODEL), null, Reply(Say.GENERATED, listOf("Viaje")), true, 5L, source = TurnSource.LOCAL_MODEL)
+        val json = ChatHistory.toJson(listOf(SavedChat(1, ChatKind.API, "notas", 9L, listOf(turn, turn, turn))))
+            .replace("\"kind\":\"API\"", "\"kind\":\"CONTRACTS\"")
+            .replaceFirst("\"PHONE_MCP\"", "\"HUB\"").replaceFirst("\"LOCAL_MODEL\"", "\"HUB\"").replaceFirst("\"GENERATED\"", "\"SCREENSHOT\"")
+        val chat = ChatHistory.fromJson(json).single()
+        assertEquals(ChatKind.ASSISTANT, chat.kind); assertEquals(3, chat.turns.size)
+        assertTrue(chat.turns.all { it.command.action == Action.PHONE_MCP && it.source == TurnSource.LOCAL_MODEL })
+    }
+
     @Test fun crashesAreKeptShortAndNewestFirst() {
         val error = IllegalStateException("Key \"a1\" was already used", IllegalArgumentException("root"))
         var text: String? = null

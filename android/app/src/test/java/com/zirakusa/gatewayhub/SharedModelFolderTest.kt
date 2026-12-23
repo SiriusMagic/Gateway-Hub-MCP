@@ -49,7 +49,7 @@ class SharedModelFolderTest {
 
     private val shared = mapOf(
         "model" to listOf(
-            arrayOf<Any?>("model/base", "ggml-small-q8_0.bin", WhisperModel.SMALL_Q8.bytes, bin),
+            arrayOf<Any?>("model/base", "ggml-small-q8_0.bin", 264_464_607L, bin),
             arrayOf<Any?>("model/broken", "ggml-large-v3-q5_0.bin", 1_000L, bin),               // not the real size: not ready
             arrayOf<Any?>("model/chat", "Qwen3-4B-Q4_K_M.gguf", 2_497_280_256L, bin),
             arrayOf<Any?>("model/vosk", "vosk-model-es-0.42", 0L, dir),
@@ -87,10 +87,10 @@ class SharedModelFolderTest {
         access.choose(tree)
         while (access.busy) kotlinx.coroutines.yield()
         assertTrue(access.linked)
-        // Exact name and size: Small Q8 and Turbo Q5 are ready; the truncated Large-v3 is not.
-        assertEquals(setOf(WhisperModel.SMALL_Q8, WhisperModel.TURBO_Q5), models.inFolder.keys)
-        assertEquals(setOf(WhisperModel.SMALL_Q8, WhisperModel.TURBO_Q5), models.installed)
-        assertEquals(listOf("ggml-medium-es"), models.custom.map { it.label })
+        // Exact name and size: Turbo Q5 is ready; the truncated Large-v3 is not. Small Q8, out of the catalog, is another model.
+        assertEquals(setOf(WhisperModel.TURBO_Q5), models.inFolder.keys)
+        assertEquals(setOf(WhisperModel.TURBO_Q5), models.installed)
+        assertEquals(listOf("ggml-medium-es", "ggml-small-q8_0"), models.custom.map { it.label }.sorted())
         assertEquals(models.supported, models.available(DictationMode.TURBO_Q5))
         assertFalse(models.available(DictationMode.LARGE_Q5))
         // Turbo Q5 is the default choice; with it installed it is the one in use.

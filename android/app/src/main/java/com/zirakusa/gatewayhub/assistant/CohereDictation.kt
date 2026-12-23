@@ -15,11 +15,25 @@ internal object NativeCohere {
 }
 
 /**
- * Cohere Transcribe 2.0 (beta engine): two GGUF files the person puts in the shared folder, the decoder
- * («cohere-transcribe-2.0-nano-Q8_0.gguf») and its audio encoder («mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf»), from
- * huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF. Pure rules: which files they are and which pair to use.
+ * Cohere Transcribe 2.0 (beta engine): two GGUF files, the decoder («cohere-transcribe-2.0-nano-Q8_0.gguf») and its audio
+ * encoder («mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf»), from huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF
+ * (Apache-2.0). Arka downloads both as one ([DOWNLOAD], [com.zirakusa.gatewayhub.assistant.local.CohereStore]); a pair the
+ * person puts in the shared folder works too. Pure rules: which files they are and which pair to use.
  */
 internal object CohereFiles {
+    /** One of the two files Arka downloads: pinned revision, size and SHA-256 as Hugging Face publishes them. */
+    internal class Part(val name: String, val bytes: Long, val sha256: String) {
+        val url: java.net.URL get() = java.net.URI("https://huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF/resolve/$REVISION/$name").toURL()
+    }
+
+    private const val REVISION = "b136349f147af4160b079e667e00601eda37a4a8"
+    /** The decoder first, then the encoder. */
+    val DOWNLOAD = listOf(
+        Part("cohere-transcribe-2.0-nano-Q8_0.gguf", 89_564_544, "f74c2d3aad7fd4d21a35d4f073c52f773174f23f08e45714310defbc5ca711b7"),
+        Part("mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 383_457_888, "8d63b09ac86cea21f190e35a3e7dabd0a1357499590fa9c7984c6e72c51ef90c"),
+    )
+    val BYTES = DOWNLOAD.sumOf { it.bytes }
+
     const val KEY = "cohere"
     const val ID_PREFIX = "cohere:"
     private const val MIN_BYTES = 20_000_000L
@@ -33,7 +47,9 @@ internal object CohereFiles {
 
     fun isDecoder(name: String) = name.lowercase().let { it.startsWith("cohere-transcribe") && it.endsWith(".gguf") }
     fun isEncoder(name: String) = name.lowercase().let { it.startsWith("mmproj-cohere-transcribe") && it.endsWith(".gguf") }
-    fun accepts(name: String, bytes: Long) = (isDecoder(name) || isEncoder(name)) && bytes in MIN_BYTES..MAX_BYTES
+    /** A file called as one of [DOWNLOAD] must also have its exact size: one cut short is never loaded. */
+    fun accepts(name: String, bytes: Long) = (isDecoder(name) || isEncoder(name)) && bytes in MIN_BYTES..MAX_BYTES &&
+        DOWNLOAD.all { !it.name.equals(name, ignoreCase = true) || it.bytes == bytes }
 
     /** «cohere-transcribe-2.0-nano» from any of its files: the decoder and the encoder must be of the same model. */
     private fun family(name: String) = name.lowercase().removePrefix("mmproj-").removeSuffix(".gguf")
@@ -52,6 +68,10 @@ internal object CohereFiles {
             encoders.filter { family(it.name) == family(d.name) }.minByOrNull { rank(it.name) }?.let { Pair(d, it) }
         }
     }
+
+    /** The two private files of a saved choice, or null when one is missing or not whole. */
+    fun files(paths: String?): kotlin.Pair<File, File>? = split(paths)?.let { File(it.first) to File(it.second) }
+        ?.takeIf { (d, e) -> d.isFile && d.length() == DOWNLOAD[0].bytes && e.isFile && e.length() == DOWNLOAD[1].bytes }
 
     fun split(uris: String?): kotlin.Pair<String, String>? =
         uris?.split('\n')?.takeIf { it.size == 2 && it.all(String::isNotBlank) }?.let { it[0] to it[1] }

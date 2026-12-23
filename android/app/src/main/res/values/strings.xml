@@ -178,7 +178,7 @@
     <string name="lucia">Mocos</string>
     <string name="back">Atrás</string>
     <string name="voice_title">Reconocimiento de voz</string>
-    <string name="no_model">Mocos necesita un modelo de voz Whisper para escucharte. Descarga uno en Ajustes › Modelos.</string>
+    <string name="no_model">Mocos necesita un modelo de voz para escucharte. Descarga uno en Ajustes › Modelos y Voz.</string>
     <string name="no_mic">El micrófono está ocupado por otra app.</string>
     <plurals name="count_total_said">
         <item quantity="one">%d en total.</item>
@@ -212,7 +212,7 @@
     <string name="tile_talk_hint">Micrófono al abrir</string>
     <string name="cohere_nano_label">Cohere Transcribe nano (beta)</string>
     <string name="cohere_label">Cohere Transcribe 2.0 (beta, lento)</string>
-    <string name="cohere_hint">Beta: Cohere Transcribe nano entiende mejor el español. Pon en la carpeta compartida los dos archivos de huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF («cohere-transcribe-2.0-nano-Q8_0.gguf» y «mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf», unos 470 MB) y elígelo aquí. Las transcripciones de archivos siguen con Whisper.</string>
+    <string name="cohere_hint">Cohere Transcribe nano está en beta. Las transcripciones de grabaciones siguen con Whisper.</string>
     <string name="say_screen_buttons">Android no deja que Arka lo haga sin leer la pantalla. Para apagarla, usa el botón de encendido; para una captura, encendido y bajar volumen a la vez.</string>
     <!-- «Borrar todas las credenciales» and the notice of 1.1.0. -->
     <string name="wipe_title">Credenciales</string>

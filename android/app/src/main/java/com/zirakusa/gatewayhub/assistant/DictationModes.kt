@@ -5,13 +5,14 @@ import java.io.File
 import java.net.URI
 
 /**
- * Which model turns the voice into text. [NONE] is not offered: it means no Whisper model is installed yet, and Lucía
+ * Which model turns the voice into text. [COHERE] is Cohere Transcribe nano ([CohereFiles]); the levels in the middle
+ * are Whisper's. [NONE] is not offered: it means no voice model is installed yet, and Lucía
  * asks to download one (there is no recognizer inside the app).
  */
-internal enum class DictationMode { NONE, SMALL_Q8, TURBO_Q5, TURBO_Q8, LARGE_Q5, IMPORTED }
+internal enum class DictationMode { NONE, COHERE, TURBO_Q5, TURBO_Q8, LARGE_Q5, IMPORTED }
 
 /**
- * The four Whisper levels (ggerganov/whisper.cpp on Hugging Face, pinned revision, SHA-256 checked), sized to leave
+ * The three Whisper levels (ggerganov/whisper.cpp on Hugging Face, pinned revision, SHA-256 checked), sized to leave
  * RAM free and avoid heat on the phone. [heavy] ones ask before downloading or loading on a phone with little memory.
  */
 internal enum class WhisperModel(
@@ -19,16 +20,13 @@ internal enum class WhisperModel(
     val heavy: Boolean, private val repository: String = "ggerganov/whisper.cpp",
     private val revision: String = "5359861c739e955e79d9a303bcbc70fb988958b1",
 ) {
-    /** Nivel 1: mid-range phones or battery saving. */
-    SMALL_Q8(DictationMode.SMALL_Q8, R.string.asr_small_q8, R.string.asr_small_q8_detail, 264_464_607,
-        "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f", "ggml-small-q8_0.bin", heavy = false),
-    /** Nivel 2 (default): large-v3-turbo has 4 decoder layers, fast enough for live orders (Infinix GT 30 Pro). */
+    /** The default: large-v3-turbo has 4 decoder layers, fast enough for live orders (Infinix GT 30 Pro). */
     TURBO_Q5(DictationMode.TURBO_Q5, R.string.asr_turbo_q5, R.string.asr_turbo_q5_detail, 574_041_195,
         "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2", "ggml-large-v3-turbo-q5_0.bin", heavy = false),
-    /** Nivel 3: 8-bit turbo, for 12 GB+ phones (Snapdragon 8 Elite). */
+    /** 8-bit turbo, for 12 GB+ phones (Snapdragon 8 Elite). */
     TURBO_Q8(DictationMode.TURBO_Q8, R.string.asr_turbo_q8, R.string.asr_turbo_q8_detail, 874_188_075,
         "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1", "ggml-large-v3-turbo-q8_0.bin", heavy = true),
-    /** Nivel 4: 32 decoder layers; for saved recordings and translating into English. */
+    /** 32 decoder layers; for saved recordings and translating into English. */
     LARGE_Q5(DictationMode.LARGE_Q5, R.string.asr_large_q5, R.string.asr_large_q5_detail, 1_081_140_203,
         "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1", "ggml-large-v3-q5_0.bin", heavy = true);
 
@@ -44,8 +42,10 @@ internal enum class WhisperModel(
         val DEFAULT = TURBO_Q5
         val supported get() = android.os.Process.is64Bit() && "arm64-v8a" in android.os.Build.SUPPORTED_64_BIT_ABIS
         fun of(mode: DictationMode) = entries.firstOrNull { it.mode == mode }
-        /** Files of the old catalog (Whisper Base and the Small Q3/Q6 of another repository), kept as «other models». */
-        val legacy = listOf("ggml-base-q5_1.bin", "ggml-small-q3_k.bin", "ggml-small-q6_k.bin")
+        /** Whisper Small Q8, in the catalog until 1.0.1 (Cohere Transcribe nano took its place). */
+        const val SMALL_Q8 = "ggml-small-q8_0"
+        /** Files of the old catalog, kept as «other models»: they still work until the person deletes them. */
+        val legacy = listOf("ggml-base-q5_1.bin", "ggml-small-q3_k.bin", "ggml-small-q6_k.bin", "$SMALL_Q8.bin")
     }
 }
 

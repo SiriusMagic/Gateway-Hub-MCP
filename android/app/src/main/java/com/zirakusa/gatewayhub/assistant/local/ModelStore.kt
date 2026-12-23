@@ -92,10 +92,13 @@ class ModelStore(private val context: Context) {
 
     internal fun deleteWhisper(model: WhisperModel): Boolean = whisperTarget(model).let { !it.exists() || it.delete() }
 
+    /** Cohere Transcribe nano's two files. */
+    internal val cohere = CohereStore(File(File(directory, "voice"), "cohere"), free = ::free)
+
     private val importedVoice get() = File(File(directory, "voice"), "imported")
 
     /**
-     * Whisper Base and the old Small Q3/Q6 left the catalog: a copy already downloaded is not thrown away, it moves to
+     * Whisper Base, Small Q8 and the old Small Q3/Q6 left the catalog: a copy already downloaded is not thrown away, it moves to
      * «other models» (it can still be used, or deleted from «Gestionar modelos»).
      */
     internal fun adoptLegacyVoices() {
@@ -140,9 +143,12 @@ class ModelStore(private val context: Context) {
         val parent = requireNotNull(file.parentFile)
         if (!parent.isDirectory && !parent.mkdirs()) throw ModelDownloadError.Storage()
         parent.listFiles { _, name -> name.startsWith("model-") && name.endsWith(".part") }?.forEach { it.delete() }
+        if (free(parent) < required) throw ModelDownloadError.Storage()
+    }
+
+    private fun free(folder: File): Long {
         val storage = context.getSystemService(android.os.storage.StorageManager::class.java)
-        val free = runCatching { storage.getAllocatableBytes(storage.getUuidForPath(parent)) }.getOrDefault(0L)
-        if (free < required) throw ModelDownloadError.Storage()
+        return runCatching { storage.getAllocatableBytes(storage.getUuidForPath(folder)) }.getOrDefault(0L)
     }
 
     internal fun repositoryFile(uri: android.net.Uri): File? {

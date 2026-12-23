@@ -17,17 +17,17 @@ import org.junit.Test
 
 /** The new speech recognition: catalog, RAM warning, threads, live windows, seams, resampling, cuts and subtitles. */
 class AsrTest {
-    @Test fun theFourLevelsWithTheirFilesAndTheDefault() {
-        assertEquals(listOf("ggml-small-q8_0.bin", "ggml-large-v3-turbo-q5_0.bin", "ggml-large-v3-turbo-q8_0.bin", "ggml-large-v3-q5_0.bin"),
+    @Test fun theThreeLevelsWithTheirFilesAndTheDefault() {
+        assertEquals(listOf("ggml-large-v3-turbo-q5_0.bin", "ggml-large-v3-turbo-q8_0.bin", "ggml-large-v3-q5_0.bin"),
             WhisperModel.entries.map { it.fileName })
         assertEquals(WhisperModel.TURBO_Q5, WhisperModel.DEFAULT)
-        assertEquals(listOf(264L, 574L, 874L, 1081L), WhisperModel.entries.map { it.megabytes })
+        assertEquals(listOf(574L, 874L, 1081L), WhisperModel.entries.map { it.megabytes })
         assertTrue(WhisperModel.entries.all { it.digest.matches(Regex("[0-9a-f]{64}")) })
         assertTrue(WhisperModel.entries.all { it.bytes <= VoiceModelFile.MAX_BYTES })
         assertEquals("https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin",
             WhisperModel.TURBO_Q5.url.toString())
         // Turbo never translates; Large-v3 can.
-        assertEquals(listOf(false, true, true, false), WhisperModel.entries.map { it.turbo })
+        assertEquals(listOf(true, true, false), WhisperModel.entries.map { it.turbo })
         assertEquals(WhisperModel.LARGE_Q5, WhisperModel.of(DictationMode.LARGE_Q5))
         assertNull(WhisperModel.of(DictationMode.NONE))
     }
@@ -82,7 +82,8 @@ class AsrTest {
 
     /** Cohere Transcribe (beta): its two files in the shared folder make a pair; it is speech, not a chat model. */
     @Test fun cohereFilesMakeAPair() {
-        fun f(name: String, mb: Long) = com.zirakusa.gatewayhub.assistant.local.FolderVoice("content://x/$name", name, mb * 1_000_000)
+        fun f(name: String, mb: Long) = com.zirakusa.gatewayhub.assistant.local.FolderVoice("content://x/$name", name,
+            CohereFiles.DOWNLOAD.firstOrNull { it.name == name }?.bytes ?: (mb * 1_000_000))
         val nano = listOf(f("cohere-transcribe-2.0-nano-Q4_K_M.gguf", 54), f("cohere-transcribe-2.0-nano-Q8_0.gguf", 90),
             f("mmproj-cohere-transcribe-2.0-nano-BF16.gguf", 719), f("mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 383))
         val pair = CohereFiles.pick(nano)!!
@@ -139,8 +140,8 @@ class AsrTest {
 
     @Test fun savedFilesUseTheMostPreciseModel() {
         assertEquals(WhisperModel.LARGE_Q5, FileModel.pick(setOf(WhisperModel.TURBO_Q5, WhisperModel.LARGE_Q5), WhisperModel.TURBO_Q5))
-        assertEquals(WhisperModel.TURBO_Q8, FileModel.pick(setOf(WhisperModel.TURBO_Q8, WhisperModel.SMALL_Q8), WhisperModel.SMALL_Q8))
-        assertEquals(WhisperModel.SMALL_Q8, FileModel.pick(setOf(WhisperModel.SMALL_Q8), WhisperModel.SMALL_Q8))
+        assertEquals(WhisperModel.TURBO_Q8, FileModel.pick(setOf(WhisperModel.TURBO_Q8, WhisperModel.TURBO_Q5), WhisperModel.TURBO_Q5))
+        assertEquals(WhisperModel.TURBO_Q5, FileModel.pick(setOf(WhisperModel.TURBO_Q5), WhisperModel.TURBO_Q5))
         assertNull(FileModel.pick(emptySet(), null))
     }
 

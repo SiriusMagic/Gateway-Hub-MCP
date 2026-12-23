@@ -87,7 +87,8 @@ internal object ChatHistory {
             if (o.getString("say") in GONE_SAYS) Reply(Say.GENERATED, listOf("Hecho."))
             else Reply(Say.valueOf(OLD_SAYS[o.getString("say")] ?: o.getString("say")), strings(o.optJSONArray("args")), strings(o.optJSONArray("lines")),
                 if (o.has("volume") && !o.isNull("volume")) o.getInt("volume") else null),
-            o.optBoolean("ok"), o.optLong("millis"), source = TurnSource.entries.firstOrNull { it.name == o.optString("source") } ?: if (o.optString("source") == "HUB") TurnSource.LOCAL_MODEL else TurnSource.RULE,
+            o.optBoolean("ok"), o.optLong("millis"), source = TurnSource.entries.firstOrNull { it.name == o.optString("source", TurnSource.RULE.name) }
+                ?: TurnSource.LOCAL_MODEL,
             asked = o.optString("asked").takeIf { o.has("asked") && !o.isNull("asked") && it.isNotBlank() },
             model = o.optString("model").takeIf { o.has("model") && !o.isNull("model") && it.isNotBlank() },
             reasoning = o.optString("reasoning").takeIf { o.has("reasoning") && !o.isNull("reasoning") && it.isNotBlank() },

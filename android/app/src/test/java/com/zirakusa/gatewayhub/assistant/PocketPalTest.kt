@@ -94,12 +94,12 @@ class PocketPalTest {
 
     @Test fun visionProjectorMatchesItsModelByName() {
         val p = listOf(FolderVoice("u1", "mmproj-SmolVLM-500M-Instruct-Q8_0.gguf", 100_000_000),
-            FolderVoice("u2", "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 380_000_000),
+            FolderVoice("u2", "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 383_457_888),
             FolderVoice("u3", "mmproj-gemma-3-4b-it-f16.gguf", 800_000_000))
         assertEquals("u1", VisionFiles.pick("SmolVLM-500M-Instruct-Q4_K_M.gguf", p)?.uri)
         assertEquals("u3", VisionFiles.pick("gemma-3-4b-it-Q4_K_M.gguf", p)?.uri)
         assertNull(VisionFiles.pick("Qwen3-4B-Q4_K_M.gguf", p))
-        assertFalse(VisionFiles.isProjector("mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 380_000_000))
+        assertFalse(VisionFiles.isProjector("mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 383_457_888))
         assertFalse(VisionFiles.isProjector("mmproj-x.gguf", 10))
         assertEquals("smolvlm-500m-instruct", VisionFiles.family("SmolVLM-500M-Instruct-UD-Q4_K_XL.gguf"))
     }
