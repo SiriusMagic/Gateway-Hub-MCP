@@ -39,6 +39,23 @@ icono. [Descarga Arka 1.0.1](android/Arka-1.0.1.apk): se instala encima de la ve
 `com.zirakusa.gatewayhub`; misma firma que 0.13.2, comprobada con `apksigner`: certificado SHA-256 `63c0404f…f09df986cd`). Ya no hay «Lucía Prueba» aparte. Consulta las
 instrucciones en [Arka para Android](android/README.md).
 
+**Qué hace (1.0.1, versionCode 78):**
+
+- **Órdenes por voz o texto, en español,** para las apps de la familia instaladas: música, notas, tareas, alarmas, llamadas,
+  mensajes, fotos, archivos, calculadora, clima y más. Las reglas funcionan sin internet; lo que borra o cambia algo
+  importante pregunta antes.
+- **Chat con un modelo del teléfono** (llama.cpp) o con una API que tú configures, con adjuntos, memoria, tareas y benchmark.
+- **MCP:** las herramientas de cada app en el propio teléfono, con interruptor; y el panel de este hub.
+- **Nuevo en 1.0.1, con Herramientas 1.1.0** (antes Nivel):
+  - Doblado EMT: «dobla un tubo de media: 12 pulgadas abajo, 30 a la derecha y 14 arriba» responde con el corte y cada
+    marca, o con el motivo si no se puede. Comprueba siempre la toma en tu dobladora.
+  - Obra: «¿cuántos sacos para una losa de 4 por 3 metros y 10 centímetros?», caída de tensión, escaleras, pintura…
+  - Un cuarto por sus paredes, la lista de materiales, los proyectos y los tubos guardados.
+- **Nuevo en 1.0.1, con Brújula 1.1.0:** «¿qué me falta para alinearlo?», «¿cuánto he girado?», «¿cuántas vueltas llevo?».
+
+Lo nuevo de 1.0.1 está probado con pruebas automáticas, **no en un teléfono real**. Si la app es más antigua, Arka pide
+actualizarla. Todos los cambios: [`CHANGELOG.md`](CHANGELOG.md).
+
 El diseño de Arka 1.0 está adaptado de [PocketPal AI](https://github.com/a-ghorbani/pocketpal-ai) (MIT, Copyright (c)
 2024 Asghar Ghorbani; licencia completa en `android/app/src/main/assets/licenses/PocketPal.txt`). Tipografías Inter,
 Fraunces y JetBrains Mono bajo SIL OFL 1.1 (licencias en la misma carpeta; todas se leen en Configuración › Acerca de). Lo que queda fuera, con su motivo: `ROADMAP.md`.
