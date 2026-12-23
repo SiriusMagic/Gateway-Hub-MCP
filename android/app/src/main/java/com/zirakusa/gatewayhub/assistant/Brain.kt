@@ -375,7 +375,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         val r = hands.tool(app, skill?.call ?: name, sent) ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
         if (skill?.needs != null && !r.has(skill.needs)) return Reply(Say.TOOL_OLD, listOf(app.name)) to false
         // Not done yet: the person still has to confirm it on the app ([ToolStatus]); never its «hecho».
-        if (ToolStatus.isWaiting(r)) return Reply(Say.TOOL_RESULT, listOf(ToolStatus.waitingText(app))) to true
+        if (ToolStatus.isWaiting(r)) return Reply(Say.TOOL_RESULT, listOf(ToolStatus.waitingText(app.name, name, r))) to true
         FollowUp.shown(app, skill?.call ?: name, r, clock())?.let { shown = it }
         val text = skill?.done?.let { fill(it, said) } ?: Speech.say(skill?.call ?: name, r, hands.now().toLocalDate(), org.json.JSONObject(said.filterValues { it != null }))
         return Reply(Say.TOOL_RESULT, listOf(text)) to true
@@ -435,6 +435,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         val made = hands.tool(app, s.kind.join!!, org.json.JSONObject().put("title", FollowUp.JOINED_TITLE).put("body", FollowUp.joined(whole)))
             ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
         shown = null
+        if (ToolStatus.isWaiting(made)) return Reply(Say.TOOL_RESULT, listOf(ToolStatus.waitingText(app.name, s.kind.join, made))) to true
         val title = made.optString("title").ifBlank { FollowUp.JOINED_TITLE }
         return Reply(Say.TOOL_RESULT, listOf("Listo: junté ${whole.size} notas en «$title». Las originales siguen ahí.")) to true
     }

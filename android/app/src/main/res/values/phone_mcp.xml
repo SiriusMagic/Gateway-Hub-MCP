@@ -32,15 +32,59 @@
     <string name="phone_mcp_control">Conexión IPC de la familia</string>
     <string name="phone_mcp_control_hint">Las apps solo hablan con Arka en este teléfono, por IPC firmado: nada les llega desde internet. Cada app tiene su interruptor en Ajustes.</string>
     <string name="phone_mcp_enable">Conexión IPC en todas las apps</string>
-    <string name="phone_mcp_enable_hint">Enciende o apaga de golpe «Conexión IPC con Gateway Hub» en cada app. Apagada, ninguna app responde, ni siquiera a Arka.</string>
+    <string name="phone_mcp_enable_hint">Apaga todas de golpe, o enciende las que lo permiten. Las apps más nuevas solo las enciendes tú, dentro de cada una. Apagadas, no responden ni a Arka.</string>
     <string name="phone_mcp_local">Permitir MCP local</string>
     <string name="phone_mcp_local_hint">Mocos y el reconocimiento de intenciones usan las herramientas de tus apps en este teléfono, sin internet. Lo que borra o cambia pregunta antes.</string>
     <string name="phone_mcp_app_remote">Conexión IPC</string>
-    <plurals name="phone_mcp_switched">
-        <item quantity="one">%1$d app cambiada.</item>
-        <item quantity="many">%1$d apps cambiadas.</item>
-        <item quantity="other">%1$d apps cambiadas.</item>
+    <string name="phone_mcp_outdated">Actualiza la app: esta versión no sabe firmar y Arka no le habla sin firma.</string>
+    <string name="phone_mcp_on_count">Encendidas: %1$d de %2$d.</string>
+    <string name="phone_mcp_enable_rest">Encender las que faltan</string>
+    <plurals name="phone_mcp_all_on">
+        <item quantity="one">%1$d app encendida.</item>
+        <item quantity="many">%1$d apps encendidas.</item>
+        <item quantity="other">%1$d apps encendidas.</item>
     </plurals>
+    <plurals name="phone_mcp_all_off">
+        <item quantity="one">%1$d app apagada.</item>
+        <item quantity="many">%1$d apps apagadas.</item>
+        <item quantity="other">%1$d apps apagadas.</item>
+    </plurals>
+    <plurals name="phone_mcp_all_person">
+        <item quantity="one">Falta %1$d: solo tú puedes encenderla, dentro de la app.</item>
+        <item quantity="many">Faltan %1$d: solo tú puedes encenderlas, dentro de cada app, una a una.</item>
+        <item quantity="other">Faltan %1$d: solo tú puedes encenderlas, dentro de cada app, una a una.</item>
+    </plurals>
+    <string name="phone_mcp_all_silent">No respondieron: %1$s.</string>
+    <!-- What each app says of its channel (ChannelViews.kt). -->
+    <string name="channel_open">Encender en %1$s</string>
+    <string name="channel_until">Encendida hasta el %1$s.</string>
+    <string name="channel_on_old">Encendida, sin fecha de fin: esta app aún usa el canal anterior.</string>
+    <string name="channel_on">Encendida.</string>
+    <string name="channel_off">Apagada.</string>
+    <string name="channel_where">Se enciende en %1$s.</string>
+    <string name="channel_where_default">Se enciende dentro de %1$s, en Ajustes.</string>
+    <plurals name="channel_days">
+        <item quantity="one">Permiso de %1$d día.</item>
+        <item quantity="many">Permiso de %1$d días.</item>
+        <item quantity="other">Permiso de %1$d días.</item>
+    </plurals>
+    <plurals name="channel_left_days">
+        <item quantity="one">Queda %1$d día.</item>
+        <item quantity="many">Quedan %1$d días.</item>
+        <item quantity="other">Quedan %1$d días.</item>
+    </plurals>
+    <plurals name="channel_left_hours">
+        <item quantity="one">Queda %1$d hora.</item>
+        <item quantity="many">Quedan %1$d horas.</item>
+        <item quantity="other">Quedan %1$d horas.</item>
+    </plurals>
+    <string name="channel_left_soon">Queda menos de una hora.</string>
+    <string name="channel_why_never">Apagada: nunca la has encendido.</string>
+    <string name="channel_why_person">Apagada: la apagaste tú en la app.</string>
+    <string name="channel_why_arka">Apagada desde Arka.</string>
+    <string name="channel_why_expired">Apagada: se acabó el tiempo que le diste.</string>
+    <string name="channel_why_clock">Apagada por seguridad: cambió la hora del teléfono.</string>
+    <string name="channel_why_updated">Apagada: la app se actualizó y ahora solo tú puedes encenderla.</string>
     <!-- Reglas de sentimientos (Examples.kt): shown only in RS, not in MCP. -->
     <string name="phone_mcp_rule_asks">pregunta antes</string>
     <!-- «RS» (Regla de Sentimiento): its own page in the side menu. -->

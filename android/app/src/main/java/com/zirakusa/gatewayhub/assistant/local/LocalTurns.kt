@@ -33,7 +33,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
 
     fun chat(assistant: LocalAssistant, heard: String, query: String, byVoice: Boolean) {
         val start = SystemClock.elapsedRealtime()
-        assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, message(it), false)) }) {
+        assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, it, false)) }) {
             complete(talk(assistant, heard, byVoice, start, query))
         }
     }
@@ -46,7 +46,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
     /** «Modelo» with attachments: the text files go inside [query]; one image goes to a vision model. */
     fun chatWith(assistant: LocalAssistant, heard: String, query: String, image: ByteArray?, names: List<String>) {
         val start = SystemClock.elapsedRealtime()
-        assistant.work(onFailure = { complete(generated(heard, false, Action.CHAT, start, message(it), false).copy(attachments = names)) }) {
+        assistant.work(onFailure = { complete(generated(heard, false, Action.CHAT, start, it, false).copy(attachments = names)) }) {
             complete(talk(assistant, heard, false, start, query, image).copy(attachments = names))
         }
     }
@@ -58,7 +58,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
      */
     fun chatOrTools(assistant: LocalAssistant, heard: String, byVoice: Boolean, family: Boolean = true) {
         val start = SystemClock.elapsedRealtime()
-        assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, message(it), false)) }) {
+        assistant.work(onFailure = { complete(generated(heard, byVoice, Action.CHAT, start, it, false)) }) {
             val call = assistant.mcpPlan(heard, family)
             when {
                 call == null -> complete(talk(assistant, heard, byVoice, start, heard))
@@ -87,7 +87,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
         fun result(text: String, ok: Boolean = true) = generated(heard, byVoice, Action.PHONE_MCP, start, text, ok)
         assistant.work(onFailure = {
             missed(heard, MissReason.MODEL_ERROR)
-            complete(generated(heard, byVoice, Action.CHAT, start, message(it), false))
+            complete(generated(heard, byVoice, Action.CHAT, start, it, false))
         }) {
             if (interpreter != com.zirakusa.gatewayhub.assistant.Interpreter.MCP) {
                 val orders = assistant.orders(heard, understood)
@@ -113,7 +113,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
             finish(message(R.string.local_chat_model_first))
             return
         }
-        assistant.work(onFailure = { finish(message(it)) }) {
+        assistant.work(onFailure = { finish(it) }) {
             val answer = assistant.askStone(query)
             finish(answer ?: message(R.string.phone_mcp_no_tool), answer != null)
         }
@@ -125,7 +125,7 @@ internal class LocalTurns(private val message: (Int) -> String, private val comp
         reviewTurn = null
         fun finish(text: String, ok: Boolean = false) = complete(turn.copy(reply = Reply(Say.GENERATED, listOf(text)), ok = ok))
         if (!confirmed) return finish(message(R.string.local_tool_cancelled))
-        assistant.work(onFailure = { finish(message(it)) }, cancellable = false) {
+        assistant.work(onFailure = { finish(it) }, cancellable = false) {
             finish(assistant.execute(call).ifBlank { message(R.string.local_tool_done) }, true)
         }
     }

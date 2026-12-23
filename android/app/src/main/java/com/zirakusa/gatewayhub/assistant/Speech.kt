@@ -29,7 +29,7 @@ object Speech {
     /** [args]: what was asked (the answer of some tools is only «ok»). */
     fun say(tool: String, r: JSONObject, today: LocalDate, args: JSONObject = JSONObject()): String =
         // Still waiting for the person on the app: say so, never «Listo» ([ToolStatus]).
-        if (ToolStatus.isWaiting(r)) (if (tool.startsWith("walkie_")) "Falta que lo confirmes en el walkie." else "Falta que lo confirmes en la app.")
+        if (ToolStatus.isWaiting(r)) ToolStatus.waitingText(null, tool, r)
         else said(tool, r, today, args)
 
     private fun said(tool: String, r: JSONObject, today: LocalDate, args: JSONObject): String = when (tool) {

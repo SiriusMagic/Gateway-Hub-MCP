@@ -299,6 +299,9 @@ class AndroidHands(context: Context) : Hands {
         }
     }
 
+    /** What an app gives as its reason: its words, shown but never more than a few lines. */
+    private fun said(message: String?) = com.zirakusa.gatewayhub.assistant.local.ChannelState.text(message, 300)
+
     private fun callTool(app: FamilyApp, name: String, args: org.json.JSONObject, id: String?, method: String = "tools/call"): org.json.JSONObject? {
         val p = pkg(app) ?: return null
         if (!Prefs(this.app).localMcp) throw Hands.ToolOff()
@@ -312,8 +315,7 @@ class AndroidHands(context: Context) : Hands {
             catch (_: IllegalArgumentException) { return null } ?: return null
         when (answer.getString("error")) {
             null -> Unit
-            "REDIRECT_OFF", "IPC_OFF" -> throw Hands.ToolOff()
-            else -> throw Hands.ToolError(answer.getString("error").orEmpty(), answer.getString("message").orEmpty())
+            else -> throw Hands.ToolError(answer.getString("error").orEmpty(), said(answer.getString("message")))
         }
         val envelope = org.json.JSONObject(answer.getString("response") ?: return null)
         if (id != null && envelope.opt("id") != id) return null
@@ -323,7 +325,7 @@ class AndroidHands(context: Context) : Hands {
         val result = envelope.optJSONObject("result") ?: return null
         val content = result.optJSONObject("structuredContent") ?: org.json.JSONObject()
         if (result.optBoolean("isError")) content.optJSONObject("error").let { e ->
-            throw Hands.ToolError(e?.optString("code").orEmpty(), e?.optString("message").orEmpty())
+            throw Hands.ToolError(e?.optString("code").orEmpty(), said(e?.optString("message")))
         }
         return content
     }

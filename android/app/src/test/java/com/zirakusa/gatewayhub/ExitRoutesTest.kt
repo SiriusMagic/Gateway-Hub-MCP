@@ -106,6 +106,27 @@ class ExitRoutesTest {
         }
     }
 
+    /** A read refused by the app's channel, or an answer still waiting for the person, reaches the model saying it is not done. */
+    @Test fun theModelIsToldWhatIsNotDone() = runBlocking {
+        val outcomes = listOf<() -> JSONObject>({ throw com.zirakusa.gatewayhub.assistant.local.PhoneMcpError(com.zirakusa.gatewayhub.assistant.local.PhoneMcpStatus.UNAVAILABLE, "TOO_MANY", "Notas", "x") },
+            { JSONObject().put("proposed", true) })
+        for (outcome in outcomes) {
+            val tools = object : ApiTools {
+                override val on = true
+                override suspend fun list() = listOf(PhoneTool(notas, "notas", McpTool("notes_search", "Buscar notas", "Busca notas", schema, readOnly = true)))
+                override suspend fun call(tool: PhoneTool, arguments: JSONObject) = outcome()
+            }
+            var n = 0
+            FakeNet { FakeHttps(it, body = if (++n == 1) asks("notas__notes_search", "{\"query\":\"x\"}") else chatAnswer("vale")) }.use { net ->
+                val d = CompletableDeferred<String?>()
+                ApiChat(context, CoroutineScope(Dispatchers.Unconfined), tools).ask("busca en mis notas") { a, _ -> d.complete(a) }
+                assertEquals("vale", withTimeout(10_000) { d.await() })
+                val sent = JSONObject(net.asked.last().sent.toString()).getJSONArray("messages").let { m -> JSONObject(m.getJSONObject(m.length() - 1).getString("content")) }
+                assertEquals(false, sent.get("done"))
+            }
+        }
+    }
+
     @Test fun thePersonsServers() = runBlocking {
         val store = AgentStore.get(context)
         assertTrue(store.saveServer(RemoteServer(0, "Mío", "https://mcp.example.dev/mcp", ""), "").isEmpty())

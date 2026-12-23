@@ -38,7 +38,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.assistant.local.PhoneMcpApp
+import com.zirakusa.gatewayhub.assistant.local.ChannelState
 import com.zirakusa.gatewayhub.assistant.local.PhoneMcpStatus
+import com.zirakusa.gatewayhub.assistant.local.SwitchedAll
 import com.zirakusa.gatewayhub.data.PackageScanner
 import com.zirakusa.gatewayhub.ui.EmptyState
 import com.zirakusa.gatewayhub.ui.HubCard
@@ -76,7 +78,7 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
                     val rows = phone?.inventory()
                     val apps = rows?.map { it.app } ?: PackageScanner(context).installed()
                     com.zirakusa.gatewayhub.assistant.security.AppInspector(context)
-                        .facts(apps, rows.orEmpty().associate { it.app.packageName to it.ipc })
+                        .facts(apps, rows.orEmpty().associate { it.app.packageName to it.channel })
                 }
             },
             crashes = { com.zirakusa.gatewayhub.assistant.security.CrashLog.read(context) },
@@ -93,14 +95,17 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
     var localOn by remember { mutableStateOf(prefs.localMcp) }
-    var switched by remember { mutableStateOf<Int?>(null) }
+    var switched by remember { mutableStateOf<SwitchedAll?>(null) }
+    var asked by remember { mutableStateOf(emptyMap<String, ChannelState>()) }
     val scope = rememberCoroutineScope()
     val phone = local?.phoneMcp
     LazyColumn(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
-            PhoneMcpControls(inventory.orEmpty().any { it.ipc == true }, { on ->
+            // An app switched on meanwhile (inside it) leaves the list of those still missing.
+            val onNow = inventory.orEmpty().filter { it.ipc == true }.map { it.app.packageName }.toSet()
+            PhoneMcpControls(onNow.size, inventory.orEmpty().count { it.ipc != null }, { on ->
                 scope.launch { switched = phone?.setIpcAll(on); refresh++ }
-            }, localOn, { prefs.localMcp = it; localOn = it; refresh++ }, switched)
+            }, localOn, { prefs.localMcp = it; localOn = it; refresh++ }, switched?.let { s -> s.copy(person = s.person.filter { it.packageName !in onNow }) })
         }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -117,7 +122,9 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
                     stringResource(R.string.scanner_none_hint), actionLabel = stringResource(R.string.refresh)) { refresh++ }
             }
             is LoadState.Ready -> items(load.value, key = { it.app.packageName }) { row ->
-                PhoneMcpCard(row) { on -> scope.launch { phone?.setIpc(row.app, on); refresh++ } }
+                PhoneMcpCard(row, asked[row.app.packageName]) { on ->
+                    scope.launch { phone?.setIpc(row.app, on)?.let { asked = asked + (row.app.packageName to it) }; refresh++ }
+                }
             }
         }
         // «Sentimientos», one more app in the list (Lucía's rules), with the same card as the others.
@@ -125,7 +132,8 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
     }
 }
 
-@Composable private fun PhoneMcpCard(row: PhoneMcpApp, onIpc: (Boolean) -> Unit) {
+/** [asked]: what the app said when its switch was last touched here (with the strict channel: that only the person can). */
+@Composable internal fun PhoneMcpCard(row: PhoneMcpApp, asked: ChannelState?, onIpc: (Boolean) -> Unit) {
     val context = LocalContext.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     var openFailed by remember { mutableStateOf(false) }
@@ -140,8 +148,10 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
                 Text(stringResource(R.string.phone_mcp_app_remote), Modifier.weight(1f), color = HubColors.Text)
                 Switch(on, onIpc)
             }
+            ChannelLines(row.channel.copy(message = asked?.message.orEmpty().takeIf { !on }.orEmpty()), row.app.label, row.app.packageName)
         }
-        Text(if (row.status == PhoneMcpStatus.LISTED) pluralStringResource(R.plurals.phone_mcp_listed, row.tools.size, row.tools.size) else stringResource(row.status.label),
+        // Off already says why, above.
+        if (row.status != PhoneMcpStatus.IPC_OFF || row.ipc == null) Text(row.problem ?: if (row.status == PhoneMcpStatus.LISTED) pluralStringResource(R.plurals.phone_mcp_listed, row.tools.size, row.tools.size) else stringResource(row.status.label),
             color = if (row.status == PhoneMcpStatus.READY || row.status == PhoneMcpStatus.LISTED) HubColors.Good else HubColors.Muted)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton({

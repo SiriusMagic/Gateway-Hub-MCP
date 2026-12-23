@@ -10,7 +10,8 @@ Tareas programadas, Habilidades, Servidores MCP y Configuración. No hay que ini
 - **Chat Modelo:** un modelo del teléfono. En **Modelos** descarga **Qwen3.5 2B** (1,28 GB, el recomendado) o, con poca
   RAM, **Qwen3.5 0.8B** (0,53 GB); también Qwen3 4B y Qwen2.5 1.5B. Se comprueba el SHA-256 antes de activarlo.
 - **MCP:** las apps solo responden a Arka en el teléfono, por IPC firmado (`content://<app>.hublink`, `FAMILIA.md` §3).
-  Aquí se enciende o apaga su conexión (todas o una a una) y se permite en local.
+  Aquí se ve y se apaga su conexión, y se enciende en las apps que lo permiten; las más nuevas (SMS 1.0.2) solo se encienden
+  dentro de la app, por unos días.
 - **Puertos y accesos:** los puertos abiertos de este teléfono. Solo cuenta los que responden dos veces; Android no
   permite saber de qué app es uno desconocido.
 

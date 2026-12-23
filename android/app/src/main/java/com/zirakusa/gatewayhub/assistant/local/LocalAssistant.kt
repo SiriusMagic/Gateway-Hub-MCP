@@ -66,7 +66,7 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
         prefs.edit { putString("local_tone", value.name) }
     }
 
-    internal fun work(onFailure: (Int) -> Unit, cancellable: Boolean = true, block: suspend () -> Unit) {
+    internal fun work(onFailure: (String) -> Unit, cancellable: Boolean = true, block: suspend () -> Unit) {
         if (busy || turnJob?.isActive == true) return
         turnJob = scope.launch {
             busy = true
@@ -76,14 +76,14 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: LinkageError) {
-                onFailure(R.string.local_model_error)
+                onFailure(app.getString(R.string.local_model_error))
             } catch (error: Exception) {
-                onFailure(when (error) {
+                onFailure((error as? PhoneMcpError)?.text ?: app.getString(when (error) {
                     is VisionMissing -> R.string.vision_missing
                     is ToolFailed -> R.string.local_tool_failed
                     is PhoneMcpError -> error.status.label
                     else -> R.string.local_model_error
-                })
+                }))
             } finally {
                 busy = false
                 canStop = false
@@ -218,6 +218,9 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
         call.run()
     } catch (error: CancellationException) {
         throw error
+    } catch (error: PhoneMcpError) {
+        // Why the app said no (off, too many proposals…), when it is known.
+        throw if (error.text != null) error else ToolFailed()
     } catch (_: Exception) {
         throw ToolFailed()
     }

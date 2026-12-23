@@ -110,6 +110,11 @@ gateway-hub-mcp/
 │       │                   # marcadores perdidos), TextPrompt (texto como datos) y TextLog (sin texto, últimas 50)
 │       ├── assistant/local/PhoneMcp.kt  # Las herramientas de la familia por IPC firmado (status, connect/disconnect = su
 │       │                   # interruptor IPC, access_log, tool) y PhoneMcpControls (Conexión IPC en todas y Permitir MCP local)
+│       ├── assistant/local/IpcClient.kt · ChannelState.kt  # La única salida hacia las apps: comprueba su firma, abre la sesión (una por
+│       │                   # app, renovada una vez por petición), firma tool y access_log y descarta respuestas sin firma válida.
+│       │                   # ChannelState: lo que la app dice de su canal (hasta cuándo, por qué está apagado, dónde se enciende),
+│       │                   # validado y recortado, y abrirla en esa pantalla; ChannelViews.kt lo pinta en MCP y en Puertos
+│       ├── assistant/ToolStatus.kt · ChannelErrors.kt  # Puros: lo que está propuesto y no hecho, y cada rechazo, para la persona y para el modelo
 │       ├── assistant/Meaning.kt  # Capa 2: la frase dicha de otra manera → palabras de Lucía; ejemplos por parecido
 │       ├── assistant/local/Planner.kt  # Capa 3: el modelo encadena hasta 3 herramientas (lee al momento, cambia con «sí»)
 │       ├── assistant/local/ToolGrammar.kt  # Gramáticas GBNF: el modelo solo escribe JSON con herramientas reales

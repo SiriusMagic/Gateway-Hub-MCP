@@ -92,9 +92,10 @@ internal object StoneOrder {
     }
 
     fun stage(code: String) = when (code) {
-        "HUB_LOCAL_DISABLED", "LOCAL_DISABLED", "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> "permiso_local"
-        "APP_MISSING", "PROVIDER_UNAVAILABLE", "NOT_READY", "STONE_OFFLINE", "STONE_UNREACHABLE" -> "conexion"
-        "RESULT_UNCONFIRMED", "PLAYBACK_UNCONFIRMED" -> "respuesta"
+        "HUB_LOCAL_DISABLED", "LOCAL_DISABLED", "IPC_OFF", "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> "permiso_local"
+        "APP_MISSING", "PROVIDER_UNAVAILABLE", "NOT_READY", "STONE_OFFLINE", "STONE_UNREACHABLE",
+        "NO_SESSION", "BAD_NONCE", "STALE", "REPLAY", "BAD_MAC", "BUSY", "UPDATE_APP" -> "conexion"
+        "RESULT_UNCONFIRMED", "PLAYBACK_UNCONFIRMED", "UNSIGNED_ANSWER" -> "respuesta"
         else -> "ejecucion"
     }
 
@@ -107,6 +108,6 @@ internal object StoneOrder {
         "APP_MISSING" -> "Instala Stone para reproducir por título."
         "STONE_OFFLINE", "NOT_READY", "STONE_UNREACHABLE", "PROVIDER_UNAVAILABLE", "PLAYER_NOT_READY" -> "Abre Stone y prueba la conexión."
         "OK" -> "Stone respondió correctamente."
-        else -> fallback.ifBlank { "Revisa el estado de MCP en Stone." }
+        else -> ChannelErrors.text("Stone", code)?.let { "Stone: $it" } ?: fallback.ifBlank { "Revisa el estado de MCP en Stone." }
     }
 }

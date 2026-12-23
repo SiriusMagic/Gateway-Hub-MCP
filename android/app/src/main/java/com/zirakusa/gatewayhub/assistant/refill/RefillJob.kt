@@ -204,7 +204,8 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
             hands.tool(stone, tool, args.put("limit", limits.songs).put("background", limits.songs > STONE_DIRECT))
                 ?.let { it.optInt("updated", it.optInt("total")) } ?: 0
         } catch (e: Hands.ToolError) {
-            if (e.code != "NOT_FOUND") RefillStore.fail(context, FailureKind.REFILL, "stone/$tool", "stone", e.code.ifBlank { "ERROR" })
+            // Switched off by the person is not a failure.
+            if (e.code !in setOf("NOT_FOUND", "IPC_OFF")) RefillStore.fail(context, FailureKind.REFILL, "stone/$tool", "stone", e.code.ifBlank { "ERROR" })
             0
         } catch (_: Hands.ToolOff) { 0 }
         report = report.copy(lyrics = call("metadata_fetch_lyrics", JSONObject()))

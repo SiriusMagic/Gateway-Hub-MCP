@@ -8,6 +8,7 @@ import com.zirakusa.gatewayhub.assistant.local.ChatMessage
 import com.zirakusa.gatewayhub.assistant.local.McpArguments
 import com.zirakusa.gatewayhub.assistant.local.McpSelection
 import com.zirakusa.gatewayhub.assistant.local.McpTool
+import com.zirakusa.gatewayhub.assistant.local.PhoneMcpError
 import com.zirakusa.gatewayhub.assistant.local.PhoneTool
 import com.zirakusa.gatewayhub.data.ExitFilter
 import com.zirakusa.gatewayhub.data.InternetExit
@@ -106,7 +107,8 @@ internal object ApiChatRules {
         "(de la familia u otra instalada, como Spotify, YouTube o TikTok), reproducen música, pausan o pasan canciones y " +
         "encienden o apagan la linterna al momento; las de las apps de la familia, si están, leen o cambian sus datos. " +
         "Lo que solo lee se ejecuta al momento; un cambio en los datos de una app se le muestra a la persona para que lo confirme. " +
-        "No inventes identificadores: búscalos antes con una herramienta. No afirmes haber hecho algo que no se confirmó."
+        "No inventes identificadores: búscalos antes con una herramienta. No afirmes haber hecho algo que no se confirmó: si una " +
+        "respuesta trae done=false, error, proposed o needs_confirmation, no está hecho; di qué falta."
 
     /** The conversation as the API reads it (system first, with what the person chose to tell it: [extra]). */
     fun messages(history: List<ChatMessage>, text: String, tools: Boolean, extra: String = "") = JSONArray().apply {
@@ -246,7 +248,10 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                                 })
                                 return@launch
                             }
-                            else -> runCatching { tools!!.call(target, args) }.getOrElse { JSONObject().put("error", "FAILED") }
+                            else -> try { ToolStatus.forModel(target.app.label, target.tool.name, tools!!.call(target, args)) }
+                                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                catch (e: PhoneMcpError) { ChannelErrors.forModel(target.app.label, e.code, e.said) }
+                                catch (_: Exception) { JSONObject().put("error", "FAILED") }
                         }
                         wire.result(c.id, result.toString())
                     }

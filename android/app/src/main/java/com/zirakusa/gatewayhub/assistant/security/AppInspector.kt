@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import com.zirakusa.gatewayhub.assistant.local.ChannelState
 import com.zirakusa.gatewayhub.data.LocalApp
 
 /**
@@ -14,16 +15,16 @@ import com.zirakusa.gatewayhub.data.LocalApp
 internal class AppInspector(private val context: Context) {
     private val pm = context.packageManager
 
-    /** [apps]: the family apps found by the scanner; [ipc]: each package's IPC switch, as its channel says. */
-    fun facts(apps: List<LocalApp>, ipc: Map<String, Boolean?>): List<AppFacts> {
+    /** [apps]: the family apps found by the scanner; [channels]: each package's IPC channel, as it says. */
+    fun facts(apps: List<LocalApp>, channels: Map<String, ChannelState>): List<AppFacts> {
         val own = LocalApp(context.packageName, context.applicationInfo.loadLabel(pm).toString(), "", null, true)
         return (apps.filter { it.packageName != own.packageName } + own).mapNotNull { app ->
-            runCatching { facts(app, ipc[app.packageName]) }.getOrNull()
+            runCatching { facts(app, channels[app.packageName]) }.getOrNull()
         }
     }
 
     @Suppress("DEPRECATION")
-    private fun facts(app: LocalApp, ipc: Boolean?): AppFacts {
+    private fun facts(app: LocalApp, channel: ChannelState?): AppFacts {
         val flags = PackageManager.GET_PERMISSIONS or PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES or
             PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS
         val info = pm.getPackageInfo(app.packageName, flags)
@@ -39,7 +40,7 @@ internal class AppInspector(private val context: Context) {
             openComponents = open(info),
             hubLink = app.linkAuthority != null,
             summary = info.providers.orEmpty().any { it.authority == "${app.packageName}.summary" },
-            ipc = ipc,
+            ipc = channel?.on, channel = channel,
             ports = AppAudit.portsOf(app.packageName),
         )
     }

@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
+import com.zirakusa.gatewayhub.assistant.ChannelLines
 import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 
@@ -41,6 +42,7 @@ internal fun LazyListScope.appsSection(reports: List<AppReport>?) {
         Text("• " + stringResource(channelLabel(channel)) + " · " + channel.protocol + where.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
             color = HubColors.Muted, fontSize = 13.sp)
     }
+    r.facts.channel?.takeIf { r.facts.hubLink }?.let { ChannelLines(it, r.facts.label, r.facts.packageName) }
     if (r.facts.sensitive.isNotEmpty()) Text(stringResource(R.string.security_app_permissions,
         r.facts.sensitive.joinToString(", ") { it.label }), color = HubColors.Muted, fontSize = 13.sp)
     r.issues.filter { it.risk != Risk.OK }.forEach { i ->

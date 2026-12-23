@@ -10,6 +10,10 @@ Arka no lo usa y no se despliega solo). Contrato de la familia: `laucher-mcp/FAM
 - Cada versión de Arka: sube `versionCode` y `versionName`, copia el APK a `android/Arka-<versión>.apk` (borra el
   anterior) y anótalo en `CHANGELOG.md` (las novedades esperan en «Sin publicar» hasta entonces).
 - Arka habla con las apps solo por IPC nativo firmado (`IpcClient`: `handshake`, HMAC-SHA256, respuesta firmada; `PhoneMcp`).
+  Nunca se envía una petición sin firma ni se acepta una respuesta sin ella. Conviven dos canales (`ChannelState`): el estricto
+  (`person_only`, SMS 1.0.2: solo la persona lo enciende, en la app) y el anterior; un cambio se prueba con los dos
+  (`FamilyChannelTest`, con copias del código real en `src/test/…/family/`: si cambia en SMS, tráelo).
+  Lo que una app deja propuesto (`proposed`, `needs_confirmation`, `pending`) nunca se dice como hecho (`ToolStatus`).
   Ninguna app tiene relay, puerto ni enlace público: no lo vuelvas a abrir. `IpcActivity` nunca guarda argumentos ni
   respuestas.
 - Red: solo `data/NetGate.kt` abre conexiones. Todo lo que no sea una descarga de Hugging Face pedida por la persona pasa

@@ -44,12 +44,13 @@ data class OpenComponent(val kind: Kind, val name: String) {
 /**
  * What Android says about one app. [openComponents]: exported components that ask no permission (the launcher's own
  * entry, where the family's discovery entry also lives, is expected and left out by [AppInspector]).
- * [ipc]: its «Conexión IPC con Gateway Hub» switch is on (null when the app does not say). [ports]: the TCP ports it is known to open.
+ * [ipc]: its «Conexión IPC con Gateway Hub» is on (null when the app does not say); [channel]: all it says of it. [ports]: the TCP ports it is known to open.
  */
 data class AppFacts(
     val label: String, val packageName: String, val sameDeveloper: Boolean, val internet: Boolean, val cleartext: Boolean,
     val debuggable: Boolean, val allowBackup: Boolean, val sensitive: Set<Sensitive>, val openComponents: List<OpenComponent>,
     val hubLink: Boolean, val summary: Boolean, val ipc: Boolean?, val ports: List<Int> = emptyList(),
+    val channel: com.zirakusa.gatewayhub.assistant.local.ChannelState? = null,
 )
 
 /** Something to look at in one app, and how much it matters. [detail]: a port, a component, a permission… */
