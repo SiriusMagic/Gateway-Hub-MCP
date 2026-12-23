@@ -16,7 +16,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.zirakusa.gatewayhub.assistant.AssistantActions
 import com.zirakusa.gatewayhub.assistant.AssistantPage
 import com.zirakusa.gatewayhub.assistant.SettingsSection
 import com.zirakusa.gatewayhub.assistant.AssistantScreen
@@ -83,7 +82,7 @@ class AssistantScreenshotsTest {
         compose.setContent { HubTheme { AssistantScreen(state) } }
         // Configuración: the featured card, one grouped list and the pill search at the bottom.
         compose.onAllNodesWithText("Configuración").onFirst().assertExists()
-        listOf("Personalizar asistente", "General", "Modelos y Voz", "Reconocimiento de intenciones y Harness", "API externa y límites",
+        listOf("Personalizar asistente", "General", "Modelos y Voz", "Reconocimiento de intenciones y Harness", "Salida a internet",
             "Almacenamiento y permisos SAF", "Seguridad y apps conectadas", "Buscar en Configuración").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onRoot().captureRoboImage("build/screenshots/settings-top.png")
         compose.onNodeWithText("Personalizar asistente").performClick()
@@ -197,9 +196,8 @@ class AssistantScreenshotsTest {
     @Test fun mcpOpensFromSettingsWithoutConnectingAndKeepsTheConversation() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val state = AssistantState(Brain(FakeHands()))
-        var externalRequests = 0
         compose.setContent {
-            HubTheme { AssistantScreen(state, AssistantActions(manageHub = { externalRequests++ })) }
+            HubTheme { AssistantScreen(state) }
         }
         compose.onNodeWithText("Reproduce música").performClick()
         compose.onNodeWithContentDescription(context.getString(R.string.assistant_menu)).performClick()
@@ -212,10 +210,6 @@ class AssistantScreenshotsTest {
         compose.onNodeWithText(context.getString(R.string.cfg_security)).performScrollTo().performClick()
         compose.onNodeWithText("Apps del ecosistema (IPC)").performClick()
         compose.onNodeWithText(context.getString(R.string.scanner_none_title)).assertExists()
-        assertEquals(0, externalRequests)
-
-        compose.onNodeWithText(context.getString(R.string.phone_mcp_connect_external)).performClick()
-        assertEquals(1, externalRequests)
         compose.onNodeWithContentDescription("Atrás").performClick()                         // ← to Seguridad y apps conectadas
         assertEquals(AssistantPage.SETTINGS, state.page); assertEquals(SettingsSection.SECURITY, state.settingsSection)
         // Seguridad › Puertos y accesos.

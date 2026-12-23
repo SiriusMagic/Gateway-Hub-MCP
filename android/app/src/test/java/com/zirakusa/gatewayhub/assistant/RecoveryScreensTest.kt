@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performTextInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zirakusa.gatewayhub.FakeHands
 import com.zirakusa.gatewayhub.ui.HubTheme
@@ -30,21 +29,21 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** «Regenerar con DeepSeek» in the chat, «No reconocidas» in RS and the DeepSeek key in Ajustes › Modelos y API. */
+/** «Regenerar con tu IA» in the chat, «No reconocidas» in RS. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "es-w400dp-h860dp-xxhdpi")
-class DeepSeekScreensTest {
+class RecoveryScreensTest {
     @get:Rule val compose = createComposeRule()
 
     private val time = RecoveredIntent("me dices la horita", "lucia.time_now", "lucia", "qué hora es",
         listOf("dime la hora porfa", "qué horas son ya"), 0.92)
 
-    private inner class Recoveries(var key: Boolean = true) : RecoveryControls {
+    private inner class Recoveries(var on: Boolean = true) : RecoveryControls {
         val results = mutableStateMapOf<String, Recovery>()
         val asked = mutableListOf<List<String>>()
         val saved = mutableListOf<String>()
-        override val hasKey get() = key
+        override val exitOn get() = on
         override var analyzing by mutableStateOf(false)
         override var lastSaved by mutableStateOf<Recovery.Saved?>(null)
         var answer: (String) -> Recovery = { Recovery.Failed(RecoveryFailure.NO_MATCH) }
@@ -77,7 +76,7 @@ class DeepSeekScreensTest {
         override fun remove(said: String) { log.remove(said); items = log.items }
     }
 
-    @Test fun regenerateWithDeepSeekShowsTheIntentAndSavesItInTheRules() {
+    @Test fun regenerateShowsTheIntentAndSavesItInTheRules() {
         val state = AssistantState(Brain(FakeHands()))
         val recovery = Recoveries().apply { answer = { Recovery.Found(time.copy(said = it)) } }
         state.recovery = recovery
@@ -85,18 +84,18 @@ class DeepSeekScreensTest {
         state.send("me dices la horita", byVoice = false)
         compose.setContent { HubTheme { AssistantScreen(state) } }
         compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
-        compose.onNodeWithText("Regenerar con DeepSeek").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-popover.png")
-        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Regenerar con tu IA").assertExists()
+        compose.onRoot().captureRoboImage("build/screenshots/chat-recovery-popover.png")
+        compose.onNodeWithText("Regenerar con tu IA").performClick()
         assertEquals(listOf(listOf("me dices la horita")), recovery.asked)
         compose.onNodeWithText("lucia.time_now · Mocos").assertExists()
         compose.onNodeWithText("Equivale a «qué hora es»").assertExists()
         compose.onNodeWithText("Confianza: 92 %").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-result.png")
+        compose.onRoot().captureRoboImage("build/screenshots/chat-recovery-result.png")
         compose.onNodeWithText("Guardar en reglas").performClick()
         assertEquals(listOf("me dices la horita"), recovery.saved)
         compose.onNodeWithText("Guardada en las reglas (3 frases) en Descargas/model/learned_intents.lucia").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-saved.png")
+        compose.onRoot().captureRoboImage("build/screenshots/chat-recovery-saved.png")
     }
 
     /** A variant that collides: «Guardar» in the card's header keeps the intent with the phrases that pass. */
@@ -110,27 +109,27 @@ class DeepSeekScreensTest {
         state.send("me dices la horita", byVoice = false)
         compose.setContent { HubTheme { AssistantScreen(state) } }
         compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
-        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Regenerar con tu IA").performClick()
         compose.onNodeWithText("«abre la cámara» ya pertenece a otra acción. No se guardó nada.").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/chat-deepseek-save-anyway.png")
+        compose.onRoot().captureRoboImage("build/screenshots/chat-recovery-save-anyway.png")
         compose.onNodeWithContentDescription("Guardar la intención (sin las frases que fallan)").performClick()
         assertEquals(listOf("me dices la horita"), recovery.savedValid)
         compose.onNodeWithText("Guardada en las reglas (2 frases) en Descargas/model/learned_intents.lucia").assertExists()
         compose.onNodeWithContentDescription("Guardar la intención (sin las frases que fallan)").assertDoesNotExist()
     }
 
-    @Test fun withoutAKeyTheChatSaysWhereToAddIt() {
+    @Test fun withTheExitOffTheChatSaysWhereToTurnItOn() {
         val state = AssistantState(Brain(FakeHands()))
-        state.recovery = Recoveries(key = false).apply { answer = { Recovery.Failed(RecoveryFailure.NO_KEY) } }
+        state.recovery = Recoveries(on = false).apply { answer = { Recovery.Failed(RecoveryFailure.OFF) } }
         state.send("tralalá la tetera verde", byVoice = false)
         compose.setContent { HubTheme { AssistantScreen(state) } }
         compose.onNodeWithContentDescription("Acciones del mensaje").performClick()       // also on the person's words
-        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
-        compose.onNodeWithText("Falta la clave de DeepSeek. Añádela en Ajustes › Modelos y API.").assertExists()
+        compose.onNodeWithText("Regenerar con tu IA").performClick()
+        compose.onNodeWithText("La salida a internet está apagada. Enciéndela en Ajustes › Salida a internet.").assertExists()
         assertEquals(1, state.turns.size)                                                  // the chat itself is untouched
     }
 
-    @Test fun whenDeepSeekCantTheLocalModelAnswersAndTheReasonIsShown() {
+    @Test fun whenTheExitCantTheLocalModelAnswersAndTheReasonIsShown() {
         val state = AssistantState(Brain(FakeHands()))
         val recovery = Recoveries().apply {
             answer = { said ->
@@ -143,14 +142,14 @@ class DeepSeekScreensTest {
         state.send("me dices la horita", byVoice = false)
         compose.setContent { HubTheme { AssistantScreen(state) } }
         compose.onNodeWithContentDescription("Acciones de la respuesta").performClick()
-        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Regenerar con tu IA").performClick()
         compose.onNodeWithText("Modelo local qwen2.5-0.5b · intención encontrada").assertExists()
-        compose.onNodeWithText("DeepSeek sin saldo o sin tokens: respondió el modelo local «qwen2.5-0.5b».", substring = true).assertExists()
+        compose.onNodeWithText("Tu IA, sin saldo: respondió el modelo local «qwen2.5-0.5b».", substring = true).assertExists()
         compose.onNodeWithText("Guardar en reglas").assertExists()                         // still saved in Descargas/model/
         compose.onRoot().captureRoboImage("build/screenshots/chat-local-fallback.png")
         state.send("lanza los cohetes", byVoice = false)
         compose.onAllNodesWithContentDescription("Acciones de la respuesta").onLast().performClick()
-        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Regenerar con tu IA").performClick()
         compose.onNodeWithText("Descarga un modelo local", substring = true).assertExists()
         compose.onNodeWithText("Usar modelo local").performClick()
         assertEquals(AssistantPage.SETTINGS, state.page)                                   // Configuración › Modelos y Voz, to download or choose one
@@ -158,7 +157,7 @@ class DeepSeekScreensTest {
         compose.runOnIdle { state.page = AssistantPage.CHAT }
         state.send("tralalá la tetera", byVoice = false)
         compose.onAllNodesWithContentDescription("Acciones de la respuesta").onLast().performClick()
-        compose.onNodeWithText("Regenerar con DeepSeek").performClick()
+        compose.onNodeWithText("Regenerar con tu IA").performClick()
         compose.onNodeWithText("Motivo: Ruido de micrófono").assertExists()
     }
 
@@ -177,14 +176,14 @@ class DeepSeekScreensTest {
         compose.onNodeWithText("No reconocidas / Pendientes").performClick()                // its own page from the grouped list
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("2 veces", substring = true))
         compose.onNodeWithText("2 veces", substring = true).assertExists()                 // no duplicates, counted
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Analizar todo con DeepSeek"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Analizar todo con tu IA"))
         compose.onRoot().captureRoboImage("build/screenshots/rs-no-reconocidas.png")
-        compose.onNodeWithText("Analizar todo con DeepSeek").performClick()
+        compose.onNodeWithText("Analizar todo con tu IA").performClick()
         assertEquals(listOf(listOf("lanza los cohetes", "Me dices la horita", "ponme algo pa' bailar")), recovery.asked)
         // «Refuerzo humano»: the proposal's chips are confirmed with a tap and «Aprobar y guardar» keeps them.
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Aprobar y guardar"))
         compose.onNodeWithText("Guardar en reglas").assertDoesNotExist()
-        compose.onRoot().captureRoboImage("build/screenshots/rs-no-reconocidas-deepseek.png")
+        compose.onRoot().captureRoboImage("build/screenshots/rs-no-reconocidas-propuesta.png")
         compose.onNodeWithText("✓ qué horas son ya").performClick()                      // left out by the person
         compose.onNodeWithText("qué horas son ya").assertExists()
         compose.onNodeWithText("Aprobar y guardar").performClick()
@@ -193,12 +192,12 @@ class DeepSeekScreensTest {
         compose.onAllNodesWithText("Eliminar")[0].performClick()
         assertEquals(listOf("Me dices la horita", "ponme algo pa' bailar"), log.items.map { it.said })
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("ninguna acción", substring = true))   // its card's buttons on screen
-        compose.onAllNodesWithText("Enviar a DeepSeek").onLast().performScrollTo().performClick()
+        compose.onAllNodesWithText("Enviar a tu IA").onLast().performScrollTo().performClick()
         assertEquals(listOf("ponme algo pa' bailar"), recovery.asked.last())
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("ninguna acción", substring = true))
     }
 
-    /** Tapping a card opens the chooser in Spanish; the chosen tool is learned without asking DeepSeek. */
+    /** Tapping a card opens the chooser in Spanish; the chosen tool is learned without asking any model. */
     @Test fun aTapOnAPendingCardAssignsATool() {
         val log = Log().apply { add("apagar la pantalla", MissReason.NO_MATCH) }
         val recovery = Recoveries()
@@ -214,40 +213,5 @@ class DeepSeekScreensTest {
         assertEquals(listOf(Triple("apagar la pantalla", "lucia.screen_off", emptyList<String>())), recovery.approved)
         assertTrue(recovery.asked.isEmpty())                                               // no tokens spent
         compose.onNodeWithText("Regla aprendida por refuerzo humano").assertExists()
-    }
-
-    private class Data : DatasetControls {
-        override val dataset = IntentDataset.EMPTY
-        override val where = "Descargas/model/"
-        override val expanding: String? = null
-        override val note: DatasetNote? = null
-        override var hasKey by mutableStateOf(false)
-        val keys = mutableListOf<String>()
-        override fun expand(group: String, asks: List<DatasetAsk>) = Unit
-        override fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>) = Unit
-        override fun import(uri: android.net.Uri) = Unit
-        override fun remove(phrase: DatasetPhrase) = Unit
-        override fun saveKey(key: String) = (key.length >= 16).also { if (it) { keys += key; hasKey = true } }
-        override fun forgetKey() { hasKey = false }
-    }
-
-    @Test fun theDeepSeekKeyIsAMaskedFieldInSettings() {
-        val state = AssistantState(Brain(FakeHands()))
-        val data = Data()
-        state.dataset = data
-        state.openSettings(SettingsSection.API)                                      // Configuración › API externa y límites
-        compose.setContent { HubTheme { SettingsScreen(state, AssistantActions()) } }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Modelos y API"))
-        compose.onNodeWithText("Clave de API de DeepSeek: Sin clave").assertExists()
-        compose.onNodeWithText("Clave (sk-…)").performTextInput("corta")
-        compose.onNodeWithText("Guardar").performScrollTo().performClick()
-        compose.onNodeWithText("Eso no parece una clave de API.").assertExists()
-        compose.onNodeWithText("Clave (sk-…)").performTextInput("sk-0123456789abcdef")
-        compose.onNodeWithText("Guardar").performScrollTo().performClick()
-        assertEquals(listOf("cortask-0123456789abcdef"), data.keys)
-        compose.onNodeWithText("Clave de API de DeepSeek: Guardada y cifrada con el Keystore ••••••••").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/settings-deepseek-key.png")
-        compose.onNodeWithText("Borrar clave").performScrollTo().performClick()
-        assertTrue(!data.hasKey)
     }
 }

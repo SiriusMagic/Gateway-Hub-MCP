@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.zirakusa.gatewayhub.R
+import com.zirakusa.gatewayhub.data.ExitFilter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +14,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Owns the foreground conversation and Hub requests. Existing phone commands stay in Brain. */
+/** Owns the foreground conversation. Existing phone commands stay in Brain. */
 class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     private val app = context.applicationContext
     private val prefs = app.getSharedPreferences("assistant", Context.MODE_PRIVATE)
@@ -24,7 +25,6 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     internal val phoneMcp = PhoneMcp(app)
     /** Arka's own hands ([com.zirakusa.gatewayhub.assistant.ApiHands]), for «Modelo» as for the API; null in tests. */
     var hands: com.zirakusa.gatewayhub.assistant.Hands? = null
-    val hub = HubConnection(app, scope) { !busy && pending == null }
     var tone by mutableStateOf(ConversationTone.entries.firstOrNull { it.name == prefs.getString("local_tone", null) } ?: ConversationTone.NATURAL)
         private set
     var draft by mutableStateOf<String?>(null)
@@ -52,7 +52,7 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     /** The chosen model's settings (Arka's defaults when it has none). */
     fun settings(): GenerationSettings = generation.load(models.currentId)
 
-    /** The local stand-in for DeepSeek: a JSON object only, from the downloaded model. */
+    /** The local stand-in for the exit's model: a JSON object only, from the downloaded model. */
     internal val fallback = object : com.zirakusa.gatewayhub.assistant.LocalFallback {
         override val name: String? get() = if (models.supported) models.currentName ?: models.fallbackName() else null
         override suspend fun json(system: String, user: String): String {
@@ -80,7 +80,7 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
             } catch (error: Exception) {
                 onFailure(when (error) {
                     is VisionMissing -> R.string.vision_missing
-                    is McpFailure -> error.hubMessage()
+                    is ToolFailed -> R.string.local_tool_failed
                     is PhoneMcpError -> error.status.label
                     else -> R.string.local_model_error
                 })
@@ -149,14 +149,6 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
         return OrderReply.parse(answer, understood)
     }
 
-    internal suspend fun decide(query: String): Pending? {
-        val client = HubMcp(hub.link ?: throw McpFailure.Authorization())
-        val selection = choose(query, client.discoverOrFail()) ?: return null
-        return Pending(selection.tool.title, selection.arguments.toString(2), selection.tool.readOnly) {
-            client.call(selection.tool, selection.arguments)
-        }
-    }
-
     /**
      * The «MCP» interpreter (layer 3): the model plans with the tools of the family apps on this phone (asked through each
      * app's hub link, no internet), in up to [Planner.MAX_STEPS] steps, seeing each answer. Null when none fits. What only
@@ -178,7 +170,12 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
             else com.zirakusa.gatewayhub.assistant.Speech.say(named.getValue(s.tool.name).tool.name, r, today, s.arguments)
         suspend fun call(s: McpSelection) = if (s.tool.name in own) withContext(Dispatchers.Main) {
             com.zirakusa.gatewayhub.assistant.ApiHands.run(hands!!, s.tool.name, s.arguments)
-        } else phoneMcp.callFamily(named.getValue(s.tool.name), s.arguments)
+        } else {
+            val target = named.getValue(s.tool.name)
+            val answer = phoneMcp.callFamily(target, s.arguments)
+            // Codes and account numbers in messages stay hidden also from the phone's own model.
+            if (ExitFilter.privateSource(target.key, target.tool.name)) ExitFilter.clean(answer as Any) as org.json.JSONObject else answer
+        }
         val outcome = Planner({ done -> choose(query, listed, done) }, { s -> call(s) },
             { s -> s.tool.name in own || named[s.tool.name]?.tool?.readOnly == true }).plan()
         return when (outcome) {
@@ -219,13 +216,14 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
 
     internal suspend fun execute(call: Pending): String = try {
         call.run()
-    } catch (error: McpFailure) {
-        throw error
     } catch (error: CancellationException) {
         throw error
     } catch (_: Exception) {
-        throw McpFailure.Unavailable()
+        throw ToolFailed()
     }
+
+    /** A chosen tool that did not finish. */
+    private class ToolFailed : IllegalStateException()
 
     /** «Pausar modelo»: the answer in progress stops and the model leaves memory (it loads again on «Reanudar»'s next use). */
     fun pause() {
@@ -251,16 +249,6 @@ class LocalAssistant(context: Context, private val scope: CoroutineScope) {
     ): String {
         val (template, file) = models.current() ?: throw UnsupportedOperationException()
         return engine.generate(template, file, messages, deterministic, grammar) { withContext(Dispatchers.Main.immediate) { onText(it) } }
-    }
-
-    private suspend fun HubMcp.discoverOrFail() = try {
-        discover()
-    } catch (error: McpFailure) {
-        throw error
-    } catch (error: CancellationException) {
-        throw error
-    } catch (_: Exception) {
-        throw McpFailure.Unavailable()
     }
 
     /** A tool call chosen by the model: shown on a card (title, arguments) before it runs, unless it only reads. */

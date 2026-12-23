@@ -5,13 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zirakusa.gatewayhub.assistant.local.ChatMessage
-import com.zirakusa.gatewayhub.assistant.local.DeepSeek
 import com.zirakusa.gatewayhub.assistant.local.McpArguments
 import com.zirakusa.gatewayhub.assistant.local.McpSelection
 import com.zirakusa.gatewayhub.assistant.local.McpTool
 import com.zirakusa.gatewayhub.assistant.local.PhoneTool
-import com.zirakusa.gatewayhub.assistant.refill.ApiProvider
-import com.zirakusa.gatewayhub.assistant.refill.RefillStore
+import com.zirakusa.gatewayhub.data.ExitFilter
+import com.zirakusa.gatewayhub.data.InternetExit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,16 +20,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The «API» chat: only a model behind an API answers (DeepSeek, Claude, or the person's own OpenAI‑compatible server set
- * up in Rellenado), never Mocos's rules nor the phone's model. It may always use Arka's own hands ([ApiHands]: open any
+ * The «API» chat: only the model behind «Salida a internet» answers (the person's own Worker, [InternetExit]), never Mocos's rules nor the phone's model. It may always use Arka's own hands ([ApiHands]: open any
  * app of the phone, play music, media buttons, torch), which run at once like Lucía's orders. With Harness › «MCP para la API» on, it
  * may also use the family apps' tools on this phone: what only reads runs at once (its answer goes to the API); a change
  * waits for the person's «Confirmar» ([ApiChange]).
  */
 interface ApiTalk {
-    /** A key (or the person's own server) is set up. */
+    /** The exit is on and set up. */
     val ready: Boolean
-    /** «DeepSeek», «Claude», or the model of the person's server. */
+    /** The model of the person's own address. */
     val name: String
     val busy: Boolean
     /** Asks with the conversation so far; [done] gets the answer, or null when it failed (and why, a string id). */
@@ -79,25 +77,17 @@ internal interface RemoteTools {
 }
 
 /**
- * One question to the API with its tool round trips, in the API's own format: OpenAI‑style ([OpenAiWire]: DeepSeek and
- * the person's server) or Claude's ([ClaudeWire]). Blocking: call [send] off the main thread.
+ * One question to the exit's model with its tool round trips (chat completions). [post] sends a request and gives the
+ * answer; blocking: call [send] off the main thread.
  */
-internal interface ApiWire {
-    /** Sends the conversation so far and reads the answer; on the [last] step the API must answer in words. */
-    fun send(last: Boolean): ApiChatRules.Answer
-    /** The answer that asked for tools joins the conversation, before their results. */
-    fun called(answer: ApiChatRules.Answer.Calls)
-    fun result(id: String, content: String)
-}
-
-/** DeepSeek or the person's OpenAI‑compatible server (chat completions). */
-internal class OpenAiWire(private val endpoint: String, private val key: String?, private val model: String,
-    history: List<ChatMessage>, text: String, tools: Map<String, McpTool>) : ApiWire {
-    private val messages = ApiChatRules.messages(history, text, tools.isNotEmpty())
+internal class ApiWire(private val post: (String) -> String, history: List<ChatMessage>, text: String, tools: Map<String, McpTool>, extra: String = "") {
+    private val messages = ApiChatRules.messages(history, text, tools.isNotEmpty(), extra)
     private val functions = ApiChatRules.functions(tools)
-    override fun send(last: Boolean) = ApiChatRules.answer(DeepSeek.post(endpoint, key, ApiChatRules.body(model, messages, functions.takeIf { !last })))
-    override fun called(answer: ApiChatRules.Answer.Calls) { messages.put(answer.message) }
-    override fun result(id: String, content: String) { messages.put(ApiChatRules.toolMessage(id, content)) }
+    /** Sends the conversation so far and reads the answer; on the [last] step the API must answer in words. */
+    fun send(last: Boolean): ApiChatRules.Answer = ApiChatRules.answer(post(ApiChatRules.body(messages, functions.takeIf { !last })))
+    /** The answer that asked for tools joins the conversation, before their results. */
+    fun called(answer: ApiChatRules.Answer.Calls) { messages.put(answer.message) }
+    fun result(id: String, content: String) { messages.put(ApiChatRules.toolMessage(id, content)) }
 }
 
 /** Pure: the request, the tools as the API sees them, its answer, and the name of who answers. */
@@ -117,16 +107,14 @@ internal object ApiChatRules {
         "Lo que solo lee se ejecuta al momento; un cambio en los datos de una app se le muestra a la persona para que lo confirme. " +
         "No inventes identificadores: búscalos antes con una herramienta. No afirmes haber hecho algo que no se confirmó."
 
-    fun body(model: String, history: List<ChatMessage>, text: String): String = body(model, messages(history, text, false), null)
-
-    /** The conversation as the API reads it (system first). */
-    fun messages(history: List<ChatMessage>, text: String, tools: Boolean) = JSONArray().apply {
-        put(JSONObject().put("role", "system").put("content", if (tools) SYSTEM_TOOLS else SYSTEM))
+    /** The conversation as the API reads it (system first, with what the person chose to tell it: [extra]). */
+    fun messages(history: List<ChatMessage>, text: String, tools: Boolean, extra: String = "") = JSONArray().apply {
+        put(JSONObject().put("role", "system").put("content", listOf(if (tools) SYSTEM_TOOLS else SYSTEM, extra).filter { it.isNotEmpty() }.joinToString("\n\n")))
         (history.takeLast(MAX_HISTORY) + ChatMessage("user", text)).forEach { put(JSONObject().put("role", it.role).put("content", it.text)) }
     }
 
-    fun body(model: String, messages: JSONArray, tools: JSONArray?): String = JSONObject()
-        .put("model", model)
+    /** The request, without a model ([InternetExit.chat] puts the person's). */
+    fun body(messages: JSONArray, tools: JSONArray?): String = JSONObject()
         .put("messages", messages)
         .apply { if (tools != null && tools.length() > 0) put("tools", tools).put("tool_choice", "auto") }
         .put("temperature", 0.7)
@@ -145,7 +133,9 @@ internal object ApiChatRules {
     })
 
     /** The family tools that fit [text] best (at most [MAX_TOOLS]), keyed by their API name. */
-    fun pick(text: String, tools: List<PhoneTool>): Map<String, PhoneTool> {
+    fun pick(text: String, all: List<PhoneTool>): Map<String, PhoneTool> {
+        // Messages and notifications (the bank's, codes…) are never read for a model outside the phone.
+        val tools = all.filterNot { ExitFilter.privateSource(it.key, it.tool.name) }
         val named = tools.associateBy { toolName(it.key, it.tool.name) }
         val listed = named.map { (name, t) -> t.tool.copy(name = name, title = "${t.app.label}: ${t.tool.title}") }
         return McpSelection.candidates(text, listed).take(MAX_TOOLS).associate { it.name to named.getValue(it.name) }
@@ -161,7 +151,7 @@ internal object ApiChatRules {
 
     fun answer(raw: String): Answer {
         val message = runCatching { JSONObject(raw).getJSONArray("choices").getJSONObject(0).getJSONObject("message") }.getOrNull()
-            ?: throw DeepSeek.Failed(DeepSeek.Failure.FORMAT)
+            ?: throw InternetExit.Failed(InternetExit.Failure.FORMAT)
         val calls = message.optJSONArray("tool_calls")?.let { a -> (0 until a.length()).mapNotNull { i ->
             val c = a.optJSONObject(i) ?: return@mapNotNull null
             val f = c.optJSONObject("function") ?: return@mapNotNull null
@@ -169,7 +159,7 @@ internal object ApiChatRules {
         } }.orEmpty()
         if (calls.isNotEmpty()) return Answer.Calls(message, calls)
         val text = message.optString("content").takeIf { !message.isNull("content") }.orEmpty().trim()
-        if (text.isEmpty()) throw DeepSeek.Failed(DeepSeek.Failure.FORMAT)
+        if (text.isEmpty()) throw InternetExit.Failed(InternetExit.Failure.FORMAT)
         return Answer.Text(text)
     }
 
@@ -178,14 +168,10 @@ internal object ApiChatRules {
         runCatching { JSONObject(text.ifBlank { "{}" }) }.getOrNull()?.takeIf { McpArguments.valid(tool.schema, it) }
 
     fun toolMessage(id: String, content: String) = JSONObject().put("role", "tool").put("tool_call_id", id).put("content", content.take(MAX_RESULT))
-
-    /** The model to name and to ask: the person's own (custom server) or DeepSeek's. */
-    fun model(custom: String?) = custom?.trim()?.takeIf { it.isNotEmpty() } ?: DeepSeek.MODEL
-    fun name(custom: String?) = custom?.trim()?.takeIf { it.isNotEmpty() } ?: "DeepSeek"
 }
 
 /**
- * [ApiTalk] with the API of «Rellenado» (its address is never one a model gives; the key stays in the Keystore). [hands]
+ * [ApiTalk] through [InternetExit] (its address is never one a model gives; the key stays in the Keystore). [hands]
  * are Arka's own ([ApiHands]); without them (tests) the API has only the family's tools.
  */
 internal class ApiChat(context: Context, private val scope: CoroutineScope, private val tools: ApiTools? = null,
@@ -198,14 +184,8 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
     @Volatile override var tainted = false; private set
     override fun restoreTaint(on: Boolean) { tainted = on }
 
-    private val claude get() = RefillStore.provider(app) == ApiProvider.CLAUDE
-    override val ready get() = if (claude) RefillStore.claudeKey(app).present else RefillStore.api(app) != null
-    override val name get() = if (claude) ClaudeRules.NAME else ApiChatRules.name(RefillStore.api(app)?.third)
-
-    /** Who answers this question: Claude, or DeepSeek / the person's server; null when it is not set up. */
-    private fun wire(text: String, system: String, tools: Map<String, McpTool>): ApiWire? =
-        if (claude) RefillStore.claudeKey(app).load()?.let { ClaudeWire(it, history, text, system, tools) }
-        else RefillStore.api(app)?.let { (endpoint, key, custom) -> OpenAiWire(endpoint, key, ApiChatRules.model(custom), history, text, tools) }
+    override val ready get() = InternetExit.ready(app)
+    override val name get() = InternetExit.model(app)
 
     override fun ask(text: String, done: (String?, Int) -> Unit) = ask(text, { done(null, com.zirakusa.gatewayhub.R.string.chat_api_failed) }, done)
 
@@ -220,9 +200,7 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                 // The person's own servers: their tools, unless trusted, wait for «Confirmar» as the family's changes do.
                 val servers = runCatching { remote?.list().orEmpty() }.getOrDefault(emptyList()).associateBy { it.name }
                 val offered = own + family.mapValues { it.value.tool } + servers.mapValues { it.value.tool }
-                val system = listOf(if (offered.isNotEmpty()) ApiChatRules.SYSTEM_TOOLS else ApiChatRules.SYSTEM, extra())
-                    .filter { it.isNotEmpty() }.joinToString("\n\n")
-                val wire = wire(text, system, offered) ?: return@launch done(null, com.zirakusa.gatewayhub.R.string.chat_api_needed)
+                val wire = ApiWire({ InternetExit.chat(app, it) }, history, text, offered, extra())
                 var reply: String? = null
                 for (step in 0..ApiChatRules.MAX_STEPS) {
                     // The socket ignores cancellation: the call runs apart and «Detener» stops waiting at once.
@@ -272,17 +250,16 @@ internal class ApiChat(context: Context, private val scope: CoroutineScope, priv
                         wire.result(c.id, result.toString())
                     }
                 }
-                val answer = reply ?: throw DeepSeek.Failed(DeepSeek.Failure.FORMAT)
+                val answer = reply ?: throw InternetExit.Failed(InternetExit.Failure.FORMAT)
                 history = (history + ChatMessage("user", text) + ChatMessage("assistant", answer)).takeLast(ApiChatRules.MAX_HISTORY)
                 done(answer, 0)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
-            } catch (_: ApiRefused) {
-                done(null, com.zirakusa.gatewayhub.R.string.chat_api_refused)
-            } catch (f: DeepSeek.Failed) {
+            } catch (f: InternetExit.Failed) {
                 done(null, when (f.failure) {
-                    DeepSeek.Failure.KEY -> com.zirakusa.gatewayhub.R.string.chat_api_key
-                    DeepSeek.Failure.BALANCE, DeepSeek.Failure.BUSY -> com.zirakusa.gatewayhub.R.string.chat_api_quota
+                    InternetExit.Failure.OFF -> com.zirakusa.gatewayhub.R.string.chat_api_needed
+                    InternetExit.Failure.KEY -> com.zirakusa.gatewayhub.R.string.chat_api_key
+                    InternetExit.Failure.BALANCE, InternetExit.Failure.BUSY -> com.zirakusa.gatewayhub.R.string.chat_api_quota
                     else -> com.zirakusa.gatewayhub.R.string.chat_api_failed
                 })
             } catch (_: Exception) {

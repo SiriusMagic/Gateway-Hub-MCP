@@ -1,9 +1,10 @@
 package com.zirakusa.gatewayhub.assistant.local
 
+import com.zirakusa.gatewayhub.data.NetGate
+import com.zirakusa.gatewayhub.data.readAtMost
 import java.io.IOException
 import java.net.URI
 import java.net.URL
-import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -73,23 +74,10 @@ internal object HuggingFaceModels {
     }.sortedBy { it.name.lowercase() }
 
     private fun read(url: URL): String {
-        val connection = (url.openConnection() as HttpsURLConnection).apply {
-            connectTimeout = 12_000
-            readTimeout = 12_000
-        }
+        val connection = NetGate.models(url) { it.connectTimeout = 12_000; it.readTimeout = 12_000 }
         try {
             if (connection.responseCode != 200) throw IOException()
-            return connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
-                val response = StringBuilder()
-                val buffer = CharArray(4096)
-                while (true) {
-                    val count = reader.read(buffer)
-                    if (count < 0) break
-                    response.appendRange(buffer, 0, count)
-                    if (response.length > 2_000_000) throw IOException()
-                }
-                response.toString()
-            }
+            return connection.inputStream.reader().use { it.readAtMost(2_000_000) } ?: throw IOException()
         } finally {
             connection.disconnect()
         }

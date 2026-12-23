@@ -10,7 +10,7 @@
     <string name="memory_title">Memoria</string>
     <string name="memory_on">Usar la memoria</string>
     <string name="memory_on_hint">Los modelos leen estos datos en cada conversación.</string>
-    <string name="memory_privacy">Se guarda en este teléfono. Con el modelo del teléfono no sale de aquí; con una API (DeepSeek, Claude o tu servidor), estos datos salen del teléfono hacia ese proveedor en cada mensaje. Ningún modelo puede escribir aquí sin tu «sí».</string>
+    <string name="memory_privacy">Se guarda en este teléfono. Con el modelo del teléfono no sale de aquí; con la salida a internet encendida, el chat API manda estos datos a tu Worker en cada mensaje. Ningún modelo puede escribir aquí sin tu «sí».</string>
     <string name="memory_add">Añadir un dato</string>
     <string name="memory_add_hint">Mi hija se llama Ana</string>
     <string name="memory_full">La memoria está llena: borra algún dato.</string>
@@ -41,7 +41,7 @@
 
     <string name="tasks_title">Tareas programadas</string>
     <string name="tasks_hint">Un mensaje que Arka pregunta a la hora que elijas; la respuesta llega como notificación. Las tareas no tienen herramientas: no cambian nada fuera del chat.</string>
-    <string name="tasks_api_only">Las responde tu API (Configuración › Rellenado). Android puede retrasarlas unos minutos si el teléfono está en reposo.</string>
+    <string name="tasks_api_only">Las responde tu salida a internet; apagada, no se ejecutan. Android puede retrasarlas unos minutos si el teléfono está en reposo.</string>
     <string name="tasks_new">Nueva tarea</string>
     <string name="tasks_none">Aún no hay tareas.</string>
     <string name="tasks_title_field">Nombre</string>
@@ -55,10 +55,10 @@
     <string name="tasks_past">Esa hora ya pasó.</string>
     <string name="tasks_delete_ask">¿Eliminar la tarea «%1$s»?</string>
     <string name="tasks_channel">Tareas programadas</string>
-    <string name="tasks_no_api">No hay API configurada: configúrala en Rellenado para que Arka responda las tareas.</string>
+    <string name="tasks_no_api">La salida a internet está apagada: enciéndela en Ajustes para que Arka responda las tareas.</string>
 
     <string name="servers_title">Servidores MCP</string>
-    <string name="servers_hint">Añade servidores MCP remotos (HTTPS) por su dirección. Solo tú puedes añadirlos o cambiarlos; ningún modelo puede. Los usa el chat «API».</string>
+    <string name="servers_hint">Añade servidores MCP remotos (HTTPS) por su dirección. Solo tú puedes añadirlos o cambiarlos; ningún modelo puede. Los usa el chat «API», y solo con la salida a internet encendida.</string>
     <string name="servers_confirm_hint">Cada herramienta pide tu «Confirmar» antes de ejecutarse, salvo las que marques como de confianza.</string>
     <string name="servers_add">Añadir servidor</string>
     <string name="servers_none">Aún no hay servidores.</string>
@@ -84,7 +84,7 @@
     <string name="servers_delete_ask">¿Eliminar el servidor «%1$s» y su clave?</string>
     <string name="review_busy">Ya hay un cambio esperando tu «Confirmar»: respóndelo primero y vuelve a pedirlo.</string>
     <string name="servers_private">Esta dirección es de este teléfono o de una red privada: cualquier aparato de esa red podría responder como servidor. Añádela solo si es tuya.</string>
-    <string name="tasks_cost">Cada vez que se ejecuta, la tarea manda este mensaje a tu API, junto con tu memoria y tus habilidades activas: sale del teléfono hacia ese proveedor y puede costar dinero.</string>
+    <string name="tasks_cost">Cada vez que se ejecuta, la tarea manda este mensaje a tu Worker, junto con tu memoria y tus habilidades activas: sale del teléfono y puede costar dinero.</string>
     <plurals name="tasks_runs">
         <item quantity="one">Unas %1$d ejecución al mes.</item>
         <item quantity="many">Unas %1$d ejecuciones al mes.</item>
@@ -114,7 +114,7 @@
     <string name="export_cut">[Chat recortado: solo se comparte hasta el carácter %1$d.]</string>
     <string name="export_tokens">Tokens del teléfono: %1$d · Tokens de la API (estimado): ~%2$d</string>
     <string name="backup_title">Copia de seguridad</string>
-    <string name="backup_hint">Guarda en un archivo que eliges tus chats, memoria, habilidades, tareas y la lista de servidores MCP. No guarda claves de API ni los valores de los encabezados: tras restaurar, vuelve a ponerlos.</string>
+    <string name="backup_hint">Guarda en un archivo que eliges tus chats, memoria, habilidades, tareas y la lista de servidores MCP. No guarda claves ni los valores de los encabezados: tras restaurar, vuelve a ponerlos.</string>
     <string name="backup_save">Guardar copia</string>
     <string name="backup_restore">Restaurar</string>
     <string name="backup_saved">Copia guardada.</string>

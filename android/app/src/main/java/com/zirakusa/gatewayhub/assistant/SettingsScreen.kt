@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.BuildConfig
 import com.zirakusa.gatewayhub.R
-import com.zirakusa.gatewayhub.assistant.local.HubConnectionSettings
 import com.zirakusa.gatewayhub.assistant.local.LocalModelSettings
 import com.zirakusa.gatewayhub.assistant.local.ToneSettings
 import com.zirakusa.gatewayhub.assistant.refill.DatasetCounts
@@ -97,13 +96,12 @@ internal object SettingsIndex {
         SettingsSection.MODELS to R.string.local_models,
         SettingsSection.INTENTS to R.string.brain_title, SettingsSection.INTENTS to R.string.rs_menu,
         SettingsSection.INTENTS to R.string.rs_learn, SettingsSection.INTENTS to R.string.cfg_engine,
-        SettingsSection.INTENTS to R.string.local_hub,
-        SettingsSection.API to R.string.api_title, SettingsSection.API to R.string.refill_title,
+        SettingsSection.API to R.string.exit_address, SettingsSection.API to R.string.exit_switch, SettingsSection.API to R.string.refill_title,
         SettingsSection.API to R.string.refill_limited, SettingsSection.API to R.string.refill_unlimited_api,
-        SettingsSection.API to R.string.refill_provider_custom, SettingsSection.API to R.string.refill_analytics,
+        SettingsSection.API to R.string.refill_analytics,
         SettingsSection.API to R.string.refill_history,
         SettingsSection.STORAGE to R.string.cfg_folder, SettingsSection.STORAGE to R.string.cfg_files,
-        SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.SECURITY to R.string.drawer_apps, SettingsSection.PORTS to R.string.cfg_review,
+        SettingsSection.SECURITY to R.string.wipe_title, SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.SECURITY to R.string.drawer_apps, SettingsSection.PORTS to R.string.cfg_review,
         SettingsSection.PORTS to R.string.security_ports, SettingsSection.PORTS to R.string.security_access, SettingsSection.PORTS to R.string.security_apps, SettingsSection.PORTS to R.string.security_crashes,
     )
 
@@ -118,13 +116,13 @@ internal object SettingsIndex {
 }
 
 /** What the ⓘ shows: which engine resolves what the rules do not know. */
-internal enum class Engine { AUTO, LOCAL, DEEPSEEK, RULES;
+internal enum class Engine { AUTO, LOCAL, EXIT, RULES;
     companion object {
-        /** Both: the phone's model first and DeepSeek when it cannot (Automático); one alone; or only the rules. */
-        fun of(local: Boolean, deepSeek: Boolean) = when {
-            local && deepSeek -> AUTO
+        /** Both: the phone's model first and the exit when it cannot (Automático); one alone; or only the rules. */
+        fun of(local: Boolean, exit: Boolean) = when {
+            local && exit -> AUTO
             local -> LOCAL
-            deepSeek -> DEEPSEEK
+            exit -> EXIT
             else -> RULES
         }
     }
@@ -132,14 +130,14 @@ internal enum class Engine { AUTO, LOCAL, DEEPSEEK, RULES;
 
 internal fun engineLabel(e: Engine) = when (e) {
     Engine.AUTO -> R.string.engine_auto; Engine.LOCAL -> R.string.engine_local
-    Engine.DEEPSEEK -> R.string.engine_deepseek; Engine.RULES -> R.string.engine_rules
+    Engine.EXIT -> R.string.engine_exit; Engine.RULES -> R.string.engine_rules
 }
 
-internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPaused, dataset?.hasKey == true || chatApiReady)
+internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPaused, dataset?.exitOn == true || chatApiReady)
 
 /**
  * «Configuración»: ← , the title centered and the round ⓘ (Arka's state); on top the featured «Personalizar asistente»;
- * under it one grouped list (General, Modelos y Voz, Reconocimiento de intenciones y Harness, API externa y límites,
+ * under it one grouped list (General, Modelos y Voz, Reconocimiento de intenciones y Harness, Salida a internet,
  * Almacenamiento y permisos SAF, Seguridad y apps conectadas), each opening its own page; and, fixed at the bottom,
  * «Buscar en Configuración», which filters every setting and page as one types. Every setting has one way in:
  * the rules are inside Reconocimiento de intenciones y Harness, the model folder in Almacenamiento, and the apps and
@@ -153,7 +151,7 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
         CenteredTopBar(stringResource(section?.title ?: R.string.settings_title), Icons.AutoMirrored.Filled.ArrowBack,
             stringResource(R.string.cfg_back), onNav = { if (section != null) state.settingsSection = null else state.page = AssistantPage.CHAT },
             info = stringResource(R.string.cfg_info), onInfo = { info = true })
-        // Pages that download (Hugging Face), ask DeepSeek or reach the hub: «Sin conexión» on top while there is no internet.
+        // Pages that download (Hugging Face), or go through the exit: «Sin conexión» on top while there is no internet.
         if (section != null && section in NETWORK_SECTIONS) com.zirakusa.gatewayhub.ui.OfflineBanner()
         Box(Modifier.weight(1f)) {
             when (section) {
@@ -167,7 +165,7 @@ internal val AssistantState.engine get() = Engine.of(chatModelReady && !modelPau
     if (info) StatusDialog(state) { info = false }
 }
 
-/** The pages of Configuración that use the internet (downloads, DeepSeek or the person's API, the remote hub). */
+/** The pages of Configuración that use the internet (downloads and the exit). */
 private val NETWORK_SECTIONS = setOf(SettingsSection.MODELS, SettingsSection.INTENTS, SettingsSection.API)
 
 @Composable private fun SettingsHome(state: AssistantState, query: String, open: (SettingsSection) -> Unit) {
@@ -198,6 +196,7 @@ private val NETWORK_SECTIONS = setOf(SettingsSection.MODELS, SettingsSection.INT
                 }
             }
         }
+        item { WipeCard() }
     }
 }
 
@@ -286,10 +285,9 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                     SettingSwitch(stringResource(R.string.cfg_mcp_api), stringResource(R.string.cfg_mcp_api_hint), state.apiMcp) { state.setMcp(api = it) }
                     Hint(stringResource(R.string.cfg_mcp_hint))
                 }
-                state.local?.takeIf { it.models.supported }?.let { local -> HubCard { HubConnectionSettings(local) } }
             }
             SettingsSection.API -> {
-                state.dataset?.let { ApiCard(it) }
+                ExitCard()
                 RefillCard(state.dataset?.dataset?.let { d -> remember(d) { DatasetCounts.of(d.phrases.map { Triple(it.intent, it.lang, it.generated) }) } })
             }
             SettingsSection.STORAGE -> {
@@ -312,6 +310,7 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                         state.settingsSection = SettingsSection.PORTS
                     }
                 }
+                WipeCard()
                 ConnectedApps()
             }
             SettingsSection.ABOUT -> AboutPage()
@@ -362,7 +361,7 @@ private fun modeLabel(m: AnswerMode) = when (m) {
 }
 
 /**
- * The ⓘ: Arka's state at a glance. The engine (Automático, Local, DeepSeek or only the rules), the shared folder it is
+ * The ⓘ: Arka's state at a glance. The engine (Automático, Local, the exit or only the rules), the shared folder it is
  * linked to, the voice without internet, listening for the name, and the version.
  */
 @Composable internal fun StatusDialog(state: AssistantState, close: () -> Unit) = AlertDialog(onDismissRequest = close,

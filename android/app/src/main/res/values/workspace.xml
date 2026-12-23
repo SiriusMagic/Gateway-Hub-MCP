@@ -29,11 +29,11 @@
     <string name="cfg_mcp_model">MCP para el modelo local</string>
     <string name="cfg_mcp_model_hint">El chat Modelo usa las apps de la familia; nada sale del teléfono.</string>
     <string name="cfg_mcp_api">MCP para la API</string>
-    <string name="cfg_mcp_api_hint">El chat API usa las apps de la familia; lo que leen va a la API.</string>
+    <string name="cfg_mcp_api_hint">El chat API usa las apps de la familia; lo que leen va a tu Worker. SMS y notificaciones, nunca.</string>
     <string name="cfg_mcp_hint">Leer se hace al momento; cambiar algo pide tu «Confirmar».</string>
     <string name="cfg_intents_open">Reglas, categorías y variantes</string>
-    <string name="cfg_api">API externa y límites</string>
-    <string name="cfg_api_hint">DeepSeek, servidor propio, Rellenado y cuotas</string>
+    <string name="cfg_api">Salida a internet</string>
+    <string name="cfg_api_hint">Tu propio Worker, apagada de fábrica, y Rellenado</string>
     <string name="cfg_storage">Almacenamiento y permisos SAF</string>
     <string name="cfg_storage_hint">Carpeta de modelos (Descargas/model/), archivos y copia de seguridad</string>
     <string name="cfg_security">Seguridad y apps conectadas</string>
@@ -46,7 +46,7 @@
     <string name="cfg_mode_model">Responde: Modelo</string>
     <string name="cfg_mode_both">Responde: Ambos</string>
     <string name="cfg_engine">Motor de intenciones</string>
-    <string name="cfg_engine_hint">Lo que las reglas no entienden lo resuelve el modelo del teléfono o DeepSeek.</string>
+    <string name="cfg_engine_hint">Lo que las reglas no entienden lo resuelve el modelo del teléfono o tu salida a internet.</string>
     <string name="cfg_folder">Carpeta compartida (Descargas/model/)</string>
     <string name="cfg_files">Archivos</string>
     <string name="cfg_files_hint">Las conversaciones y el historial de fallos nunca salen de Arka.</string>
@@ -66,9 +66,9 @@
     <string name="cfg_status_none">Ninguno</string>
     <string name="cfg_status_voice">Voz sin internet</string>
     <string name="cfg_status_version">Versión</string>
-    <string name="engine_auto">Automático (modelo del teléfono y DeepSeek)</string>
+    <string name="engine_auto">Automático (modelo del teléfono y tu IA)</string>
     <string name="engine_local">Local (modelo del teléfono)</string>
-    <string name="engine_deepseek">DeepSeek</string>
+    <string name="engine_exit">Tu IA (salida a internet)</string>
     <string name="engine_rules">Solo reglas</string>
 
     <!-- Reconocimiento de intenciones -->
@@ -84,7 +84,6 @@
     <string name="rs_learn_hint">Lo que el modelo traduce a una orden se guarda como regla.</string>
     <string name="rs_batch">Ampliando: lote %1$d de %2$d</string>
     <string name="rs_cancelled">Cancelado. Se guardaron las variantes ya escritas: %1$d.</string>
-    <string name="rs_key_ready">Clave de DeepSeek ✓</string>
     <string name="rs_chip_es">ES</string>
     <string name="rs_chip_en">EN</string>
     <string name="rs_chip_variables">Con variables</string>

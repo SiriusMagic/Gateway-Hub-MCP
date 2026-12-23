@@ -95,7 +95,7 @@ data class TextResponse(
     val text: String? = null,
     /** Which engine wrote it: `rules`, `local_model` or `external_api`. */
     val engine: String? = null,
-    /** Its name for people («Reglas de Arka», the model's name, «DeepSeek»). */
+    /** Its name for people («Reglas de Arka», the model's name). */
     val engineName: String? = null,
     val message: String? = null,
     val elapsedMs: Long = 0,

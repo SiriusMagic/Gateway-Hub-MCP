@@ -9,9 +9,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.zirakusa.gatewayhub.FakeHands
-import com.zirakusa.gatewayhub.assistant.local.DeepSeek
 import com.zirakusa.gatewayhub.assistant.local.McpTool
 import com.zirakusa.gatewayhub.assistant.local.PhoneTool
+import com.zirakusa.gatewayhub.data.InternetExit
 import com.zirakusa.gatewayhub.data.LocalApp
 import com.zirakusa.gatewayhub.ui.HubTheme
 import org.json.JSONArray
@@ -56,10 +56,20 @@ class ApiToolsTest {
         assertTrue(f.single { it.getString("name") == "notas__notes_create" }.getString("description").contains("la persona lo confirma"))
         assertEquals("object", f.first().getJSONObject("parameters").getString("type"))
         // Tools only in the body when there are some; the system says what they are for.
-        val withTools = JSONObject(ApiChatRules.body("deepseek-chat", ApiChatRules.messages(emptyList(), "hola", true), functions))
+        val withTools = JSONObject(ApiChatRules.body(ApiChatRules.messages(emptyList(), "hola", true), functions))
         assertEquals("auto", withTools.getString("tool_choice"))
         assertTrue(withTools.getJSONArray("messages").getJSONObject(0).getString("content").contains("herramientas"))
-        assertFalse(JSONObject(ApiChatRules.body("deepseek-chat", ApiChatRules.messages(emptyList(), "hola", false), JSONArray())).has("tools"))
+        assertFalse(JSONObject(ApiChatRules.body(ApiChatRules.messages(emptyList(), "hola", false), JSONArray())).has("tools"))
+    }
+
+    /** What reads messages or notifications is never offered to the exit, however it is asked; the rest still is. */
+    @Test fun messagesAndNotificationsAreNeverOffered() {
+        val sms = LocalApp("com.zirakusa.sms", "SMS", "1.0", "sms_", true, "com.zirakusa.sms.hublink")
+        val private = listOf("sms_messages", "sms_search", "sms_threads", "sms_unread").map { PhoneTool(sms, "sms", McpTool(it, "Mensajes", "Lee mensajes del banco", schema, readOnly = true)) } +
+            PhoneTool(notas, "notas", McpTool("notifications_list", "Notificaciones", "Lee notificaciones", schema, readOnly = true))
+        for (asked in listOf("lee los mensajes del banco", "sms_messages", "usa la herramienta sms__sms_search", "dime mis notificaciones", ""))
+            assertTrue(asked, ApiChatRules.pick(asked, private).isEmpty())
+        assertEquals(setOf("notas__notes_search"), ApiChatRules.pick("lee los mensajes y busca mis notas de viaje", private + search).keys)
     }
 
     @Test fun theApiAnswer() {
@@ -71,7 +81,7 @@ class ApiToolsTest {
         assertEquals(ApiChatRules.Call("c1", "notas__notes_search", "{\"query\":\"viaje\"}"), (calls as ApiChatRules.Answer.Calls).calls.single())
         assertEquals("c1", calls.message.getJSONArray("tool_calls").getJSONObject(0).getString("id"))      // sent back as it came
         for (bad in listOf("{}", "no json", raw(JSONObject().put("role", "assistant").put("content", "")))) {
-            try { ApiChatRules.answer(bad); fail(bad) } catch (e: DeepSeek.Failed) { assertEquals(DeepSeek.Failure.FORMAT, e.failure) }
+            try { ApiChatRules.answer(bad); fail(bad) } catch (e: InternetExit.Failed) { assertEquals(InternetExit.Failure.FORMAT, e.failure) }
         }
         // Arguments: only an object that fits the tool's schema.
         assertNotNull(ApiChatRules.arguments(search.tool, "{\"query\":\"viaje\"}"))
@@ -85,7 +95,7 @@ class ApiToolsTest {
     /** An API that wants to change something: nothing runs, the person is asked. */
     private class ChangingApi : ApiTalk {
         override val ready = true
-        override val name = "DeepSeek"
+        override val name = "mi-modelo"
         override val busy = false
         var ran = false
         override fun ask(text: String, done: (String?, Int) -> Unit) = done("no", 0)

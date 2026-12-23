@@ -123,7 +123,7 @@ class RsScreenTest {
         override val where = "Descargas/model/"
         override var expanding by androidx.compose.runtime.mutableStateOf<String?>(null)
         override val note: DatasetNote? = DatasetNote.Added(4, 1)
-        override val hasKey = true
+        override val exitOn = true
         override fun expand(group: String, asks: List<DatasetAsk>) { expanded += group }
         override fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>) { all += groups }
         val all = mutableListOf<Pair<String, List<DatasetAsk>>>()
@@ -132,8 +132,6 @@ class RsScreenTest {
         override var progress by androidx.compose.runtime.mutableStateOf<DatasetProgress?>(null)
         var cancelled = 0
         override fun cancel() { cancelled++ }
-        override fun saveKey(key: String) = true
-        override fun forgetKey() = Unit
         val expanded = mutableListOf<String>()
         val removed = mutableListOf<DatasetPhrase>()
     }
@@ -242,9 +240,10 @@ class RsScreenTest {
 
     @Test fun intentRecognitionAppearsInMcp() {
         var opened = 0
-        compose.setContent { HubTheme { PhoneMcpScreen(AssistantState(Brain(com.zirakusa.gatewayhub.FakeHands())), {}) { opened++ } } }
+        compose.setContent { HubTheme { PhoneMcpScreen(AssistantState(Brain(com.zirakusa.gatewayhub.FakeHands()))) { opened++ } } }
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("${Examples.rules.size} reglas de intención"))
         compose.onNodeWithText("Reconocimiento de intenciones").assertExists()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Abrir"))
         compose.onNodeWithText("Abrir").performClick(); assertEquals(1, opened)                // «Abrir» → RS
         compose.onNodeWithText("Herramientas").performClick()
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Integración pendiente", substring = true))

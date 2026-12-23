@@ -88,7 +88,7 @@ internal class LearnedStore(context: Context, private val folder: ModelFolderAcc
     /** «Guardar en reglas»: validated again and, only then, written. */
     fun keep(r: RecoveredIntent): SaveOutcome = keep(r, lenient = false)
 
-    /** «Guardar» on DeepSeek's card: what passes is kept even when some variants fail. */
+    /** «Guardar» on the result's card: what passes is kept even when some variants fail. */
     fun keepValid(r: RecoveredIntent): SaveOutcome = keep(r, lenient = true)
 
     private fun keep(r: RecoveredIntent, lenient: Boolean): SaveOutcome = when (val outcome = attempt(r, lenient)) {

@@ -337,9 +337,6 @@ class AndroidHands(context: Context) : Hands {
         cam.setTorchMode(id, on); true
     }.getOrDefault(false)
 
-    override fun screenOff() = SystemActions.lock()
-    override fun screenshot() = SystemActions.screenshot()
-
     /** The phone's brightest raw value: 255 on most phones, more on some (Xiaomi); Android's own setting when it says. */
     private val maxBrightness: Int by lazy {
         @android.annotation.SuppressLint("DiscouragedApi")

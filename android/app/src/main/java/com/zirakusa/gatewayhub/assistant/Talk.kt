@@ -71,14 +71,12 @@ object Talk {
             Say.TOOL_ERROR -> res.getString(R.string.say_tool_error, a[0], a[1])
             Say.TORCH_ON -> res.getString(R.string.say_torch_on)
             Say.TORCH_OFF -> res.getString(R.string.say_torch_off)
-            Say.SCREEN_OFF -> res.getString(R.string.say_screen_off)
-            Say.SCREENSHOT -> res.getString(R.string.say_screenshot)
             Say.SECURITY -> res.getString(R.string.say_security)
             Say.OPEN_PAGE -> res.getString(R.string.say_open_page)
             Say.REMEMBERED -> res.getString(R.string.say_remembered, a[0])
             Say.MEMORY_FULL -> res.getString(R.string.say_memory_full)
             Say.BRIGHTNESS_SET -> res.getString(R.string.say_brightness, a[0].toInt())
-            Say.NEED_ACCESSIBILITY -> res.getString(R.string.say_need_accessibility)
+            Say.SCREEN_BUTTONS -> res.getString(R.string.say_screen_buttons)
             Say.NEED_WRITE_SETTINGS -> res.getString(R.string.say_need_write_settings)
             Say.UNDONE -> when (a[0]) {
                 Action.VOLUME.name -> res.getString(R.string.say_undone_volume, a[1].toInt())
@@ -111,6 +109,6 @@ object Talk {
         Action.REMEMBER -> R.string.do_remember
         Action.UNDO -> R.string.do_undo
         Action.CALCULATE -> R.string.do_calculate; Action.WEB_SEARCH -> R.string.do_web_search
-        Action.PHONE_MCP -> R.string.phone_mcp_title; Action.CHAT -> R.string.local_chat; Action.HUB -> R.string.local_hub
+        Action.PHONE_MCP -> R.string.phone_mcp_title; Action.CHAT -> R.string.local_chat
     })
 }

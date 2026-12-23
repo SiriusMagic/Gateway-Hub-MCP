@@ -81,16 +81,22 @@ internal object ChatHistory {
     private fun turn(o: JSONObject): Turn {
         fun strings(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }
         val slots = o.optJSONObject("slots")?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } }.orEmpty()
-        return Turn(o.getString("heard"), o.optBoolean("voice"), Command(Action.valueOf(o.getString("action")), slots,
+        return Turn(o.getString("heard"), o.optBoolean("voice"), Command(Action.valueOf(OLD_ACTIONS[o.getString("action")] ?: o.getString("action")), slots,
             origin = if (o.optString("origin") == "MODEL") Origin.MODEL else Origin.PERSON),
             o.optString("app").takeIf { it.isNotBlank() }?.let { id -> Catalog.apps.firstOrNull { it.id == id } },
-            Reply(Say.valueOf(o.getString("say")), strings(o.optJSONArray("args")), strings(o.optJSONArray("lines")),
+            if (o.getString("say") in GONE_SAYS) Reply(Say.GENERATED, listOf("Hecho."))
+            else Reply(Say.valueOf(OLD_SAYS[o.getString("say")] ?: o.getString("say")), strings(o.optJSONArray("args")), strings(o.optJSONArray("lines")),
                 if (o.has("volume") && !o.isNull("volume")) o.getInt("volume") else null),
-            o.optBoolean("ok"), o.optLong("millis"), source = TurnSource.valueOf(o.optString("source", TurnSource.RULE.name)),
+            o.optBoolean("ok"), o.optLong("millis"), source = TurnSource.entries.firstOrNull { it.name == o.optString("source") } ?: if (o.optString("source") == "HUB") TurnSource.LOCAL_MODEL else TurnSource.RULE,
             asked = o.optString("asked").takeIf { o.has("asked") && !o.isNull("asked") && it.isNotBlank() },
             model = o.optString("model").takeIf { o.has("model") && !o.isNull("model") && it.isNotBlank() },
             reasoning = o.optString("reasoning").takeIf { o.has("reasoning") && !o.isNull("reasoning") && it.isNotBlank() },
             metrics = com.zirakusa.gatewayhub.assistant.local.ReplyMetrics.fromJson(o.optJSONObject("metrics")),
             attachments = strings(o.optJSONArray("attachments")).take(10))
     }
+
+    /** What older versions wrote for orders and answers that are gone (the hub's, the accessibility service's). */
+    private val OLD_ACTIONS = mapOf("HUB" to Action.PHONE_MCP.name)
+    private val OLD_SAYS = mapOf("NEED_ACCESSIBILITY" to Say.SCREEN_BUTTONS.name)
+    private val GONE_SAYS = setOf("SCREEN_OFF", "SCREENSHOT")
 }

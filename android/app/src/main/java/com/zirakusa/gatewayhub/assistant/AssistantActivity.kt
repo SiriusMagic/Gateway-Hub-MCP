@@ -27,7 +27,8 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Lucía: what Arka's icon, its shortcut and its tile open. Opened with [LISTEN] she starts listening at once. Voice is recognised on the phone by the Whisper model chosen in Ajustes › Modelos.
+ * Lucía: what Arka's icon, its shortcut and its tile open. Not exported: only Arka itself opens her with [LISTEN]
+ * (she starts listening at once), and other apps only reach her through «Compartir con». Voice is recognised on the phone by the Whisper model chosen in Ajustes › Modelos.
  */
 class AssistantActivity : ComponentActivity() {
     /** One write of `chats.json` at a time, in the order they were asked. */
@@ -81,12 +82,12 @@ class AssistantActivity : ComponentActivity() {
             { dataset.dataset })
         state.learned = learned
         state.missed = com.zirakusa.gatewayhub.assistant.local.MissedStore(this, lifecycleScope)
-        val recovery = RecoveryStore(dataset::apiKey, { dataset.hasKey }, learned::verify, learned::keep, { state.missed },
+        val recovery = RecoveryStore({ dataset.exitOn }, learned::verify, learned::keep, { state.missed },
             lifecycleScope, local = { local.fallback }, keepValid = learned::keepValid, keepHuman = learned::keepHuman,
             reinforced = { intent ->
                 com.zirakusa.gatewayhub.assistant.local.IpcActivity.add(this, IntentRecovery.appOf(intent), "human_feedback $intent", 0,
                     com.zirakusa.gatewayhub.assistant.local.IpcOrigin.HUMAN, com.zirakusa.gatewayhub.assistant.local.IpcResult.SUCCESS, null)
-            })
+            }, send = { com.zirakusa.gatewayhub.data.InternetExit.chat(this, it) })
         state.recovery = recovery
         // «Rellenado»: the rules found while charging are checked again and saved, once the saved ones are in memory.
         lifecycleScope.launch {
@@ -97,7 +98,7 @@ class AssistantActivity : ComponentActivity() {
         com.zirakusa.gatewayhub.assistant.refill.RefillStore.schedule(this)
         state.readAloud = { reply -> voice.say(Talk.text(reply, resources)) }
         state.speechModels = SpeechModels(this, lifecycleScope, local.models.directory)
-        state.diagnostics = McpDiagnostics(this, lifecycleScope, hands)
+        state.diagnostics = McpDiagnostics(this, hands)
         state.runStone = { work, done -> lifecycleScope.launch { done(withContext(Dispatchers.IO) { work() }) } }
         state.message = { getString(it) }
         state.offlineVoiceReady = voice.available
@@ -110,12 +111,9 @@ class AssistantActivity : ComponentActivity() {
                 listenForCall(t.reply)
             }
             when (t.reply.say) {
-                // The screenshot is of what is behind Lucía: she steps aside before Android takes it.
-                Say.SCREENSHOT -> moveTaskToBack(true)
                 // «Revisa la seguridad»: MCP › Puertos, which scans at once.
                 Say.SECURITY -> state.openSettings(SettingsSection.PORTS)
                 Say.OPEN_PAGE -> state.openArkaPage(t.reply.args.firstOrNull())
-                Say.NEED_ACCESSIBILITY -> SystemActions.openSettings(this)
                 Say.NEED_WRITE_SETTINGS -> runCatching {
                     startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, "package:$packageName".toUri()))
                 }
@@ -133,7 +131,7 @@ class AssistantActivity : ComponentActivity() {
             override suspend fun list() = local.phoneMcp.allTools()
             override suspend fun call(tool: com.zirakusa.gatewayhub.assistant.local.PhoneTool, arguments: org.json.JSONObject) =
                 local.phoneMcp.callFamily(tool, arguments)
-        }, hands, com.zirakusa.gatewayhub.assistant.agent.RemoteToolbox(agent), agent::context)
+        }, hands, com.zirakusa.gatewayhub.assistant.agent.RemoteToolbox(this, agent), agent::context)
         state.onMcp = { model, api ->
             prefs.modelMcp = model; prefs.apiMcp = api
             // Using the tools needs «Permitir MCP local»: turning one on turns it on (turning off leaves it as it was).
@@ -165,12 +163,10 @@ class AssistantActivity : ComponentActivity() {
                     setVoice = { prefs.voiceAnswers = it; state.voiceAnswers = it },
                     installVoice = ::installVoice, setMode = { prefs.mode = it; state.mode = it }, chatChosen = { prefs.chat = it },
                     setRulesWhenLocked = { prefs.rulesWhenLocked = it; state.rulesWhenLocked = it },
-                    setInterpreter = { prefs.interpreter = it; state.interpreter = it },
-                    manageHub = {
-                        startActivity(com.zirakusa.gatewayhub.ArkaLaunch.hub(this))
-                    }),
+                    setInterpreter = { prefs.interpreter = it; state.interpreter = it }),
                     CountActions(pause = ::countOff, resume = { countOn(greet = false) }, save = ::saveCount, discard = { countOff(); state.endTally() },
                         openNote = { state.tallySavedId?.let(hands::openNote) }, share = ::shareCount, again = { state.startTally(""); countOn(greet = true) }))
+                CredentialNotice()
             }
         }
         if (savedInstanceState == null && wantsListening(intent)) listen()
@@ -179,7 +175,7 @@ class AssistantActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (wantsListening(intent)) listen(); opened(intent) }
 
-    /** «Compartir con» Arka (read now, off the main thread, while the permission to read lasts), or a task's notification. */
+    /** «Compartir con» Arka (from [com.zirakusa.gatewayhub.ShareActivity]: only fills the box; read now, off the main thread, while the permission to read lasts), or a task's notification. */
     private fun opened(intent: Intent) {
         intent.getStringExtra(com.zirakusa.gatewayhub.assistant.agent.TaskAlarm.EXTRA_PAGE)?.let { state.openArkaPage(it); return }
         if (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE) return

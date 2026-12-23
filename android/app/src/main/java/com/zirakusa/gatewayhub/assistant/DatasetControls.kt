@@ -4,14 +4,14 @@ import android.net.Uri
 
 /** What the last dataset action did, for the line under «Ampliar con IA» in RS. */
 internal sealed interface DatasetNote {
-    /** [local]: the local model that wrote them when DeepSeek could not, and [notice] why. */
+    /** [local]: the local model that wrote them when the exit could not, and [notice] why. */
     data class Added(val added: Int, val dropped: Int, val local: String? = null, val notice: Reason? = null) : DatasetNote
     data class Imported(val added: Int, val dropped: Int) : DatasetNote
-    /** [reason]: why DeepSeek or the file failed; [noLocal]: DeepSeek failed and there is no local model to use instead. */
+    /** [reason]: why the exit or the file failed; [noLocal]: the exit failed and there is no local model to use instead. */
     data class Failed(val reason: Reason, val noLocal: Boolean = false) : DatasetNote
     /** «Cancelar» while widening: what was kept up to then stays. */
     data class Cancelled(val added: Int) : DatasetNote
-    enum class Reason { NO_KEY, KEY, BALANCE, BUSY, NETWORK, FORMAT, NOT_A_DATASET, STORAGE }
+    enum class Reason { OFF, KEY, BALANCE, BUSY, NETWORK, FORMAT, NOT_A_DATASET, STORAGE }
 }
 
 /** RS's handle on Lucía's dataset ([com.zirakusa.gatewayhub.assistant.local.DatasetStore]; a fake in screenshots). */
@@ -22,14 +22,13 @@ internal interface DatasetControls {
     /** The RS group being widened now (a category), [ALL] for «Ampliar todas las categorías», or null. */
     val expanding: String?
     val note: DatasetNote?
-    val hasKey: Boolean
+    /** «Salida a internet» is on and set up. */
+    val exitOn: Boolean
     fun expand(group: String, asks: List<DatasetAsk>)
     /** «Ampliar todas las categorías»: every group in turn, one note at the end. */
     fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>)
     fun import(uri: Uri)
     fun remove(phrase: DatasetPhrase)
-    fun saveKey(key: String): Boolean
-    fun forgetKey()
     /** While widening: the batch being asked now (1‑based) of how many; null when idle. */
     val progress: DatasetProgress? get() = null
     /** Stops widening at once; what was kept so far stays saved. */
@@ -38,7 +37,7 @@ internal interface DatasetControls {
     fun removeAll(phrases: List<DatasetPhrase>) = phrases.forEach(::remove)
 }
 
-/** «Ampliar todas las categorías»: batch [done] + 1 of [total] is being asked (by DeepSeek, or the local model). */
+/** «Ampliar todas las categorías»: batch [done] + 1 of [total] is being asked (by the exit, or the local model). */
 internal data class DatasetProgress(val done: Int, val total: Int) {
     val fraction get() = if (total <= 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
 }

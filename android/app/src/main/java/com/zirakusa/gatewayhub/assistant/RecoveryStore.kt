@@ -4,7 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.zirakusa.gatewayhub.assistant.local.DeepSeek
+import com.zirakusa.gatewayhub.data.InternetExit
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The downloaded local model, used when DeepSeek can't answer (no tokens or balance, busy, no network, no key). It writes
+ * The downloaded local model, used when «Salida a internet» can't answer (off, no balance, busy, no network). It writes
  * only a JSON object (a grammar), which then goes through exactly the same checks.
  */
 internal interface LocalFallback {
@@ -22,10 +22,11 @@ internal interface LocalFallback {
     suspend fun json(system: String, user: String): String
 }
 
-/** The chat's and RS's handle on «Regenerar con DeepSeek» / «Enviar a DeepSeek» and «Guardar en reglas» (a fake in screenshots). */
+/** The chat's and RS's handle on «Regenerar con tu IA» / «Enviar a tu IA» and «Guardar en reglas» (a fake in screenshots). */
 internal interface RecoveryControls {
-    val hasKey: Boolean
-    /** «Analizar todo con DeepSeek» is running. */
+    /** «Salida a internet» is on and set up. */
+    val exitOn: Boolean
+    /** «Analizar todo con tu IA» is running. */
     val analyzing: Boolean
     /** The last phrase saved in the rules (it has left «No reconocidas»), for a confirmation there. */
     val lastSaved: Recovery.Saved?
@@ -34,7 +35,7 @@ internal interface RecoveryControls {
     fun recover(said: List<String>)
     /** «Guardar en reglas»: a found intent goes to `learned_intents.lucia`, validated again. */
     fun save(said: String)
-    /** «Guardar» on DeepSeek's card: the intent with the variants that pass, even when some failed ([savable]). */
+    /** «Guardar» on the result's card: the intent with the variants that pass, even when some failed ([savable]). */
     fun saveValid(said: String) = save(said)
     /**
      * «Refuerzo humano»: the person approved the proposal or chose the tool ([intent]) for [said]. Kept as a verified rule
@@ -65,14 +66,13 @@ internal sealed interface SaveOutcome {
 }
 
 /**
- * Asks DeepSeek about each phrase Lucía did not understand (one request per phrase) and keeps each answer by phrase. When
- * DeepSeek fails for want of tokens, balance, network or key, the local model answers instead and a notice says why;
+ * Asks the exit's model about each phrase Lucía did not understand (one request per phrase) and keeps each answer by
+ * phrase. When the exit is off or fails for want of balance, network or key, the local model answers instead and a notice says why;
  * without a local model the notice offers one. A found intent is checked against the rules at once ([verify]: no
  * collision, every variant valid), so «Guardar en reglas» only shows when it can be kept; [keep] checks again and writes.
  */
 internal class RecoveryStore(
-    private val key: () -> String?,
-    private val keyPresent: () -> Boolean,
+    private val exitReady: () -> Boolean,
     private val verify: (RecoveredIntent) -> SaveOutcome.Refused?,
     private val keep: (RecoveredIntent) -> SaveOutcome,
     private val missed: () -> MissedLog?,
@@ -81,13 +81,13 @@ internal class RecoveryStore(
     private val keepValid: (RecoveredIntent) -> SaveOutcome = keep,
     /** A verified rule from human feedback ([LearnedControls.keepHuman]). */
     private val keepHuman: (String, List<String>) -> SaveOutcome = { _, _ -> SaveOutcome.Refused(RecoveryFailure.STORAGE) },
-    /** Written down in the Hub's analytics once a rule is learned that way (the intent only, never the phrase). */
+    /** Written down in the IPC analytics once a rule is learned that way (the intent only, never the phrase). */
     private val reinforced: (String) -> Unit = {},
-    private val send: (String, String) -> String = DeepSeek::send,
+    private val send: (String) -> String = { throw InternetExit.Failed(InternetExit.Failure.OFF) },
     private val io: CoroutineContext = Dispatchers.IO,
 ) : RecoveryControls {
     private val results = mutableStateMapOf<String, Recovery>()
-    override val hasKey get() = keyPresent()
+    override val exitOn get() = exitReady()
     override var analyzing by mutableStateOf(false)
         private set
     override var lastSaved by mutableStateOf<Recovery.Saved?>(null)
@@ -112,14 +112,13 @@ internal class RecoveryStore(
         }
     }
 
-    /** DeepSeek first; on a failure that isn't its answer's shape, the local model. */
+    /** The exit first; on a failure that isn't its answer's shape, the local model. */
     private suspend fun ask(said: String): Recovery {
-        val apiKey = key()
-        val failure = if (apiKey == null) RecoveryFailure.NO_KEY else try {
-            return withContext(io) { IntentRecovery.parse(send(apiKey, IntentRecovery.request(said)), said) }
+        val failure = if (!exitReady()) RecoveryFailure.OFF else try {
+            return withContext(io) { IntentRecovery.parse(send(IntentRecovery.request(said)), said) }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: DeepSeek.Failed) {
+        } catch (e: InternetExit.Failed) {
             failure(e.failure)
         } catch (_: Exception) {
             RecoveryFailure.NETWORK
@@ -193,11 +192,12 @@ internal class RecoveryStore(
         }
     }
 
-    private fun failure(f: DeepSeek.Failure) = when (f) {
-        DeepSeek.Failure.KEY -> RecoveryFailure.KEY
-        DeepSeek.Failure.BALANCE -> RecoveryFailure.BALANCE
-        DeepSeek.Failure.BUSY -> RecoveryFailure.BUSY
-        DeepSeek.Failure.NETWORK -> RecoveryFailure.NETWORK
-        DeepSeek.Failure.FORMAT -> RecoveryFailure.FORMAT
+    private fun failure(f: InternetExit.Failure) = when (f) {
+        InternetExit.Failure.OFF -> RecoveryFailure.OFF
+        InternetExit.Failure.KEY -> RecoveryFailure.KEY
+        InternetExit.Failure.BALANCE -> RecoveryFailure.BALANCE
+        InternetExit.Failure.BUSY -> RecoveryFailure.BUSY
+        InternetExit.Failure.NETWORK -> RecoveryFailure.NETWORK
+        InternetExit.Failure.FORMAT -> RecoveryFailure.FORMAT
     }
 }

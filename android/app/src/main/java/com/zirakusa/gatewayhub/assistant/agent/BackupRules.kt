@@ -6,7 +6,7 @@ import org.json.JSONObject
 
 /**
  * «Copia de seguridad»: chats, memory, skills, scheduled tasks and the list of MCP servers in one JSON file the person
- * saves where they choose (SAF), and reads back. Never in it: API keys, the servers' header values (they stay in the
+ * saves where they choose (SAF), and reads back. Never in it: API keys, a token inside a server's address, the servers' header values (they stay in the
  * Keystore of this phone), nor anything else of Arka. Each part is read with its own strict reader. Pure.
  */
 internal object BackupRules {
@@ -23,7 +23,7 @@ internal object BackupRules {
         .put("memory", JSONObject(MemoryRules.toJson(p.facts, p.memoryOn)))
         .put("skills", JSONObject(SkillRules.toJson(p.skills)))
         .put("tasks", JSONObject(ScheduleRules.toJson(p.tasks)))
-        .put("servers", JSONObject(ServerRules.toJson(p.servers)))
+        .put("servers", JSONObject(ServerRules.toJson(p.servers.map { it.copy(url = ServerRules.withoutSecrets(it.url)) })))
         .toString()
 
     /** The parts of a backup, or null when it isn't one of Arka's (or is too big). Tasks and servers come back switched off. */
@@ -38,7 +38,8 @@ internal object BackupRules {
             // Restored tasks wait for the person to switch them on again (another phone, another time).
             ScheduleRules.fromJson(o.optJSONObject("tasks")?.toString()).map { it.copy(on = false) },
             // A file can be crafted: servers come back off, trusting nothing, until the person looks at them again.
-            ServerRules.fromJson(o.optJSONObject("servers")?.toString()).map { it.copy(on = false, trusted = emptySet()) },
+            ServerRules.fromJson(o.optJSONObject("servers")?.toString())
+                .map { it.copy(on = false, trusted = emptySet(), url = ServerRules.withoutSecrets(it.url)) },
         )
     }
 }

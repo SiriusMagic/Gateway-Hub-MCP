@@ -2,7 +2,6 @@ package com.zirakusa.gatewayhub.assistant
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
-import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -10,9 +9,7 @@ import com.zirakusa.gatewayhub.ArkaLaunch
 import com.zirakusa.gatewayhub.R
 
 /**
- * «Hablar con Arka» tile in the notification shade: opens the assistant with the microphone already on. It is the
- * gesture-navigation stand-in for holding the old home button, next to the corner swipe and the power-button hold that
- * reach Arka once it is the phone's digital assistant.
+ * «Hablar con Arka» tile in the notification shade: opens the assistant with the microphone already on.
  */
 class TalkTile : TileService() {
 

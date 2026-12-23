@@ -29,14 +29,12 @@
     <string name="phone_mcp_unavailable">La app no pudo responder. Ábrela y vuelve a intentarlo.</string>
     <string name="phone_mcp_link_off">Su «Conexión IPC con Gateway Hub» está apagada.</string>
     <string name="phone_mcp_stone_missing">Stone no está disponible en este teléfono.</string>
-    <string name="phone_mcp_connect_external">Crear token</string>
     <string name="phone_mcp_control">Conexión IPC de la familia</string>
     <string name="phone_mcp_control_hint">Las apps solo hablan con Arka en este teléfono, por IPC firmado: nada les llega desde internet. Cada app tiene su interruptor en Ajustes.</string>
     <string name="phone_mcp_enable">Conexión IPC en todas las apps</string>
     <string name="phone_mcp_enable_hint">Enciende o apaga de golpe «Conexión IPC con Gateway Hub» en cada app. Apagada, ninguna app responde, ni siquiera a Arka.</string>
     <string name="phone_mcp_local">Permitir MCP local</string>
     <string name="phone_mcp_local_hint">Mocos y el reconocimiento de intenciones usan las herramientas de tus apps en este teléfono, sin internet. Lo que borra o cambia pregunta antes.</string>
-    <string name="phone_mcp_token_hint">Un token por IA (Claude, ChatGPT…), con sus apps, permisos y caducidad, en el hub.</string>
     <string name="phone_mcp_app_remote">Conexión IPC</string>
     <plurals name="phone_mcp_switched">
         <item quantity="one">%1$d app cambiada.</item>

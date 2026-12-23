@@ -88,13 +88,13 @@ class LearnedStoreTest {
     }
 
     @Test fun expandingKeepsTheTemplateMarkers() {
-        val (system, user) = DeepSeek.prompt(listOf(DatasetAsk("lucia.call", "llama a {contacto}", "Llamar")), es = 2, en = 1)
+        val (system, user) = DatasetPrompt.prompt(listOf(DatasetAsk("lucia.call", "llama a {contacto}", "Llamar")), es = 2, en = 1)
         assertTrue("{contacto}" in system && "llama a {contacto}" in user)
         val content = JSONObject().put("variants", JSONArray()
             .put(JSONObject().put("intent", "lucia.call").put("text", "telefonea a {contacto}").put("lang", "es"))
             .put(JSONObject().put("intent", "lucia.call").put("text", "call {contacto}").put("lang", "en"))
             .put(JSONObject().put("intent", "lucia.time_now").put("text", "qué hora es pues").put("lang", "es"))).toString()
-        val found = DeepSeek.variantsIn(content, setOf("lucia.call"))              // only what was asked
+        val found = DatasetPrompt.variantsIn(content, setOf("lucia.call"))              // only what was asked
         assertEquals(listOf("telefonea a {contacto}", "call {contacto}"), found.map { it.text })
         val dataset = IntentDataset.of(found).dataset
         assertEquals("llama a José", dataset.match("Telefonea a José"))

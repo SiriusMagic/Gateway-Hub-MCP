@@ -48,19 +48,18 @@ import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable internal fun PhoneMcpScreen(state: AssistantState, connectExternal: () -> Unit, openRs: () -> Unit = {}) {
+@Composable internal fun PhoneMcpScreen(state: AssistantState, openRs: () -> Unit = {}) {
     // «Puertos» is its own section of Configuración now.
-    val tab = state.mcpTab.coerceIn(0, 2)
+    val tab = state.mcpTab.coerceIn(0, 1)
     Column {
         PrimaryTabRow(selectedTabIndex = tab) {
-            listOf(R.string.mcp_tab_general, R.string.mcp_tab_analytics, R.string.mcp_tab_diagnostics).forEachIndexed { index, label ->
+            listOf(R.string.mcp_tab_general, R.string.mcp_tab_diagnostics).forEachIndexed { index, label ->
                 Tab(selected = index == tab, onClick = { state.mcpTab = index }, text = { Text(stringResource(label)) })
             }
         }
         when (tab) {
-            0 -> GeneralMcp(state, connectExternal, openRs)
-            1 -> McpAnalytics(state.diagnostics)
-            else -> McpDiagnosis(state, connectExternal)
+            0 -> GeneralMcp(state, openRs)
+            else -> McpDiagnosis(state)
         }
     }
 }
@@ -84,7 +83,7 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
             clearCrashes = { com.zirakusa.gatewayhub.assistant.security.CrashLog.clear(context) })
     }
 
-@Composable private fun GeneralMcp(state: AssistantState, connectExternal: () -> Unit, openRs: () -> Unit) {
+@Composable private fun GeneralMcp(state: AssistantState, openRs: () -> Unit) {
     val local = state.local
     var apps by remember(local) { mutableStateOf<List<PhoneMcpApp>?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -101,7 +100,7 @@ internal fun securitySource(context: android.content.Context, phone: com.zirakus
         item {
             PhoneMcpControls(inventory.orEmpty().any { it.ipc == true }, { on ->
                 scope.launch { switched = phone?.setIpcAll(on); refresh++ }
-            }, localOn, { prefs.localMcp = it; localOn = it; refresh++ }, connectExternal, switched)
+            }, localOn, { prefs.localMcp = it; localOn = it; refresh++ }, switched)
         }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

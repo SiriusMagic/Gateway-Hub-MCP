@@ -46,10 +46,6 @@ interface Hands {
     fun endCall(): Boolean
     /** The phone's torch. */
     fun torch(on: Boolean): Boolean
-    /** Locks the screen (Android 9+); throws [NeedAccessibility] while Arka's accessibility service is off. */
-    fun screenOff(): Boolean = false
-    /** Android's own screenshot of what is behind Lucía (Android 9+); throws [NeedAccessibility] like [screenOff]. */
-    fun screenshot(): Boolean = false
     /** The screen's brightness as the phone's slider shows it, 0–100. */
     fun brightness(): Int = 50
     /** Throws [NeedWriteSettings] while Arka may not change system settings. */
@@ -78,7 +74,6 @@ interface Hands {
     class NoContacts : Exception()
     class NoPhone : Exception()
     class ToolOff : Exception()
-    class NeedAccessibility : Exception()
     class NeedWriteSettings : Exception()
     class ToolError(val code: String, message: String) : Exception(message)
 }
@@ -90,7 +85,7 @@ enum class Say {
     ANSWERED, HUNG_UP, NO_CALL, NEED_PHONE, NOTED, TORCH_ON, TORCH_OFF,
     TOOL_RESULT, TOOL_OFF, TOOL_OLD, TOOL_ERROR, NOT_PLAYING, CONFIRM, CANCELLED, GENERATED, QUICK, CALCULATED, MATH_ERROR,
     WEB_OPENED, WEB_QUERY, WEB_UNAVAILABLE, CONFIRM_CALL, CONFIRM_SPEAKER_CALL, CALL_SPEAKER_MANUAL, CALL_STARTED, NEED_CALL_PERMISSION,
-    SCREEN_OFF, SCREENSHOT, BRIGHTNESS_SET, CLOSING, PLAYING_IN, PLAYING_QUERY_IN, SEARCHING_IN, SECURITY, OPEN_PAGE, REMEMBERED, MEMORY_FULL, NEED_ACCESSIBILITY, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
+    BRIGHTNESS_SET, CLOSING, PLAYING_IN, PLAYING_QUERY_IN, SEARCHING_IN, SECURITY, OPEN_PAGE, REMEMBERED, MEMORY_FULL, SCREEN_BUTTONS, NEED_WRITE_SETTINGS, UNDONE, NOTHING_TO_UNDO
 }
 
 /** [volume]: the volume set along with the order («pon música al 30 %»), said after the answer. */
@@ -105,7 +100,7 @@ data class Reply(val say: Say, val args: List<String> = emptyList(), val lines: 
  * folder or inside Arka), the local model, or the remote Gateway Hub chosen by the local model.
  */
 /** [SAVED]: a rule kept with «Guardar en reglas» (`learned_intents.lucia`); [LEARNED]: one the local model taught. */
-enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, HUB, SAVED, API, HUMAN }
+enum class TurnSource { RULE, DATASET, LEARNED, LOCAL_MODEL, SAVED, API, HUMAN }
 
 /**
  * One order and its answer. [asked] is what the person said when the model or a learned rule turned it into Lucía's own
@@ -291,11 +286,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                 done(hands.torch(on).also { if (it) remember(Action.TORCH, if (on) 0 else 1) }, Reply(if (on) Say.TORCH_ON else Say.TORCH_OFF))
             }
             Action.UNDO -> undo()
-            Action.SCREEN_OFF, Action.SCREENSHOT -> try {
-                val off = c.action == Action.SCREEN_OFF
-                if (if (off) hands.screenOff() else hands.screenshot()) Reply(if (off) Say.SCREEN_OFF else Say.SCREENSHOT) to true
-                else Reply(Say.FAILED, listOf("Pantalla")) to false
-            } catch (_: Hands.NeedAccessibility) { Reply(Say.NEED_ACCESSIBILITY) to false }
+            // Android only lets an accessibility service do them, and Arka no longer has one.
+            Action.SCREEN_OFF, Action.SCREENSHOT -> Reply(Say.SCREEN_BUTTONS) to false
             Action.BRIGHTNESS -> try {
                 val change = c["brightness"]?.toIntOrNull()?.let { Brightness.Change.To(it) }
                     ?: Brightness.Change.Step(c["brightness_step"] == "up")
@@ -323,7 +315,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             }
             Action.CHAT -> c["quick"]?.let { Reply(Say.QUICK, listOf(it)) to (it != "image_unavailable") }
                 ?: (Reply(Say.NOT_UNDERSTOOD) to false)
-            Action.UNKNOWN, Action.HUB, Action.PHONE_MCP -> (c["app_name"]?.let { Reply(Say.UNKNOWN_APP, listOf(it)) } ?: Reply(Say.NOT_UNDERSTOOD)) to false
+            Action.UNKNOWN, Action.PHONE_MCP -> (c["app_name"]?.let { Reply(Say.UNKNOWN_APP, listOf(it)) } ?: Reply(Say.NOT_UNDERSTOOD)) to false
         }
     }
 

@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- «Regenerar con DeepSeek» in the chat popovers, its result card and «Guardar en reglas». -->
-    <string name="chat_deepseek">Regenerar con DeepSeek</string>
-    <string name="chat_deepseek_hint">Busca la intención que querías decir</string>
-    <string name="recovery_title">DeepSeek · intención encontrada</string>
+    <!-- «Regenerar con tu IA» in the chat popovers, its result card and «Guardar en reglas». -->
+    <string name="chat_ask_exit">Regenerar con tu IA</string>
+    <string name="chat_ask_exit_hint">Busca la intención que querías decir</string>
+    <string name="recovery_title">Tu IA · intención encontrada</string>
     <string name="recovery_title_local">Modelo local %1$s · intención encontrada</string>
     <string name="recovery_reason">Motivo: %1$s</string>
     <string name="recovery_local_notice">%1$s: respondió el modelo local «%2$s». Las reglas se guardan igual en Descargas/model/.</string>
     <string name="recovery_use_local">Usar modelo local</string>
-    <string name="recovery_no_local">Descarga un modelo local en «Modelos» para seguir sin DeepSeek.</string>
-    <string name="recovery_fail_no_key_no_local">Falta la clave de DeepSeek y no hay un modelo local. Añade la clave en Ajustes › Modelos y API o descarga un modelo.</string>
+    <string name="recovery_no_local">Descarga un modelo local en «Modelos» para seguir sin internet.</string>
+    <string name="recovery_fail_off_no_local">La salida a internet está apagada y no hay un modelo local. Enciéndela en Ajustes › Salida a internet o descarga un modelo.</string>
     <string name="recovery_fail_variants">El clasificador no dio variantes válidas (de 1 a 3, de 2 a 80 caracteres). No se guardó nada.</string>
     <string name="recovery_fail_variant">La variante «%1$s» no es válida (de 2 a 80 caracteres). No se guardó nada.</string>
     <string name="recovery_fail_collision">«%1$s» ya pertenece a otra acción. No se guardó nada.</string>
     <string name="recovery_fail_rejected_one">«%1$s» no pasó la validación de las reglas (se leería como otra orden). No se guardó nada.</string>
-    <string name="cause_no_key">Sin clave de DeepSeek</string>
-    <string name="cause_key">La clave de DeepSeek no vale</string>
-    <string name="cause_balance">DeepSeek sin saldo o sin tokens</string>
-    <string name="cause_busy">DeepSeek está saturado</string>
-    <string name="cause_network">Sin conexión con DeepSeek</string>
-    <string name="recovery_working">Preguntando a DeepSeek…</string>
+    <string name="cause_off">Salida a internet apagada</string>
+    <string name="cause_key">Tu Worker no aceptó la clave</string>
+    <string name="cause_balance">Tu IA, sin saldo</string>
+    <string name="cause_busy">Tu IA está saturada</string>
+    <string name="cause_network">Sin conexión con tu Worker</string>
+    <string name="recovery_working">Preguntando…</string>
     <string name="recovery_intent">%1$s · %2$s</string>
     <string name="recovery_canonical">Equivale a «%1$s»</string>
     <string name="recovery_confidence">Confianza: %1$d %%</string>
@@ -34,19 +34,19 @@
         <item quantity="other">Guardada en las reglas (%1$d frases), solo dentro de Arka: vincula «Descargas/model/» en Ajustes.</item>
     </plurals>
     <string name="recovery_retry">Preguntar otra vez</string>
-    <string name="recovery_fail_no_key">Falta la clave de DeepSeek. Añádela en Ajustes › Modelos y API.</string>
-    <string name="recovery_fail_no_match">DeepSeek dice que esa frase no corresponde a ninguna acción de Mocos ni de tus apps.</string>
+    <string name="recovery_fail_off">La salida a internet está apagada. Enciéndela en Ajustes › Salida a internet.</string>
+    <string name="recovery_fail_no_match">El modelo dice que esa frase no corresponde a ninguna acción de Mocos ni de tus apps.</string>
     <string name="recovery_fail_low">Confianza baja (%1$s, %2$d %%, hace falta 75 %%). No se guarda nada.</string>
-    <string name="recovery_fail_not_allowed">DeepSeek propuso una acción que no está en la lista permitida. No se guardó nada.</string>
+    <string name="recovery_fail_not_allowed">El modelo propuso una acción que no está en la lista permitida. No se guardó nada.</string>
     <string name="recovery_fail_rejected">Ninguna frase pasó la validación de las reglas. No se guardó nada.</string>
 
     <!-- «No reconocidas» in Reconocimiento de intenciones. -->
     <string name="missed_title">Frases no reconocidas</string>
     <string name="missed_hint">Lo que Mocos no entendió. Se guarda solo en este teléfono, sin duplicados.</string>
     <string name="missed_empty">Nada por ahora: Mocos entendió todo lo que le dijiste.</string>
-    <string name="missed_all">Analizar todo con DeepSeek</string>
+    <string name="missed_all">Analizar todo con tu IA</string>
     <string name="missed_analyzing">Analizando…</string>
-    <string name="missed_send">Enviar a DeepSeek</string>
+    <string name="missed_send">Enviar a tu IA</string>
     <string name="missed_delete">Eliminar</string>
     <plurals name="missed_times">
         <item quantity="one">%1$d vez</item>
@@ -57,13 +57,6 @@
     <string name="missed_model_error">Error del modelo al interpretarla</string>
     <string name="missed_model_no_order">El modelo no encontró una orden</string>
 
-    <!-- Ajustes › Modelos y API. -->
-    <string name="api_title">Modelos y API</string>
-    <string name="api_hint">DeepSeek solo se usa cuando tú lo pides: ampliar reglas, regenerar o analizar frases.</string>
-    <string name="api_key_label">Clave de API de DeepSeek</string>
-    <string name="api_key_saved">Guardada y cifrada con el Keystore ••••••••</string>
-    <string name="api_key_none">Sin clave</string>
-    <string name="api_key_saved_now">Clave guardada.</string>
     <!-- Refuerzo humano en «No reconocidas / Pendientes» -->
     <string name="human_approve">Aprobar y guardar</string>
     <string name="human_approve_hint">Toca las variantes para confirmarlas. Tu aprobación la guarda aunque la validación automática la rechazara.</string>

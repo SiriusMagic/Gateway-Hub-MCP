@@ -49,7 +49,7 @@ import com.zirakusa.gatewayhub.R
 
 /*
  * «Estados y errores» (States.kt), the parts that wait: the silhouette of what is loading and «Sin conexión» while the
- * phone has no internet (DeepSeek, Hugging Face and the hub need it; the rest of Arka works on the phone).
+ * phone has no internet (Hugging Face and «Salida a internet» need it; the rest of Arka works on the phone).
  */
 
 /** «Sin conexión» on top of the screen while [offline]; slides in and out. */
@@ -94,15 +94,5 @@ import com.zirakusa.gatewayhub.R
                 }
             }
         }
-    }
-}
-
-/** The silhouette of cards (the hub's tabs) while they load: [rows] rounded blocks the height of a card. */
-@Composable fun SkeletonCards(modifier: Modifier = Modifier, rows: Int = 3, height: Dp = 120.dp) {
-    val loading = stringResource(R.string.state_loading)
-    Column(modifier.fillMaxWidth().clearAndSetSemantics {
-        contentDescription = loading; progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
-    }.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        repeat(rows) { Skeleton(Modifier.fillMaxWidth().height(height), RoundedCornerShape(16.dp)) }
     }
 }

@@ -40,8 +40,8 @@ import kotlin.math.roundToInt
 /** Opens «Modelos» (to download or choose a local model) where a notice offers it; null in screenshots without one. */
 internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
 
-/** DeepSeek's result for one phrase, in the chat under her answer: a dark card with a gold border. */
-@Composable internal fun DeepSeekChatCard(said: String, recovery: RecoveryControls) =
+/** The result for one phrase, in the chat under her answer: a dark card with a gold border. */
+@Composable internal fun RecoveryChatCard(said: String, recovery: RecoveryControls) =
     Column(Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(18.dp)).background(HubColors.Card)
         .border(1.dp, HubColors.Gold.copy(alpha = 0.5f), RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -66,7 +66,7 @@ internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
     }
 
 /**
- * What DeepSeek said about [said]: asking, the intent found (app, canonical phrase, variants, confidence) with «Guardar en
+ * What the classifier said about [said]: asking, the intent found (app, canonical phrase, variants, confidence) with «Guardar en
  * reglas», saved, or a clear notice of why not. Nothing is shown before it was asked.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -100,22 +100,22 @@ internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
             if (r.noLocal && openModels != null) {
                 TextButton(openModels) { Text(stringResource(R.string.recovery_use_local), color = HubColors.Gold) }
             }
-            if (retry && r.failure in setOf(RecoveryFailure.BUSY, RecoveryFailure.NETWORK, RecoveryFailure.FORMAT, RecoveryFailure.NO_KEY)) {
+            if (retry && r.failure in setOf(RecoveryFailure.BUSY, RecoveryFailure.NETWORK, RecoveryFailure.FORMAT, RecoveryFailure.OFF)) {
                 TextButton({ recovery.recover(listOf(said)) }) { Text(stringResource(R.string.recovery_retry), color = HubColors.Gold) }
             }
         }
     }
 }
 
-/** «DeepSeek sin saldo: respondió el modelo local», when it did. */
+/** «Tu IA, sin saldo: respondió el modelo local», when it did. */
 @Composable private fun LocalNotice(by: Classifier) {
     val notice = by.notice ?: return
     Text(stringResource(R.string.recovery_local_notice, causeText(notice), by.local ?: ""), color = HubColors.Gold, fontSize = 13.sp)
 }
 
-/** Why DeepSeek was not used, in a few words. */
+/** Why the exit was not used, in a few words. */
 @Composable internal fun causeText(f: RecoveryFailure) = stringResource(when (f) {
-    RecoveryFailure.NO_KEY -> R.string.cause_no_key
+    RecoveryFailure.OFF -> R.string.cause_off
     RecoveryFailure.KEY -> R.string.cause_key
     RecoveryFailure.BALANCE -> R.string.cause_balance
     RecoveryFailure.BUSY -> R.string.cause_busy
@@ -158,7 +158,7 @@ internal val LocalOpenModels = staticCompositionLocalOf<(() -> Unit)?> { null }
 }
 
 @Composable internal fun failureText(f: Recovery.Failed): String = when (f.failure) {
-    RecoveryFailure.NO_KEY -> stringResource(if (f.noLocal) R.string.recovery_fail_no_key_no_local else R.string.recovery_fail_no_key)
+    RecoveryFailure.OFF -> stringResource(if (f.noLocal) R.string.recovery_fail_off_no_local else R.string.recovery_fail_off)
     RecoveryFailure.KEY -> stringResource(R.string.dataset_fail_key)
     RecoveryFailure.BALANCE -> stringResource(R.string.dataset_fail_balance) + noLocal(f)
     RecoveryFailure.BUSY -> stringResource(R.string.dataset_fail_busy) + noLocal(f)

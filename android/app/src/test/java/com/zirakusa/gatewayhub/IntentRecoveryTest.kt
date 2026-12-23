@@ -22,7 +22,7 @@ import com.zirakusa.gatewayhub.assistant.SaveOutcome
 import com.zirakusa.gatewayhub.assistant.Say
 import com.zirakusa.gatewayhub.assistant.Templates
 import com.zirakusa.gatewayhub.assistant.TurnSource
-import com.zirakusa.gatewayhub.assistant.local.DeepSeek
+import com.zirakusa.gatewayhub.data.InternetExit
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,9 +38,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The structured DeepSeek client and `learned_intents.lucia`: the request (deepseek-chat, 0.1, JSON object, the catalog in
+ * The structured classifier and `learned_intents.lucia`: the request (0.1, JSON object, the catalog in
  * the system prompt), the strict schema, the double validation (matched and ≥ 0.75; an allowed intent of its own app;
- * 1–3 variants of 2–80 characters with no collision), templates, categories, the local model when DeepSeek can't answer,
+ * 1–3 variants of 2–80 characters with no collision), templates, categories, the local model when the exit can't answer,
  * and «No reconocidas».
  */
 @RunWith(RobolectricTestRunner::class)
@@ -62,9 +62,9 @@ class IntentRecoveryTest {
     private fun one(o: JSONObject, phrase: String = said) = IntentRecovery.parse(answer(o), phrase)
     private fun failure(r: Recovery?) = (r as Recovery.Failed).failure
 
-    @Test fun theRequestIsDeepseekChatAtLowTemperatureWithTheCatalogInTheSystemPrompt() {
+    @Test fun theRequestGoesAtLowTemperatureWithTheCatalogInTheSystemPrompt() {
         val body = JSONObject(IntentRecovery.request(said))
-        assertEquals("deepseek-chat", body.getString("model"))
+        assertFalse(body.has("model"))                                           // the exit puts the person's
         assertEquals(0.1, body.getDouble("temperature"), 0.0)
         assertEquals("json_object", body.getJSONObject("response_format").getString("type"))
         val system = body.getJSONArray("messages").getJSONObject(0).getString("content")
@@ -78,14 +78,13 @@ class IntentRecoveryTest {
         val eq = (0 until catalog.length()).map { catalog.getJSONObject(it) }.first { it.getString("intent_id") == "equalizer_set_enabled" }
         assertEquals("stone", eq.getString("app_target"))
         assertEquals("lucia", IntentRecovery.appOf("lucia.time_now"))
-        assertEquals("api.deepseek.com", DeepSeek.HOST)
     }
 
     @Test fun aValidAnswerIsFoundWithOurCanonicalPhrase() {
         val r = one(content(canonical = "¿Qué hora es?", variants = listOf(" dime la hora porfa ", "qué horas son ya", "la hora por fa"))) as Recovery.Found
         assertEquals("lucia.time_now", r.intent.intentId)
         assertEquals("lucia", r.intent.appTarget)
-        assertEquals("qué hora es", r.intent.canonicalPhrase)                     // ours, not DeepSeek's spelling
+        assertEquals("qué hora es", r.intent.canonicalPhrase)                     // ours, not the model's spelling
         assertEquals(listOf("dime la hora porfa", "qué horas son ya", "la hora por fa"), r.intent.variants)
         assertEquals(0.92, r.intent.confidence, 0.0)
         assertEquals("es", r.intent.language)
@@ -153,7 +152,7 @@ class IntentRecoveryTest {
         assertEquals(1, noSaid.kept)
     }
 
-    /** «Guardar» on DeepSeek's card: what passes is kept, what collides or reads as another order is left out. */
+    /** «Guardar» on the model's card: what passes is kept, what collides or reads as another order is left out. */
     @Test fun saveValidKeepsOnlyThePhrasesThatPass() {
         val empty = IntentDataset.EMPTY
         val kept = LearnedRules.EMPTY.add("lucia.time_now", said, listOf("dime la hora porfa", "abre la cámara", "pon una alarma a las 9", "a"),
@@ -285,28 +284,28 @@ class IntentRecoveryTest {
         override fun remove(said: String) { log.remove(said) }
     }
 
-    private fun store(key: String?, log: Log, rules: Rules, local: LocalFallback? = null, reply: (String) -> String) = RecoveryStore(
-        key = { key }, keyPresent = { key != null }, verify = rules::verify, keep = rules::keep, missed = { log },
-        scope = CoroutineScope(Dispatchers.Unconfined), local = { local }, send = { _, body -> reply(body) }, io = Dispatchers.Unconfined)
+    private fun store(on: Boolean, log: Log, rules: Rules, local: LocalFallback? = null, reply: (String) -> String) = RecoveryStore(
+        exitReady = { on }, verify = rules::verify, keep = rules::keep, missed = { log },
+        scope = CoroutineScope(Dispatchers.Unconfined), local = { local }, send = { body -> reply(body) }, io = Dispatchers.Unconfined)
 
-    @Test fun withoutAKeyOrALocalModelNothingIsSentAndTheHistoryStays() {
+    @Test fun withTheExitOffAndNoLocalModelNothingIsSentAndTheHistoryStays() {
         val log = Log().apply { add(said, MissReason.NO_MATCH) }
         var sent = 0
-        val s = store(null, log, Rules()) { sent++; "" }
+        val s = store(false, log, Rules()) { sent++; "" }
         s.recover(listOf(said))
         val r = s.of("Me dices la horita") as Recovery.Failed
-        assertEquals(RecoveryFailure.NO_KEY, r.failure)
+        assertEquals(RecoveryFailure.OFF, r.failure)
         assertTrue(r.noLocal)                                                    // «Usar modelo local» is offered
         assertEquals(0, sent)
         assertEquals(1, log.items.size)
     }
 
-    @Test fun whenDeepSeekCantAnswerTheLocalModelDoesAndItIsSaid() {
+    @Test fun whenTheExitCantAnswerTheLocalModelDoesAndItIsSaid() {
         val log = Log().apply { add(said, MissReason.NO_MATCH) }
         val rules = Rules()
         val local = Local("qwen2.5-0.5b") { content().toString() }
         // Without balance or tokens: the local model answers, with the same checks, and says why.
-        val broke = store("sk-test-0123456789abcdef", log, rules, local) { throw DeepSeek.Failed(DeepSeek.Failure.BALANCE) }
+        val broke = store(true, log, rules, local) { throw InternetExit.Failed(InternetExit.Failure.BALANCE) }
         broke.recover(listOf(said))
         val found = broke.of(said) as Recovery.Found
         assertEquals("qwen2.5-0.5b", found.intent.by.local)
@@ -315,21 +314,21 @@ class IntentRecoveryTest {
         broke.save(said)
         assertEquals(Recovery.Saved::class, broke.of(said)!!::class)
         assertEquals("qué hora es", rules.learned.phrases.match(said))
-        // No key or no network: the local model too.
-        assertTrue(store(null, Log(), Rules(), local) { "" }.apply { recover(listOf(said)) }.of(said) is Recovery.Found)
-        assertTrue(store("sk-test-0123456789abcdef", Log(), Rules(), local) { throw IllegalStateException() }.apply { recover(listOf(said)) }.of(said) is Recovery.Found)
-        // A broken answer from DeepSeek is not a reason to ask another model.
+        // Exit off or no network: the local model too.
+        assertTrue(store(false, Log(), Rules(), local) { "" }.apply { recover(listOf(said)) }.of(said) is Recovery.Found)
+        assertTrue(store(true, Log(), Rules(), local) { throw IllegalStateException() }.apply { recover(listOf(said)) }.of(said) is Recovery.Found)
+        // A broken answer from the exit is not a reason to ask another model.
         val asked = local.asked
-        val broken = store("sk-test-0123456789abcdef", Log(), Rules(), local) { answerOf("no es json") }
+        val broken = store(true, Log(), Rules(), local) { answerOf("no es json") }
         broken.recover(listOf(said))
         assertEquals(RecoveryFailure.FORMAT, failure(broken.of(said)))
         assertEquals(asked, local.asked)
-        // The local model's answer is checked like DeepSeek's.
-        val wrong = store(null, Log(), Rules(), Local("m") { content(intent = "lucia.launch_rockets").toString() }) { "" }
+        // The local model's answer is checked like the model's.
+        val wrong = store(false, Log(), Rules(), Local("m") { content(intent = "lucia.launch_rockets").toString() }) { "" }
         wrong.recover(listOf(said))
-        assertEquals(RecoveryFailure.NOT_ALLOWED to RecoveryFailure.NO_KEY, (wrong.of(said) as Recovery.Failed).let { it.failure to it.notice })
+        assertEquals(RecoveryFailure.NOT_ALLOWED to RecoveryFailure.OFF, (wrong.of(said) as Recovery.Failed).let { it.failure to it.notice })
         // No model chosen or in the folder: the notice offers one.
-        val none = store("sk-test-0123456789abcdef", Log(), Rules(), Local(null) { "" }) { throw DeepSeek.Failed(DeepSeek.Failure.BALANCE) }
+        val none = store(true, Log(), Rules(), Local(null) { "" }) { throw InternetExit.Failed(InternetExit.Failure.BALANCE) }
         none.recover(listOf(said))
         assertTrue((none.of(said) as Recovery.Failed).noLocal)
     }
@@ -338,12 +337,12 @@ class IntentRecoveryTest {
         val log = Log().apply { add(said, MissReason.NO_MATCH); add("tralalá", MissReason.NO_MATCH) }
         val rules = Rules()
         val asked = mutableListOf<String>()
-        val s = store("sk-test-0123456789abcdef", log, rules) { body ->
+        val s = store(true, log, rules) { body ->
             val phrase = JSONObject(body).getJSONArray("messages").getJSONObject(1).getString("content").also { asked += it }
             answer(if (phrase == said) content() else content(matched = false, intent = "UNKNOWN", app = "none", canonical = "",
                 variants = emptyList(), confidence = 0.0, reason = "No es una orden"))
         }
-        s.recover(log.items.map(Missed::said))                       // «Analizar todo con DeepSeek»: one request per phrase
+        s.recover(log.items.map(Missed::said))                       // «Analizar todo con tu IA»: one request per phrase
         assertEquals(setOf(said, "tralalá"), asked.toSet())
         assertFalse(s.analyzing)
         assertEquals(RecoveryFailure.NO_MATCH, failure(s.of("tralalá")))
@@ -363,7 +362,7 @@ class IntentRecoveryTest {
     @Test fun collisionsAndRejectedVariantsAreShownBeforeSavingAndNothingIsWritten() {
         val log = Log().apply { add(said, MissReason.NO_MATCH) }
         val rules = Rules()
-        val s = store("sk-test-0123456789abcdef", log, rules) { answer(content(variants = listOf("dime la hora porfa", "abre la cámara"))) }
+        val s = store(true, log, rules) { answer(content(variants = listOf("dime la hora porfa", "abre la cámara"))) }
         s.recover(listOf(said))
         val r = s.of(said) as Recovery.Failed
         assertEquals(RecoveryFailure.COLLISION to "abre la cámara", r.failure to r.detail)
@@ -371,7 +370,7 @@ class IntentRecoveryTest {
         s.save(said)                                                 // no «Guardar» for a refused one
         assertEquals(LearnedRules.EMPTY, rules.learned)
         assertEquals(1, log.items.size)
-        val refused = store("sk-test-0123456789abcdef", log, rules) { throw DeepSeek.Failed(DeepSeek.Failure.KEY) }
+        val refused = store(true, log, rules) { throw InternetExit.Failed(InternetExit.Failure.KEY) }
         refused.recover(listOf(said))
         assertEquals(RecoveryFailure.KEY, failure(refused.of(said)))
     }
@@ -408,13 +407,13 @@ class IntentRecoveryTest {
         assertEquals(MissReason.NO_MATCH, log.items[0].reason)
 
         val rules = Rules()
-        val recovery = store("sk-test-0123456789abcdef", log, rules) { answer(content(variants = listOf("dime la hora porfa"))) }
+        val recovery = store(true, log, rules) { answer(content(variants = listOf("dime la hora porfa"))) }
         state.recovery = recovery
         state.learned = rules
         val turn = requireNotNull(state.last)
-        state.deepSeek(turn)
-        state.deepSeek(turn)                                                     // one card per turn
-        assertEquals(listOf(turn), state.deepSeekTurns)
+        state.askExit(turn)
+        state.askExit(turn)                                                     // one card per turn
+        assertEquals(listOf(turn), state.askedTurns)
         assertTrue(recovery.of(turn.said) is Recovery.Found)
         recovery.save(turn.said)
         // Without restarting: the saved rule answers the same words, marked as such.
@@ -422,7 +421,7 @@ class IntentRecoveryTest {
         assertEquals(Say.TIME, state.last?.reply?.say)
         assertEquals(TurnSource.SAVED, state.last?.source)
         state.newChat()
-        assertTrue(state.deepSeekTurns.isEmpty())
+        assertTrue(state.askedTurns.isEmpty())
         assertNull(state.last)
     }
 }

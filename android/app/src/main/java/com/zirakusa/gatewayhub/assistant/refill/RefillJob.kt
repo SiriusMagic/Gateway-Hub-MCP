@@ -22,10 +22,10 @@ import com.zirakusa.gatewayhub.assistant.Recovery
 import com.zirakusa.gatewayhub.assistant.RecoveryFailure
 import com.zirakusa.gatewayhub.assistant.asr.TranscribeJob
 import com.zirakusa.gatewayhub.assistant.asr.Transcriber
-import com.zirakusa.gatewayhub.assistant.local.DeepSeek
 import com.zirakusa.gatewayhub.assistant.local.LocalAssistant
 import com.zirakusa.gatewayhub.assistant.local.SharedDocument
-import com.zirakusa.gatewayhub.data.KeystoreSecret
+import com.zirakusa.gatewayhub.data.ExitRules
+import com.zirakusa.gatewayhub.data.InternetExit
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
@@ -49,48 +49,11 @@ internal object RefillStore {
     const val NOW_ID = 8453
     const val NOW = "now"
     private const val EVERY_MS = 3 * 60 * 60_000L
-    const val DEEPSEEK_ENDPOINT = "https://${DeepSeek.HOST}/chat/completions"
 
     fun prefs(context: Context) = context.getSharedPreferences("rellenado", Context.MODE_PRIVATE)
     fun on(context: Context) = prefs(context).getBoolean("on", false)
     fun mode(context: Context) = RefillMode.entries.firstOrNull { it.name == prefs(context).getString("mode", null) } ?: RefillMode.UNLIMITED_LOCAL
     fun report(context: Context) = RefillReport.fromJson(prefs(context).getString("report", null))
-    fun provider(context: Context) = ApiProvider.entries.firstOrNull { it.name == prefs(context).getString("provider", null) } ?: ApiProvider.DEEPSEEK
-    fun customUrl(context: Context) = prefs(context).getString("custom_url", null).orEmpty()
-    fun customModel(context: Context) = prefs(context).getString("custom_model", null).orEmpty()
-    fun customKey(context: Context) = KeystoreSecret(context, "custom_api")
-    /** The Claude (Anthropic) key, sealed with the Keystore; it only goes to api.anthropic.com from the «API» chat. */
-    fun claudeKey(context: Context) = KeystoreSecret(context, "claude")
-
-    /** Saves a Claude key and picks Claude; false (nothing saved) when it does not look like one. */
-    fun saveClaude(context: Context, key: String): Boolean {
-        val k = key.trim()
-        if (!CLAUDE_KEY.matches(k) || !claudeKey(context).save(k)) return false
-        setProvider(context, ApiProvider.CLAUDE)
-        return true
-    }
-    private val CLAUDE_KEY = Regex("sk-ant-[A-Za-z0-9_-]{20,200}")
-
-    /** The person's own server; false (nothing saved) when the address or the model is not valid. */
-    fun saveCustom(context: Context, url: String, model: String, key: String?): Boolean {
-        if (CustomApi.endpoint(url) == null || !CustomApi.validModel(model)) return false
-        prefs(context).edit { putString("custom_url", url.trim()); putString("custom_model", model.trim()); putString("provider", ApiProvider.CUSTOM.name) }
-        key?.trim()?.takeIf { it.isNotEmpty() }?.let { customKey(context).save(it) }
-        return true
-    }
-
-    fun setProvider(context: Context, p: ApiProvider) = prefs(context).edit { putString("provider", p.name) }
-
-    /**
-     * Who answers in the OpenAI‑style API modes: (address, key, model); null when it is not set up. With Claude chosen,
-     * Rellenado still uses the DeepSeek key (the «API» chat asks Claude itself: [claudeKey]).
-     */
-    fun api(context: Context): Triple<String, String?, String?>? = when (provider(context)) {
-        ApiProvider.DEEPSEEK, ApiProvider.CLAUDE -> KeystoreSecret(context, "deepseek").load()?.let { Triple(DEEPSEEK_ENDPOINT, it, null) }
-        ApiProvider.CUSTOM -> CustomApi.endpoint(customUrl(context))?.takeIf { CustomApi.validModel(customModel(context)) }
-            ?.let { Triple(it, customKey(context).load(), customModel(context)) }
-    }
-
     fun set(context: Context, on: Boolean = on(context), mode: RefillMode = mode(context)) {
         prefs(context).edit { putBoolean("on", on); putString("mode", mode.name) }
         schedule(context)
@@ -270,8 +233,8 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
         val pending = RefillStore.failures(context).pending(FailureKind.ORDER).take(limits.orders)
         if (pending.isEmpty()) return
         val local = if (mode == RefillMode.UNLIMITED_LOCAL) localModel() else null
-        val api = if (mode.usesApi) RefillStore.api(context) else null
-        if (local == null && api == null) {
+        val api = mode.usesApi && InternetExit.ready(context)
+        if (local == null && !api) {
             RefillStore.fail(context, FailureKind.REFILL, if (mode.usesApi) "arka/api" else "arka/modelo_local", "arka",
                 if (mode.usesApi) "NO_API" else "NO_LOCAL_MODEL")
             return
@@ -284,10 +247,8 @@ internal class Refiller(private val context: Context, private val cancelled: Ato
                     runCatching { local.fallback.json(IntentRecovery.system(), IntentRecovery.user(f.subject)) }.getOrNull()
                 } else {
                     if (!RefillStore.takeApi(context)) break
-                    val (endpoint, key, model) = api!!
-                    val body = IntentRecovery.request(f.subject).let { b -> model?.let { CustomApi.withModel(b, it) } ?: b }
-                    try { withContext(Dispatchers.IO) { IntentRecovery.content(DeepSeek.post(endpoint, key, body)) } }
-                    catch (e: DeepSeek.Failed) { RefillStore.fail(context, FailureKind.REFILL, "arka/api", "arka", e.failure.name); break }
+                    try { withContext(Dispatchers.IO) { ExitRules.content(InternetExit.chat(context, IntentRecovery.request(f.subject))) } }
+                    catch (e: InternetExit.Failed) { RefillStore.fail(context, FailureKind.REFILL, "arka/api", "arka", e.failure.name); break }
                 }
                 if (content == null) { RefillStore.changeFailures(context) { it.tried(f.key) }; continue }
                 when (val r = IntentRecovery.check(content, f.subject, Classifier(local?.fallback?.name))) {

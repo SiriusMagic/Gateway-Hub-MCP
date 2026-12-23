@@ -13,7 +13,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * One secret (an API key) sealed with AES-GCM; its key lives in the Android Keystore and never leaves it. Stored in its
- * own preferences file, out of backups (as the owner token). Never logged.
+ * own preferences file, out of backups. Never logged.
  */
 class KeystoreSecret(context: Context, private val name: String) {
     private val prefs = context.getSharedPreferences("secret_$name", Context.MODE_PRIVATE)
@@ -44,7 +44,8 @@ class KeystoreSecret(context: Context, private val name: String) {
         prefs.edit { putString(VALUE, Base64.encodeToString(sealed, Base64.NO_WRAP)) }
     }.isSuccess
 
-    fun clear() { prefs.edit { clear() } }
+    /** Written at once: a deleted key must not survive the process ending. */
+    fun clear() { prefs.edit(commit = true) { clear() } }
 
     private companion object {
         const val TRANSFORM = "AES/GCM/NoPadding"

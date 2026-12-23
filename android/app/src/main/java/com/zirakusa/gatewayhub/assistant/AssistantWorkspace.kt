@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.Close
@@ -74,9 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
-import com.zirakusa.gatewayhub.assistant.local.LocalModelSettings
 import com.zirakusa.gatewayhub.ui.ArkaOrb
-import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
 import kotlinx.coroutines.launch
 
@@ -154,7 +150,7 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                         AssistantPage.TASKS -> com.zirakusa.gatewayhub.assistant.agent.TasksScreen()
                         AssistantPage.SKILLS -> com.zirakusa.gatewayhub.assistant.agent.SkillsScreen()
                         AssistantPage.SERVERS -> com.zirakusa.gatewayhub.assistant.agent.ServersScreen()
-                        AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
+                        AssistantPage.MCP -> PhoneMcpScreen(state) { state.rsCategory = null; state.page = AssistantPage.RS }
                         else -> Unit
                     }
                 }
@@ -274,7 +270,7 @@ internal val FROM_SETTINGS = AssistantPage.entries.filter { it.parent != null }.
 
 @Composable internal fun IntentsScreen(state: AssistantState, back: () -> Unit) =
     Column(Modifier.fillMaxSize().background(HubColors.Background).statusBarsPadding().navigationBarsPadding()) {
-        // «Ampliar con IA» and «Enviar a DeepSeek» need internet: «Sin conexión» on top while there is none.
+        // «Ampliar con IA» and «Enviar a tu IA» need internet: «Sin conexión» on top while there is none.
         com.zirakusa.gatewayhub.ui.OfflineBanner()
         Box(Modifier.weight(1f)) { RsScreen(state.interpreter, state.dataset, missed = state.missed, recovery = state.recovery, learned = state.learned,
             learn = state.learnIntents, setLearn = state::setLearn, nav = state.rsNav, openMenu = back, back = true,

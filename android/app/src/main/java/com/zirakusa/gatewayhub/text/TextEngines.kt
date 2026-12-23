@@ -3,10 +3,11 @@ package com.zirakusa.gatewayhub.text
 import android.content.Context
 import androidx.compose.runtime.snapshotFlow
 import com.zirakusa.gatewayhub.assistant.local.ChatMessage
-import com.zirakusa.gatewayhub.assistant.local.DeepSeek
+import com.zirakusa.gatewayhub.assistant.local.DatasetPrompt
 import com.zirakusa.gatewayhub.assistant.local.LocalLanguageModel
 import com.zirakusa.gatewayhub.assistant.local.LocalModels
-import com.zirakusa.gatewayhub.data.KeystoreSecret
+import com.zirakusa.gatewayhub.data.ExitRules
+import com.zirakusa.gatewayhub.data.InternetExit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -72,27 +73,28 @@ internal class LocalModelEngine(private val app: Context) : TextEngine {
     }
 }
 
-/** 3. The external API set up in Arka's settings (DeepSeek), only when its key is there. */
+/** 3. The person's own address («Salida a internet»), only while it is on. */
 internal class ApiEngine(private val app: Context) : TextEngine {
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override suspend fun run(r: TextRequest): TextOutput? {
-        val key = withContext(Dispatchers.IO) { KeystoreSecret(app, "deepseek").load() } ?: return null
-        val body = DeepSeek.chatRequest(TextPrompt.system(r), TextPrompt.user(r), if (r.regenerate) 0.9 else 0.3,
+        if (!InternetExit.ready(app)) return null
+        val body = DatasetPrompt.chatRequest(TextPrompt.system(r), TextPrompt.user(r), if (r.regenerate) 0.9 else 0.3,
             if (r.operation == TextOperation.EXPAND) 4_000 else 2_000)
         // The socket ignores cancellation: the call runs apart and a timeout or «Cancelar» stops waiting at once.
-        val call = io.async { DeepSeek.send(key, body) }
+        val call = io.async { InternetExit.chat(app, body) }
         val answer = try {
-            DeepSeek.content(call.await())
-        } catch (f: DeepSeek.Failed) {
+            ExitRules.content(call.await()) ?: throw InternetExit.Failed(InternetExit.Failure.FORMAT)
+        } catch (f: InternetExit.Failed) {
+            if (f.failure == InternetExit.Failure.OFF) return null
             throw TextFailure(when (f.failure) {
-                DeepSeek.Failure.BALANCE, DeepSeek.Failure.BUSY -> TextStatus.QUOTA_EXCEEDED
+                InternetExit.Failure.BALANCE, InternetExit.Failure.BUSY -> TextStatus.QUOTA_EXCEEDED
                 else -> TextStatus.MODEL_ERROR
             }, "api_${f.failure.name.lowercase()}")
         } finally {
             call.cancel()
         }
-        return TextOutput(TextPrompt.clean(answer), ID, "DeepSeek")
+        return TextOutput(TextPrompt.clean(answer), ID, InternetExit.model(app))
     }
 
     companion object { const val ID = "external_api" }

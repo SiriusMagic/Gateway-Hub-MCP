@@ -37,6 +37,15 @@ object ServerRules {
         return t to null
     }
 
+    /** The address without what could be a token: no query, and cut before a long random-looking piece of its path. */
+    fun withoutSecrets(url: String): String {
+        val plain = url.substringBefore('?')
+        val start = plain.indexOf('/', "https://".length)
+        if (start < 0) return plain
+        val kept = plain.substring(start + 1).split('/').takeWhile { p -> !(p.length >= 20 && p.any(Char::isDigit) && p.any(Char::isLetter)) }
+        return plain.substring(0, start) + "/" + kept.joinToString("/")
+    }
+
     /**
      * The address points at this phone or a private network (localhost, 10.x, 192.168.x, 172.16–31.x, 169.254.x,
      * `.local`, IPv6 ULA/link-local): allowed, but the person is warned, since anything there can answer as a server.

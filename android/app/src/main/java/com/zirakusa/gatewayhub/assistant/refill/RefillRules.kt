@@ -10,43 +10,18 @@ import org.json.JSONObject
 
 /**
  * «Rellenado»: while the phone charges, Arka fills in what the family is missing. [LIMITED_API] uses the person's API
- * for the failed orders, a few a day; [UNLIMITED_API] the same API with no daily limit (a big model they pay for, or
- * their own server); [UNLIMITED_LOCAL] only the model on the phone. Recordings (Whisper) and Stone's lyrics and tags
+ * («Salida a internet») for the failed orders, a few a day; [UNLIMITED_API] the same API with no daily limit; [UNLIMITED_LOCAL] only the model on the phone. Recordings (Whisper) and Stone's lyrics and tags
  * (lrclib.net, iTunes, by Stone itself) are the same in all; only how many per charge changes.
  */
 enum class RefillMode { LIMITED_API, UNLIMITED_API, UNLIMITED_LOCAL;
     val usesApi get() = this != UNLIMITED_LOCAL
 }
 
-/** Whose API: DeepSeek (the key in Ajustes › Modelos y API) or the person's own OpenAI‑compatible server. */
-/** [CLAUDE]: only the «API» chat; Rellenado keeps using the DeepSeek key, if there is one. */
-enum class ApiProvider { DEEPSEEK, CUSTOM, CLAUDE }
-
-/** The person's own server: «https://…/v1» (or the whole «…/chat/completions»), a model name and, if it needs one, a key. */
-object CustomApi {
-    const val MAX_URL = 200
-
-    /** The chat completions address for what the person typed, or null when it is not a plain https address. */
-    fun endpoint(typed: String): String? {
-        val url = typed.trim().takeIf { it.length in 9..MAX_URL } ?: return null
-        val m = Regex("^https://([A-Za-z0-9.-]+)(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$").matchEntire(url) ?: return null
-        val host = m.groupValues[1]
-        if (host.startsWith('.') || host.endsWith('.') || ".." in host || '.' !in host && host != "localhost") return null
-        val path = m.groupValues[3].trimEnd('/')
-        return "https://" + host + m.groupValues[2] + (if (path.endsWith("/chat/completions")) path else "$path/chat/completions")
-    }
-
-    fun validModel(model: String) = Regex("^[A-Za-z0-9._:/@-]{1,100}$").matches(model.trim())
-
-    /** The same request with the person's model in place of DeepSeek's. */
-    fun withModel(body: String, model: String): String = JSONObject(body).put("model", model.trim()).toString()
-}
-
 /** How much one charge may do: failed orders to classify, recordings to write down, songs to look up. */
 data class RefillLimits(val orders: Int, val recordings: Int, val songs: Int)
 
 object Refill {
-    /** DeepSeek calls a day in [RefillMode.LIMITED_API] (the person pays them). */
+    /** API calls a day in [RefillMode.LIMITED_API] (the person pays them). */
     const val API_PER_DAY = 10
     /** A failed order given up after this many tries (it stays in «No reconocidas»). */
     const val MAX_TRIES = 3

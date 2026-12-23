@@ -16,6 +16,7 @@ import com.zirakusa.gatewayhub.FakeHands
 import com.zirakusa.gatewayhub.assistant.security.CrashLog
 import com.zirakusa.gatewayhub.ui.HubTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +48,7 @@ class ChatsTest {
     /** A fake API: answers at once, or says it is not set up. */
     private class FakeApi(override var ready: Boolean = true) : ApiTalk {
         val asked = mutableListOf<String>(); var forgot = 0
-        override val name = "DeepSeek"
+        override val name = "mi-modelo"
         override val busy = false
         override fun ask(text: String, done: (String?, Int) -> Unit) { asked += text; done("Hola, soy la API: $text", 0) }
         override fun stop() = Unit
@@ -70,7 +71,7 @@ class ChatsTest {
         state.openChat(ChatKind.API)
         state.send("qué hora es", byVoice = false)
         val a = state.turns.single()
-        assertEquals(TurnSource.API, a.source); assertEquals("DeepSeek", a.model); assertEquals(Action.CHAT, a.command.action)
+        assertEquals(TurnSource.API, a.source); assertEquals("mi-modelo", a.model); assertEquals(Action.CHAT, a.command.action)
         assertEquals("Hola, soy la API: qué hora es", a.reply.args.single())
         state.newChat(); assertEquals(1, api.forgot)
         api.ready = false
@@ -97,13 +98,11 @@ class ChatsTest {
 
     @Test fun theApiRequest() {
         val history = (1..20).map { com.zirakusa.gatewayhub.assistant.local.ChatMessage(if (it % 2 == 0) "assistant" else "user", "t$it") }
-        val body = org.json.JSONObject(ApiChatRules.body("deepseek-chat", history, "hola"))
+        val body = org.json.JSONObject(ApiChatRules.body(ApiChatRules.messages(history, "hola", false), null))
         val messages = body.getJSONArray("messages")
-        assertEquals("deepseek-chat", body.getString("model")); assertEquals("system", messages.getJSONObject(0).getString("role"))
+        assertFalse(body.has("model")); assertEquals("system", messages.getJSONObject(0).getString("role"))
         assertEquals(ApiChatRules.MAX_HISTORY + 2, messages.length())
         assertEquals("hola", messages.getJSONObject(messages.length() - 1).getString("content"))
-        assertEquals("DeepSeek", ApiChatRules.name(null)); assertEquals("llama3", ApiChatRules.name(" llama3 "))
-        assertEquals("deepseek-chat", ApiChatRules.model(""))
     }
 
     @Test fun theBarAndTheTabs() {
@@ -182,7 +181,7 @@ class ChatsTest {
     @Test fun recentChatsRoundTrip() {
         val state = AssistantState(Brain(FakeHands())).apply { openChat(ChatKind.MODEL) }
         val turn = Turn("qué hora es", true, Command(Action.TIME, mapOf("a" to "b"), origin = Origin.PERSON), Catalog.apps.first(), Reply(Say.TIME, listOf("7:30"),
-            listOf("línea"), 5), true, 1234L, source = TurnSource.API, asked = "dime la hora", model = "DeepSeek")
+            listOf("línea"), 5), true, 1234L, source = TurnSource.API, asked = "dime la hora", model = "mi-modelo")
         val chats = listOf(SavedChat(2, ChatKind.API, "dime la hora", 99L, listOf(turn)), SavedChat(1, ChatKind.ASSISTANT, "x", 9L,
             listOf(turn.copy(app = null, asked = null, model = null, reply = Reply(Say.DATE)))))
         assertEquals(chats, ChatHistory.fromJson(ChatHistory.toJson(chats)))

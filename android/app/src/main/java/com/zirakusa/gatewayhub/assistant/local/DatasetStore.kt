@@ -15,7 +15,7 @@ import com.zirakusa.gatewayhub.assistant.DatasetPhrase
 import com.zirakusa.gatewayhub.assistant.DatasetProgress
 import com.zirakusa.gatewayhub.assistant.IntentDataset
 import com.zirakusa.gatewayhub.assistant.LocalFallback
-import com.zirakusa.gatewayhub.data.KeystoreSecret
+import com.zirakusa.gatewayhub.data.InternetExit
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,13 +30,12 @@ import kotlinx.coroutines.withContext
  * Lucía's dataset on disk: `intents_dataset.lucia` inside Arka (the fallback) and, with the shared folder linked and
  * writable, also in «Descargas/model/», so Arka and Arka Prueba share it and it outlives a reinstall. Every read (Arka's
  * own file, the shared one, an imported one) goes through [IntentDataset.read]'s strict validation. «Ampliar con IA»
- * asks DeepSeek, with the key sealed in the Keystore, and keeps only the phrases that pass the same validation.
+ * asks the person's own address ([InternetExit]) and keeps only the phrases that pass the same validation.
  */
 internal class DatasetStore(private val context: Context, private val folder: ModelFolderAccess, private val scope: CoroutineScope,
     private val local: () -> LocalFallback? = { null }) : DatasetControls {
     private val internal = File(context.filesDir, IntentDataset.FILE)
     private val shared = SharedDocument(context.contentResolver, IntentDataset.FILE, "application/octet-stream")
-    private val secret = KeystoreSecret(context, "deepseek")
     private val lock = Mutex()
 
     override var dataset by mutableStateOf(IntentDataset.EMPTY)
@@ -51,8 +50,7 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
     override var progress by mutableStateOf<DatasetProgress?>(null)
         private set
     private var widening: kotlinx.coroutines.Job? = null
-    override var hasKey by mutableStateOf(secret.present)
-        private set
+    override val exitOn get() = InternetExit.ready(context)
     override val where get() = folder.folder?.path?.takeIf { folder.linked && folder.writable }
 
     init {
@@ -94,15 +92,15 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
     override fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>) = widen(ALL, groups.flatMap { it.second }.distinctBy { it.intent })
 
     /**
-     * Asks DeepSeek for more ways of saying [asks], in batches. When DeepSeek can't (no tokens or balance, busy, no
-     * network, no key), the rest goes to the local model, smaller batches; the note says which and why. Every phrase,
+     * Asks the exit's model for more ways of saying [asks], in batches. When it can't (off, no balance, busy, no
+     * network), the rest goes to the local model, smaller batches; the note says which and why. Every phrase,
      * from either, passes the dataset's validation before it is kept and saved.
      */
     private fun widen(label: String, asks: List<DatasetAsk>) {
         if (expanding != null || asks.isEmpty()) return
         expanding = label
         note = null
-        progress = DatasetProgress(0, (asks.size + DeepSeek.BATCH - 1) / DeepSeek.BATCH)
+        progress = DatasetProgress(0, (asks.size + DatasetPrompt.BATCH - 1) / DatasetPrompt.BATCH)
         widening = scope.launch {
             var added = 0
             var dropped = 0
@@ -110,19 +108,18 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
             var pending = asks
             fun count(result: Pair<Int, Int>) { added += result.first; dropped += result.second }
             try {
-                val key = secret.load()
-                if (key == null) { hasKey = false; notice = Reason.NO_KEY }
+                if (!exitOn) notice = Reason.OFF
                 else try {
-                    for ((i, batch) in asks.chunked(DeepSeek.BATCH).withIndex()) {
-                        progress = DatasetProgress(i, (asks.size + DeepSeek.BATCH - 1) / DeepSeek.BATCH)
+                    for ((i, batch) in asks.chunked(DatasetPrompt.BATCH).withIndex()) {
+                        progress = DatasetProgress(i, (asks.size + DatasetPrompt.BATCH - 1) / DatasetPrompt.BATCH)
                         // The socket ignores cancellation: the call runs apart, so «Cancelar» stops waiting at once.
-                        val call = io.async { DeepSeek.variants(DeepSeek.send(key, DeepSeek.request(batch)), ids(batch)) }
+                        val call = io.async { DatasetPrompt.variants(InternetExit.chat(context, DatasetPrompt.request(batch)), ids(batch)) }
                         val found = try { call.await() } finally { call.cancel() }
                         count(keep(batch, found))
                         pending = pending.drop(batch.size)
                     }
-                } catch (e: DeepSeek.Failed) {
-                    if (e.failure == DeepSeek.Failure.FORMAT) throw e
+                } catch (e: InternetExit.Failed) {
+                    if (e.failure == InternetExit.Failure.FORMAT) throw e
                     notice = reason(e.failure)
                 }
                 val why = notice
@@ -132,8 +129,8 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
                     val local = pending.chunked(LOCAL_BATCH)
                     for ((i, batch) in local.withIndex()) {
                         progress = DatasetProgress(i, local.size)
-                        val (system, user) = DeepSeek.prompt(batch, es = 2, en = 1)
-                        val found = try { DeepSeek.variantsIn(model.json(system, user), ids(batch)) }
+                        val (system, user) = DatasetPrompt.prompt(batch, es = 2, en = 1)
+                        val found = try { DatasetPrompt.variantsIn(model.json(system, user), ids(batch)) }
                             catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
                         count(keep(batch, found))
                     }
@@ -142,7 +139,7 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
             } catch (e: kotlinx.coroutines.CancellationException) {
                 note = DatasetNote.Cancelled(added)
                 throw e
-            } catch (e: DeepSeek.Failed) {
+            } catch (e: InternetExit.Failed) {
                 note = DatasetNote.Failed(reason(e.failure))
             } finally {
                 expanding = null
@@ -165,12 +162,13 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         return added to (candidates.size - added)
     }
 
-    private fun reason(f: DeepSeek.Failure) = when (f) {
-        DeepSeek.Failure.KEY -> Reason.KEY
-        DeepSeek.Failure.BALANCE -> Reason.BALANCE
-        DeepSeek.Failure.BUSY -> Reason.BUSY
-        DeepSeek.Failure.NETWORK -> Reason.NETWORK
-        DeepSeek.Failure.FORMAT -> Reason.FORMAT
+    private fun reason(f: InternetExit.Failure) = when (f) {
+        InternetExit.Failure.OFF -> Reason.OFF
+        InternetExit.Failure.KEY -> Reason.KEY
+        InternetExit.Failure.BALANCE -> Reason.BALANCE
+        InternetExit.Failure.BUSY -> Reason.BUSY
+        InternetExit.Failure.NETWORK -> Reason.NETWORK
+        InternetExit.Failure.FORMAT -> Reason.FORMAT
     }
 
     override fun import(uri: Uri) {
@@ -196,9 +194,6 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
         }
     }
 
-    /** The DeepSeek key, unsealed only for the call that needs it; never kept or logged. */
-    fun apiKey(): String? = secret.load().also { if (it == null) hasKey = false }
-
     override fun remove(phrase: DatasetPhrase) {
         dataset = dataset.minus(phrase)
         save()
@@ -212,23 +207,8 @@ internal class DatasetStore(private val context: Context, private val folder: Mo
 
     override fun cancel() { widening?.cancel() }
 
-    /** Where the DeepSeek calls run, apart from [scope], so cancelling never waits for a socket. */
+    /** Where the exit's calls run, apart from [scope], so cancelling never waits for a socket. */
     private val io = kotlinx.coroutines.CoroutineScope(Dispatchers.IO)
-
-    /** Only something shaped like an API key is kept (no spaces, printable, a sensible length). */
-    override fun saveKey(key: String): Boolean {
-        val k = key.trim()
-        if (k.length !in 16..200 || k.any { it.code !in 33..126 }) return false
-        val saved = secret.save(k)
-        hasKey = saved && secret.present
-        if (saved) note = null
-        return saved
-    }
-
-    override fun forgetKey() {
-        secret.clear()
-        hasKey = false
-    }
 
     private companion object {
         /** The local model writes less at a time (it is slower and its answers shorter). */

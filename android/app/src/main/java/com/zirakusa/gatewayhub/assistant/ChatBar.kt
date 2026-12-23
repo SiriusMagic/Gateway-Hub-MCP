@@ -73,7 +73,7 @@ private const val MODELS = "models"
  */
 @Composable internal fun ChatBar(state: AssistantState, actions: AssistantActions, menus: ChatMenus, busy: Boolean, idle: Boolean) {
     val listening = state.listening
-    // «Modelo» without a model opens «Modelos»; «API» without a key opens Ajustes (DeepSeek or your own server).
+    // «Modelo» without a model opens «Modelos»; «API» with the exit off opens «Salida a internet».
     val needsModel = state.chat == ChatKind.MODEL && !state.chatModelReady
     val needsApi = state.chat == ChatKind.API && !state.chatApiReady
     val needs = needsModel || needsApi

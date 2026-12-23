@@ -4,8 +4,6 @@ import org.junit.Assert.assertNotNull
 
 import android.app.job.JobScheduler
 
-import com.zirakusa.gatewayhub.assistant.refill.CustomApi
-import com.zirakusa.gatewayhub.assistant.refill.ApiProvider
 import com.zirakusa.gatewayhub.assistant.refill.Failure
 import com.zirakusa.gatewayhub.assistant.refill.FailureKind
 import com.zirakusa.gatewayhub.assistant.refill.FailureLog
@@ -70,23 +68,6 @@ class RefillTest {
         assertEquals(Int.MAX_VALUE, Refill.apiLeft(RefillMode.UNLIMITED_API, "2026-12-03", "2026-12-03", 10_000))
         assertEquals(Refill.limits(RefillMode.UNLIMITED_LOCAL), Refill.limits(RefillMode.UNLIMITED_API))
         assertTrue(RefillMode.UNLIMITED_API.usesApi && RefillMode.LIMITED_API.usesApi && !RefillMode.UNLIMITED_LOCAL.usesApi)
-    }
-
-    @Test fun ownServer() {
-        assertEquals("https://ia.example.com/v1/chat/completions", CustomApi.endpoint(" https://ia.example.com/v1/ "))
-        assertEquals("https://ia.example.com:8443/chat/completions", CustomApi.endpoint("https://ia.example.com:8443"))
-        assertEquals("https://openrouter.ai/api/v1/chat/completions", CustomApi.endpoint("https://openrouter.ai/api/v1/chat/completions"))
-        assertNull(CustomApi.endpoint("http://192.168.1.10:11434/v1"))          // only https: the key never travels in clear
-        assertNull(CustomApi.endpoint("https://user:pw@ia.example.com/v1"))
-        assertNull(CustomApi.endpoint("https://ia.example.com/v1?x=1"))
-        assertNull(CustomApi.endpoint("https://..example.com"))
-        assertNull(CustomApi.endpoint("ftp://ia.example.com"))
-        assertNull(CustomApi.endpoint("https://" + "a".repeat(300) + ".com"))
-        assertTrue(CustomApi.validModel("llama3.1:70b")); assertTrue(CustomApi.validModel("meta-llama/Llama-3.3-70B-Instruct"))
-        assertFalse(CustomApi.validModel("")); assertFalse(CustomApi.validModel("dos palabras"))
-        val body = CustomApi.withModel(IntentRecovery.request("pon música"), "qwen2.5:32b")
-        assertEquals("qwen2.5:32b", org.json.JSONObject(body).getString("model"))
-        assertEquals("json_object", org.json.JSONObject(body).getJSONObject("response_format").getString("type"))
     }
 
     @Test fun historyHasNoDuplicatesAndGivesUp() {
@@ -217,19 +198,7 @@ class RefillTest {
         compose.onRoot().captureRoboImage("build/screenshots/settings-refill.png")
         compose.onNodeWithText("Ilimitado (API)").performClick()
         assertEquals(RefillMode.UNLIMITED_API, RefillStore.mode(context))
-        compose.onNodeWithText("Servidor propio").performClick()
-        assertEquals(ApiProvider.CUSTOM, RefillStore.provider(context))
-        assertFalse(RefillStore.saveCustom(context, "http://ia.example.com/v1", "llama3", null))
-        assertTrue(RefillStore.saveCustom(context, "https://ia.example.com/v1", "llama3.1:70b", null))
-        assertEquals("https://ia.example.com/v1/chat/completions", RefillStore.api(context)?.first)
-        compose.onNodeWithText("Guardar servidor").assertExists()
-        compose.onRoot().captureRoboImage("build/screenshots/settings-refill-server.png")
-        compose.onNodeWithText("Claude").performClick()
-        assertEquals(ApiProvider.CLAUDE, RefillStore.provider(context))
-        compose.onNodeWithText("Clave de Claude (Anthropic)").assertExists()
-        assertFalse(RefillStore.saveClaude(context, "sk-123"))
-        compose.onRoot().captureRoboImage("build/screenshots/settings-refill-claude.png")
-        compose.onNodeWithText("DeepSeek").performClick()
+        compose.onNodeWithText("La salida a internet está apagada: las órdenes esperan.").assertExists()
         compose.onNodeWithText("Historial de fallos").performScrollTo().performClick()
         compose.onNodeWithText("«pon música en la tele»").assertExists()
         compose.onNodeWithText("stone/play_on_tv").assertExists()

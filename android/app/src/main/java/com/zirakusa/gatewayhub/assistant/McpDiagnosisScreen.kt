@@ -1,8 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,7 +8,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,21 +17,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zirakusa.gatewayhub.R
-import com.zirakusa.gatewayhub.data.HubException
 import com.zirakusa.gatewayhub.data.LocalApp
 import com.zirakusa.gatewayhub.ui.HubCard
 import com.zirakusa.gatewayhub.ui.HubColors
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-@Composable internal fun McpDiagnosis(state: AssistantState, connectHub: () -> Unit) {
+@Composable internal fun McpDiagnosis(state: AssistantState) {
     val diagnostics = state.diagnostics ?: return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -103,35 +97,17 @@ import org.json.JSONObject
             item {
                 HubCard {
                     TraceLine(failure, stringResource(R.string.mcp_last_failure))
-                    when (failure.code) {
-                        "NO_HUB", "STONE_NOT_LINKED", "APP_NOT_LINKED", "STONE_TOKEN", "UNAUTHORIZED", "NETWORK" ->
-                            TextButton(connectHub) { Text(stringResource(R.string.mcp_connect_hub)) }
-                        else -> {
-                            val target = if (failure.app == "music_") Catalog.byId("stone")
-                                else apps.firstOrNull { it.prefix == failure.app }?.let { Catalog.byPackage(it.packageName) }
-                            val launch = target?.packages?.firstNotNullOfOrNull(context.packageManager::getLaunchIntentForPackage)
-                            if (launch != null) TextButton({ context.startActivity(launch) }) {
-                                Text(stringResource(R.string.mcp_open_app, target.name))
-                            }
-                        }
+                    val target = if (failure.app == "music_") Catalog.byId("stone")
+                        else apps.firstOrNull { it.prefix == failure.app }?.let { Catalog.byPackage(it.packageName) }
+                    val launch = target?.packages?.firstNotNullOfOrNull(context.packageManager::getLaunchIntentForPackage)
+                    if (launch != null) TextButton({ context.startActivity(launch) }) {
+                        Text(stringResource(R.string.mcp_open_app, target.name))
                     }
                     var comment by remember(failure.id) { mutableStateOf(diagnostics.comment(failure.id)) }
                     OutlinedTextField(comment, { comment = it.take(300) }, modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.mcp_comment)) }, maxLines = 3)
                     TextButton({ diagnostics.saveComment(failure.id, comment) }) { Text(stringResource(R.string.mcp_comment_save)) }
                 }
-            }
-        }
-        item {
-            HubCard {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.mcp_auto_reports))
-                        Text(stringResource(R.string.mcp_auto_details), color = HubColors.Muted)
-                    }
-                    Switch(diagnostics.sending, diagnostics::allow)
-                }
-                if (diagnostics.pending > 0) Text(stringResource(R.string.mcp_pending_reports, diagnostics.pending))
             }
         }
         item {
@@ -150,45 +126,7 @@ import org.json.JSONObject
         if (order.app == "music_") StoneOrder.advice(order.code) else stringResource(when (order.code) {
             "APP_MISSING", "NOT_READY", "PROVIDER_UNAVAILABLE", "STONE_OFFLINE", "STONE_UNREACHABLE" -> R.string.mcp_open_target_retry
             "LOCAL_DISABLED" -> R.string.mcp_allow_in_target
-            "APP_NOT_LINKED", "NO_HUB", "NETWORK", "UNAUTHORIZED", "STONE_TOKEN" -> R.string.mcp_connect_hub
             "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> R.string.phone_mcp_signature
             else -> R.string.mcp_check_target
         }), color = HubColors.Muted)
-}
-
-@Composable internal fun McpAnalytics(diagnostics: McpDiagnostics?) {
-    if (diagnostics == null) return
-    var rows by remember { mutableStateOf<List<JSONObject>?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    LazyColumn(Modifier.padding(horizontal = 16.dp)) {
-        item {
-            HubCard {
-                Text(stringResource(R.string.mcp_report_groups))
-                TextButton({
-                    loading = true
-                    error = null
-                    scope.launch {
-                        try {
-                            val data = diagnostics.grouped()
-                            rows = (0 until data.length()).mapNotNull(data::optJSONObject)
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (failure: HubException) {
-                            error = StoneOrder.advice(failure.code, failure.message.orEmpty())
-                        } catch (_: Exception) {
-                            error = StoneOrder.advice("RESULT_UNCONFIRMED")
-                        } finally { loading = false }
-                    }
-                }, enabled = !loading) { Text(stringResource(R.string.refresh)) }
-                error?.let { Text(it, color = HubColors.Bad) }
-                rows?.takeIf { it.isEmpty() }?.let { Text(stringResource(R.string.mcp_no_failures)) }
-                rows.orEmpty().forEach {
-                    Text(stringResource(R.string.mcp_group_line, it.optString("app"), it.optString("tool"), it.optString("stage"),
-                        it.optString("code"), it.optInt("count")))
-                }
-            }
-        }
-    }
 }

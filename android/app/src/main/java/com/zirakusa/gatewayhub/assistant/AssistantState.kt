@@ -58,7 +58,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         if (executingStone || local?.busy == true || api?.busy == true || id == currentId) return
         chat?.let { otherChats.remove(it); otherIds.remove(it) }
         otherChats.remove(saved.kind); otherIds.remove(saved.kind)
-        deepSeekTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
+        askedTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
         brain.cancelOutgoingCall()
         local?.forgetConversation(); api?.forget()
         // A server's answer stays in that chat: its taint comes back with it.
@@ -84,7 +84,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             otherChats[chat!!] = turns; otherIds[chat!!] = currentId
             turns = otherChats.remove(kind).orEmpty(); currentId = otherIds.remove(kind)
         }
-        deepSeekTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
+        askedTurns = emptyList(); waiting = emptyList(); callNameUntil = 0L; typed = ""
         brain.cancelOutgoingCall()
         chat = kind
     }
@@ -104,7 +104,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     /** A model is chosen and this phone can run it. */
     val chatModelReady get() = local?.models?.let { it.supported && it.hasModel } == true
 
-    /** «API» chat: DeepSeek or the person's own server (the activity sets it; tests give a fake). */
+    /** «API» chat: the person's own address (the activity sets it; tests give a fake). */
     internal var api: ApiTalk? = null
     val chatApiReady get() = api?.ready == true
 
@@ -165,14 +165,14 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
 
     /** Lucía's phrase dataset (`intents_dataset.lucia`): other words, idioms and languages for the same orders. */
     internal var dataset: DatasetControls? = null
-    /** The rules kept from DeepSeek or the local model, and the category changes (`learned_intents.lucia`). */
+    /** The rules kept from the exit or the local model, and the category changes (`learned_intents.lucia`). */
     internal var learned: LearnedControls? = null
     /** «No reconocidas»: what her rules and the model did not understand (inside Arka only). */
     internal var missed: MissedLog? = null
-    /** «Regenerar con DeepSeek» and «Guardar en reglas». */
+    /** «Regenerar con tu IA» and «Guardar en reglas». */
     internal var recovery: RecoveryControls? = null
-    /** The turns whose DeepSeek result is shown in the chat, under their answer. */
-    internal var deepSeekTurns by mutableStateOf(emptyList<Turn>())
+    /** The turns whose «Regenerar con tu IA» result is shown in the chat, under their answer. */
+    internal var askedTurns by mutableStateOf(emptyList<Turn>())
         private set
     /** Reads one answer aloud, even with spoken answers off («Leer en voz alta»). */
     internal var readAloud: (Reply) -> Unit = {}
@@ -212,9 +212,10 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         ArkaOrders.Page.TASKS -> page = AssistantPage.TASKS
         ArkaOrders.Page.SKILLS -> page = AssistantPage.SKILLS
         ArkaOrders.Page.SERVERS -> page = AssistantPage.SERVERS
+        ArkaOrders.Page.EXIT -> openSettings(SettingsSection.API)
         null -> Unit
     }
-    /** The tab open in MCP (General, Analítica, Diagnóstico). */
+    /** The tab open in MCP (General, Diagnóstico). */
     internal var mcpTab by mutableIntStateOf(0)
     /** «Node» (it was «Mapa de Lucía»), opened from her settings. */
     var brainOpen by mutableStateOf(false)
@@ -341,7 +342,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         }
     }
 
-    /** «API»: DeepSeek (or the person's own server) answers; nothing runs on the phone. */
+    /** «API»: the model behind «Salida a internet» answers. */
     private fun talkToApi(heard: String, byVoice: Boolean, question: String = heard, names: List<String> = emptyList()) {
         val talk = api
         if (talk == null || !talk.ready) return note(heard, byVoice, message(com.zirakusa.gatewayhub.R.string.chat_api_needed), TurnSource.API)
@@ -355,7 +356,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
             val assistant = local
             if (assistant == null) complete(turn(message(com.zirakusa.gatewayhub.R.string.chat_api_failed), false))
             // Another card still waits: say so (BUSY), never drop this one silently.
-            else if (!localTurns.review(assistant, turn(message(com.zirakusa.gatewayhub.R.string.local_hub_review), false, Action.PHONE_MCP),
+            else if (!localTurns.review(assistant, turn(message(com.zirakusa.gatewayhub.R.string.local_tool_review), false, Action.PHONE_MCP),
                     change.title, change.arguments, change.run)) complete(turn(message(com.zirakusa.gatewayhub.R.string.review_busy), false))
         }) { answer, why -> complete(turn(answer ?: message(why), answer != null)) }
     }
@@ -394,22 +395,22 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
     fun regenerateLast() { last?.let(::regenerate) }
 
     /**
-     * «Regenerar con DeepSeek»: the person's words and the catalog of allowed intents go to DeepSeek; its result shows
+     * «Regenerar con tu IA»: the person's words and the catalog of allowed intents go to the exit; its result shows
      * under this answer with «Guardar en reglas». Nothing is run.
      */
-    internal fun deepSeek(turn: Turn) {
+    internal fun askExit(turn: Turn) {
         val recovery = recovery ?: return
-        if (deepSeekTurns.none { it === turn }) deepSeekTurns = (deepSeekTurns + turn).takeLast(MAX)
+        if (askedTurns.none { it === turn }) askedTurns = (askedTurns + turn).takeLast(MAX)
         recovery.recover(listOf(turn.said))
     }
 
     /** «Nuevo chat»: an empty conversation; the model forgets the previous one too. */
     fun newChat() {
         if (executingStone || local?.busy == true) return
-        local?.pending?.let { confirmHub(false) }
+        local?.pending?.let { confirmPending(false) }
         turns = emptyList()
         currentId = null
-        deepSeekTurns = emptyList()
+        askedTurns = emptyList()
         waiting = emptyList()
         callNameUntil = 0L
         typed = ""
@@ -477,7 +478,7 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         if (reply.say == Say.CALL_STARTED && rest.isNotEmpty()) runAll(rest, turn.byVoice, source = restSource)
     }
 
-    fun confirmHub(confirmed: Boolean) { local?.let { localTurns.confirm(it, confirmed) } }
+    fun confirmPending(confirmed: Boolean) { local?.let { localTurns.confirm(it, confirmed) } }
 
     private fun complete(turn: Turn) = complete(turn, speakIt = true)
 

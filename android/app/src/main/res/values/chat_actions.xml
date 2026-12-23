@@ -24,7 +24,6 @@
     <string name="origin_learned_private">Regla aprendida, guardada dentro de Arka</string>
     <string name="origin_model">Modelo local (%1$s)</string>
     <string name="origin_model_unknown">Modelo local</string>
-    <string name="origin_hub">Gateway Hub remoto, herramienta elegida por el modelo local</string>
     <string name="origin_translated">«%1$s» → «%2$s»</string>
     <string name="origin_time">%1$d ms</string>
     <string name="chat_assistant">Asistente</string>
@@ -36,12 +35,11 @@
     <string name="chat_models_more">Más modelos…</string>
     <string name="chat_api">API</string>
     <string name="chat_no_api">Sin API</string>
-    <string name="chat_api_setup">Configurar DeepSeek, Claude o tu servidor…</string>
-    <string name="chat_api_needed">Pon la clave de DeepSeek o Claude, o tu servidor, en Ajustes › Modelos y API…</string>
-    <string name="chat_api_key">La API no aceptó la clave. Revísala en Ajustes.</string>
-    <string name="chat_api_quota">La API no tiene saldo o está ocupada. Prueba más tarde.</string>
-    <string name="chat_api_failed">No se pudo hablar con la API. Revisa la conexión.</string>
-    <string name="chat_api_refused">La API no quiso responder a eso. Prueba a pedirlo de otra forma.</string>
+    <string name="chat_api_setup">Configurar la salida a internet…</string>
+    <string name="chat_api_needed">La salida a internet está apagada: Ajustes › Salida a internet…</string>
+    <string name="chat_api_key">Tu Worker no aceptó la clave. Revísala en Ajustes.</string>
+    <string name="chat_api_quota">Tu Worker no tiene saldo o está ocupado. Prueba más tarde.</string>
+    <string name="chat_api_failed">No se pudo hablar con tu Worker. Revisa la conexión.</string>
     <string name="origin_api">API: %1$s</string>
     <string name="chat_paused">en pausa</string>
     <string name="chat_model_pause">Pausar modelo</string>

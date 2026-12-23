@@ -23,12 +23,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,8 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
@@ -50,6 +45,7 @@ import com.zirakusa.gatewayhub.assistant.GoldButton
 import com.zirakusa.gatewayhub.assistant.Hint
 import com.zirakusa.gatewayhub.assistant.SettingSwitch
 import com.zirakusa.gatewayhub.assistant.SettingsCard
+import com.zirakusa.gatewayhub.data.InternetExit
 import com.zirakusa.gatewayhub.ui.HubColors
 
 /**
@@ -99,7 +95,7 @@ import com.zirakusa.gatewayhub.ui.HubColors
                 RefillMode.UNLIMITED_API -> R.string.refill_what_unlimited_api
                 RefillMode.UNLIMITED_LOCAL -> R.string.refill_what_local
             }))
-            if (mode.usesApi) ApiChoice()
+            if (mode.usesApi) Hint(stringResource(if (InternetExit.ready(context)) R.string.refill_exit_ready else R.string.refill_exit_off))
         }
         if (on) Text(stringResource(R.string.refill_does), color = HubColors.Muted, fontSize = 14.sp, lineHeight = 20.sp)
         report?.let { r ->
@@ -185,76 +181,6 @@ private fun stepLabel(s: RefillStep) = when (s) {
                 .background(if (r.stopped) HubColors.Muted else HubColors.Gold))
         }
         repeat(RefillStats.RECENT - stats.recent.size) { Spacer(Modifier.weight(1f)) }
-    }
-}
-
-/**
- * Whose API the API modes use: DeepSeek (its key in Modelos y API), the person's own OpenAI‑compatible server, or Claude
- * (only the «API» chat; its key typed here, sealed with the Keystore and never shown again).
- */
-@Composable private fun ApiChoice() {
-    val context = LocalContext.current
-    var provider by remember { mutableStateOf(RefillStore.provider(context)) }
-    var url by remember { mutableStateOf(RefillStore.customUrl(context)) }
-    var model by remember { mutableStateOf(RefillStore.customModel(context)) }
-    var key by remember { mutableStateOf("") }
-    var saved by remember { mutableStateOf<Boolean?>(null) }
-    ChipGrid(listOf(
-        ChipItem(stringResource(R.string.refill_provider_deepseek), provider == ApiProvider.DEEPSEEK) { provider = ApiProvider.DEEPSEEK; RefillStore.setProvider(context, provider) },
-        ChipItem(stringResource(R.string.refill_provider_custom), provider == ApiProvider.CUSTOM) { provider = ApiProvider.CUSTOM; RefillStore.setProvider(context, provider) },
-        ChipItem(stringResource(R.string.refill_provider_claude), provider == ApiProvider.CLAUDE) { provider = ApiProvider.CLAUDE; RefillStore.setProvider(context, provider) },
-    ), columns = 2)
-    if (provider == ApiProvider.DEEPSEEK) {
-        Hint(stringResource(if (RefillStore.api(context) != null) R.string.refill_deepseek_ready else R.string.refill_deepseek_missing))
-        return
-    }
-    val colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = HubColors.Gold, unfocusedBorderColor = HubColors.Line,
-        focusedTextColor = HubColors.Text, unfocusedTextColor = HubColors.Text, focusedLabelColor = HubColors.Gold, unfocusedLabelColor = HubColors.Muted)
-    if (provider == ApiProvider.CLAUDE) {
-        ClaudeKey(colors)
-        return
-    }
-    OutlinedTextField(url, { url = it.take(CustomApi.MAX_URL); saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
-        label = { Text(stringResource(R.string.refill_custom_url)) }, placeholder = { Text("https://mi-servidor.com/v1") },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        isError = url.isNotBlank() && CustomApi.endpoint(url) == null)
-    com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.refill_custom_url_invalid).takeIf { url.isNotBlank() && CustomApi.endpoint(url) == null })
-    OutlinedTextField(model, { model = it.take(100); saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
-        label = { Text(stringResource(R.string.refill_custom_model)) }, placeholder = { Text("llama3.1:70b") },
-        isError = model.isNotBlank() && !CustomApi.validModel(model))
-    com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.refill_custom_model_invalid).takeIf { model.isNotBlank() && !CustomApi.validModel(model) })
-    OutlinedTextField(key, { key = it; saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
-        label = { Text(stringResource(if (RefillStore.customKey(context).present) R.string.refill_custom_key_saved else R.string.refill_custom_key)) },
-        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-    GoldButton(stringResource(R.string.refill_custom_save)) { saved = RefillStore.saveCustom(context, url, model, key); if (saved == true) key = "" }
-    when (saved) {
-        true -> Hint(stringResource(R.string.refill_custom_saved), HubColors.Good)
-        false -> Hint(stringResource(R.string.refill_custom_invalid), HubColors.Bad)
-        null -> Hint(stringResource(R.string.refill_custom_hint))
-    }
-}
-
-/** Claude's key: typed hidden, saved in the Keystore, then only «guardada» is shown. */
-@Composable private fun ClaudeKey(colors: androidx.compose.material3.TextFieldColors) {
-    val context = LocalContext.current
-    var key by remember { mutableStateOf("") }
-    var saved by remember { mutableStateOf<Boolean?>(null) }
-    var present by remember { mutableStateOf(RefillStore.claudeKey(context).present) }
-    OutlinedTextField(key, { key = it.take(250); saved = null }, Modifier.fillMaxWidth(), singleLine = true, colors = colors,
-        label = { Text(stringResource(if (present) R.string.refill_claude_key_saved else R.string.refill_claude_key)) },
-        placeholder = { Text("sk-ant-…") }, visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), isError = saved == false)
-    GoldButton(stringResource(R.string.dataset_key_save)) {
-        saved = RefillStore.saveClaude(context, key)
-        if (saved == true) { key = ""; present = true }
-    }
-    when (saved) {
-        true -> Hint(stringResource(R.string.refill_claude_saved), HubColors.Good)
-        false -> Hint(stringResource(R.string.refill_claude_invalid), HubColors.Bad)
-        null -> Hint(stringResource(R.string.refill_claude_hint))
-    }
-    if (present) TextButton({ RefillStore.claudeKey(context).clear(); present = false; saved = null }) {
-        Text(stringResource(R.string.dataset_key_forget), color = HubColors.Bad)
     }
 }
 

@@ -6,6 +6,7 @@ import android.provider.OpenableColumns
 import com.zirakusa.gatewayhub.assistant.VoiceModelFile
 import com.zirakusa.gatewayhub.assistant.WhisperModel
 import com.zirakusa.gatewayhub.assistant.compatibleWhisper
+import com.zirakusa.gatewayhub.data.NetGate
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -14,7 +15,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.UUID
-import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -173,10 +173,10 @@ internal val modelTransfers = Mutex()
 
 /** Opens a pinned https download and hands its bytes to [use]. */
 internal suspend fun <T> fetch(url: java.net.URL, use: suspend (InputStream) -> T): T {
-    val connection = (url.openConnection() as HttpsURLConnection).apply {
-        connectTimeout = 15_000
-        readTimeout = 15_000
-        setRequestProperty("Accept-Encoding", "identity")
+    val connection = NetGate.models(url) {
+        it.connectTimeout = 15_000
+        it.readTimeout = 15_000
+        it.setRequestProperty("Accept-Encoding", "identity")
     }
     try {
         if (connection.responseCode != 200) throw IOException("Model download unavailable")

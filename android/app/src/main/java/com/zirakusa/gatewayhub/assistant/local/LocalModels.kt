@@ -74,7 +74,7 @@ class LocalModels(
         val removed = old?.models.orEmpty().filter { prior -> new.models.none { it.uri == prior.uri } }
         if (selected == null) selectedLinked = (linked + new.models).firstOrNull { it.id == current }
         // Nothing chosen yet: the model already downloaded in the shared folder is used, so a phrase the rules miss
-        // still reaches a model (and DeepSeek has a local stand-in).
+        // still reaches a model (and the exit has a local stand-in).
         if (!hasModel) new.models.firstOrNull()?.let { m -> selectedLinked = m; prefs.edit { putString("local_model", m.id) } }
         if (removed.any { it.id == current } && selectedLinked == null) {
             prefs.edit { remove("local_model") }

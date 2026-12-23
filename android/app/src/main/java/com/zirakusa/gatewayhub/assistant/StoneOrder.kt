@@ -93,8 +93,7 @@ internal object StoneOrder {
 
     fun stage(code: String) = when (code) {
         "HUB_LOCAL_DISABLED", "LOCAL_DISABLED", "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> "permiso_local"
-        "STONE_TOKEN", "UNAUTHORIZED" -> "token"
-        "APP_MISSING", "PROVIDER_UNAVAILABLE", "NOT_READY", "STONE_OFFLINE", "STONE_UNREACHABLE", "STONE_NOT_LINKED", "APP_NOT_LINKED", "NO_HUB", "NETWORK" -> "conexion"
+        "APP_MISSING", "PROVIDER_UNAVAILABLE", "NOT_READY", "STONE_OFFLINE", "STONE_UNREACHABLE" -> "conexion"
         "RESULT_UNCONFIRMED", "PLAYBACK_UNCONFIRMED" -> "respuesta"
         else -> "ejecucion"
     }
@@ -107,8 +106,6 @@ internal object StoneOrder {
         "TOOL_UNAVAILABLE" -> "Actualiza Stone a una versión que admita reproducir por título."
         "APP_MISSING" -> "Instala Stone para reproducir por título."
         "STONE_OFFLINE", "NOT_READY", "STONE_UNREACHABLE", "PROVIDER_UNAVAILABLE", "PLAYER_NOT_READY" -> "Abre Stone y prueba la conexión."
-        "STONE_TOKEN", "UNAUTHORIZED" -> "Renueva el token y vuelve a vincular Stone al Hub."
-        "NO_HUB", "STONE_NOT_LINKED", "NETWORK" -> "Conecta el Hub y vincula Stone en el escáner."
         "OK" -> "Stone respondió correctamente."
         else -> fallback.ifBlank { "Revisa el estado de MCP en Stone." }
     }

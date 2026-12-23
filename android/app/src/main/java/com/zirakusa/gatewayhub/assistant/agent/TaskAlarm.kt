@@ -28,7 +28,8 @@ import kotlin.coroutines.resume
 /**
  * «Tareas programadas» on Android without WorkManager: one inexact AlarmManager alarm for the soonest task (it may come
  * some minutes late while the phone dozes; never early), re-armed after each run and at boot. The alarm only starts a
- * JobScheduler job (with network), which asks the person's API with no tools and posts the answer as a notification.
+ * JobScheduler job (with network), which asks through «Salida a internet» with no tools and posts the answer as a
+ * notification; with the exit off nothing is sent and the notification says so.
  */
 object TaskAlarm {
     private const val JOB_ID = 7701
@@ -98,21 +99,28 @@ class TaskJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main).also { this.scope = it }
         scope.launch {
-            val store = AgentStore.get(this@TaskJob)
-            store.reloadTasks()
-            val now = ZonedDateTime.now()
-            for (task in ScheduleRules.due(store.tasks, now)) {
-                val api = ApiChat(this@TaskJob, scope, extra = { store.context() })
-                val answer = if (!api.ready) getString(R.string.tasks_no_api) else suspendCancellableCoroutine { go ->
-                    api.ask(ScheduleRules.question(task, now)) { text, why -> if (go.isActive) go.resume(text ?: getString(if (why != 0) why else R.string.chat_api_failed)) }
-                }
-                store.ran(task.id, System.currentTimeMillis(), answer)
-                TaskAlarm.notify(this@TaskJob, task.id, task.title, answer)
-            }
+            runDue(this@TaskJob, scope)
             jobFinished(params, false)
         }
         return true
     }
 
     override fun onStopJob(params: JobParameters): Boolean { scope?.cancel(); return true }
+
+    companion object {
+        /** The tasks that are due now; with the exit off none asks anything and each says why. */
+        internal suspend fun runDue(context: Context, scope: CoroutineScope) {
+            val store = AgentStore.get(context)
+            store.reloadTasks()
+            val now = ZonedDateTime.now()
+            for (task in ScheduleRules.due(store.tasks, now)) {
+                val api = ApiChat(context, scope, extra = { store.context() })
+                val answer = if (!api.ready) context.getString(R.string.tasks_no_api) else suspendCancellableCoroutine { go ->
+                    api.ask(ScheduleRules.question(task, now)) { text, why -> if (go.isActive) go.resume(text ?: context.getString(if (why != 0) why else R.string.chat_api_failed)) }
+                }
+                store.ran(task.id, System.currentTimeMillis(), answer)
+                TaskAlarm.notify(context, task.id, task.title, answer)
+            }
+        }
+    }
 }

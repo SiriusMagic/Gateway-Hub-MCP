@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import androidx.core.content.edit
+import com.zirakusa.gatewayhub.data.CredentialWipe
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -22,6 +23,8 @@ class TextProvider : ContentProvider() {
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         val context = context ?: return Bundle()
+        // Android may call a provider before Application.onCreate: the old credentials go first here too.
+        CredentialWipe.ensure(context)
         val caller = callingPackage
         val signed = caller != null && context.checkCallingPermission(ACT) == PackageManager.PERMISSION_GRANTED &&
             context.packageManager.checkSignatures(context.packageName, caller) == PackageManager.SIGNATURE_MATCH

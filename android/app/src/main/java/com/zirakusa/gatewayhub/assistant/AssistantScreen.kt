@@ -1,6 +1,5 @@
 package com.zirakusa.gatewayhub.assistant
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,8 +15,6 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material3.Icon
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -33,7 +30,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -43,7 +39,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,7 +52,7 @@ import com.zirakusa.gatewayhub.ui.aurora
 /** What the screen asks of the phone. */
 class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
     val setVoice: (Boolean) -> Unit = {}, val installVoice: () -> Unit = {},
-    val manageHub: () -> Unit = {}, val setMode: (AnswerMode) -> Unit = {}, val setRulesWhenLocked: (Boolean) -> Unit = {},
+    val setMode: (AnswerMode) -> Unit = {}, val setRulesWhenLocked: (Boolean) -> Unit = {},
     val setInterpreter: (Interpreter) -> Unit = {},
     /** The chat just opened («Asistente» or «Modelo»), to open it again next time. */
     val chatChosen: (ChatKind) -> Unit = {})
@@ -72,16 +67,16 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
     AssistantWorkspace(state, actions) { showMenu -> Talking(state, actions, showMenu) }
     state.local?.pending?.let { pending ->
         AlertDialog(
-            onDismissRequest = { state.confirmHub(false) },
-            title = { Text(stringResource(R.string.local_hub_review)) },
+            onDismissRequest = { state.confirmPending(false) },
+            title = { Text(stringResource(R.string.local_tool_review)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(pending.title)
                     Text(pending.arguments)
                 }
             },
-            confirmButton = { TextButton({ state.confirmHub(true) }) { Text(stringResource(R.string.local_hub_confirm)) } },
-            dismissButton = { TextButton({ state.confirmHub(false) }) { Text(stringResource(R.string.local_cancel)) } }
+            confirmButton = { TextButton({ state.confirmPending(true) }) { Text(stringResource(R.string.local_tool_confirm)) } },
+            dismissButton = { TextButton({ state.confirmPending(false) }) { Text(stringResource(R.string.local_cancel)) } }
         )
     }
 }
@@ -95,7 +90,7 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
         val idle = !busy && local?.pending == null && !state.listening
         ChatTopBar(state, actions, menus, showMenu, idle)
         ChatTabs(state, actions, idle)
-        // «API» talks to DeepSeek (or the person's own server): «Sin conexión» on top while there is no internet.
+        // «API» goes through «Salida a internet»: «Sin conexión» on top while there is no internet.
         if (state.chat == ChatKind.API) com.zirakusa.gatewayhub.ui.OfflineBanner()
         val showModelSetup = local?.models?.supported == true && !local.models.hasModel && state.chat == ChatKind.MODEL
         val showIntro = state.turns.isEmpty() || showModelSetup
@@ -105,9 +100,9 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
             if (busy) list.scrollToItem(state.turns.size + introCount)
             else if (state.turns.isNotEmpty()) list.animateScrollToItem(state.turns.lastIndex + introCount)
         }
-        // A DeepSeek result just asked for comes into view under its answer.
-        LaunchedEffect(state.deepSeekTurns.size) {
-            val asked = state.deepSeekTurns.lastOrNull() ?: return@LaunchedEffect
+        // A result of «Regenerar con tu IA» just asked for comes into view under its answer.
+        LaunchedEffect(state.askedTurns.size) {
+            val asked = state.askedTurns.lastOrNull() ?: return@LaunchedEffect
             val i = state.turns.indexOfFirst { it === asked }
             if (i >= 0) list.animateScrollToItem(i + introCount)
         }
@@ -124,7 +119,7 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     UserMessage(t, "u$i", state, menus, idle)
                     ReplyMessage(t, "r$i", state, menus, idle)
-                    state.recovery?.takeIf { state.deepSeekTurns.any { it === t } }?.let { DeepSeekChatCard(t.said, it) }
+                    state.recovery?.takeIf { state.askedTurns.any { it === t } }?.let { RecoveryChatCard(t.said, it) }
                 }
             }
             if (busy) item {

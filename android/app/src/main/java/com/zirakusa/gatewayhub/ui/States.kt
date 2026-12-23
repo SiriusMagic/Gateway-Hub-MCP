@@ -21,7 +21,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
@@ -39,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.zirakusa.gatewayhub.R
 
 /*
  * «Estados y errores», Arka's copy of the family's (familia/ui/States.kt): same API without the «Familia» prefix, with
@@ -47,7 +44,6 @@ import com.zirakusa.gatewayhub.R
  *  - Empty: say what goes here and what to do, with the action as a button when there is one.
  *  - Loading: the silhouette of what is coming (Skeleton…, Loading.kt), not a lone spinner, when it takes more than a blink.
  *  - Field: the error under the field it belongs to, as soon as the person can fix it; never only in a toast.
- *  - Failed: what happened in plain words and always a way out (onBack is required); «Reintentar» when it can help.
  *  - Offline: a thin banner on top while the phone has no internet, on the screens that use it (Loading.kt).
  */
 
@@ -83,27 +79,6 @@ sealed interface LoadState<out T> {
             colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)) { Text(actionLabel) }
     }
 
-/**
- * Something failed («404 con salida»): what happened and a way out. [onBack] is required so no error is a dead end;
- * [onRetry] adds «Reintentar» when trying again can help (no connection, a hub that is back).
- */
-@Composable fun ErrorState(onBack: () -> Unit, modifier: Modifier = Modifier,
-                           title: String = stringResource(R.string.state_error_title),
-                           message: String = stringResource(R.string.state_error_message),
-                           icon: ImageVector = Icons.Outlined.ErrorOutline,
-                           onRetry: (() -> Unit)? = null, backLabel: String = stringResource(R.string.state_back)) =
-    StateColumn(modifier) {
-        val c = MaterialTheme.colorScheme
-        StateIcon(icon, c.error)
-        StateTexts(title, message)
-        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onBack, colors = ButtonDefaults.outlinedButtonColors(contentColor = c.onSurface)) { Text(backLabel) }
-            if (onRetry != null) Button(onRetry, colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)) {
-                Text(stringResource(R.string.state_retry))
-            }
-        }
-    }
-
 /** The error of one field, right under it, while there is one. Pair it with the field's isError. */
 @Composable fun FieldError(message: String?, modifier: Modifier = Modifier) {
     val danger = MaterialTheme.colorScheme.error
@@ -114,26 +89,6 @@ sealed interface LoadState<out T> {
             Text(message.orEmpty(), color = danger, fontSize = 13.sp)
         }
     }
-}
-
-/**
- * The right screen for [load]: the skeleton while loading, [empty] when there is nothing, the error with a way out when
- * it failed, else [content]. [errorTitle], [errorMessage] (when the failure has no reason) and [backLabel] fit the error
- * to the screen; left out, the shared «Algo salió mal» and «Volver».
- */
-@Composable fun <T> LoadContent(load: LoadState<T>, onBack: () -> Unit, modifier: Modifier = Modifier,
-                                onRetry: (() -> Unit)? = null,
-                                loading: @Composable () -> Unit = { SkeletonList(modifier) },
-                                empty: @Composable () -> Unit,
-                                errorTitle: String = stringResource(R.string.state_error_title),
-                                errorMessage: String = stringResource(R.string.state_error_message),
-                                backLabel: String = stringResource(R.string.state_back),
-                                content: @Composable (T) -> Unit) = when (load) {
-    LoadState.Loading -> loading()
-    LoadState.Empty -> empty()
-    is LoadState.Failed -> ErrorState(onBack, modifier, title = errorTitle, message = load.reason ?: errorMessage,
-        onRetry = onRetry, backLabel = backLabel)
-    is LoadState.Ready -> content(load.value)
 }
 
 @Composable private fun StateColumn(modifier: Modifier, content: @Composable () -> Unit) =

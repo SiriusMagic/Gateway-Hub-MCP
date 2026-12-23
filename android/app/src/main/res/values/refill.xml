@@ -8,27 +8,9 @@
     <string name="refill_unlimited">Ilimitado (local)</string>
     <string name="refill_unlimited_api">Ilimitado (API)</string>
     <string name="refill_unlimited_api_detail">Tu API, sin tope</string>
-    <string name="refill_what_unlimited_api">Tu API sin límite diario: un modelo grande que pagas o tu propio servidor.</string>
-    <string name="refill_provider_deepseek">DeepSeek</string>
-    <string name="refill_provider_custom">Servidor propio</string>
-    <string name="refill_provider_claude">Claude</string>
-    <string name="refill_claude_key">Clave de Claude (Anthropic)</string>
-    <string name="refill_claude_key_saved">Clave de Claude guardada (escribe otra para cambiarla)</string>
-    <string name="refill_claude_saved">Clave guardada. El chat API ya habla con Claude.</string>
-    <string name="refill_claude_invalid">Esa clave no parece de Anthropic (empieza por sk-ant-).</string>
-    <string name="refill_claude_hint">Solo para el chat API. Rellenado sigue con DeepSeek.</string>
-    <string name="refill_deepseek_ready">Usa tu clave de DeepSeek (Ajustes › Modelos y API).</string>
-    <string name="refill_deepseek_missing">Falta tu clave de DeepSeek: añádela en Ajustes › Modelos y API.</string>
-    <string name="refill_custom_url">Dirección (https)</string>
-    <string name="refill_custom_model">Modelo</string>
-    <string name="refill_custom_key">Clave (si la pide)</string>
-    <string name="refill_custom_key_saved">Clave guardada (escribe otra para cambiarla)</string>
-    <string name="refill_custom_save">Guardar servidor</string>
-    <string name="refill_custom_saved">Guardado. La clave queda cifrada en el teléfono.</string>
-    <string name="refill_custom_invalid">Revisa la dirección (https://…) y el nombre del modelo.</string>
-    <string name="refill_custom_hint">Compatible con OpenAI (Ollama, vLLM, LM Studio, OpenRouter…), solo https.</string>
+    <string name="refill_what_unlimited_api">Tu salida a internet, sin límite diario.</string>
     <string name="refill_unlimited_detail">Modelo del teléfono</string>
-    <string name="refill_what_api">Órdenes no entendidas a DeepSeek con tu clave, pocas al día.</string>
+    <string name="refill_what_api">Órdenes no entendidas a tu salida a internet, pocas al día.</string>
     <string name="refill_what_local">Todo en el teléfono, sin gastar tu API, mientras dure la carga.</string>
     <string name="refill_last">Último rellenado %1$s · transcripciones: %2$d · letras: %3$d · etiquetas: %4$d · reglas: %5$d · funciones nuevas: %6$d</string>
     <string name="refill_stopped">(se cortó al desenchufar; sigue en la próxima carga)</string>
@@ -68,4 +50,6 @@
     <string name="refill_api_today">Consultas a la API hoy: %1$d (sin tope)</string>
     <string name="refill_fail_counts">Fallos · pendientes: %1$d · reglas: %2$d · .newfuncion: %3$d · sin resolver: %4$d</string>
     <string name="refill_dataset">Dataset · frases: %1$d · intenciones: %2$d · escritas por IA: %3$d</string>
+    <string name="refill_exit_ready">Usa tu salida a internet.</string>
+    <string name="refill_exit_off">La salida a internet está apagada: las órdenes esperan.</string>
 </resources>

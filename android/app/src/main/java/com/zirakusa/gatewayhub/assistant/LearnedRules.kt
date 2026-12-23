@@ -16,7 +16,7 @@ internal data class LearnedRule(val intentId: String, val appTarget: String, val
 internal data class CategoryOverride(val intentId: String, val category: String, val original: String, val changedAt: Long)
 
 /**
- * `learned_intents.lucia`: the rules saved from DeepSeek (or the local model) and the category changes. Read strictly
+ * `learned_intents.lucia`: the rules saved from the exit's model (or the local model) and the category changes. Read strictly
  * (schema, version, exact fields and types, allowed intents and categories, every variant validated like the dataset);
  * what is wrong is dropped and counted, never trusted. Immutable; pure.
  */
@@ -150,7 +150,7 @@ internal class LearnedRules private constructor(val rules: List<LearnedRule>, va
         const val MAX_BYTES = 512 * 1024
         const val MAX_RULES = 500
         const val MAX_VARIANT = 80
-        /** DeepSeek's variants for one rule (the person's own words come on top). */
+        /** The model's variants for one rule (the person's own words come on top). */
         const val MAX_FROM_MODEL = 3
         /** The person's phrase, its normalized form and the variants they confirmed. */
         const val MAX_HUMAN = 6

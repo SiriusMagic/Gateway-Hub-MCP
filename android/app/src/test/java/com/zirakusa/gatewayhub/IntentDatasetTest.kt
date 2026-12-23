@@ -14,7 +14,8 @@ import com.zirakusa.gatewayhub.assistant.IntentDataset
 import com.zirakusa.gatewayhub.assistant.Parser
 import com.zirakusa.gatewayhub.assistant.RsFilter
 import com.zirakusa.gatewayhub.assistant.TurnSource
-import com.zirakusa.gatewayhub.assistant.local.DeepSeek
+import com.zirakusa.gatewayhub.assistant.local.DatasetPrompt
+import com.zirakusa.gatewayhub.data.InternetExit
 import com.zirakusa.gatewayhub.assistant.rsGroups
 import java.time.LocalDate
 import org.json.JSONObject
@@ -28,7 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Lucía's phrase dataset (`intents_dataset.lucia`): strict reading, allowed intents only, offline matching, DeepSeek's shape. */
+/** Lucía's phrase dataset (`intents_dataset.lucia`): strict reading, allowed intents only, offline matching, the model's shape. */
 @RunWith(RobolectricTestRunner::class)
 class IntentDatasetTest {
     private val today = LocalDate.of(2026, 12, 2)
@@ -149,13 +150,11 @@ class IntentDatasetTest {
         override val where = "Descargas/model/"
         override val expanding: String? = null
         override val note: DatasetNote? = null
-        override val hasKey = false
+        override val exitOn = false
         override fun expand(group: String, asks: List<DatasetAsk>) = Unit
         override fun expandAll(groups: List<Pair<String, List<DatasetAsk>>>) = Unit
         override fun import(uri: Uri) = Unit
         override fun remove(phrase: DatasetPhrase) = Unit
-        override fun saveKey(key: String) = false
-        override fun forgetKey() = Unit
     }
 
     @Test fun luciaAnswersADatasetPhraseOfflineAndSaysWhereItCameFrom() {
@@ -171,21 +170,20 @@ class IntentDatasetTest {
         assertEquals(TurnSource.RULE, state.last?.source)
     }
 
-    @Test fun deepSeekRequestIsFixedAndItsAnswerOnlyKeepsAllowedShapes() {
-        val body = JSONObject(DeepSeek.request(listOf(DatasetAsk("lucia.time_now", "qué hora es", "Hora"))))
-        assertEquals(DeepSeek.MODEL, body.getString("model"))
+    @Test fun theRequestIsFixedAndItsAnswerOnlyKeepsAllowedShapes() {
+        val body = JSONObject(DatasetPrompt.request(listOf(DatasetAsk("lucia.time_now", "qué hora es", "Hora"))))
+        assertFalse(body.has("model"))                                  // the exit puts the person's
         assertEquals("json_object", body.getJSONObject("response_format").getString("type"))
         assertTrue(body.getJSONArray("messages").getJSONObject(1).getString("content").contains("lucia.time_now"))
-        assertEquals("api.deepseek.com", DeepSeek.HOST)
 
         val content = """{"variants":[{"intent":"lucia.time_now","text":"what's the time.","lang":"EN"},
             {"intent":"files_delete","text":"borra todo","lang":"es"},{"intent":"lucia.time_now","lang":"es"},"x"]}"""
         val answer = JSONObject().put("choices", org.json.JSONArray().put(JSONObject().put("message", JSONObject().put("content", content)))).toString()
-        val found = DeepSeek.variants(answer, setOf("lucia.time_now"))
+        val found = DatasetPrompt.variants(answer, setOf("lucia.time_now"))
         assertEquals(listOf(DatasetPhrase("lucia.time_now", "what's the time", "en", true)), found)
-        assertThrows(DeepSeek.Failed::class.java) { DeepSeek.variants("{}", setOf("lucia.time_now")) }
-        assertThrows(DeepSeek.Failed::class.java) {
-            DeepSeek.variants(JSONObject().put("choices", org.json.JSONArray().put(JSONObject().put("message", JSONObject().put("content", "hola")))).toString(), setOf("x"))
+        assertThrows(InternetExit.Failed::class.java) { DatasetPrompt.variants("{}", setOf("lucia.time_now")) }
+        assertThrows(InternetExit.Failed::class.java) {
+            DatasetPrompt.variants(JSONObject().put("choices", org.json.JSONArray().put(JSONObject().put("message", JSONObject().put("content", "hola")))).toString(), setOf("x"))
         }
     }
 }

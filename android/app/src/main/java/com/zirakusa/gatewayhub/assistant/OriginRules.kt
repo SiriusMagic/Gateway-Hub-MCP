@@ -22,7 +22,7 @@ internal object OriginRules {
             Action.UNDO -> "El modelo quiere deshacer el último cambio. ¿Lo deshago?"
             Action.CLOSE -> "El modelo quiere cerrar ${c["app"].orEmpty()}. ¿La cierro?"
             Action.WEB_SEARCH -> "El modelo quiere buscar en internet: «${c["query"].orEmpty()}». ¿Lo busco?"
-            Action.PHOTO, Action.SPEED, Action.HUB, Action.PHONE_MCP -> "El modelo propone: ${c.action.name.lowercase()}" + args(c) + ". ¿Lo hago?"
+            Action.PHOTO, Action.SPEED, Action.PHONE_MCP -> "El modelo propone: ${c.action.name.lowercase()}" + args(c) + ". ¿Lo hago?"
             // Music carrying a volume asks for the volume, already worked out.
             Action.PLAY_MUSIC, Action.PLAY_RECOMMENDED, Action.MEDIA ->
                 if (c["volume"] != null || c["volume_step"] != null) "El modelo quiere poner música" + volume(c) + ". ¿La pongo?" else null

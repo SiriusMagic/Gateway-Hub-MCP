@@ -1,6 +1,5 @@
 package com.zirakusa.gatewayhub
 
-import com.zirakusa.gatewayhub.assistant.local.AgentLink
 import com.zirakusa.gatewayhub.assistant.local.ChatMessage
 import com.zirakusa.gatewayhub.assistant.local.LocalTurns
 import com.zirakusa.gatewayhub.assistant.local.LocalLanguageModel
@@ -26,23 +25,8 @@ import org.robolectric.RobolectricTestRunner
 class LocalAssistantTest {
     @get:Rule val files = TemporaryFolder()
 
-    @Test fun hubRequiresAnExplicitRequestAndVoiceKeepsTheFullText() {
-        assertEquals("busca mis notas de viaje", LocalTurns.hubQuery("¿Busca mis notas de viaje en el Hub?")?.lowercase())
-        assertEquals("busca mis notas", LocalTurns.hubQuery("MCP: busca mis notas"))
-        assertNull(LocalTurns.hubQuery("háblame sobre viajes"))
+    @Test fun theChatPrefixKeepsTheFullText() {
         assertEquals("recomiéndame un libro", LocalTurns.chatQuery("charla: recomiéndame un libro"))
-    }
-
-    @Test fun separatesTheAgentCredentialFromTheEndpoint() {
-        val token = "gw_" + "A".repeat(43)
-        val link = AgentLink.parse("https://hub.example/mcp?token=$token")
-        assertEquals("https://hub.example/mcp", link.endpoint.toString())
-        assertEquals(token, link.token)
-        for (invalid in listOf("http://hub.example/mcp?token=$token", "https://user@hub.example/mcp?token=$token",
-            "https://hub.example/api/admin/?token=$token", "https://hub.example/mcp?token=hub_owner",
-            "https://hub.example/mcp?token=$token&other=1")) {
-            assertTrue(runCatching { AgentLink.parse(invalid) }.isFailure)
-        }
     }
 
     @Test fun onlyAcceptsDiscoveredToolsAndValidatesTheExactArguments() {

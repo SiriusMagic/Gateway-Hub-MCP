@@ -1,7 +1,9 @@
 package com.zirakusa.gatewayhub.assistant.agent
 
+import android.content.Context
 import com.zirakusa.gatewayhub.assistant.RemoteTool
 import com.zirakusa.gatewayhub.assistant.RemoteTools
+import com.zirakusa.gatewayhub.data.InternetExit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -11,15 +13,17 @@ import kotlinx.coroutines.withContext
  * person trusts it (so the API is told every other one waits for the person). Results come back marked as untrusted
  * data ([RemoteMcpRules.untrusted]) whether the tool ran at once or after «Confirmar».
  */
-internal class RemoteToolbox(private val store: AgentStore) : RemoteTools {
+internal class RemoteToolbox(context: Context, private val store: AgentStore) : RemoteTools {
+    private val app = context.applicationContext
     private val clients = mutableMapOf<Long, Pair<RemoteServer, RemoteMcp>>()
     private val cache = mutableMapOf<Long, Pair<Long, List<com.zirakusa.gatewayhub.assistant.local.McpTool>>>()
 
     private fun client(s: RemoteServer): RemoteMcp = synchronized(clients) {
-        clients[s.id]?.takeIf { it.first == s }?.second ?: RemoteMcp(s, store.headerValue(s)).also { clients[s.id] = s to it; cache.remove(s.id) }
+        clients[s.id]?.takeIf { it.first == s }?.second ?: RemoteMcp(app, s, { store.headerValue(s) }).also { clients[s.id] = s to it; cache.remove(s.id) }
     }
 
     override suspend fun list(): List<RemoteTool> = withContext(Dispatchers.IO) {
+        if (!InternetExit.on(app)) return@withContext emptyList()
         store.servers.filter { it.on }.flatMap { s ->
             val now = System.currentTimeMillis()
             val tools = cache[s.id]?.takeIf { now - it.first < FRESH_MS }?.second

@@ -17,8 +17,8 @@ android {
         applicationId = "com.zirakusa.gatewayhub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 78
-        versionName = "1.0.1"
+        versionCode = 79
+        versionName = "1.1.0"
         // Where llama.cpp's source already is (same pinned commit), for machines that can't download it: -PllamaSourceDir=…
         (project.findProperty("llamaSourceDir") as String?)?.let { dir ->
             externalNativeBuild { cmake { arguments += "-DFETCHCONTENT_SOURCE_DIR_LLAMA_CPP=$dir" } }
@@ -26,8 +26,6 @@ android {
         (project.findProperty("whisperSourceDir") as String?)?.let { dir ->
             externalNativeBuild { cmake { arguments += "-DFETCHCONTENT_SOURCE_DIR_WHISPER_CPP=$dir" } }
         }
-        val hubUrl = (project.findProperty("gatewayHubUrl") as String?).orEmpty().trimEnd('/')
-        buildConfigField("String", "DEFAULT_HUB_URL", "\"$hubUrl\"")
         // 64-bit ARM only, like Luma and Notas: the local model (llama.cpp) and Whisper only exist there.
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -81,8 +79,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    // The «API» chat with Claude: the official Anthropic SDK (its R8 rules come inside the library).
-    implementation("com.anthropic:anthropic-java:3.24.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18")

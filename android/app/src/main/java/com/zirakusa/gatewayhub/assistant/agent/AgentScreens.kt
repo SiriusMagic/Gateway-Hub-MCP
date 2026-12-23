@@ -356,7 +356,7 @@ private fun problemText(p: ServerRules.Problem) = when (p) {
                 TextButton({
                     loading = s.id
                     scope.launch {
-                        val result = withContext(Dispatchers.IO) { runCatching { RemoteMcp(s, store.headerValue(s)).tools() } }
+                        val result = withContext(Dispatchers.IO) { runCatching { RemoteMcp(context, s, { store.headerValue(s) }).tools() } }
                         result.onSuccess { tools = tools + (s.id to it); failure = failure - s.id }
                             .onFailure { failure = failure + (s.id to ((it as? RemoteMcpRules.Failed)?.code ?: "FAILED")) }
                         loading = null

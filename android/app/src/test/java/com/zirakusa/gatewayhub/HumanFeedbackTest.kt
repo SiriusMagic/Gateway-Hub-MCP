@@ -98,13 +98,13 @@ class HumanFeedbackTest {
     }
 
     private fun store(log: Log, rules: Rules, reinforced: MutableList<String>, reply: String) = RecoveryStore(
-        key = { "sk-test-0123456789abcdef" }, keyPresent = { true },
+        exitReady = { true },
         verify = { SaveOutcome.Refused(RecoveryFailure.REJECTED, "25 por 4") },
         keep = { SaveOutcome.Refused(RecoveryFailure.REJECTED) }, missed = { log },
         scope = CoroutineScope(Dispatchers.Unconfined), keepHuman = rules::keepHuman, reinforced = { reinforced += it },
-        send = { _, _ -> reply }, io = Dispatchers.Unconfined)
+        send = { reply }, io = Dispatchers.Unconfined)
 
-    private fun deepSeek(intent: String, canonical: String, variants: List<String>) = JSONObject().put("choices", JSONArray().put(
+    private fun answered(intent: String, canonical: String, variants: List<String>) = JSONObject().put("choices", JSONArray().put(
         JSONObject().put("message", JSONObject().put("content", JSONObject().put("matched", true).put("intent_id", intent)
             .put("app_target", "calculadora").put("canonical_phrase", canonical).put("variants", JSONArray(variants))
             .put("extracted_params", JSONObject()).put("language", "es").put("confidence", 0.9)
@@ -114,7 +114,7 @@ class HumanFeedbackTest {
         val log = Log().apply { add("8por 78", MissReason.NO_MATCH); add("baja el brillo", MissReason.NO_MATCH) }
         val rules = Rules()
         val analytics = mutableListOf<String>()
-        val s = store(log, rules, analytics, deepSeek("calc_evaluate", "cuánto es 25 por 4", listOf("8 por 78", "cuánto es 8 por 78", "calcula 8 por 78")))
+        val s = store(log, rules, analytics, answered("calc_evaluate", "cuánto es 25 por 4", listOf("8 por 78", "cuánto es 8 por 78", "calcula 8 por 78")))
         s.recover(listOf("8por 78"))
         val failed = s.of("8por 78") as Recovery.Failed
         assertEquals(RecoveryFailure.REJECTED, failed.failure)                       // «no pasó la validación de las reglas»

@@ -1,9 +1,10 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.data.ExitRules
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Who classified a phrase: DeepSeek, or the local model when DeepSeek could not ([notice] says why). */
+/** Who classified a phrase: the exit's model, or the local one when it could not ([notice] says why). */
 internal data class Classifier(val local: String? = null, val notice: RecoveryFailure? = null)
 
 /**
@@ -16,17 +17,17 @@ internal data class RecoveredIntent(val said: String, val intentId: String, val 
     val reason: String = "", val by: Classifier = Classifier())
 
 /** Why a phrase could not be recovered or saved, shown as a clear notice; nothing is written then. */
-internal enum class RecoveryFailure { NO_KEY, KEY, BALANCE, BUSY, NETWORK, FORMAT, NO_MATCH, LOW_CONFIDENCE, NOT_ALLOWED, VARIANTS, COLLISION, REJECTED, STORAGE }
+internal enum class RecoveryFailure { OFF, KEY, BALANCE, BUSY, NETWORK, FORMAT, NO_MATCH, LOW_CONFIDENCE, NOT_ALLOWED, VARIANTS, COLLISION, REJECTED, STORAGE }
 
-/** One phrase's «Regenerar con DeepSeek» / «Enviar a DeepSeek»: asking, found, saved in the rules, or failed. */
+/** One phrase's «Regenerar con tu IA» / «Enviar a tu IA»: asking, found, saved in the rules, or failed. */
 internal sealed interface Recovery {
     data object Working : Recovery
     data class Found(val intent: RecoveredIntent) : Recovery
     /** [added]: variants kept in `learned_intents.lucia`; [where]: «Descargas/model/» or null when only inside Arka. */
     data class Saved(val intent: RecoveredIntent, val added: Int, val where: String?, val human: Boolean = false) : Recovery
     /**
-     * [reason]: the classifier's own words, when it gave them; [detail]: the variant that failed; [notice]: why DeepSeek
-     * was not used, when the local model answered instead; [noLocal]: DeepSeek failed and there is no local model.
+     * [reason]: the classifier's own words, when it gave them; [detail]: the variant that failed; [notice]: why the exit
+     * was not used, when the local model answered instead; [noLocal]: the exit failed and there is no local model.
      */
     data class Failed(val failure: RecoveryFailure, val intent: RecoveredIntent? = null, val reason: String? = null,
         val detail: String? = null, val notice: RecoveryFailure? = null, val noLocal: Boolean = false) : Recovery
@@ -87,9 +88,8 @@ internal object IntentRecovery {
     /** The user message: only the phrase. */
     fun user(said: String) = said.trim().take(200)
 
-    /** The chat completions request for one phrase: deepseek-chat, temperature 0.1, JSON object only. */
+    /** The chat completions request for one phrase: temperature 0.1, JSON object only; [com.zirakusa.gatewayhub.data.InternetExit.chat] puts the model. */
     fun request(said: String): String = JSONObject()
-        .put("model", com.zirakusa.gatewayhub.assistant.local.DeepSeek.MODEL)
         .put("messages", JSONArray()
             .put(JSONObject().put("role", "system").put("content", system()))
             .put(JSONObject().put("role", "user").put("content", user(said))))
@@ -99,16 +99,11 @@ internal object IntentRecovery {
         .put("stream", false)
         .toString()
 
-    /** The message content of a chat completions answer, or null when the answer is not one. */
-    fun content(answer: String): String? = runCatching {
-        JSONObject(answer).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content")
-    }.getOrNull()
-
-    /** DeepSeek's whole answer, checked. */
+    /** The exit's whole answer, checked. */
     fun parse(answer: String, said: String, by: Classifier = Classifier()): Recovery =
-        content(answer)?.let { check(it, said, by) } ?: Recovery.Failed(RecoveryFailure.FORMAT, notice = by.notice)
+        ExitRules.content(answer)?.let { check(it, said, by) } ?: Recovery.Failed(RecoveryFailure.FORMAT, notice = by.notice)
 
-    /** One classification (the message content, from DeepSeek or the local model), checked strictly. */
+    /** One classification (the message content, from the exit or the local model), checked strictly. */
     fun check(content: String, said: String, by: Classifier = Classifier()): Recovery {
         val format = Recovery.Failed(RecoveryFailure.FORMAT, notice = by.notice)
         val o = runCatching { JSONObject(content.trim()) }.getOrNull() ?: return format

@@ -3,10 +3,7 @@ package com.zirakusa.gatewayhub.assistant.local
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,10 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.gatewayhub.R
@@ -116,32 +110,4 @@ import kotlinx.coroutines.launch
             FilterChip(local.tone == tone, { local.updateTone(tone) }, label = { Text(stringResource(label)) })
         }
     }
-}
-
-@Composable internal fun HubConnectionSettings(local: LocalAssistant) {
-    if (!local.models.supported) return
-    Text(stringResource(R.string.local_hub), color = HubColors.Text, fontSize = 17.sp)
-    val hub = local.hub
-    val host = hub.hubAddress
-    if (host != null) {
-        Text(stringResource(R.string.local_hub_connected, host), color = HubColors.Text)
-        Text(stringResource(R.string.local_hub_example), color = HubColors.Muted)
-        TextButton(hub::disconnect, enabled = !local.busy && local.pending == null) {
-            Text(stringResource(R.string.local_hub_disconnect))
-        }
-    } else {
-        var link by remember { mutableStateOf("") }
-        Text(stringResource(R.string.local_hub_hint), color = HubColors.Muted)
-        // A link that is not an agent's (https://…/mcp?token=gw_…) is said under the field, before going to the hub.
-        val linkInvalid = link.isNotBlank() && runCatching { AgentLink.parse(link) }.isFailure
-        OutlinedTextField(link, { link = it.take(2_048) }, modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.local_hub_agent_link)) }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            enabled = !hub.linkBusy, isError = linkInvalid)
-        com.zirakusa.gatewayhub.ui.FieldError(stringResource(R.string.local_hub_link_invalid).takeIf { linkInvalid })
-        TextButton({ hub.connect(link) { link = "" } }, enabled = link.isNotBlank() && !linkInvalid && !hub.linkBusy) {
-            Text(stringResource(if (hub.linkBusy) R.string.local_working else R.string.local_hub_connect))
-        }
-    }
-    hub.linkMessage?.let { Text(stringResource(it), color = HubColors.Bad) }
 }

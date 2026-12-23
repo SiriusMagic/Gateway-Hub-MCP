@@ -20,9 +20,7 @@ class SystemOrdersTest {
     private fun p(text: String) = Parser.parse(text)
 
     private class SystemHands : FakeHands() {
-        var accessibility = true; var writeSettings = true; var bright = 60
-        override fun screenOff(): Boolean { if (!accessibility) throw Hands.NeedAccessibility(); return done.add("screen off") }
-        override fun screenshot(): Boolean { if (!accessibility) throw Hands.NeedAccessibility(); return done.add("screenshot") }
+        var writeSettings = true; var bright = 60
         override fun brightness() = bright
         override fun setBrightness(percent: Int): Boolean { if (!writeSettings) throw Hands.NeedWriteSettings(); bright = percent; return done.add("brightness $percent") }
     }
@@ -42,11 +40,9 @@ class SystemOrdersTest {
 
     @Test fun theBrainDoesThem() {
         val hands = SystemHands(); val brain = Brain(hands)
-        assertEquals(Say.SCREEN_OFF, brain.handle("apaga la pantalla").reply.say)
-        assertEquals(Say.SCREENSHOT, brain.handle("captura de pantalla").reply.say)
         val down = brain.handle("baja el brillo")
         assertEquals(Say.BRIGHTNESS_SET, down.reply.say); assertEquals(listOf("40"), down.reply.args)
-        assertEquals(listOf("screen off", "screenshot", "brightness 40"), hands.done)
+        assertEquals(listOf("brightness 40"), hands.done)
         hands.bright = 95; brain.handle("sube el brillo"); assertEquals(100, hands.bright)
         // A bare «brillo al 30 %» is the phone's unless a video plays in Stone Video.
         brain.handle("brillo al 30 por ciento"); assertEquals(30, hands.bright)
@@ -67,15 +63,19 @@ class SystemOrdersTest {
         assertEquals(Say.SECURITY, turn.reply.say); assertTrue(turn.ok); assertTrue(hands.done.isEmpty())
     }
 
-    @Test fun whatTheyNeedIsAskedFor() {
-        val hands = SystemHands().apply { accessibility = false; writeSettings = false }; val brain = Brain(hands)
-        brain.handle("apaga la pantalla").let { assertEquals(Say.NEED_ACCESSIBILITY, it.reply.say); assertFalse(it.ok) }
-        assertEquals(Say.NEED_ACCESSIBILITY, brain.handle("toma una captura de pantalla").reply.say)
-        assertEquals(Say.NEED_WRITE_SETTINGS, brain.handle("baja el brillo").reply.say)
+    /** Only an accessibility service could lock the screen or capture it, and Arka has none: she says which buttons do it. */
+    @Test fun theScreenOrdersPointToTheButtons() {
+        val hands = SystemHands(); val brain = Brain(hands)
+        for (order in listOf("apaga la pantalla", "toma una captura de pantalla")) brain.handle(order).let {
+            assertEquals(Say.SCREEN_BUTTONS, it.reply.say); assertFalse(it.ok)
+        }
         assertTrue(hands.done.isEmpty())
-        // Android too old (before 9): the phone says it couldn't.
-        val old = object : FakeHands() {}
-        assertEquals(Say.FAILED, Brain(old).handle("apaga la pantalla").reply.say)
+    }
+
+    @Test fun whatTheyNeedIsAskedFor() {
+        val hands = SystemHands().apply { writeSettings = false }
+        assertEquals(Say.NEED_WRITE_SETTINGS, Brain(hands).handle("baja el brillo").reply.say)
+        assertTrue(hands.done.isEmpty())
     }
 
     @Test fun brightnessMath() {

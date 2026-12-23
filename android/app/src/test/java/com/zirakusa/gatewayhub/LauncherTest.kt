@@ -25,15 +25,6 @@ class LauncherTest {
         }
     }
 
-    @Test fun explicitAdministrationStaysOnTheHubSignInScreen() {
-        val manageHub = Intent(MainActivity.ACTION_MANAGE_HUB)
-        Robolectric.buildActivity(MainActivity::class.java, manageHub).create().use { controller ->
-            val activity = controller.get()
-            assertNull(shadowOf(activity).nextStartedActivity)
-            assertFalse(activity.isFinishing)
-        }
-    }
-
     /** One app, one icon: «Arka»; the assistant opens from it, its shortcut and its tile. */
     @Test fun oneIconNamedArka() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
@@ -56,11 +47,12 @@ class LauncherTest {
         val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
         for (word in listOf("intent.action.ASSIST", "VOICE_COMMAND", "BIND_VOICE_INTERACTION", "voice_interaction"))
             assertFalse(word, word in manifest)
-        // The recognizer for other apps stays.
-        assertEquals(1, pm.queryIntentServices(Intent("android.speech.RecognitionService").setPackage(context.packageName), 0).size)
+        // Nor does it offer its ears to other apps, or have an accessibility service.
+        for (action in listOf("android.speech.RecognitionService", "android.accessibilityservice.AccessibilityService"))
+            assertEquals(action, 0, pm.queryIntentServices(Intent(action).setPackage(context.packageName), 0).size)
     }
 
-    /** The icon's shortcuts: «Abrir asistente» (no fixed name) and «Administrar el hub», both through ShortcutActivity. */
+    /** The icon's shortcut: «Abrir asistente» (no fixed name), through ShortcutActivity. */
     @Test fun shortcutsSayAbrirAsistenteAndGoThroughTheTrampoline() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         val parser = context.resources.getXml(R.xml.shortcuts)
@@ -80,7 +72,6 @@ class LauncherTest {
         }
         assertEquals(listOf(
             Shortcut("lucia", "Asistente", "Abrir asistente", ArkaLaunch.OPEN_ASSISTANT, ShortcutActivity::class.java.name),
-            Shortcut("hub", "Hub", "Administrar el hub", MainActivity.ACTION_MANAGE_HUB, ShortcutActivity::class.java.name),
         ), found)
         assertTrue(found.none { "Lucía" in it.short || "Lucía" in it.long })
     }
@@ -95,11 +86,6 @@ class LauncherTest {
         assertEquals(AssistantActivity.LISTEN, assistant.action)                 // «Abrir asistente»: the microphone turns on
         assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, assistant.flags and Intent.FLAG_ACTIVITY_NEW_TASK)
         assertEquals(0, assistant.flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT))
-        val hub = requireNotNull(started(MainActivity.ACTION_MANAGE_HUB))
-        assertEquals(MainActivity::class.java.name, hub.component?.className)
-        assertEquals(MainActivity.ACTION_MANAGE_HUB, hub.action)
-        assertEquals(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT, hub.flags and Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-        assertEquals(0, hub.flags and (Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT))
         assertNull(started("com.example.OTRA"))                                    // anything else: nothing
         // One task: the assistant (one instance) shares the icon's affinity; the trampoline stays out of Recents.
         val context = org.robolectric.RuntimeEnvironment.getApplication()

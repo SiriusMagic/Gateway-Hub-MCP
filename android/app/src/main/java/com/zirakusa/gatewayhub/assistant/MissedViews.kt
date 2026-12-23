@@ -41,7 +41,7 @@ import java.util.Locale
 
 private val WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLanguageTag("es"))
 
-/** «No reconocidas» in RS: what it is, and «Analizar todo con DeepSeek» for every phrase not yet saved. */
+/** «No reconocidas» in RS: what it is, and «Analizar todo con tu IA» for every phrase not yet saved. */
 @Composable internal fun MissedHeader(missed: MissedLog, recovery: RecoveryControls?) = HubCard {
     Text(stringResource(R.string.missed_title), color = HubColors.Text, fontSize = 17.sp)
     Hint(stringResource(R.string.missed_hint))
@@ -58,12 +58,12 @@ private val WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLa
             else Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp), tint = HubColors.Gold)
             Text(stringResource(if (r.analyzing) R.string.missed_analyzing else R.string.missed_all), Modifier.padding(start = 6.dp))
         }
-        if (!r.hasKey) Text(stringResource(R.string.recovery_fail_no_key), color = HubColors.Bad, fontSize = 13.sp)
+        if (!r.exitOn) Text(stringResource(R.string.recovery_fail_off), color = HubColors.Bad, fontSize = 13.sp)
     }
 }
 
 /**
- * One phrase Lucía did not understand: its date and reason, «Enviar a DeepSeek», «Eliminar» and DeepSeek's result. A tap
+ * One phrase Lucía did not understand: its date and reason, «Enviar a tu IA», «Eliminar» and the result. A tap
  * on the card (or «Asignar herramienta») opens the [ToolPicker]: the chosen tool is learned at once, without tokens; a
  * proposal can be approved with «Aprobar y guardar» («refuerzo humano»).
  */

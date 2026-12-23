@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
@@ -62,7 +61,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -83,8 +81,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -105,7 +101,7 @@ internal data class RsFilter(val lang: String? = null, val generated: Boolean = 
 
 /**
  * One rule in RS: the canonical phrase, its intent, its [category] ([overridden] when the person moved it), the dataset
- * phrases and the phrases saved from DeepSeek ([saved]) shown under it; [dimmed]: filtered out itself.
+ * phrases and the phrases saved from a model ([saved]) shown under it; [dimmed]: filtered out itself.
  */
 internal data class RsRule(val rule: Examples.Rule, val intent: String?, val phrases: List<DatasetPhrase>, val dimmed: Boolean,
     val category: String = Categories.ofApp(rule.app), val overridden: Boolean = false, val saved: List<DatasetPhrase> = emptyList()) {
@@ -304,13 +300,12 @@ internal fun categoryIcon(c: String): ImageVector = when (c) {
 
 /**
  * The hero card: base rules, variants and pending as three numbers; «Aprender intenciones nuevas»; where the dataset is
- * kept; «Ampliar todas las categorías» in gold (batch n of m with a bar and «Cancelar» while it runs) and, smaller, the
- * DeepSeek key and «Importar .lucia».
+ * kept; «Ampliar todas las categorías» in gold (batch n of m with a bar and «Cancelar» while it runs) and, smaller,
+ * «Importar .lucia».
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun HeroCard(interpreter: Interpreter, data: DatasetControls?, totals: RsTotals, learn: Boolean,
     setLearn: ((Boolean) -> Unit)?, all: () -> List<RsGroup>) {
-    var asking by remember { mutableStateOf(false) }
     val res = LocalResources.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HubColors.Card).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -357,16 +352,12 @@ internal fun categoryIcon(c: String): ImageVector = when (c) {
             }
             val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(data::import) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ asking = true }) {
-                    Text(stringResource(if (data.hasKey) R.string.rs_key_ready else R.string.dataset_key), color = HubColors.Text, fontSize = 13.sp)
-                }
                 OutlinedButton({ pick.launch(arrayOf("application/octet-stream", "application/json", "text/plain", "*/*")) }) {
                     Text(stringResource(R.string.dataset_import), color = HubColors.Text, fontSize = 13.sp)
                 }
             }
         }
     }
-    if (asking && data != null) KeyDialog(data) { asking = false }
 }
 
 @Composable private fun Total(n: Int, label: String, modifier: Modifier) =
@@ -382,7 +373,7 @@ internal fun categoryIcon(c: String): ImageVector = when (c) {
     title = { Text(stringResource(R.string.rs_info), color = HubColors.Text) },
     text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(engineLabel(Engine.of(false, data?.hasKey == true))), color = HubColors.Gold, fontSize = 16.sp)
+            Text(stringResource(engineLabel(Engine.of(false, data?.exitOn == true))), color = HubColors.Gold, fontSize = 16.sp)
             Text(stringResource(R.string.rs_interpreter, stringResource(when (interpreter) {
                 Interpreter.FEELINGS -> R.string.interpreter_feelings; Interpreter.MCP -> R.string.interpreter_mcp; Interpreter.AUTO -> R.string.interpreter_auto
             })), color = HubColors.Text, fontSize = 14.sp)
@@ -567,7 +558,7 @@ private fun ask(r: RsRule, res: android.content.res.Resources): DatasetAsk? = r.
     is DatasetNote.Imported -> pluralStringResource(R.plurals.dataset_imported, note.added, note.added, note.dropped)
     is DatasetNote.Cancelled -> stringResource(R.string.rs_cancelled, note.added)
     is DatasetNote.Failed -> stringResource(when (note.reason) {
-        DatasetNote.Reason.NO_KEY -> R.string.dataset_fail_no_key
+        DatasetNote.Reason.OFF -> R.string.dataset_fail_off
         DatasetNote.Reason.KEY -> R.string.dataset_fail_key
         DatasetNote.Reason.BALANCE -> R.string.dataset_fail_balance
         DatasetNote.Reason.BUSY -> R.string.dataset_fail_busy
@@ -579,43 +570,12 @@ private fun ask(r: RsRule, res: android.content.res.Resources): DatasetAsk? = r.
 }
 
 @Composable private fun reasonCause(r: DatasetNote.Reason) = causeText(when (r) {
-    DatasetNote.Reason.NO_KEY -> RecoveryFailure.NO_KEY
+    DatasetNote.Reason.OFF -> RecoveryFailure.OFF
     DatasetNote.Reason.KEY -> RecoveryFailure.KEY
     DatasetNote.Reason.BALANCE -> RecoveryFailure.BALANCE
     DatasetNote.Reason.BUSY -> RecoveryFailure.BUSY
     else -> RecoveryFailure.NETWORK
 })
-
-/** The key is typed here, hidden, and only ever sealed in the Keystore; it is never shown again. */
-@Composable private fun KeyDialog(data: DatasetControls, close: () -> Unit) {
-    var key by remember { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = close,
-        containerColor = HubColors.Card,
-        title = { Text(stringResource(R.string.dataset_key_title), color = HubColors.Text) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.dataset_key_body), color = HubColors.Muted, fontSize = 14.sp)
-                OutlinedTextField(key, { key = it.take(200); invalid = false }, Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text(stringResource(R.string.dataset_key_field)) }, visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false), isError = invalid)
-                if (invalid) Text(stringResource(R.string.dataset_key_invalid), color = HubColors.Bad, fontSize = 13.sp)
-            }
-        },
-        confirmButton = {
-            TextButton({ if (data.saveKey(key)) close() else invalid = true }, enabled = key.isNotBlank()) {
-                Text(stringResource(R.string.dataset_key_save), color = HubColors.Gold)
-            }
-        },
-        dismissButton = {
-            Row {
-                if (data.hasKey) TextButton({ data.forgetKey(); close() }) { Text(stringResource(R.string.dataset_key_forget), color = HubColors.Bad) }
-                TextButton(close) { Text(stringResource(R.string.dataset_cancel), color = HubColors.Muted) }
-            }
-        },
-    )
-}
 
 /** What a rule does, as a small outlined label (gold text on the card). */
 @Composable private fun ActionLabel(text: String) =

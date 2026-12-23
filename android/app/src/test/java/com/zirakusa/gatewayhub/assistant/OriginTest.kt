@@ -111,7 +111,7 @@ class OriginTest {
 
     @Test fun sourcesThatAreAModels() {
         assertEquals(Origin.PERSON, Origin.of(TurnSource.RULE)); assertEquals(Origin.PERSON, Origin.of(TurnSource.HUMAN))
-        listOf(TurnSource.LOCAL_MODEL, TurnSource.SAVED, TurnSource.LEARNED, TurnSource.DATASET, TurnSource.API, TurnSource.HUB)
+        listOf(TurnSource.LOCAL_MODEL, TurnSource.SAVED, TurnSource.LEARNED, TurnSource.DATASET, TurnSource.API)
             .forEach { assertEquals(it.name, Origin.MODEL, Origin.of(it)) }
     }
 }

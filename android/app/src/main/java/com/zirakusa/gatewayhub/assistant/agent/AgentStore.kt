@@ -17,9 +17,8 @@ class AgentStore private constructor(context: Context) {
     private val app = context.applicationContext
     private fun file(name: String) = File(app.filesDir, name)
     private fun read(name: String) = runCatching { file(name).takeIf { it.exists() }?.readText()?.take(2 * 1024 * 1024) }.getOrNull()
-    private fun write(name: String, text: String) {
-        runCatching { File(app.filesDir, "$name.part").apply { writeText(text) }.renameTo(file(name)) }
-    }
+    private fun write(name: String, text: String): Boolean =
+        runCatching { File(app.filesDir, "$name.part").apply { writeText(text) }.renameTo(file(name)) }.getOrDefault(false)
 
     var facts by mutableStateOf(emptyList<Fact>()); private set
     var memoryOn by mutableStateOf(true); private set
@@ -100,6 +99,18 @@ class AgentStore private constructor(context: Context) {
     @Synchronized fun trust(id: Long, tool: String, trusted: Boolean) =
         saveServers(servers.map { if (it.id == id) it.copy(trusted = if (trusted) it.trusted + tool else it.trusted - tool) else it })
     @Synchronized fun deleteServer(id: Long) { secret(id).clear(); saveServers(servers.filterNot { it.id == id }) }
+    /**
+     * «Borrar credenciales» ([com.zirakusa.gatewayhub.data.CredentialWipe]): every server and scheduled task off, no
+     * trusted tools, no token left in an address. False when the files could not be written.
+     */
+    @Synchronized internal fun switchOffNetwork(): Boolean {
+        val off = tasks.map { it.copy(on = false) }
+        val bare = servers.map { it.copy(on = false, trusted = emptySet(), url = ServerRules.withoutSecrets(it.url)) }
+        val ok = (off == tasks || write(TASKS, ScheduleRules.toJson(off))) && (bare == servers || write(SERVERS, ServerRules.toJson(bare)))
+        if (ok) { tasks = off; servers = bare }
+        TaskAlarm.arm(app, off)
+        return ok
+    }
     private fun saveServers(list: List<RemoteServer>) { servers = list; write(SERVERS, ServerRules.toJson(list)) }
 
     /**
