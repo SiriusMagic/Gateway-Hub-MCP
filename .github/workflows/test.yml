@@ -3,8 +3,11 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  hub:
+  worker:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
