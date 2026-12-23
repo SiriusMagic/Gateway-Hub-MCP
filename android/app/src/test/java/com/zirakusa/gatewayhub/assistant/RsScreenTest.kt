@@ -57,12 +57,11 @@ class RsScreenTest {
         // Arka's pages: the side menu shows Chat, Modelos, Benchmark, Memoria, Tareas, Habilidades and Servidores MCP;
         // the rest open from Configuración, ← back there.
         assertEquals(listOf(AssistantPage.CHAT, AssistantPage.MODELS, AssistantPage.BENCH, AssistantPage.MEMORY, AssistantPage.TASKS,
-            AssistantPage.SKILLS, AssistantPage.SERVERS, AssistantPage.RS, AssistantPage.MCP, AssistantPage.GOSBI, AssistantPage.SETTINGS),
+            AssistantPage.SKILLS, AssistantPage.SERVERS, AssistantPage.RS, AssistantPage.MCP, AssistantPage.SETTINGS),
             AssistantPage.entries.toList())
-        assertEquals(setOf(AssistantPage.RS, AssistantPage.MCP, AssistantPage.GOSBI), FROM_SETTINGS)
-        // One way in each: the rules from Reconocimiento de intenciones y Harness, the apps and Gosbi from Seguridad.
+        assertEquals(setOf(AssistantPage.RS, AssistantPage.MCP), FROM_SETTINGS)
+        // One way in each: the rules from Reconocimiento de intenciones y Harness, the apps from Seguridad.
         assertEquals(SettingsSection.INTENTS, AssistantPage.RS.parent); assertEquals(SettingsSection.SECURITY, AssistantPage.MCP.parent)
-        assertEquals(SettingsSection.SECURITY, AssistantPage.GOSBI.parent)
         // «Con variables»: only the rules with a {variable}; the variables are marked for the gold highlight.
         val variables = rsGroups("", filter = RsFilter(variables = true)).flatMap { it.rules }
         assertTrue(variables.isNotEmpty() && variables.all { '{' in it.shown })

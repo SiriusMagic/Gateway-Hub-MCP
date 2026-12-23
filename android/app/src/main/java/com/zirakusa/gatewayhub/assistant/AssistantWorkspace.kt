@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.RecordVoiceOver
@@ -103,8 +102,6 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
     RS(R.string.rs_menu, Icons.Outlined.Psychology, SettingsSection.INTENTS),
     /** «Apps del ecosistema (IPC)»: opened from Seguridad y apps conectadas. */
     MCP(R.string.drawer_apps, Icons.Outlined.Apps, SettingsSection.SECURITY),
-    /** «Contratos Gosbi»: opened from Seguridad y apps conectadas. */
-    GOSBI(R.string.gosbi_title, Icons.Outlined.FolderOpen, SettingsSection.SECURITY),
     SETTINGS(R.string.settings_title, Icons.Outlined.Settings),
 }
 
@@ -158,7 +155,6 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
                         AssistantPage.SKILLS -> com.zirakusa.gatewayhub.assistant.agent.SkillsScreen()
                         AssistantPage.SERVERS -> com.zirakusa.gatewayhub.assistant.agent.ServersScreen()
                         AssistantPage.MCP -> PhoneMcpScreen(state, actions.manageHub) { state.rsCategory = null; state.page = AssistantPage.RS }
-                        AssistantPage.GOSBI -> GosbiScreen()
                         else -> Unit
                     }
                 }
@@ -263,12 +259,12 @@ internal enum class AssistantPage(val label: Int, val icon: ImageVector, val par
 
 internal fun chatLabel(kind: ChatKind) = when (kind) {
     ChatKind.ASSISTANT -> R.string.chat_assistant; ChatKind.MODEL -> R.string.chat_model
-    ChatKind.API -> R.string.chat_api; ChatKind.CONTRACTS -> R.string.chat_contracts
+    ChatKind.API -> R.string.chat_api
 }
 
 internal fun chatIcon(kind: ChatKind) = when (kind) {
     ChatKind.ASSISTANT -> Icons.Outlined.RecordVoiceOver; ChatKind.MODEL -> Icons.Outlined.Memory
-    ChatKind.API -> Icons.Outlined.Cloud; ChatKind.CONTRACTS -> Icons.Outlined.FolderOpen
+    ChatKind.API -> Icons.Outlined.Cloud
 }
 
 /** «Carpeta de modelos»: the shared folder (Descargas/model/) first, then the phone's models. */

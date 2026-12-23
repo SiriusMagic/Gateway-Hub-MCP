@@ -56,7 +56,7 @@ import com.zirakusa.gatewayhub.ui.RoundAction
 private const val PLUS = "plus"
 private const val MODELS = "models"
 
-/** «Asistente» | «Modelo» | «API» | «Contratos»: each chat with its own answerer, as one glass track with a sliding pill. */
+/** «Asistente» | «Modelo» | «API»: each chat with its own answerer, as one glass track with a sliding pill. */
 @Composable internal fun ChatTabs(state: AssistantState, actions: AssistantActions, enabled: Boolean) {
     val current = state.chat ?: return
     val kinds = ChatKind.entries
@@ -147,7 +147,6 @@ private const val MODELS = "models"
     val name = when (state.chat) {
         ChatKind.ASSISTANT -> stringResource(R.string.chat_rules_name)
         ChatKind.API -> state.api?.takeIf { it.ready }?.name ?: stringResource(R.string.chat_no_api)
-        ChatKind.CONTRACTS -> stringResource(R.string.chat_contracts_name)
         else -> (models?.currentName ?: stringResource(R.string.chat_no_model)) + if (state.modelPaused) " · " + stringResource(R.string.chat_paused) else ""
     }
     Row(Modifier.clip(RoundedCornerShape(16.dp)).border(1.dp, HubColors.Line, RoundedCornerShape(16.dp)).clickable { menus.open = MODELS }

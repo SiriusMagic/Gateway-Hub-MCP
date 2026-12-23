@@ -31,5 +31,4 @@
     <string name="refill_custom_url_invalid">Escribe una dirección https:// (por ejemplo https://mi-servidor.com/v1).</string>
     <string name="refill_custom_model_invalid">Solo letras, números y . _ : / @ - (hasta 100).</string>
     <string name="node_name_required">Escribe un nombre para el nodo.</string>
-    <string name="gosbi_command_invalid">No se entendió el comando: usa «acción clave=valor» o JSON.</string>
 </resources>

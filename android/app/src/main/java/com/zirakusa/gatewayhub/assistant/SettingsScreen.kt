@@ -91,7 +91,7 @@ internal object SettingsIndex {
         SettingsSection.ASSISTANT to R.string.cfg_name,
         SettingsSection.ASSISTANT to R.string.cfg_personality, SettingsSection.ASSISTANT to R.string.mode_title,
         SettingsSection.ASSISTANT to R.string.interpreter_title, SettingsSection.ASSISTANT to R.string.mode_locked,
-        SettingsSection.GENERAL to R.string.arka_icon_title, SettingsSection.GENERAL to R.string.default_title,
+        SettingsSection.GENERAL to R.string.arka_icon_title,
         SettingsSection.GENERAL to R.string.appearance_title, SettingsSection.ABOUT to R.string.about_licences, SettingsSection.MODELS to R.string.gen_title,
         SettingsSection.MODELS to R.string.voice_title, SettingsSection.MODELS to R.string.dictation_model,
         SettingsSection.MODELS to R.string.local_models,
@@ -103,7 +103,6 @@ internal object SettingsIndex {
         SettingsSection.API to R.string.refill_provider_custom, SettingsSection.API to R.string.refill_analytics,
         SettingsSection.API to R.string.refill_history,
         SettingsSection.STORAGE to R.string.cfg_folder, SettingsSection.STORAGE to R.string.cfg_files,
-        SettingsSection.STORAGE to R.string.cfg_permissions,
         SettingsSection.SECURITY to R.string.cfg_apps, SettingsSection.SECURITY to R.string.drawer_apps, SettingsSection.PORTS to R.string.cfg_review,
         SettingsSection.PORTS to R.string.security_ports, SettingsSection.PORTS to R.string.security_access, SettingsSection.PORTS to R.string.security_apps, SettingsSection.PORTS to R.string.security_crashes,
     )
@@ -257,10 +256,6 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                     }, 3)
                 }
                 com.zirakusa.gatewayhub.ArkaIconCard()
-                SettingsCard(stringResource(R.string.default_title)) {
-                    Hint(stringResource(if (state.isDefault) R.string.default_yes else R.string.default_hint))
-                    if (!state.isDefault) GoldButton(stringResource(R.string.default_go), actions.makeDefault)
-                }
             }
             SettingsSection.MODELS -> {
                 SettingsCard(stringResource(R.string.voice_title)) {
@@ -307,18 +302,11 @@ private fun modeLabel(m: AnswerMode) = when (m) {
                     Hint(stringResource(R.string.cfg_files_hint))
                 }
                 com.zirakusa.gatewayhub.assistant.agent.BackupCard(state)
-                SettingsCard(stringResource(R.string.cfg_permissions)) {
-                    PermissionLine(stringResource(R.string.default_title), state.isDefault)
-                    if (!state.isDefault) GoldButton(stringResource(R.string.default_go), actions.makeDefault)
-                }
             }
             SettingsSection.SECURITY -> {
                 GroupedCard {
                     GroupRow(Icons.Outlined.Apps, stringResource(R.string.drawer_apps),
                         stringResource(R.string.cfg_apps_open)) { state.mcpTab = 0; state.page = AssistantPage.MCP }
-                    GroupDivider()
-                    GroupRow(Icons.Outlined.FolderOpen, stringResource(R.string.gosbi_title),
-                        "Estado de los contratos de archivo · enviar comandos de prueba") { state.page = AssistantPage.GOSBI }
                     GroupDivider()
                     GroupRow(Icons.Outlined.Router, stringResource(R.string.cfg_review), stringResource(R.string.cfg_review_hint)) {
                         state.settingsSection = SettingsSection.PORTS
@@ -342,12 +330,6 @@ private fun modeLabel(m: AnswerMode) = when (m) {
 @Composable private fun FileLine(name: String, where: String) = Column {
     Text(name, color = HubColors.Text, fontSize = 15.sp)
     Text(where, color = HubColors.Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-}
-
-@Composable private fun PermissionLine(name: String, granted: Boolean) = Row(verticalAlignment = Alignment.CenterVertically) {
-    Text(name, Modifier.weight(1f), color = HubColors.Text, fontSize = 15.sp)
-    Text(stringResource(if (granted) R.string.cfg_granted else R.string.cfg_not_granted), color = if (granted) HubColors.Good else HubColors.Muted,
-        fontSize = 13.sp)
 }
 
 /** The family apps Arka talks to: installed or not and, when installed, whether they share Arka's signature. */

@@ -20,7 +20,7 @@
     <string name="cfg_assistant">Personalizar asistente</string>
     <string name="cfg_assistant_hint">Nombre, personalidad y modo de respuesta</string>
     <string name="cfg_general">General</string>
-    <string name="cfg_general_hint">Icono de Arka y asistente del teléfono</string>
+    <string name="cfg_general_hint">Apariencia e icono de Arka</string>
     <string name="cfg_models">Modelos y Voz</string>
     <string name="cfg_models_hint">Whisper (voz) y modelo local del teléfono</string>
     <string name="cfg_intents">Reconocimiento de intenciones y Harness</string>
@@ -35,7 +35,7 @@
     <string name="cfg_api">API externa y límites</string>
     <string name="cfg_api_hint">DeepSeek, servidor propio, Rellenado y cuotas</string>
     <string name="cfg_storage">Almacenamiento y permisos SAF</string>
-    <string name="cfg_storage_hint">Carpeta de modelos (Descargas/model/), archivos y permisos</string>
+    <string name="cfg_storage_hint">Carpeta de modelos (Descargas/model/), archivos y copia de seguridad</string>
     <string name="cfg_security">Seguridad y apps conectadas</string>
     <string name="cfg_security_hint">Apps de la familia por IPC firmado, puertos y accesos</string>
     <string name="cfg_name">Nombre</string>
@@ -51,7 +51,6 @@
     <string name="cfg_files">Archivos</string>
     <string name="cfg_files_hint">Las conversaciones y el historial de fallos nunca salen de Arka.</string>
     <string name="cfg_inside">Solo dentro de Arka</string>
-    <string name="cfg_permissions">Permisos</string>
     <string name="cfg_granted">Activo</string>
     <string name="cfg_not_granted">No activo</string>
     <string name="cfg_apps">Apps conectadas</string>
@@ -96,14 +95,4 @@
     <string name="rs_delete_variants">Eliminar variantes</string>
     <string name="rs_delete_variants_body">Se quitan sus variantes (%1$d) de «%2$s» en Descargas/model/. La regla base se queda.</string>
     <string name="rs_delete_confirm">Eliminar</string>
-    <string name="gosbi_title">Contratos Gosbi</string>
-    <string name="chat_contracts">Contratos</string>
-    <string name="chat_contracts_name">Gosbi · archivo</string>
-    <string name="contracts_rs_section">Intención reconocida</string>
-    <string name="contracts_gosbi_section">Contratos activos</string>
-    <string name="contracts_placeholder">pon bohemian rhapsody · siguiente · pausa…</string>
-    <string name="contracts_rs_none">Escribe algo para ver qué intención detecta el RS.</string>
-    <string name="contracts_rs_unknown">No reconocido — prueba con «siguiente», «pausa» o «pon [canción]».</string>
-
-    <string name="contracts_no_app">No hay app Gosbi para esta intención.</string>
 </resources>

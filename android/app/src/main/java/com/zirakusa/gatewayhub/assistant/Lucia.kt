@@ -5,43 +5,11 @@ import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionService
 import android.speech.SpeechRecognizer
-import android.service.voice.VoiceInteractionService
-import android.service.voice.VoiceInteractionSession
-import android.service.voice.VoiceInteractionSessionService
 import com.zirakusa.gatewayhub.assistant.local.LinkedModelFiles
 
 /**
- * Lucía as the phone's assistant: when the user picks her in Ajustes › Aplicaciones predeterminadas › Asistente digital,
- * Android opens her with its own gestures (swiping up from a bottom corner, holding the power or home button) and lets
- * her open herself.
- */
-class LuciaService : VoiceInteractionService() {
-    override fun onReady() { super.onReady(); current = this }
-    override fun onShutdown() { current = null; super.onShutdown() }
-
-    companion object {
-        @Volatile private var current: LuciaService? = null
-        /** Opens Lucía through Android (only while she is the phone's assistant). */
-        fun show(args: Bundle): Boolean = current?.let { runCatching { it.showSession(args, 0); true }.getOrDefault(false) } ?: false
-    }
-}
-
-class LuciaSessionService : VoiceInteractionSessionService() {
-    override fun onNewSession(args: Bundle?): VoiceInteractionSession = LuciaSession(this)
-}
-
-/** The session only opens Lucía's screen, listening at once, and steps aside. */
-class LuciaSession(service: LuciaSessionService) : VoiceInteractionSession(service) {
-    override fun onShow(args: Bundle?, showFlags: Int) {
-        super.onShow(args, showFlags)
-        startAssistantActivity(Intent(context, AssistantActivity::class.java).setAction(AssistantActivity.LISTEN))
-        hide()
-    }
-}
-
-/**
- * Android asks every assistant for a speech recognizer: Lucía's is the Whisper model chosen in Ajustes › Modelos, on the
- * phone. Other apps can use it too (it only turns speech into text, nothing else). Without a model it answers
+ * Arka's speech recognizer for other apps: the voice model chosen in Configuración › Modelos y Voz, on the phone (it only
+ * turns speech into text, nothing else). Arka does not take the phone's assistant role. Without a model it answers
  * «idioma no disponible», and Lucía's own screen asks to download one.
  */
 class LuciaRecognition : RecognitionService() {

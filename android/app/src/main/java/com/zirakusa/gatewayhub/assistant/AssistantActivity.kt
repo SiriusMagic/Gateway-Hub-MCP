@@ -1,12 +1,10 @@
 package com.zirakusa.gatewayhub.assistant
 
 import android.Manifest
-import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.media.AudioManager
 import android.media.ToneGenerator
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
@@ -29,8 +27,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Lucía: her own icon and what Android opens with its assistant gestures when she is the phone's assistant. Opened by a
- * gesture she starts listening at once. Voice is recognised on the phone by the Whisper model chosen in Ajustes › Modelos.
+ * Lucía: what Arka's icon, its shortcut and its tile open. Opened with [LISTEN] she starts listening at once. Voice is recognised on the phone by the Whisper model chosen in Ajustes › Modelos.
  */
 class AssistantActivity : ComponentActivity() {
     /** One write of `chats.json` at a time, in the order they were asked. */
@@ -164,7 +161,7 @@ class AssistantActivity : ComponentActivity() {
             compared = { result -> runOnUiThread { if (state.listening) state.dictationComparison = result } })
         setContent {
             HubTheme {
-                AssistantScreen(state, AssistantActions(listen = ::listen, finish = ::finishListening, makeDefault = ::makeDefault,
+                AssistantScreen(state, AssistantActions(listen = ::listen, finish = ::finishListening, 
                     setVoice = { prefs.voiceAnswers = it; state.voiceAnswers = it },
                     installVoice = ::installVoice, setMode = { prefs.mode = it; state.mode = it }, chatChosen = { prefs.chat = it },
                     setRulesWhenLocked = { prefs.rulesWhenLocked = it; state.rulesWhenLocked = it },
@@ -198,14 +195,14 @@ class AssistantActivity : ComponentActivity() {
         if (resumeCount && state.tally != null) countOn(greet = false)
         resumeCount = false
     }
-    override fun onResume() { super.onResume(); voice.refresh(); state.isDefault = isDefault() }
+    override fun onResume() { super.onResume(); voice.refresh() }
     override fun onStop() {
         resumeCount = state.tallyListening
         local.leave(); stop(); countOff(); voice.quiet(); super.onStop()
     }
     override fun onDestroy() { local.close(); ears.stop(); count.stop(); voice.close(); beeper?.release(); super.onDestroy() }
 
-    private fun wantsListening(i: Intent?) = i?.action in setOf(LISTEN, Intent.ACTION_ASSIST, Intent.ACTION_VOICE_COMMAND)
+    private fun wantsListening(i: Intent?) = i?.action == LISTEN
 
     private fun listen() {
         callPrompt = null
@@ -330,17 +327,6 @@ class AssistantActivity : ComponentActivity() {
         state.listening = false
         Toast.makeText(this, if (error == Ears.NO_MODEL) R.string.no_model else R.string.no_mic, Toast.LENGTH_LONG).show()
         if (error == Ears.NO_MODEL) state.openSettings(SettingsSection.MODELS)
-    }
-
-    private fun isDefault(): Boolean =
-        if (Build.VERSION.SDK_INT >= 29) getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
-        else Settings.Secure.getString(contentResolver, "assistant").orEmpty().startsWith(packageName)
-
-    /** Android's own page to choose the phone's assistant (apps can't take that role by themselves). */
-    private fun makeDefault() {
-        for (action in listOf(Settings.ACTION_VOICE_INPUT_SETTINGS, Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Settings.ACTION_SETTINGS)) {
-            try { startActivity(Intent(action)); return } catch (_: ActivityNotFoundException) { }
-        }
     }
 
     private fun installVoice() {

@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
@@ -56,7 +55,7 @@ import com.zirakusa.gatewayhub.ui.TypingDots
 import com.zirakusa.gatewayhub.ui.aurora
 
 /** What the screen asks of the phone. */
-class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {}, val makeDefault: () -> Unit = {},
+class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
     val setVoice: (Boolean) -> Unit = {}, val installVoice: () -> Unit = {},
     val manageHub: () -> Unit = {}, val setMode: (AnswerMode) -> Unit = {}, val setRulesWhenLocked: (Boolean) -> Unit = {},
     val setInterpreter: (Interpreter) -> Unit = {},
@@ -98,7 +97,6 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
         ChatTabs(state, actions, idle)
         // «API» talks to DeepSeek (or the person's own server): «Sin conexión» on top while there is no internet.
         if (state.chat == ChatKind.API) com.zirakusa.gatewayhub.ui.OfflineBanner()
-        if (state.chat == ChatKind.CONTRACTS) { ContractsChatScreen(state); return@Column }
         val showModelSetup = local?.models?.supported == true && !local.models.hasModel && state.chat == ChatKind.MODEL
         val showIntro = state.turns.isEmpty() || showModelSetup
         val introCount = if (showIntro) 1 else 0
@@ -120,7 +118,7 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
                 if (showModelSetup) {
                     Button({ state.openModels() }) { Text(stringResource(R.string.assistant_choose_model)) }
                 }
-                if (state.turns.isEmpty()) Examples(state, actions.makeDefault)
+                if (state.turns.isEmpty()) Examples(state)
             }
             itemsIndexed(state.turns) { i, t ->
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -150,7 +148,7 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
     }
 
 /** Before the first order: her big orb, a greeting and a grid of things to try (tap one to send it). */
-@Composable private fun Examples(state: AssistantState, makeDefault: () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+@Composable private fun Examples(state: AssistantState) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     GreetingHero(stringResource(R.string.design_greeting, state.name.shown), stringResource(R.string.design_greeting_hint),
         energy = if (state.listening) state.level else 0f)
     Text(stringResource(R.string.assistant_try), Modifier.padding(start = 4.dp), color = HubColors.Muted, fontSize = 13.sp,
@@ -163,12 +161,6 @@ class AssistantActions(val listen: () -> Unit = {}, val finish: () -> Unit = {},
             }
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
-    }
-    Row(Modifier.padding(top = 6.dp).clip(CircleShape).clickable(onClick = makeDefault).padding(horizontal = 4.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Default.PowerSettingsNew, null, Modifier.size(18.dp), tint = HubColors.Gold)
-        Text(stringResource(R.string.assistant_default), Modifier.padding(start = 8.dp), color = HubColors.Gold, fontSize = 14.sp,
-            fontWeight = FontWeight.Medium)
     }
 }
 

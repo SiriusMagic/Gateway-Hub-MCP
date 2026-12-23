@@ -34,7 +34,7 @@ class LauncherTest {
         }
     }
 
-    /** One app, one icon: «Arka» (Gateway Hub and Lucía together); Lucía is still the phone's assistant and a shortcut. */
+    /** One app, one icon: «Arka»; the assistant opens from it, its shortcut and its tile. */
     @Test fun oneIconNamedArka() {
         val context = org.robolectric.RuntimeEnvironment.getApplication()
         val pm = context.packageManager
@@ -44,8 +44,20 @@ class LauncherTest {
         assertEquals(listOf("com.zirakusa.gatewayhub.HomeOrbitas"), pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName), 0).map { it.activityInfo.name })
         ArkaIcon.apply(context, ArkaIcon.RINGS)
         assertEquals("Arka", context.getString(R.string.app_name))
-        val assist = pm.queryIntentActivities(Intent(Intent.ACTION_ASSIST).setPackage(context.packageName), 0)
-        assertEquals(listOf(AssistantActivity::class.java.name), assist.map { it.activityInfo.name })
+    }
+
+    /** Arka does not offer itself for the power button: no assistant intents, no voice-interaction service. */
+    @Test fun arkaIsNotAPhoneAssistant() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val pm = context.packageManager
+        for (action in listOf(Intent.ACTION_ASSIST, Intent.ACTION_VOICE_COMMAND, "android.intent.action.VOICE_ASSIST", "android.speech.action.VOICE_SEARCH_HANDS_FREE"))
+            assertEquals(action, emptyList<String>(), pm.queryIntentActivities(Intent(action).setPackage(context.packageName), 0).map { it.activityInfo.name })
+        assertEquals(0, pm.queryIntentServices(Intent("android.service.voice.VoiceInteractionService").setPackage(context.packageName), 0).size)
+        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+        for (word in listOf("intent.action.ASSIST", "VOICE_COMMAND", "BIND_VOICE_INTERACTION", "voice_interaction"))
+            assertFalse(word, word in manifest)
+        // The recognizer for other apps stays.
+        assertEquals(1, pm.queryIntentServices(Intent("android.speech.RecognitionService").setPackage(context.packageName), 0).size)
     }
 
     /** The icon's shortcuts: «Abrir asistente» (no fixed name) and «Administrar el hub», both through ShortcutActivity. */

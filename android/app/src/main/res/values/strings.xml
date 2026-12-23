@@ -83,7 +83,6 @@
     <string name="assistant_hint">Habla o escribe. Todo se entiende en el teléfono.</string>
     <string name="assistant_write">Escribe una orden…</string>
     <string name="assistant_try">Prueba con:</string>
-    <string name="assistant_default">Abrirlo con el botón de encendido</string>
     <string name="send">Enviar</string>
     <string name="speak">Hablar</string>
     <string name="stop_listening">Dejar de escuchar</string>
@@ -257,10 +256,6 @@
     <string name="lucia">Mocos</string>
     <string name="lucia_open_offline">Abrir asistente (funciona sin conectar el hub)</string>
     <string name="back">Atrás</string>
-    <string name="default_title">Asistente del teléfono</string>
-    <string name="default_hint">Elígela en «Asistente digital» para abrirla desde una esquina o el botón.</string>
-    <string name="default_yes">Es el asistente del teléfono: se abre desde una esquina inferior.</string>
-    <string name="default_go">Elegir asistente</string>
     <string name="voice_title">Reconocimiento de voz</string>
     <string name="no_model">Mocos necesita un modelo de voz Whisper para escucharte. Descarga uno en Ajustes › Modelos.</string>
     <string name="no_mic">El micrófono está ocupado por otra app.</string>

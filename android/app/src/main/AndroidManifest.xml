@@ -116,16 +116,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- Lucía, the assistant inside Arka: no icon of her own; opened by Arka, its shortcut, «Oye Lucía» or the
-             phone's assist gesture when Arka is the assistant. One instance, in Arka's own task (no affinity of her own:
-             two tasks meant two windows in Recents). -->
+        <!-- Lucía, the assistant inside Arka: no icon of her own; opened by Arka, its shortcut or its tile (never by the
+             power button: Arka does not take the phone's assistant role). One instance, in Arka's own task (no affinity of
+             her own: two tasks meant two windows in Recents). -->
         <activity android:name=".assistant.AssistantActivity" android:exported="true" android:label="@string/lucia"
             android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.ASSIST" />
-                <action android:name="android.intent.action.VOICE_COMMAND" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
             <!-- «Compartir con» Arka: text, images and text files go to the chat's tray (nothing is sent until «Enviar»). -->
             <intent-filter android:label="@string/share_label">
                 <action android:name="android.intent.action.SEND" />
@@ -136,14 +131,6 @@
                 <data android:mimeType="application/json" />
             </intent-filter>
         </activity>
-        <!-- Lucía as the phone's assistant: Android's gestures (bottom corner, power button) open her. -->
-        <service android:name=".assistant.LuciaService" android:exported="true" android:label="@string/lucia"
-            android:permission="android.permission.BIND_VOICE_INTERACTION">
-            <meta-data android:name="android.voice_interaction" android:resource="@xml/lucia" />
-            <intent-filter><action android:name="android.service.voice.VoiceInteractionService" /></intent-filter>
-        </service>
-        <service android:name=".assistant.LuciaSessionService" android:exported="true"
-            android:permission="android.permission.BIND_VOICE_INTERACTION" />
         <!-- Speech to text for other apps too, but only for apps that may use the microphone themselves. -->
         <service android:name=".assistant.LuciaRecognition" android:exported="true" android:label="@string/lucia"
             android:permission="android.permission.RECORD_AUDIO">

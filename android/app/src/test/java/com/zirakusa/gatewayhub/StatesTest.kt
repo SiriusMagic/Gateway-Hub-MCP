@@ -1,6 +1,5 @@
 package com.zirakusa.gatewayhub
 
-import com.zirakusa.gatewayhub.assistant.GosbiCommand
 import com.zirakusa.gatewayhub.data.FieldChecks
 import com.zirakusa.gatewayhub.ui.Connectivity
 import com.zirakusa.gatewayhub.ui.LoadState
@@ -59,17 +58,5 @@ class StatesTest {
         assertTrue(FieldChecks.access("stn_" + "c".repeat(12), default)!!.contains("Stone"))
         assertNotNull(FieldChecks.access("http://hub.example#$owner", default))
         assertNotNull(FieldChecks.access("corto", default))
-    }
-
-    @Test fun aGosbiCommandIsAnActionAndKeyValuePairs() {
-        assertTrue(GosbiCommand.valid(""))
-        assertTrue(GosbiCommand.valid("toggle"))
-        assertTrue(GosbiCommand.valid("play query=bohemian rhapsody"))
-        assertTrue(GosbiCommand.valid("play song_id=local:/some/uri"))
-        assertTrue(GosbiCommand.valid("  next  "))
-        // A word after the action without «=» used to be dropped without a word.
-        assertFalse(GosbiCommand.valid("play bohemian rhapsody"))
-        assertFalse(GosbiCommand.valid("play query="))
-        assertFalse(GosbiCommand.valid("pla-y"))
     }
 }
