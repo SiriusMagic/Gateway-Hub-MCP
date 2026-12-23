@@ -25,8 +25,10 @@ gateway-hub-mcp/
 │   └── app/src/main/java/com/zirakusa/gatewayhub/
 │       ├── data/NetGate.kt # LA ÚNICA PUERTA DE RED: exit (salida de la persona: encendida, https, sin redirecciones) y
 │       │                   # models (Hugging Face: redirecciones solo dentro de huggingface.co y hf.co)
-│       ├── data/InternetExit.kt  # «Salida a internet»: ExitRules (dirección, modelo, clave), ExitFilter (tapa códigos, claves,
-│       │                   # tarjetas y cuentas; SMS y notificaciones nunca) e InternetExit (interruptor, clave, chat)
+│       ├── data/InternetExit.kt  # «Salida a internet»: ExitRules (dirección, modelo, clave) e InternetExit (interruptor, clave, chat)
+│       ├── data/ExitFilter.kt  # Lo que sale: ExitFilter (tapa códigos, claves, tarjetas y cuentas mirando juntos los mensajes o campos
+│       │                   # que viajan juntos; privateSource: SMS, notificaciones, llamadas, contactos y Walkie-Talkie no se ofrecen)
+│       │                   # y ExitBody (lo único que NetGate.exit escribe, siempre filtrado). Secrets.kt: el detector, de SMS 1.0.1
 │       ├── data/CredentialWipe.kt  # Al actualizar, antes de red y pantalla: borra toda credencial, apaga servidores MCP y
 │       │                   # tareas; se repite si falla y, sin terminar, la salida no abre. KeystoreSecret.kt: claves cifradas
 │       ├── assistant/ExitSettings.kt  # La página, «Borrar todas las credenciales» y el aviso de revocarlas

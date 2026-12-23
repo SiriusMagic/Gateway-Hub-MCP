@@ -15,7 +15,7 @@ Arka (teléfono) ──IPC firmado──▶ Stone · Luma · Notas · Teléfono 
 
 ## Descarga
 
-[Arka 1.1.0](android/Arka-1.1.0.apk) (versionCode 79). Se instala encima de la anterior: mismo paquete
+[Arka 1.1.1](android/Arka-1.1.1.apk) (versionCode 80). Se instala encima de la anterior: mismo paquete
 `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256 `63c0404f…f09df986cd`, comprobada con `apksigner`).
 Probada con pruebas automáticas, **no probado en un teléfono real**. Cambios: [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -42,8 +42,9 @@ Probada con pruebas automáticas, **no probado en un teléfono real**. Cambios: 
   segundo plano. La salida no sigue redirecciones; las descargas, solo dentro de `huggingface.co` y `hf.co`.
 - **Claves:** cifradas con el Android Keystore, nunca en registros, copias ni direcciones, y solo viajan al servidor para
   el que se escribieron. **«Borrar todas las credenciales»** está en Configuración.
-- **Dinero:** los mensajes SMS y las notificaciones no salen nunca hacia internet, y los códigos, claves, tarjetas y
-  números de cuenta que haya en cualquier otro texto se tapan antes de salir.
+- **Dinero y personas:** los SMS, las notificaciones, las llamadas, los contactos y Walkie-Talkie no se ofrecen a la salida. En
+  todo lo demás que sale se tapan los códigos, claves, tarjetas y cuentas que Arka reconoce; es por patrones y alguno puede
+  pasar (límites en [`CHANGELOG.md`](CHANGELOG.md)).
 - **Desde otras apps** solo se puede compartir texto y archivos, que quedan en la caja sin enviarse. Arka no usa servicios
   de accesibilidad ni es el asistente del teléfono.
 

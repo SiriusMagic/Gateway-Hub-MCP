@@ -1,3 +1,33 @@
+# Arka 1.1.1: los códigos que la salida a internet dejaba pasar
+
+versionCode 80. Probado con pruebas automáticas; **no probado en un teléfono real**.
+
+- **Qué pasó.** Un ataque a 1.1.0 mostró que, con la salida encendida, 7 de 13 mensajes con un código salían sin tapar:
+  «Banco: ingresa 482913 para aprobar el pago», «Tu cod. de seguridad: 482913», «código 482.913», «Autoriza con 482913»,
+  «NIP 4829», un código seguido de decimales y «código» con el acento suelto. El filtro solo conocía unas pocas palabras.
+- **Filtro nuevo.** Es el detector de SMS 1.0.1 (`data/Secrets.kt`), adaptado a conversaciones largas: una pista cuenta para
+  las 40 palabras de alrededor. Lo que 1.1.0 ya tapaba en un
+  texto se sigue tapando.
+- **Pista en un sitio y número en otro.** Los mensajes de una conversación se miran juntos, y también los campos de lo que
+  responde una app o de lo que se manda a un servidor MCP: «titulo: Tu código» tapa «texto: 4829». Los números de esos campos
+  también se miran; antes solo los textos.
+- **Nada sale sin pasar por el filtro.** La puerta de red solo acepta un cuerpo ya filtrado (`ExitBody`), y una prueba falla
+  si aparece otro camino. Ahora también se mira lo que las herramientas dicen de sí mismas.
+- **Llamadas, contactos y Walkie-Talkie tampoco se ofrecen a la salida**, como ya pasaba con SMS y notificaciones: el chat API
+  no ve ninguna herramienta de Teléfono ni de Walkie-Talkie, tampoco las de llamar. Lucía y el modelo del teléfono, sí.
+- **Dirección de la salida:** ya no acepta nombres mal formados («https://-a.com»), rutas con «//» o «..», ni IP imposibles. Una
+  dirección de tu red sigue valiendo. Si la tuya era una de esas, vuelve a escribirla.
+- **Un texto raro ya no bloquea el filtro:** en las pruebas, 100 000 acentos sueltos lo dejaban minutos ocupado.
+
+**Qué puede salir con la salida encendida:** lo que escribes o adjuntas en el chat API, tu memoria y tus habilidades activas, las
+tareas programadas, los textos que las apps piden mejorar, las frases que Lucía no entendió, las de «Ampliar con IA» y, con «MCP para la API» encendido, lo que lean Notas, Archivos, Calendario, Grabadora y las demás apps no
+nombradas arriba. A tus servidores MCP les llega lo que el modelo escriba al usarlos. La página lo dice.
+
+**Límites:** el filtro reconoce por patrones y no lo ve todo. Puede pasar un número de 4, 5, 7 u 8 cifras sin ninguna pista
+cerca («es el 4829» en mitad de una charla), un código de solo letras que parezca una palabra, uno partido en trozos en
+mensajes distintos o uno escrito como medida o cuenta («4829 mm»); nombres, direcciones y teléfonos no se tapan. También tapa
+de más: un número de pedido de seis cifras o «ingresa 1200». Un texto mejorado por la salida vuelve con «••••» donde había un código.
+
 # Arka 1.1.0: sin credenciales guardadas, sin nube de fábrica y voz con Cohere
 
 versionCode 79. Probado con pruebas automáticas; **no probado en un teléfono real**.

@@ -44,7 +44,8 @@ La compilación requiere Android SDK 36, NDK 29.0.13113456 y CMake 3.31.6. CMake
 - **Credenciales:** cifradas con AES-GCM y el **Android Keystore**. 1.1.0 borra todas las de versiones anteriores al
   arrancar, antes de usar la red, y apaga los servidores MCP y las tareas. «Borrar todas las credenciales» lo repite cuando
   quieras. **Borrarlas aquí no las revoca:** hazlo en cada proveedor.
-- **Lo que nunca sale:** SMS y notificaciones. En lo demás se tapan códigos, claves, tarjetas y cuentas.
+- **Lo que no se ofrece a la salida:** SMS, notificaciones, llamadas, contactos y Walkie-Talkie. En lo demás se tapan los
+  códigos, claves, tarjetas y cuentas que se reconocen (por patrones: `data/ExitFilter.kt`, `data/Secrets.kt`).
 - **Sin puertos, sin servicio de accesibilidad y sin rol de asistente.** Otra app solo puede compartir texto y archivos.
 - Sin copias de seguridad de Android (`allowBackup=false` y reglas de extracción que lo excluyen todo). La copia por archivo
   de Arka no guarda claves.

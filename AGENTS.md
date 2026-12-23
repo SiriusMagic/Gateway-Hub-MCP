@@ -13,7 +13,9 @@ Arka no lo usa y no se despliega solo). Contrato de la familia: `laucher-mcp/FAM
   Ninguna app tiene relay, puerto ni enlace público: no lo vuelvas a abrir. `IpcActivity` nunca guarda argumentos ni
   respuestas.
 - Red: solo `data/NetGate.kt` abre conexiones. Todo lo que no sea una descarga de Hugging Face pedida por la persona pasa
-  por `InternetExit` (apagada de fábrica). Sin direcciones fijas de proveedores de IA.
+  por `InternetExit` (apagada de fábrica). Sin direcciones fijas de proveedores de IA. Lo que se escribe en la salida es un
+  `ExitBody` (filtrado por `ExitFilter`); un camino nuevo lleva su caso en `ExitRoutesTest`. `data/Secrets.kt` viene de SMS:
+  si cambia allí, tráelo.
 - Carpeta compartida `Descargas/model/`: modelos (GGUF, Whisper `.bin`, Cohere) y datos de Lucía (`learned_intents.lucia`,
   `intents_dataset.lucia`). Se leen donde están; se escribe con `.part` y renombrar, con respaldo interno. Nunca borres ni
   muevas lo que la persona puso ahí.
