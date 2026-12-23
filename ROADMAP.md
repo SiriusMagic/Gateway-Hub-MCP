@@ -1,7 +1,7 @@
 # Arka: lo que falta y lo que no se hará
 
 Solo lo pendiente; lo hecho está en `CHANGELOG.md`. Una línea por cada función de prioridad A de las dos
-especificaciones de referencia que Arka 1.0.1 no tiene (o tiene a medias), con su motivo.
+especificaciones de referencia que Arka 1.1.0 no tiene (o tiene a medias), con su motivo.
 
 ## De PocketPal (prioridad A)
 
@@ -15,7 +15,7 @@ especificaciones de referencia que Arka 1.0.1 no tiene (o tiene a medias), con s
 
 ## De la especificación de agente (prioridad A)
 
-- Catálogo de modelos de cada proveedor (2): hoy se escribe el modelo; listar los de cada API pide una llamada por proveedor.
+- Catálogo de modelos de cada proveedor (2): Arka ya no lleva proveedores; en «Salida a internet» se escribe el modelo.
 - Grupos de modelos con respaldo y reparto (3): un modelo por chat; el respaldo automático queda para otra versión.
 - Nivel de razonamiento para la API (4): el «Pensar» está solo en el modelo del teléfono; cada API lo pide distinto.
 - Bucle de agente más largo y «Parar» por paso (5): sigue el límite de pasos actual; subirlo aumenta el coste.
@@ -23,7 +23,7 @@ especificaciones de referencia que Arka 1.0.1 no tiene (o tiene a medias), con s
 - Herramientas de archivos, explorador y carpetas montadas (7, 8, 9): darían a un modelo lectura y escritura de archivos
   de la persona; necesita un modelo de permisos por carpeta que aún no existe.
 - Navegador para el agente (10): choca con la regla «nada de fetch a URLs que mande la IA».
-- Cliente MCP por STDIO (11): ejecutaría procesos en el teléfono; Arka solo habla HTTPS con servidores que añade la persona.
+- Cliente MCP por STDIO (11): ejecutaría procesos en el teléfono; Arka solo habla HTTPS con servidores que añade la persona, con la salida encendida.
 - Subagentes (15): más llamadas y más superficie sin una necesidad clara en el teléfono.
 - Tarjetas con opciones y tiempo límite (17): hoy la tarjeta es «Confirmar» / «Cancelar».
 - Permisos por herramienta permitir/preguntar/negar (18): hoy «de confianza» o «Confirmar» por herramienta de servidor;
@@ -62,6 +62,12 @@ especificaciones de referencia que Arka 1.0.1 no tiene (o tiene a medias), con s
 - Tareas programadas con el modelo del teléfono (16): hoy solo las responde la API (cargar el modelo desde un trabajo en
   segundo plano necesita más memoria y tiempo del que Android da).
 - Servidores MCP de la persona en el chat Modelo (11): hoy solo en el chat API.
+
+## Pendiente de 1.1.0
+
+- `/v1/chat/completions` en el Worker de ejemplo: hoy no la tiene, así que no sirve como «Salida a internet».
+- Grabaciones largas con Cohere: no da marcas de tiempo; siguen con Whisper.
+- Apagar la pantalla y hacer capturas por voz: necesitaban el servicio de accesibilidad, que se quitó por seguridad.
 
 ## No se hará (de PocketPal, prioridad C)
 

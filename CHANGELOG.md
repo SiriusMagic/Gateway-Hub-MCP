@@ -1,3 +1,53 @@
+# Arka 1.1.0: sin credenciales guardadas, sin nube de fábrica y voz con Cohere
+
+versionCode 79. Probado con pruebas automáticas; **no probado en un teléfono real**.
+
+**Seguridad**
+
+- **Se borran todas las credenciales** la primera vez que arranca 1.1.0, antes de usar la red o mostrar nada (también si
+  Android despierta a Arka por una tarea o por otra app): el acceso al hub, el enlace de agente, las claves de Claude,
+  DeepSeek y servidor propio, las de los servidores MCP, y sus llaves del Android Keystore. Los servidores MCP y las tareas
+  quedan apagados. Si algo falla se repite en el siguiente arranque y, hasta terminar, la salida a internet no abre.
+  Un aviso lo cuenta una vez. **Borrarlas del teléfono no las revoca: hazlo en cada proveedor.**
+- **«Borrar todas las credenciales»** en Configuración, para repetirlo cuando quieras.
+- La copia de seguridad por archivo no guarda ni restaura claves, tampoco las que vayan dentro de una dirección.
+- **Fuera el hub de Cloudflare, Claude y DeepSeek** (con sus pantallas: acceso, Conectados, Agentes, Métricas y Crear
+  token) y los informes automáticos. En su lugar, **una sola página «Salida a internet»**, apagada de fábrica: la dirección `https` de tu
+  propio Worker compatible con OpenAI, clave opcional, modelo, «Probar» e interruptor. Apagada no sale ni una petición.
+  Tus servidores MCP y las tareas solo funcionan con ella encendida.
+- **Una sola puerta de red** en el código. La salida no sigue redirecciones.
+- **Mensajes, códigos y notificaciones no salen.** El chat API no ve la app SMS ni nada de notificaciones; códigos, claves,
+  tarjetas y cuentas se tapan en todo lo que sale, y en los SMS antes de que los lea el modelo del teléfono.
+- **Menos entradas:** fuera el servicio de accesibilidad y el papel de asistente del teléfono (botón de encendido y gesto).
+  Desde otra app solo se puede compartir texto y archivos: quedan en la caja, sin escuchar ni ejecutar nada.
+- **Ningún puerto abierto**, con una prueba que falla si aparece uno.
+- **«Puertos y accesos» ya no inventa puertos.** Al probar un puerto cerrado, el escáner podía conectarse consigo mismo y lo
+  mostraba como abierto. Ahora descarta sus propias conexiones y solo cuenta un puerto si responde otra vez, un momento
+  después. Si es de otra app lo dice («Android no permite saber cuál») y «Todo en orden» y «por revisar» coinciden con la
+  lista.
+
+**Voz**
+
+- **Cohere Transcribe nano (beta) se descarga en la app**, en lugar de Whisper Small Q8: dos archivos (473 MB, Apache-2.0)
+  como una sola descarga, con un avance, que se puede cancelar y sigue donde quedó. Vienen de una revisión fija de
+  `ggml-org/cohere-transcribe-2.0-nano-GGUF`; cada uno se comprueba al terminar por **tamaño exacto y SHA-256** fijados en el
+  código. El que no coincide se borra, y el modelo no se ofrece hasta tener los dos. Si pones tú los archivos en la carpeta
+  compartida, solo se comprueba el tamaño.
+- **Si usabas Small Q8,** tu archivo sigue ahí y sigue siendo tu modelo; Arka te avisa una vez y te ofrece Cohere. Solo se
+  borra si lo pides en «Gestionar modelos».
+- **Cada modelo de voz en su recuadro,** con nombre y «modelo · tamaño»; el elegido, con el borde marcado (estilo PocketPal).
+- Las grabaciones siguen con Whisper: Cohere no da marcas de tiempo.
+
+**Fuera**
+
+- La pestaña **Contratos** con su pantalla y su motor.
+- «Apaga la pantalla» y «haz una captura» por voz: ahora Arka dice con qué botones se hace.
+- El Worker pasa a `worker/`, como ejemplo opcional y sin despliegue automático. **El que ya esté publicado sigue en
+  marcha:** ciérralo o cambia su token tú.
+
+**Sin herramienta MCP a propósito:** encender la salida, escribir o borrar claves y descargar modelos solo lo hace la persona
+en pantalla; una IA no debe poder. «Abre la salida a internet» solo abre la página.
+
 # Arka 1.0.1: doblado EMT por voz, calculadoras de obra, materiales, proyectos, Alineación y Giro
 
 Las frases de las herramientas nuevas de **Herramientas 1.1.0** (antes Nivel) y **Brújula 1.1.0**. Todas solo leen o
