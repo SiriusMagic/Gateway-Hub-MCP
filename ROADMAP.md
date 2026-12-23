@@ -1,7 +1,7 @@
 # Arka: lo que falta y lo que no se hará
 
 Solo lo pendiente; lo hecho está en `CHANGELOG.md`. Una línea por cada función de prioridad A de las dos
-especificaciones de referencia que Arka 1.0.0 no tiene (o tiene a medias), con su motivo.
+especificaciones de referencia que Arka 1.0.1 no tiene (o tiene a medias), con su motivo.
 
 ## De PocketPal (prioridad A)
 

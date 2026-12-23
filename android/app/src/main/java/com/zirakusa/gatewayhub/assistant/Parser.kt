@@ -34,6 +34,9 @@ object Parser {
     }
 
     private fun basic(raw: String, today: java.time.LocalDate): Command {
+        // «Dobla un tubo de media: 12 3/8 abajo…», «una losa de 4 por 2,5…»: before the rules that drop decimals and signs.
+        BuildSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
+        if (BuildSkills.unclear(raw)) return Command(Action.UNKNOWN, origin = Origin.PERSON)
         behind.find(raw)?.let { m ->
             val c = basic(raw.removeRange(m.range), today)
             return if (c.action == Action.UNKNOWN) c else c.copy(slots = c.slots + ("background" to "1"))
@@ -87,7 +90,7 @@ object Parser {
         // A family app's own tool («¿cuál es mi próxima alarma?», «agrega tarea comprar pan», «¿cuánto es 25 por 4?»): before the
         // other rules, which would only open the app. Arguments go as «arg:…» slots (numbers as «num:…»).
         Skills.find(t, today)?.let { (skill, args) ->
-            return Command(Action.TOOL, mapOf("app" to skill.app, "tool" to skill.tool) + args.values.map { e -> (when (e.value) { is Int -> "num:"; is Boolean -> "bool:"; is Double -> "dbl:"; else -> "arg:" } + e.key) to e.value.toString() }, origin = Origin.PERSON)
+            return tool(skill, args)
         }
 
         // The call ringing now: «contesta», «atiende la llamada», «cuelga», «rechaza la llamada». The user's own voice only;
@@ -198,6 +201,9 @@ object Parser {
         "|^(?:escanea|escanear|analiza|revisa)(?: los| mis)? puertos(?: abiertos)?(?: del telefono| del celular)?$" +
         "|^(?:hay|tengo) (?:algun )?puertos? abiertos?$|^(?:esta|es) (?:mi|el) (?:telefono|celular) (?:seguro|protegido)$")
     private val screenshot = Regex("^(?:(?:toma|tomar|tomame|haz|hazme|hacer|saca|sacar|sacame|guarda) (?:una |un )?)?(?:captura(?: de pantalla| de la pantalla)?|pantallazo|screenshot|foto (?:de|a) la pantalla)$|^captura (?:la|mi) pantalla$")
+
+    private fun tool(skill: Skill, args: Args) = Command(Action.TOOL, mapOf("app" to skill.app, "tool" to skill.tool) + args.values.map { e ->
+        (when (e.value) { is Int -> "num:"; is Boolean -> "bool:"; is Double -> "dbl:"; is Json -> "json:"; else -> "arg:" } + e.key) to e.value.toString() }, origin = Origin.PERSON)
 
     private fun media(k: MediaKey) = Command(Action.MEDIA, mapOf("key" to k.name), origin = Origin.PERSON)
 }

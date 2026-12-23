@@ -15,8 +15,28 @@ internal object ToolStatus {
 
     fun waitingText(app: FamilyApp) = if (app.id == "walkie") "Falta que lo confirmes en el walkie." else "Falta que lo confirmes en ${app.name}."
 
+    /** The app answered that it has no such tool: it is older than what was asked. */
+    fun isMissing(code: String) = code == "UNKNOWN_TOOL"
+
     /** Spanish for the codes the apps return; null keeps the app's own message. */
-    fun errorText(app: FamilyApp, code: String): String? = when (code) {
+    fun errorText(app: FamilyApp, code: String): String? = when (app.id) {
+        // Herramientas (level_*) and Brújula (compass_*) refuse in English and never about people.
+        "nivel" -> when (code) {
+            "BAD_ARGUMENT" -> "con esas medidas no se puede; revísalas."
+            "IMPOSSIBLE" -> "con esos números no sale; revísalos."
+            "NOT_FOUND" -> "eso ya no está guardado."
+            else -> null
+        }
+        "brujula" -> when (code) {
+            "NO_SENSOR" -> "este teléfono no tiene el sensor que hace falta."
+            "NO_READING" -> "el sensor no respondió; prueba otra vez en un momento."
+            "NOT_FOUND" -> "no encuentro ese punto guardado."
+            else -> null
+        }
+        else -> familyText(app, code)
+    }
+
+    private fun familyText(app: FamilyApp, code: String): String? = when (code) {
         "NOT_VERIFIED" -> "Ese teléfono todavía no ha demostrado que es el mismo de antes."
         "BUSY" -> if (app.id == "walkie") "Ya hay una llamada en curso o esperando en el walkie: cuélgala primero."
             else "${app.name} está ocupada con otra petición."

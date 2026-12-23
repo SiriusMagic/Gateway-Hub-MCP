@@ -58,7 +58,7 @@ object Speech {
         }
         "clock_world_time" -> "En ${r.optString("city")} son las ${r.optString("time")}."
         "level_area" -> "Son ${r.optString("text")}."
-        "level_plan" -> "${r.optString("text")}. El dibujo está en Nivel › Área › Plano."
+        "level_plan" -> "${r.optString("text")}. El dibujo está en Herramientas › Área › Plano."
         "level_ar_tape" -> buildString {
             append("Del teléfono a la mira hay ${r.optString("text")}.")
             r.optJSONObject("tape")?.let { t ->
@@ -82,7 +82,7 @@ object Speech {
         "tasks_create" -> "Tarea añadida: ${r.optString("text")}."
         "tasks_complete" -> "Hecho: ${r.optString("text")}."
         "calendar_event_create" -> r.optJSONObject("event")?.let { "Evento creado: ${it.optString("title")}, ${when_(it, today)}." } ?: "Evento creado."
-        else -> list(r, today)
+        else -> BuildSpeech.say(tool, r, args) ?: list(r, today)
     }
 
     /** Any answer: the first list in it, read as «Tienes N …: a, b, c», or else its main fields. */

@@ -63,7 +63,7 @@ internal object OriginRules {
             ?: c["volume_step"]?.let { (if (it == "up") " un paso más alto" else " un paso más bajo") + where } ?: where
     }
 
-    private fun args(c: Command): String = c.slots.filterKeys { it.substringBefore(':') in setOf("arg", "num", "bool", "dbl") }
+    private fun args(c: Command): String = c.slots.filterKeys { it.substringBefore(':') in setOf("arg", "num", "bool", "dbl", "json") }
         .entries.joinToString(", ") { "${it.key.substringAfter(':')}: ${it.value}" }.let { if (it.isEmpty()) "" else " ($it)" }
 }
 
@@ -77,10 +77,11 @@ internal object SkillEffects {
         "calc_cable_history", "calc_cable_meters", "calc_cable_profiles", "calc_convert_currency", "calc_convert_units", "calc_currencies",
         "calc_evaluate", "calc_history", "calc_led_resistor", "calc_percent", "calc_power", "calc_sqrt", "calc_units", "calc_voltage_drop",
         "calendar_day", "calendar_events", "calendar_holidays", "camera_recent", "camera_settings", "clock_alarms", "clock_next_alarm",
-        "clock_world_time", "compass_heading", "compass_location", "compass_points", "contacts_birthdays", "contacts_favorites",
+        "clock_world_time", "compass_heading", "compass_level", "compass_location", "compass_points", "compass_turn", "contacts_birthdays", "contacts_favorites",
         "contacts_search", "files_list", "files_recent", "files_search", "files_storage", "gallery_albums", "gallery_by_date",
         "gallery_recent", "gallery_search", "gallery_stats", "launcher_apps", "launcher_cards", "launcher_dock", "launcher_today",
-        "level_area", "level_distance", "level_measurements", "level_plan", "level_reading", "library_browse", "library_favorites",
+        "level_area", "level_build_calc", "level_distance", "level_emt_bend", "level_emt_route", "level_emt_routes", "level_materials",
+        "level_measurements", "level_plan", "level_project", "level_projects", "level_reading", "level_room", "library_browse", "library_favorites",
         "library_hidden_list", "library_stats", "network_channel_health", "network_latency", "network_motion",
         "network_signal", "network_speed_history", "network_status", "network_wifi_nearby", "notes_folders", "notes_get", "notes_list",
         "notes_search", "phone_calls", "phone_missed", "player_queue", "player_state", "playlist_list", "playlist_songs", "qr_history",

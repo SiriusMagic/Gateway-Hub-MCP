@@ -344,7 +344,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         return try {
             val args = LinkedHashMap<String, Any?>()
             c.slots.forEach { (k, v) -> when { k.startsWith("arg:") -> args[k.removePrefix("arg:")] = v; k.startsWith("num:") -> args[k.removePrefix("num:")] = v.toInt()
-                k.startsWith("bool:") -> args[k.removePrefix("bool:")] = v.toBoolean(); k.startsWith("dbl:") -> args[k.removePrefix("dbl:")] = v.toDouble() } }
+                k.startsWith("bool:") -> args[k.removePrefix("bool:")] = v.toBoolean(); k.startsWith("dbl:") -> args[k.removePrefix("dbl:")] = v.toDouble()
+                k.startsWith("json:") -> args[k.removePrefix("json:")] = org.json.JSONTokener(v).nextValue() } }
             val sent = org.json.JSONObject(args.filterValues { it != null })
             // The items first: «la lista Rock», «la alarma de las 7», «esta canción» (two when needed: a song and a list).
             listOfNotNull(skill?.lookup, skill?.also).forEachIndexed { i, l ->
@@ -367,8 +368,12 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             }
             run(app, name, skill, sent, args)
         } catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(app.name)) to false
-        } catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(app.name, ToolStatus.errorText(app, e.code) ?: e.message.orEmpty())) to false }
+        } catch (e: Hands.ToolError) { refused(app, e) }
     }
+
+    /** An app without the tool is an old one: it has to be updated; any other refusal is said with its reason. */
+    private fun refused(app: FamilyApp, e: Hands.ToolError) = (if (ToolStatus.isMissing(e.code)) Reply(Say.TOOL_OLD, listOf(app.name))
+        else Reply(Say.TOOL_ERROR, listOf(app.name, ToolStatus.errorText(app, e.code) ?: e.message.orEmpty()))) to false
 
     private fun run(app: FamilyApp, name: String, skill: Skill?, sent: org.json.JSONObject, said: Map<String, Any?>): Pair<Reply, Boolean> {
         // The photo by voice is an order to Cámara, not a tool: it opens with a countdown the user sees and can stop.
@@ -376,6 +381,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             return if (hands.capture(sent.optBoolean("selfie"))) Reply(Say.TOOL_RESULT, listOf(fill(skill?.done.orEmpty(), said))) to true
                 else Reply(Say.TOOL_OLD, listOf(app.name)) to false
         val r = hands.tool(app, skill?.call ?: name, sent) ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
+        if (skill?.needs != null && !r.has(skill.needs)) return Reply(Say.TOOL_OLD, listOf(app.name)) to false
         // Not done yet: the person still has to confirm it on the app ([ToolStatus]); never its «hecho».
         if (ToolStatus.isWaiting(r)) return Reply(Say.TOOL_RESULT, listOf(ToolStatus.waitingText(app))) to true
         FollowUp.shown(app, skill?.call ?: name, r, clock())?.let { shown = it }
@@ -392,8 +398,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                 pending = null
                 try { p.go() }
                 catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(p.app?.name.orEmpty())) to false }
-                catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(p.app?.name.orEmpty(),
-                    p.app?.let { ToolStatus.errorText(it, e.code) } ?: e.message.orEmpty())) to false }
+                catch (e: Hands.ToolError) { p.app?.let { refused(it, e) } ?: (Reply(Say.TOOL_ERROR, listOf("", e.message.orEmpty())) to false) }
             }
             Confirmation.no.matches(t) -> { pending = null; Reply(Say.CANCELLED) to true }
             else -> { pending = null; null }
@@ -425,7 +430,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             pending = Pending(app, s.kind.join!!, clock() + CONFIRM_MS) { join(app, s, items) }
             Reply(Say.CONFIRM, listOf("¿Junto las ${items.size} ${s.kind.noun} en una nueva? Las originales se quedan como están.")) to true
         } catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(app.name)) to false
-        } catch (e: Hands.ToolError) { Reply(Say.TOOL_ERROR, listOf(app.name, ToolStatus.errorText(app, e.code) ?: e.message.orEmpty())) to false }
+        } catch (e: Hands.ToolError) { refused(app, e) }
     }
 
     /** Each one read whole, then one new note with all of them. */

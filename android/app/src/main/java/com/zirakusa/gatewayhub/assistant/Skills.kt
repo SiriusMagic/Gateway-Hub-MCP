@@ -27,7 +27,9 @@ data class Lookup(val tool: String, val list: String, val field: String, val sai
  * what is said after (both with {argument} gaps, «{found}» being the item looked up); [lookup] finds the item first.
  */
 data class Skill(val tool: String, val app: String, val label: String, val call: String = tool, val confirm: String? = null,
-    val done: String? = null, val lookup: Lookup? = null, val also: Lookup? = null, private val read: (Said, LocalDate) -> Args?) {
+    val done: String? = null, val lookup: Lookup? = null, val also: Lookup? = null,
+    /** A field only the newer versions of the app answer: without it, the app has to be updated. */
+    val needs: String? = null, private val read: (Said, LocalDate) -> Args?) {
     fun args(said: Said, today: LocalDate) = read(said, today)
 }
 
@@ -39,7 +41,9 @@ fun fill(template: String, args: Map<String, Any?>) = Regex("\\{([a-z_A-Z0-9]+)\
  * What was said, as the parser normalised it ([original], with ñ) and with ñ as n ([t]) so the phrases match either way
  * («mañana» / «manana»). Both have the same length: pieces are cut from [original], so a task keeps its ñ.
  */
-class Said(val original: String) {
+class Said(val original: String,
+    /** The phrase before normalizing, only for the rules that need its decimals and fractions ([BuildSkills]). */
+    val raw: String? = null) {
     val t = original.replace('ñ', 'n')
     fun group(m: MatchResult, i: Int) = m.groups[i]?.range?.let { original.substring(it.first, it.last + 1) }.orEmpty()
 }
@@ -230,7 +234,7 @@ object Skills {
 
     /** Every skill: the ones above, then Stone's and the rest of the family's (in their own files). */
     // MoreSkills before FamilySkills: its phrases are narrower («crea una carpeta … en documentos» is Filem, not Notas).
-    val every by lazy { all + StoneSkills.all + MoreSkills.all + FamilySkills.all }
+    val every by lazy { BuildSkills.all + all + StoneSkills.all + MoreSkills.all + FamilySkills.all }
 
     /** The skill a phrase asks for, with its arguments. */
     fun find(text: String, today: LocalDate): Pair<Skill, Args>? = Said(text).let { said -> every.firstNotNullOfOrNull { s -> s.args(said, today)?.let { s to it } } }

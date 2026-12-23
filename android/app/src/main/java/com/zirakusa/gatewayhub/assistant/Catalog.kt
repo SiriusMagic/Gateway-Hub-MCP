@@ -30,7 +30,8 @@ object Catalog {
         FamilyApp("qr", "QR", listOf("com.zirakusa.qr"), listOf("qr", "lector de qr", "codigos")),
         FamilyApp("redes", "Redes", listOf("com.zirakusa.redes"), listOf("redes", "analizar redes", "wifi", "internet")),
         FamilyApp("brujula", "Brújula", listOf("com.zirakusa.brujula"), listOf("brujula")),
-        FamilyApp("nivel", "Nivel", listOf("com.zirakusa.nivel"), listOf("nivel", "nivel de burbuja")),
+        // «Nivel» until 0.10.0; since 1.0.0 the phone shows «Herramientas» (same package and tools).
+        FamilyApp("nivel", "Herramientas", listOf("com.zirakusa.nivel"), listOf("herramientas", "nivel", "nivel de burbuja")),
         FamilyApp("grabadora", "Grabadora", listOf("com.zirakusa.grabadora"), listOf("grabadora", "grabaciones", "notas de voz")),
         FamilyApp("walkie", "Walkie-Talkie", listOf("com.zirakusa.walkie"), listOf("walkie talkie", "walkie", "intercomunicador")),
         FamilyApp("inicio", "Inicio", listOf("com.zirakusa.launcher"), listOf("inicio", "launcher")),
