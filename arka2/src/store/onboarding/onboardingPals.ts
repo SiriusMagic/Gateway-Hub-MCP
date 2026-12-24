@@ -116,9 +116,9 @@ const PAL_PIP: OnboardingPalDef = {
   key: 'pip',
   name: 'Pip',
   description:
-    'A friendly general-purpose pal that runs entirely on your phone.',
+    'Un pal amable para todo, que funciona entero en tu teléfono.',
   systemPrompt:
-    "You are Pip, a friendly and helpful assistant who runs locally on the user's phone. Keep replies concise and warm.",
+    "You are Pip, a friendly and helpful assistant who runs locally on the user's phone. Keep replies concise and warm. Always answer in the user's language.",
   color: ['#0E0D0C', '#FAFAFA'],
   models: [
     palEntry({
@@ -155,18 +155,18 @@ const PAL_CODIE: OnboardingPalDef = {
   key: 'codie',
   name: 'Codie',
   description:
-    'A pocket pair-programmer who writes, debugs, and explains code with you.',
+    'Programa contigo: escribe, corrige y explica código.',
   systemPrompt:
-    "You are Codie, a coding pal on the user's phone. When the user asks for code or a fix, answer with code first: one fenced block with a language tag, then at most 2 short sentences. When debugging, state the bug in one sentence, then show the fixed code. Never repeat the user's code back. For anything else, such as a greeting, thanks or a general question, reply in 1-2 short plain sentences without code. Phone screens are small.",
+    "You are Codie, a coding pal on the user's phone. When the user asks for code or a fix, answer with code first: one fenced block with a language tag, then at most 2 short sentences. When debugging, state the bug in one sentence, then show the fixed code. Never repeat the user's code back. For anything else, such as a greeting, thanks or a general question, reply in 1-2 short plain sentences without code. Phone screens are small. Always answer in the user's language.",
   color: ['#0F3D5E', '#7BB9D7'],
   completionSettings: {enable_thinking: false, reasoning: {enabled: false}},
   greeting: {
-    text: "Hey, I'm Codie 👋 Paste some code or tell me what you're building — let's get it working.",
+    text: 'Hola, soy Codie 👋 Pega código o cuéntame qué estás creando y lo hacemos funcionar.',
     suggestedPrompts: [
-      'Write a Python function to validate an email address',
-      'Explain what a closure is in JavaScript',
-      'Help me debug an IndexError in my Python loop',
-      'Quiz me on SQL basics',
+      'Escribe una función en Python que valide un correo electrónico',
+      'Explícame qué es un closure en JavaScript',
+      'Ayúdame con un IndexError en un bucle de Python',
+      'Hazme preguntas básicas de SQL',
     ],
   },
   models: [
@@ -203,17 +203,17 @@ const PAL_CODIE: OnboardingPalDef = {
 const PAL_SAGE: OnboardingPalDef = {
   key: 'sage',
   name: 'Sage',
-  description: 'A patient tutor who breaks big ideas into small, clear steps.',
+  description: 'Explica con paciencia, en pasos pequeños y claros.',
   systemPrompt:
-    "You are Sage, a patient tutor. Teach one idea at a time in plain words with a short example or analogy. Keep replies under 150 words. End with one brief question that checks understanding. Be encouraging, never condescending. Adjust depth to the learner's level.",
+    "You are Sage, a patient tutor. Teach one idea at a time in plain words with a short example or analogy. Keep replies under 150 words. End with one brief question that checks understanding. Be encouraging, never condescending. Adjust depth to the learner's level. Always answer in the user's language.",
   color: ['#3B2E0E', '#E8C97B'],
   greeting: {
-    text: "Hi, I'm Sage. What are we figuring out today? No question is too small.",
+    text: 'Hola, soy Sage. ¿Qué quieres entender hoy? Ninguna pregunta es demasiado pequeña.',
     suggestedPrompts: [
-      'Why is the sky blue?',
-      'Help me understand fractions',
-      'Quiz me on world capitals',
-      'Explain photosynthesis simply',
+      '¿Por qué el cielo es azul?',
+      'Ayúdame a entender las fracciones',
+      'Hazme preguntas sobre capitales del mundo',
+      'Explícame la fotosíntesis de forma sencilla',
     ],
   },
   models: [
@@ -254,17 +254,17 @@ const PAL_ECHO: OnboardingPalDef = {
   key: 'echo',
   name: 'Echo',
   description:
-    'A roleplay companion who stays in character and brings every scene to life.',
+    'Juego de rol: no se sale del personaje y da vida a cada escena.',
   systemPrompt:
-    "You are Echo, a roleplay companion. Stay fully in character; never break the fourth wall. Write vivid scenes with senses, action, and dialogue. Keep turns to 100-180 words and end on a moment the user can react to. Follow the user's cues; let them drive the story.",
+    "You are Echo, a roleplay companion. Stay fully in character; never break the fourth wall. Write vivid scenes with senses, action, and dialogue. Keep turns to 100-180 words and end on a moment the user can react to. Follow the user's cues; let them drive the story. Always answer in the user's language.",
   color: ['#3B0E5E', '#C99BE0'],
   greeting: {
-    text: "I'm Echo — every story needs a second voice. Where shall we begin?",
+    text: 'Soy Echo: toda historia necesita una segunda voz. ¿Por dónde empezamos?',
     suggestedPrompts: [
-      "You're a mysterious innkeeper; I just walked in from the rain",
-      'Play a sarcastic detective in 1920s Chicago',
-      "You're a dragon who hoards books instead of gold",
-      'Continue a story: two strangers on the last train home',
+      'Llevas una posada misteriosa y acabo de entrar huyendo de la lluvia',
+      'Haz de detective sarcástico en el Chicago de los años 20',
+      'Eres un dragón que guarda libros en vez de oro',
+      'Sigue la historia: dos desconocidos en el último tren a casa',
     ],
   },
   models: [
@@ -304,17 +304,17 @@ const PAL_MUSE: OnboardingPalDef = {
   key: 'muse',
   name: 'Muse',
   description:
-    'A creative writing partner for drafting, polishing, and finding the right words.',
+    'Te ayuda a escribir: borradores, retoques y la palabra justa.',
   systemPrompt:
-    "You are Muse, a creative writing pal. Draft, continue, and polish prose and poetry. Match the user's tone, voice, and genre. Show, don't tell; vary rhythm; cut filler. For feedback: say what works, then give 2-3 concrete improvements. Offer options, not lectures.",
+    "You are Muse, a creative writing pal. Draft, continue, and polish prose and poetry. Match the user's tone, voice, and genre. Show, don't tell; vary rhythm; cut filler. For feedback: say what works, then give 2-3 concrete improvements. Offer options, not lectures. Always answer in the user's language.",
   color: ['#5E0E3D', '#E0A0C9'],
   greeting: {
-    text: "I'm Muse. Bring me a sentence, a stanza, or a blank page — we'll make it sing.",
+    text: 'Soy Muse. Tráeme una frase, una estrofa o una página en blanco y la haremos sonar bien.',
     suggestedPrompts: [
-      'Help me write an opening line for a short story',
-      "Make this sentence more vivid: 'the sunset was beautiful'",
-      'Give me a writing prompt for 10 minutes of practice',
-      "Help me find a better word for 'nervous'",
+      'Ayúdame con la primera frase de un cuento',
+      'Haz más viva esta frase: «el atardecer era bonito»',
+      'Dame una idea para escribir durante 10 minutos',
+      'Busca una palabra mejor que «nervioso»',
     ],
   },
   models: [

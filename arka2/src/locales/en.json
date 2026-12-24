@@ -32,7 +32,16 @@
     "close": "Close",
     "clear": "Clear All",
     "gallery": "Gallery",
-    "noResults": "No results"
+    "noResults": "No results",
+    "openMenu": "Open menu",
+    "share": "Share",
+    "retry": "Retry",
+    "settings": "Settings",
+    "custom": "Custom",
+    "off": "Off",
+    "exportError": "It could not be exported. Please try again.",
+    "importDone": "Imported",
+    "addToken": "Add token"
   },
   "settings": {
     "modelInitializationSettings": "Model Initialization Settings",
@@ -127,32 +136,6 @@
     "importButton": "Import",
     "importSuccess": "Successfully imported {{count}} chat session(s).",
     "importError": "Failed to import chat sessions. Please check the file format.",
-    "internetSearch": {
-      "title": "Internet Search",
-      "description": "Let Pals search the web with their own tools. Bring your own API key — PocketPal never holds your keys or routes your queries.",
-      "providerLabel": "Search provider",
-      "providerGated": "Coming soon",
-      "keyLabel": "API key",
-      "keyIsSet": "Key is set for {{provider}}.",
-      "keyNotSet": "No key set for {{provider}}.",
-      "keyOptional": "No key needed for {{provider}}. Add one for higher limits.",
-      "setKeyButton": "Set Key",
-      "updateKeyButton": "Update Key",
-      "clearKeyButton": "Clear Key",
-      "keyInputPlaceholder": "Paste your {{provider}} API key",
-      "keyUpdateError": "Couldn't update the key. Please try again.",
-      "showKeyAccessibilityLabel": "Show API key",
-      "hideKeyAccessibilityLabel": "Hide API key",
-      "resultCountLabel": "Results per search",
-      "resultCountDescription": "Fewer results keep more room in the model's context.",
-      "consentTitle": "Searches leave your device",
-      "consentDescription": "When a Pal searches the web, your query is sent to the selected provider over the internet. When a Pal reads a page, the URL and page content may instead be sent to a default reader service (r.jina.ai) if the selected provider has no native reader. Keys and queries are never sent to PocketPal.",
-      "consentAccept": "I understand",
-      "consentRequired": "Accept the disclosure above to set a key and enable search.",
-      "consentGivenTitle": "Searching the web is enabled",
-      "consentGivenDescription": "Queries and page reads may leave your device as described above.",
-      "consentRevoke": "Revoke"
-    },
     "apiSettingsTitle": "API Settings",
     "huggingFaceTokenLabel": "Hugging Face Token",
     "tokenIsSetDescription": "Token is set. Required for accessing gated models.",
@@ -230,59 +213,7 @@
       "unloadBoundBody": "This chat uses it. It loads again when you send your next message.",
       "unloadBoundConfirm": "Unload"
     },
-    "purchases": {
-      "title": "Purchases",
-      "statusOwned": "Purchased",
-      "statusUnlocking": "Unlocking",
-      "link": "Sign in to use on other devices"
-    },
-    "account": {
-      "title": "Account",
-      "deleteAccount": "Delete account",
-      "confirmTitle": "Delete account?",
-      "confirmMessage": "This permanently deletes your PalsHub account and its library. Pals bought through the App Store or Google Play stay restorable on this device with your store account. Purchase records are kept anonymised for legal reasons.",
-      "confirmWithoutApple": "Couldn't confirm with Apple. Delete your account anyway?",
-      "deleted": "Your account has been deleted.",
-      "signInAgain": "Please sign in again",
-      "creatorSupport": "Creator accounts are deleted by our support team: {{contact}}",
-      "failed": "Could not delete, try again"
-    },
-    "localApiServer": {
-      "title": "Local API server",
-      "enable": "Serve the loaded model",
-      "enableDescription": "Lets other apps use the loaded model through an OpenAI-compatible API. Requests wait their turn with your chats.",
-      "starting": "Starting…",
-      "url": "Server URL",
-      "copyUrl": "Copy URL",
-      "servedModel": "Serving {{model}}",
-      "noModel": "No model loaded. Requests fail until you load one.",
-      "port": "Port",
-      "portInvalid": "Use a port from 1024 to 65535",
-      "lan": "Allow other devices on the network",
-      "lanWarning": "The server is reachable on every network this phone is on: Wi-Fi, mobile data, hotspot and VPN. Set an API key to limit who can use it.",
-      "notOnWifi": "Not on Wi-Fi, so no network URL is shown.",
-      "webApps": "Allow web apps",
-      "webAppsDescription": "Lets websites in your browser use this server.",
-      "webAppsWarning": "Any website you open can use your model. Set an API key to limit it.",
-      "apiKey": "API key",
-      "apiKeySet": "Requests must send this key",
-      "apiKeyNotSet": "No key: any app that can reach the server can use it.",
-      "setApiKey": "Set key",
-      "clearApiKey": "Clear key",
-      "apiKeyPlaceholder": "Enter an API key",
-      "stopToEdit": "Turn the server off to change these settings.",
-      "lockedHint": "Plus feature. Opens details.",
-      "teaserTitle": "Local API server is a Plus feature",
-      "teaserBody": "Let other apps use the model loaded on this phone.",
-      "teaserGetPlus": "Get Plus",
-      "teaserNotNow": "Not now",
-      "errors": {
-        "portInUse": "Port {{port}} is already in use. Turn the server off and choose another port.",
-        "listenFailed": "The server could not start. Turn it off and on again, or choose another port.",
-        "stoppedListening": "The server stopped unexpectedly. Turn it off and on again.",
-        "keyUnavailable": "Could not read the API key. Unlock your phone, then turn the server off and on again."
-      }
-    }
+    "exportLegacyChatsError": "The old chats could not be exported. The file may not exist."
   },
   "memory": {
     "shortWarning": "Memory Warning",
@@ -403,7 +334,8 @@
         "deleteMessage": "Are you sure you want to delete this downloaded model?"
       },
       "buttons": {
-        "remove": "Remove"
+        "remove": "Remove",
+        "downloadLabel": "Download model"
       },
       "warnings": {
         "storage": {
@@ -443,16 +375,8 @@
         "sortDownloads": "Downloads",
         "sortRecent": "Recently Updated",
         "sortLikes": "Most Liked"
-      }
-    },
-    "hubRun": {
-      "title": "Download model",
-      "resolving": "Loading model details…",
-      "cancel": "Cancel",
-      "retry": "Retry",
-      "invalidLinkTitle": "Invalid link",
-      "invalidLinkMessage": "This Hugging Face link is missing or has an invalid model or file.",
-      "resolveError": "Couldn't load model details. Check your connection and try again."
+      },
+      "filterByAuthor": "Filter by author"
     },
     "modelCard": {
       "alerts": {
@@ -582,62 +506,23 @@
     "seed": "Set the random number generator seed. Useful for reproducible results",
     "xtc_probability": "Set the chance for token removal via XTC sampler. 0 is disabled",
     "xtc_threshold": "Set a minimum probability threshold for tokens to be removed via XTC sampler. (> 0.5 disables XTC)",
-    "typical_p": "Enable locally typical sampling with parameter p. 1.0 is disabled"
+    "typical_p": "Enable locally typical sampling with parameter p. 1.0 is disabled",
+    "unlimited": "Unlimited"
   },
   "about": {
     "screenTitle": "App Info",
     "description": "An app that brings language models directly to your phone. Sits on the shoulders of llama.cpp and llama.rn.",
-    "supportProject": "Support the Project",
-    "supportProjectDescription": "If you enjoy using PocketPal AI, please consider supporting the project by:",
-    "githubButton": "Star on GitHub",
-    "orBy": "or by",
     "versionCopiedTitle": "Version copied",
     "versionCopiedDescription": "Version information has been copied to clipboard",
     "tour": "Tour",
-    "tourDescription": "Replay the welcome screens to see what PocketPal AI offers.",
+    "tourDescription": "Replay the welcome screens to see what Arka offers.",
     "showIntroButton": "Show intro again",
-    "privacyPolicy": "Privacy Policy",
-    "termsOfService": "Terms of Service",
-    "openSourceNotices": "Open-source notices",
-    "phononNoticesCredit": "Phonon voice model and voices by Gradium, licensed under Apache-2.0. Built on Pocket TTS and the Mimi codec by Kyutai."
-  },
-  "feedback": {
-    "title": "Send Feedback",
-    "description": "Your voice matters! Tell us how PocketPal AI is helping you and what we can do to make it even more useful.",
-    "shareThoughtsButton": "Sharing your thoughts",
-    "useCase": {
-      "label": "What are you using PocketPal AI for?",
-      "placeholder": "e.g., summarization, roleplay, etc."
-    },
-    "featureRequests": {
-      "label": "Feature Request",
-      "placeholder": "What features would you like to see?"
-    },
-    "generalFeedback": {
-      "label": "General Feedback",
-      "placeholder": "Share any other thoughts you may have."
-    },
-    "usageFrequency": {
-      "label": "How often do you use PocketPal AI? (Optional)",
-      "options": {
-        "daily": "Daily",
-        "weekly": "Weekly",
-        "monthly": "Monthly",
-        "rarely": "Rarely"
-      }
-    },
-    "email": {
-      "label": "Contact Email (Optional)",
-      "placeholder": "Your email address"
-    },
-    "submit": "Submit Feedback",
-    "validation": {
-      "required": "Please provide at least some feedback"
-    },
-    "success": "Thank you for your feedback!",
-    "error": {
-      "general": "Error sending feedback. Please try again."
-    }
+    "phononNoticesCredit": "Phonon voice model and voices by Gradium, licensed under Apache-2.0. Built on Pocket TTS and the Mimi codec by Kyutai.",
+    "privacyTitle": "Privacy",
+    "privacyText": "Models run on this phone. Arka only goes online when you search for or download a model or a voice from Hugging Face. There are no accounts, purchases, ads or usage data.",
+    "licenses": "Licenses",
+    "licensesIntro": "Arka is built on PocketPal AI, by Asghar Ghorbani and its contributors, and on the open-source software listed below.",
+    "licensesPackages": "Included software"
   },
   "components": {
     "attachmentButton": {
@@ -713,7 +598,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "No Models Available",
-      "noModelsDescription": "Download a model to start chatting with PocketPal",
+      "noModelsDescription": "Download a model to start chatting with Arka",
       "noModelsButton": "Download Model",
       "activateModelTitle": "Activate Model To Get Started",
       "activateModelDescription": "Select the model and download it. After downloading, tap Load next to the model and start chatting.",
@@ -731,64 +616,12 @@
         "thinkingDisabled": "Thinking mode disabled",
         "thinkText": "Think",
         "cycleEffort": "Reasoning effort: {{level}}. Double tap to cycle effort level"
-      }
-    },
-    "contentReportSheet": {
-      "title": "Report Content",
-      "privacyNote": "We do not send any message content or conversation details. Please describe the specific issue you encountered.",
-      "categoryLabel": "Report Category",
-      "selectCategory": "Select a category",
-      "categories": {
-        "hate": "Hate Speech",
-        "sexual": "Sexual Content",
-        "selfHarm": "Self-Harm",
-        "violence": "Violence",
-        "other": "Other"
       },
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Please describe the issue with this content...",
-      "includeModelInfo": "Include model information",
-      "includeModelInfoDescription": "Include the model name and identifier to help us investigate",
-      "noActiveModelNote": "No model is currently active",
-      "submit": "Submit Report",
-      "validation": {
-        "title": "Missing Information",
-        "message": "Please select a category and provide a description."
-      },
-      "success": {
-        "title": "Report Submitted",
-        "message": "Thank you for your report. We will review it and take appropriate action."
-      },
-      "error": {
-        "title": "Report Failed",
-        "message": "Failed to submit report. Please try again."
-      }
-    },
-    "modelErrorReportSheet": {
-      "title": "Report Model Loading Issue",
-      "privacyNote": "Help us improve PocketPal by sharing details about this error. Review below what will be shared - you can deselect any items you prefer not to include.",
-      "errorMessage": "Error message",
-      "modelInfo": "Model Information",
-      "modelName": "Name",
-      "modelSource": "Source",
-      "modelSize": "Size",
-      "contextParams": "Context Parameters",
-      "deviceInfo": "Device Information",
-      "deviceModel": "Device",
-      "osVersion": "OS",
-      "memoryInfo": "Memory",
-      "cpuArchitecture": "CPU",
-      "isEmulator": "Emulator",
-      "additionalInfoLabel": "Additional context (optional)",
-      "additionalInfoPlaceholder": "Any additional details that might help us understand the issue...",
-      "submit": "Submit Report",
-      "success": {
-        "title": "Report Submitted",
-        "message": "Thank you for helping us improve PocketPal. Your report will help us fix this issue."
-      },
-      "error": {
-        "title": "Report Failed",
-        "message": "Failed to submit report. Please try again later."
+      "a11y": {
+        "messageInput": "Message input",
+        "addImage": "Add image",
+        "selectPal": "Select pal",
+        "startVideo": "Start video analysis"
       }
     },
     "completionSettings": {
@@ -940,7 +773,9 @@
       "menuTitleHf": "Hugging Face Models",
       "menuTitleDownloaded": "Downloaded Models",
       "menuTitleGrouped": "Group by Model Type",
-      "menuTitleReset": "Reset Models List"
+      "menuTitleReset": "Reset Models List",
+      "filters": "Filters",
+      "view": "View"
     },
     "modelsResetDialog": {
       "proceedWithReset": "Proceed with Reset",
@@ -967,14 +802,12 @@
         "render_html": "HTML preview",
         "calculate": "Math expressions",
         "datetime": "Date & time",
-        "web_search": "Web search",
         "read_url": "Read web page"
       },
       "talentDescriptions": {
         "render_html": "Render HTML documents inline in chat",
         "calculate": "Evaluate mathematical expressions",
         "datetime": "Get the current date and time",
-        "web_search": "Search the internet for current information (requires API key in Settings)",
         "read_url": "Read the full content of a web page (requires API key in Settings)"
       },
       "greeting": {
@@ -985,7 +818,9 @@
         "addPromptButton": "Add prompt",
         "promptPlaceholder": "A short prompt for the chip",
         "removePromptLabel": "Remove prompt"
-      }
+      },
+      "color": "Color",
+      "paramRequired": "{{label}} is required"
     },
     "assistantPalSheet": {
       "title": {
@@ -1085,7 +920,12 @@
       "warnings": {
         "promptChanged": "System prompt has been manually changed"
       },
-      "generationBusy": "A reply is still running. Try again when it's done."
+      "generationBusy": "A reply is still running. Try again when it's done.",
+      "template": {
+        "label": "Template (advanced)",
+        "sublabel": "Edit the raw template with {{parameter}} placeholders",
+        "placeholder": "You are {{role}} in {{setting}}..."
+      }
     },
     "sidebarContent": {
       "menuItems": {
@@ -1132,15 +972,19 @@
         "total": "Total: ",
         "usage": "Usage: "
       },
-      "byteSizes": ["Bytes", "KB", "MB", "GB"]
+      "byteSizes": [
+        "Bytes",
+        "KB",
+        "MB",
+        "GB"
+      ]
     },
     "chatView": {
       "menuItems": {
         "copy": "Copy",
         "regenerate": "Regenerate",
         "regenerateWith": "Regenerate with",
-        "edit": "Edit",
-        "reportContent": "Report Content"
+        "edit": "Edit"
       }
     },
     "palHeaderRight": {
@@ -1148,14 +992,49 @@
       "importPals": "Import pals",
       "importSuccess": "Successfully imported {{count}} pal(s).",
       "importError": "Failed to import pals. Please check the file format."
+    },
+    "renameModal": {
+      "placeholder": "New title"
+    },
+    "palParameters": {
+      "world": {
+        "label": "World",
+        "placeholder": "e.g., Medieval fantasy kingdom",
+        "description": "The setting or universe for the roleplay"
+      },
+      "location": {
+        "label": "Location",
+        "placeholder": "e.g., Royal castle throne room",
+        "description": "Specific location within the world"
+      },
+      "aiRole": {
+        "label": "AI Role",
+        "placeholder": "e.g., Wise wizard advisor",
+        "description": "Character or role the AI will play"
+      },
+      "userRole": {
+        "label": "User Role",
+        "placeholder": "e.g., Young knight",
+        "description": "Character or role the user will play"
+      },
+      "situation": {
+        "label": "Situation",
+        "placeholder": "e.g., Preparing for an important quest",
+        "description": "Current scenario or situation"
+      },
+      "toneStyle": {
+        "label": "Tone & Style",
+        "placeholder": "e.g., Formal and mysterious",
+        "description": "Communication style and tone"
+      },
+      "captureInterval": {
+        "label": "Capture Interval (ms)",
+        "placeholder": "3000",
+        "description": "Time between video frame captures in milliseconds"
+      }
     }
   },
   "palsScreen": {
-    "sectionTitles": {
-      "myPalsLocal": "My Pals (local)",
-      "myLibrary": "My Library (palshub.ai)",
-      "discoverPals": "Discover Pals (palshub.ai)"
-    },
     "systemPrompt": "System Prompt",
     "videoAnalysis": "Video Analysis",
     "videoAnalysisDescription": "This is a video-based AI assistant that provides real-time commentary on video streams from your device's camera.",
@@ -1174,100 +1053,22 @@
     "missingModel": "Missing Model",
     "missingModelMessage": "The default model \"{{modelName}}\" for this pal is not available. Please download it in the edit sheet or select a different model.",
     "search": "Search",
-    "profile": "Profile",
-    "signIn": "Sign In",
     "addPal": "Add Pal",
-    "signInToAccessLibrary": "Sign in to access your library from palshub.ai",
-    "signOut": "Sign Out",
-    "signOutConfirmation": "Are you sure you want to sign out?",
-    "signOutError": "Failed to sign out. Please try again.",
-    "account": "Account",
-    "signInToPalsHub": "Sign In to PalsHub",
-    "signInDescription": "Access your library, create private Pals, and sync across devices",
     "searchAllPals": "Search all Pals...",
     "deletePalConfirmation": "Are you sure you want to delete \"{{palName}}\"?",
     "filters": {
       "all": "All",
-      "myPals": "My Pals",
-      "local": "Local",
-      "video": "Video",
-      "free": "Free",
-      "premium": "Premium"
+      "video": "Video"
     },
-    "labels": {
-      "free": "Free",
-      "premium": "Premium",
-      "private": "Private",
-      "download": "Download",
-      "getFree": "Get Free"
-    },
-    "sortOptions": {
-      "newest": "Newest",
-      "oldest": "Oldest",
-      "rating": "Highest Rated",
-      "popular": "Most Popular"
-    },
-    "palDetailSheet": {
-      "by": "by",
-      "unknown": "Unknown",
-      "rating": "Rating",
-      "reviews": "Reviews",
-      "created": "Created",
-      "description": "Description",
-      "noDescriptionAvailable": "No description available.",
-      "categories": "Categories",
-      "tags": "Tags",
-      "systemPrompt": "System Prompt",
-      "downloaded": "Downloaded",
-      "success": "Success",
-      "palAddedToCollection": "Pal has been added to your collection!",
-      "error": "Error",
-      "failedToLoadDetails": "Failed to load pal details",
-      "failedToDownload": "Failed to download pal",
-      "notAvailable": "N/A"
-    },
-    "purchase": {
-      "buy": "{{price}}",
-      "open": "Open",
-      "install": "Install",
-      "pending": "Pending",
-      "pendingNote": "Waiting for your payment to clear.",
-      "unlocking": "Unlocking",
-      "retry": "Retry",
-      "supportCode": "Support code: {{code}}",
-      "noLongerAvailable": "This Pal is no longer available. You can {{refundLink}}.",
-      "refundLink": "ask Apple for a refund",
-      "notCompleted": "This purchase couldn't be completed. Google will refund you.",
-      "withdrawnRefunding": "This Pal was withdrawn. Contact support for a refund.",
-      "invalid": "We couldn't verify this purchase.",
-      "heldInvalid": "We couldn't unlock this purchase. Contact support with this code.",
-      "recommendedModel": "Recommended model",
-      "sampleExchange": "Sample conversation",
-      "signInLine": "Already own it? Sign in",
-      "storeOnly": "Available in the Google Play / App Store version",
-      "licenseNotice": "You're buying a license to use this Pal.",
-      "termsOfSale": "Terms of Sale",
-      "appleMediaTerms": "Apple Media Services Terms",
-      "linkPrompt": "Sign in to use it on your other devices too",
-      "linkSignIn": "Sign in",
-      "dismiss": "Not now",
-      "linkConflict": "These purchases are linked to another account.",
-      "restorePurchases": "Restore purchases",
-      "badgePending": "Pending",
-      "badgeUnlocking": "Unlocking",
-      "badgeUpdate": "Update available",
-      "updatePrompt": "A new version from the creator is available.",
-      "updatePromptWithNote": "A new version from the creator is available: {{note}}.",
-      "updateButton": "Update",
-      "updateConfirmText": "This replaces your edits to the parts the creator changed.",
-      "updateConfirm": "Update",
-      "updateCancel": "Cancel",
-      "modelStep": {
-        "download": "Download · {{size}}",
-        "startChat": "Start chat",
-        "needsMemory": "This Pal needs a device with at least {{size}} of memory for its smallest model.",
-        "noModelFits": "This device doesn't have enough memory for this Pal."
-      }
+    "emptyNoPals": "No pals yet. Tap + to create one.",
+    "emptyNoMatches": "No pal matches your search.",
+    "startChatError": "The chat could not be started. Please try again.",
+    "shareError": "The pal could not be shared. Please try again.",
+    "switchModel": {
+      "title": "Switch model?",
+      "message": "Switch to \"{{modelName}}\" for this pal?",
+      "keep": "Keep current",
+      "confirm": "Switch"
     }
   },
   "validation": {
@@ -1282,7 +1083,7 @@
   },
   "camera": {
     "permissionTitle": "Camera Permission Required",
-    "permissionMessage": "PocketPal needs camera access to analyze images",
+    "permissionMessage": "Arka needs camera access to analyze images",
     "requestingPermission": "Requesting camera permission...",
     "noDevice": "No camera device found",
     "errorTitle": "Camera Error",
@@ -1296,7 +1097,7 @@
   },
   "video": {
     "permissionTitle": "Camera Permission Required",
-    "permissionMessage": "PocketPal needs camera access for video analysis",
+    "permissionMessage": "Arka needs camera access for video analysis",
     "requestingPermission": "Requesting camera permission...",
     "noDevice": "No camera device found",
     "errorTitle": "Camera Error",
@@ -1384,16 +1185,6 @@
     "generatingPreviewPending": "Generating preview…",
     "toolUsedChip": "used {{name}}",
     "toolErrorBlock": "{{name}} failed",
-    "webSearch": {
-      "searched": "Searched: {{query}}",
-      "noResults": "No results",
-      "noResultsFor": "No results for {{query}}",
-      "resultsCount": "{{count}} results",
-      "resultsCountOne": "1 result",
-      "searchResultsTitle": "Search results",
-      "showResultsAccessibilityLabel": "Show web search results for {{query}}",
-      "openLinkError": "Couldn't open this link."
-    },
     "routerLoading": "Loading model…",
     "routerLoadingPercent": "Loading model · {{percent}}%"
   },
@@ -1418,11 +1209,7 @@
       "clearAll": "Clear All",
       "done": "Done",
       "cancel": "Cancel",
-      "delete": "Delete",
-      "share": "Share",
-      "sharing": "Sharing...",
-      "viewRawData": "View Raw Data",
-      "hideRawData": "Hide Raw Data"
+      "delete": "Delete"
     },
     "messages": {
       "pleaseSelectModel": "Please select and initialize a model first",
@@ -1446,13 +1233,6 @@
       "clearAllResults": {
         "title": "Clear All Results",
         "message": "Are you sure you want to delete all benchmark results?"
-      },
-      "shareResults": {
-        "title": "Share Benchmark Results",
-        "sharedDataTitle": "Shared data includes:",
-        "deviceAndModelInfo": "• Device specs & model info",
-        "performanceMetrics": "• Performance metrics",
-        "dontShowAgain": "Don't show this message again"
       }
     },
     "sections": {
@@ -1486,20 +1266,7 @@
         "tokensPerSecond": "t/s"
       },
       "actions": {
-        "deleteButton": " ",
-        "submittedText": "✓ Shared to",
-        "leaderboardLink": "AI Phone Leaderboard ↗",
-        "cannotShare": "Cannot share",
-        "cannotShareTooltip": "Local model results cannot be shared",
-        "submitButton": "Submit to Leaderboard",
-        "viewLeaderboard": "View leaderboard ↗"
-      },
-      "errors": {
-        "networkRetry": "Check connection & retry",
-        "appCheckRetry": "Retry submission",
-        "serverRetry": "Try again later",
-        "genericRetry": "Retry",
-        "failedToSubmit": "Failed to submit benchmark"
+        "deleteButton": " "
       }
     },
     "deviceInfoCard": {
@@ -1535,6 +1302,16 @@
         "no": "✗"
       },
       "versionFormat": "{{version}} ({{buildNumber}})"
+    },
+    "params": {
+      "pp": "Number of prompt processing tokens (max: physical batch size)",
+      "tg": "Number of text generation tokens",
+      "pl": "Pipeline parallel size",
+      "nr": "Number of repetitions"
+    },
+    "presets": {
+      "default": "Default",
+      "fast": "Fast"
     }
   },
   "errors": {
@@ -1568,7 +1345,7 @@
     "notSet": "Not set",
     "previewButton": "Preview",
     "stopPreviewButton": "Stop preview",
-    "speakingNotificationTitle": "PocketPal is speaking",
+    "speakingNotificationTitle": "Arka is speaking",
     "speakingNotificationStop": "Stop",
     "speakingNotificationChannel": "Speech",
     "voicesTitle": "Voices",
@@ -1759,27 +1536,21 @@
     "memoryNeededOfTotal": "{{needed}} of {{total}} on this phone",
     "continueAnywayCta": "Continue anyway",
     "chooseSmallerModelCta": "Choose a smaller model",
-    "startLabel": "Start voice mode",
-    "startLockedLabel": "Hands-free voice, PocketPal Plus",
-    "startLockedHint": "Opens a short preview. Typing and dictation stay free.",
-    "teaserTitle": "Voice conversation is a Plus feature",
-    "teaserBody": "Talk hands-free. It answers aloud.",
-    "teaserGetPlus": "Get Plus",
-    "teaserKeepTyping": "Keep typing, free"
+    "startLabel": "Start voice mode"
   },
   "onboarding": {
     "back": "Back",
     "skip": "Skip",
     "skipForNow": "Skip for now",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen1": {
       "title": "Meet your pals.",
       "titleAccent": "pals.",
       "body": "Smart little friends that live inside your phone.\nLet’s get you set up - it’ll take a minute.",
       "cta": "Show me Around",
-      "eyebrow": "Welcome to PocketPal"
+      "eyebrow": "Welcome to Arka"
     },
     "screen2": {
       "title": "Anytime,\nAnywhere.",
@@ -1795,7 +1566,11 @@
       "body": "Pals on your phone are quick and private - but lighter than Cloud AI. Think pocket companion, not all-knowing oracle.",
       "highlight": "quick and private",
       "cta": "Got it",
-      "eyebrow": "A heads-up"
+      "eyebrow": "A heads-up",
+      "phoneTitle": "On your phone",
+      "phoneDetail": "Fast · Offline · Private",
+      "cloudTitle": "In the cloud",
+      "cloudDetail": "Bigger · Online"
     },
     "screen4": {
       "title": "Nothing leaves your phone.",
@@ -1864,53 +1639,5 @@
     "extraInProgress": "+{{count}} more in progress",
     "failedTitle": "Download didn't finish",
     "retry": "Retry"
-  },
-  "plus": {
-    "eyebrow": "PocketPal Plus",
-    "headline": "Push local AI further.",
-    "subline": "Plus keeps PocketPal free and open source. The extra features are our thanks.",
-    "unsupportedSubline": "Plus features don't run on this phone yet. You can still support PocketPal.",
-    "thanksHeadline": "Thank you for keeping PocketPal going.",
-    "thanksSubline": "Plus is unlocked on this device.",
-    "features": {
-      "handsFreeVoice": "Hands-free voice",
-      "localApiServer": "Local API server"
-    },
-    "ready": "Ready",
-    "needsRam": "Needs {{gb}} GB RAM",
-    "comingSoon": "Coming soon",
-    "optIn": "Off",
-    "optInNote": "Off on this phone. Turn it on in Settings if you're brave.",
-    "offInSettingsNote": "Turned off in Settings.",
-    "speedLine": "Speed depends on your phone and model.",
-    "inDevelopment": "Features in development may change or not ship.",
-    "chatStaysFree": "Plus is optional. Chatting stays free.",
-    "priceCaption": "Pay what feels right. Every amount unlocks the same features.",
-    "buyError": "The purchase didn't go through. Try again.",
-    "getPlus": "Get Plus · {{price}}",
-    "getPlusAnyway": "Get Plus anyway · {{price}}",
-    "chooseAmount": "Choose an amount",
-    "loading": "Loading",
-    "pending": "Pending",
-    "pendingTitle": "Waiting for the store to confirm your payment.",
-    "pendingBody": "Plus unlocks on its own once it goes through. You can close this screen.",
-    "unavailableTitle": "Purchases aren't available right now.",
-    "unavailableBody": "The store could not be reached. Try again later, or restore a past purchase.",
-    "done": "Done",
-    "oneTimePurchase": "One-time purchase",
-    "restore": "Restore",
-    "openSource": "Open source ↗",
-    "licence": "One-time purchase of a licence to use Plus.",
-    "terms": "Terms",
-    "appleMediaTerms": "Apple Media Services Terms",
-    "noPurchaseFound": "No Plus purchase found.",
-    "restoreFailed": "Couldn't reach the store. Try again.",
-    "sidebar": {
-      "title": "PocketPal Plus",
-      "unlocked": "Unlocked",
-      "subtitleOne": "{{first}}",
-      "subtitleTwo": "{{first}}, {{second}}",
-      "subtitleMore": "{{first}}, {{second}} & more"
-    }
   }
 }

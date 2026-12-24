@@ -1,8 +1,10 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {View} from 'react-native';
 import {useFormContext} from 'react-hook-form';
 
 import type {ParameterDefinition} from '../../types/pal';
+import {L10nContext} from '../../utils';
+import {localizePalParameter} from '../../utils/palParameterText';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {DynamicTextField} from './DynamicTextField';
@@ -21,11 +23,13 @@ export const DynamicParameterForm: React.FC<DynamicParameterFormProps> = ({
 }) => {
   const theme = useTheme();
   const styles = createStyles(theme);
+  const l10n = useContext(L10nContext);
   const {
     formState: {errors},
   } = useFormContext();
 
-  const renderParameter = (parameter: ParameterDefinition) => {
+  const renderParameter = (definition: ParameterDefinition) => {
+    const parameter = localizePalParameter(l10n, definition);
     const commonProps = {
       parameter,
       disabled,

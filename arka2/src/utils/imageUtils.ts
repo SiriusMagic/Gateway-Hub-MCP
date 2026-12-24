@@ -3,7 +3,7 @@ import * as RNFS from '@dr.pogodin/react-native-fs';
 import {isSafePathSegment} from './pathGuard';
 
 /**
- * Utility functions for downloading and managing pal thumbnail images
+ * Utility functions for managing pal thumbnail images
  */
 
 const PAL_IMAGES_DIR = `${RNFS.DocumentDirectoryPath}/pal-images`;
@@ -32,10 +32,6 @@ export const isRemoteThumbnailUrl = (thumbnailUrl: string): boolean => {
  * @returns Full file:// URI like "file:///path/to/documents/pal-images/palId_thumbnail.jpg"
  */
 export const getFullThumbnailUri = (filename: string): string => {
-  if (isRemoteThumbnailUrl(filename)) {
-    return filename; // Return remote URLs as-is
-  }
-
   // Convert filename to full file:// URI
   const fullPath = `${PAL_IMAGES_DIR}/${filename}`;
   return `file://${fullPath}`;
@@ -48,92 +44,6 @@ export const getFullThumbnailUri = (filename: string): string => {
  */
 export const getAbsoluteThumbnailPath = (filename: string): string | null =>
   isSafePathSegment(filename) ? `${PAL_IMAGES_DIR}/${filename}` : null;
-
-/**
- * Ensure the pal images directory exists
- */
-const ensurePalImagesDirectory = async (): Promise<void> => {
-  try {
-    const exists = await RNFS.exists(PAL_IMAGES_DIR);
-    if (!exists) {
-      await RNFS.mkdir(PAL_IMAGES_DIR);
-      console.log('Created pal images directory:', PAL_IMAGES_DIR);
-    }
-  } catch (error) {
-    console.error('Failed to create pal images directory:', error);
-    throw error;
-  }
-};
-
-/**
- * Extract file extension from URL, default to jpg if not found
- */
-const getFileExtension = (url: string): string => {
-  const urlParts = url.split('.');
-  return urlParts.length > 1 ? urlParts.pop()?.split('?')[0] || 'jpg' : 'jpg';
-};
-
-/**
- * Generate thumbnail filename for a pal
- */
-const generateThumbnailFilename = (
-  palId: string,
-  originalUrl: string,
-): string => {
-  const extension = getFileExtension(originalUrl);
-  return `${palId}_thumbnail.${extension}`;
-};
-
-/**
- * Download a thumbnail image from a URL and save it locally
- * @param palId - The ID of the pal
- * @param imageUrl - The remote URL of the image
- * @returns Promise<string> - The filename of the downloaded image (for storage)
- */
-export const downloadPalThumbnail = async (
-  palId: string,
-  imageUrl: string,
-): Promise<string> => {
-  try {
-    const filename = generateThumbnailFilename(palId, imageUrl);
-    const absolutePath = getAbsoluteThumbnailPath(filename);
-    if (!absolutePath) {
-      throw new Error(`Invalid thumbnail filename: ${filename}`);
-    }
-
-    await ensurePalImagesDirectory();
-
-    // Check if file already exists
-    const exists = await RNFS.exists(absolutePath);
-    if (exists) {
-      console.log('Thumbnail already exists locally:', absolutePath);
-      return filename; // Return filename for storage
-    }
-
-    console.log('Downloading thumbnail:', imageUrl, 'to:', absolutePath);
-
-    // Download the image
-    const downloadResult = await RNFS.downloadFile({
-      fromUrl: imageUrl,
-      toFile: absolutePath,
-      background: false,
-      discretionary: false,
-      progressInterval: 1000,
-    }).promise;
-
-    if (downloadResult.statusCode === 200) {
-      console.log('Successfully downloaded thumbnail:', absolutePath);
-      return filename; // Return filename for storage
-    } else {
-      throw new Error(
-        `Download failed with status: ${downloadResult.statusCode}`,
-      );
-    }
-  } catch (error) {
-    console.error('Failed to download pal thumbnail:', error);
-    throw error;
-  }
-};
 
 /**
  * Delete a local thumbnail image
@@ -175,26 +85,6 @@ export const localThumbnailExists = async (
   } catch (error) {
     console.error('Failed to check if local thumbnail exists:', error);
     return false;
-  }
-};
-
-/**
- * Get the local thumbnail filename for a pal if it exists
- * @param palId - The ID of the pal
- * @param originalUrl - The original remote URL (used to determine file extension)
- * @returns Promise<string | null> - The filename if it exists, null otherwise
- */
-export const getLocalThumbnailPath = async (
-  palId: string,
-  originalUrl: string,
-): Promise<string | null> => {
-  try {
-    const filename = generateThumbnailFilename(palId, originalUrl);
-    const exists = await localThumbnailExists(filename);
-    return exists ? filename : null;
-  } catch (error) {
-    console.error('Failed to get local thumbnail path:', error);
-    return null;
   }
 };
 

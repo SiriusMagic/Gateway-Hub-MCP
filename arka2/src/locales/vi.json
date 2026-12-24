@@ -127,32 +127,6 @@
     "importButton": "Nhập",
     "importSuccess": "Đã nhập thành công {{count}} phiên trò chuyện.",
     "importError": "Không thể nhập phiên trò chuyện. Vui lòng kiểm tra định dạng file.",
-    "internetSearch": {
-      "title": "Tìm kiếm Internet",
-      "description": "Cho phép Pal tìm kiếm web bằng công cụ riêng. Tự dùng API key của mình — PocketPal không bao giờ giữ key hay định tuyến truy vấn.",
-      "providerLabel": "Nhà cung cấp tìm kiếm",
-      "providerGated": "Sắp ra mắt",
-      "keyLabel": "API key",
-      "keyIsSet": "Đã đặt key cho {{provider}}.",
-      "keyNotSet": "Chưa đặt key cho {{provider}}.",
-      "keyOptional": "Không cần key cho {{provider}}. Thêm key để có giới hạn cao hơn.",
-      "setKeyButton": "Đặt key",
-      "updateKeyButton": "Cập nhật key",
-      "clearKeyButton": "Xóa key",
-      "keyInputPlaceholder": "Dán API key {{provider}}",
-      "keyUpdateError": "Không thể cập nhật key. Vui lòng thử lại.",
-      "showKeyAccessibilityLabel": "Hiện API key",
-      "hideKeyAccessibilityLabel": "Ẩn API key",
-      "resultCountLabel": "Số kết quả mỗi lần tìm kiếm",
-      "resultCountDescription": "Ít kết quả hơn giúp chừa nhiều chỗ hơn trong ngữ cảnh của mô hình.",
-      "consentTitle": "Tìm kiếm rời khỏi thiết bị",
-      "consentDescription": "Khi Pal tìm kiếm web, truy vấn được gửi qua internet tới nhà cung cấp đã chọn. Khi Pal đọc một trang, URL và nội dung trang có thể được gửi tới dịch vụ đọc mặc định (r.jina.ai) nếu nhà cung cấp đã chọn không có trình đọc tích hợp. Key và truy vấn không bao giờ được gửi tới PocketPal.",
-      "consentAccept": "Tôi hiểu",
-      "consentRequired": "Chấp nhận thông báo trên để đặt key và bật tìm kiếm.",
-      "consentGivenTitle": "Đã bật tìm kiếm web",
-      "consentGivenDescription": "Truy vấn và nội dung trang đọc được có thể rời khỏi thiết bị như mô tả ở trên.",
-      "consentRevoke": "Thu hồi"
-    },
     "apiSettingsTitle": "Cài đặt API",
     "huggingFaceTokenLabel": "Token Hugging Face",
     "tokenIsSetDescription": "Đã đặt token. Cần thiết để truy cập mô hình có kiểm soát.",
@@ -229,59 +203,6 @@
       "unloadBoundTitle": "Giải phóng mô hình này?",
       "unloadBoundBody": "Cuộc trò chuyện này đang dùng mô hình. Mô hình sẽ nạp lại khi gửi tin nhắn tiếp theo.",
       "unloadBoundConfirm": "Giải phóng"
-    },
-    "purchases": {
-      "title": "Mua hàng",
-      "statusOwned": "Đã mua",
-      "statusUnlocking": "Đang mở khóa",
-      "link": "Đăng nhập để dùng trên thiết bị khác"
-    },
-    "account": {
-      "title": "Tài khoản",
-      "deleteAccount": "Xóa tài khoản",
-      "confirmTitle": "Xóa tài khoản?",
-      "confirmMessage": "Thao tác này xóa vĩnh viễn tài khoản PalsHub và thư viện của tài khoản. Pal đã mua qua App Store hoặc Google Play vẫn khôi phục được trên thiết bị này bằng tài khoản cửa hàng. Hồ sơ mua hàng được giữ ở dạng ẩn danh vì lý do pháp lý.",
-      "confirmWithoutApple": "Không thể xác nhận với Apple. Vẫn xóa tài khoản?",
-      "deleted": "Tài khoản đã bị xóa.",
-      "signInAgain": "Vui lòng đăng nhập lại",
-      "creatorSupport": "Tài khoản nhà sáng tạo do đội hỗ trợ xóa: {{contact}}",
-      "failed": "Không thể xóa, vui lòng thử lại"
-    },
-    "localApiServer": {
-      "title": "Máy chủ API cục bộ",
-      "enable": "Phục vụ mô hình đã nạp",
-      "enableDescription": "Cho phép ứng dụng khác dùng mô hình đã nạp qua API tương thích OpenAI. Yêu cầu xếp hàng chờ cùng các cuộc trò chuyện.",
-      "starting": "Đang khởi động…",
-      "url": "URL máy chủ",
-      "copyUrl": "Sao chép URL",
-      "servedModel": "Đang phục vụ {{model}}",
-      "noModel": "Chưa nạp mô hình. Yêu cầu sẽ thất bại cho đến khi nạp một mô hình.",
-      "port": "Cổng",
-      "portInvalid": "Dùng cổng từ 1024 đến 65535",
-      "lan": "Cho phép thiết bị khác trong mạng",
-      "lanWarning": "Máy chủ có thể truy cập trên mọi mạng điện thoại đang kết nối: Wi-Fi, dữ liệu di động, điểm phát sóng và VPN. Đặt API key để giới hạn người dùng.",
-      "notOnWifi": "Không có Wi-Fi, nên không hiển thị URL mạng.",
-      "webApps": "Cho phép ứng dụng web",
-      "webAppsDescription": "Cho phép trang web trong trình duyệt dùng máy chủ này.",
-      "webAppsWarning": "Mọi trang web mở ra đều có thể dùng mô hình. Đặt API key để giới hạn.",
-      "apiKey": "API key",
-      "apiKeySet": "Yêu cầu phải gửi key này",
-      "apiKeyNotSet": "Không có key: mọi ứng dụng kết nối được tới máy chủ đều có thể dùng.",
-      "setApiKey": "Đặt key",
-      "clearApiKey": "Xóa key",
-      "apiKeyPlaceholder": "Nhập API key",
-      "stopToEdit": "Tắt máy chủ để thay đổi các cài đặt này.",
-      "lockedHint": "Tính năng Plus. Mở chi tiết.",
-      "teaserTitle": "Máy chủ API cục bộ là tính năng Plus",
-      "teaserBody": "Cho phép ứng dụng khác dùng mô hình đã nạp trên điện thoại này.",
-      "teaserGetPlus": "Nhận Plus",
-      "teaserNotNow": "Để sau",
-      "errors": {
-        "portInUse": "Cổng {{port}} đang được dùng. Tắt máy chủ và chọn cổng khác.",
-        "listenFailed": "Không thể khởi động máy chủ. Tắt rồi bật lại, hoặc chọn cổng khác.",
-        "stoppedListening": "Máy chủ đã dừng bất ngờ. Tắt rồi bật lại.",
-        "keyUnavailable": "Không thể đọc API key. Mở khóa điện thoại, rồi tắt máy chủ và bật lại."
-      }
     }
   },
   "memory": {
@@ -445,15 +366,6 @@
         "sortLikes": "Nhiều lượt thích nhất"
       }
     },
-    "hubRun": {
-      "title": "Tải xuống mô hình",
-      "resolving": "Đang tải chi tiết mô hình…",
-      "cancel": "Hủy",
-      "retry": "Thử lại",
-      "invalidLinkTitle": "Liên kết không hợp lệ",
-      "invalidLinkMessage": "Liên kết Hugging Face này thiếu hoặc có mô hình/file không hợp lệ.",
-      "resolveError": "Không thể tải chi tiết mô hình. Kiểm tra kết nối và thử lại."
-    },
     "modelCard": {
       "alerts": {
         "deleteTitle": "Xóa mô hình",
@@ -587,57 +499,13 @@
   "about": {
     "screenTitle": "Thông tin ứng dụng",
     "description": "Ứng dụng đưa các mô hình ngôn ngữ trực tiếp lên điện thoại. Được xây dựng trên llama.cpp và llama.rn.",
-    "supportProject": "Ủng hộ dự án",
-    "supportProjectDescription": "Nếu thích dùng PocketPal AI, hãy cân nhắc ủng hộ dự án bằng cách:",
-    "githubButton": "Gắn sao trên GitHub",
-    "orBy": "hoặc bằng cách",
     "versionCopiedTitle": "Đã sao chép phiên bản",
     "versionCopiedDescription": "Thông tin phiên bản đã được sao chép vào bộ nhớ tạm",
     "tour": "Giới thiệu",
-    "tourDescription": "Xem lại màn hình chào mừng để biết PocketPal AI có gì.",
+    "tourDescription": "Xem lại màn hình chào mừng để biết Arka có gì.",
     "showIntroButton": "Xem lại phần giới thiệu",
-    "privacyPolicy": "Chính sách quyền riêng tư",
-    "termsOfService": "Điều khoản dịch vụ",
     "openSourceNotices": "Thông báo mã nguồn mở",
     "phononNoticesCredit": "Mô hình giọng nói Phonon và các giọng nói của Gradium, cấp phép theo Apache-2.0. Xây dựng trên Pocket TTS và codec Mimi của Kyutai."
-  },
-  "feedback": {
-    "title": "Gửi phản hồi",
-    "description": "Ý kiến của bạn rất quan trọng! Hãy cho biết PocketPal AI đang hỗ trợ bạn thế nào và chúng tôi có thể làm gì để ứng dụng hữu ích hơn.",
-    "shareThoughtsButton": "Chia sẻ suy nghĩ",
-    "useCase": {
-      "label": "Bạn đang dùng PocketPal AI để làm gì?",
-      "placeholder": "VD: tóm tắt, nhập vai, v.v."
-    },
-    "featureRequests": {
-      "label": "Yêu cầu tính năng",
-      "placeholder": "Bạn muốn thấy tính năng nào?"
-    },
-    "generalFeedback": {
-      "label": "Phản hồi chung",
-      "placeholder": "Chia sẻ thêm suy nghĩ khác nếu có."
-    },
-    "usageFrequency": {
-      "label": "Bạn dùng PocketPal AI thường xuyên đến đâu? (Tùy chọn)",
-      "options": {
-        "daily": "Hằng ngày",
-        "weekly": "Hằng tuần",
-        "monthly": "Hằng tháng",
-        "rarely": "Hiếm khi"
-      }
-    },
-    "email": {
-      "label": "Email liên hệ (Tùy chọn)",
-      "placeholder": "Địa chỉ email của bạn"
-    },
-    "submit": "Gửi phản hồi",
-    "validation": {
-      "required": "Vui lòng cung cấp ít nhất một phản hồi"
-    },
-    "success": "Cảm ơn phản hồi của bạn!",
-    "error": {
-      "general": "Lỗi khi gửi phản hồi. Vui lòng thử lại."
-    }
   },
   "components": {
     "attachmentButton": {
@@ -713,7 +581,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "Không có mô hình nào",
-      "noModelsDescription": "Tải xuống một mô hình để bắt đầu trò chuyện với PocketPal",
+      "noModelsDescription": "Tải xuống một mô hình để bắt đầu trò chuyện với Arka",
       "noModelsButton": "Tải xuống mô hình",
       "activateModelTitle": "Kích hoạt mô hình để bắt đầu",
       "activateModelDescription": "Chọn mô hình và tải xuống. Sau khi tải xong, chạm Nạp bên cạnh mô hình và bắt đầu trò chuyện.",
@@ -731,64 +599,6 @@
         "thinkingDisabled": "Chế độ suy nghĩ đã tắt",
         "thinkText": "Suy nghĩ",
         "cycleEffort": "Mức suy luận: {{level}}. Chạm đúp để chuyển mức suy luận"
-      }
-    },
-    "contentReportSheet": {
-      "title": "Báo cáo nội dung",
-      "privacyNote": "Chúng tôi không gửi nội dung tin nhắn hay chi tiết cuộc trò chuyện. Vui lòng mô tả cụ thể vấn đề gặp phải.",
-      "categoryLabel": "Danh mục báo cáo",
-      "selectCategory": "Chọn danh mục",
-      "categories": {
-        "hate": "Ngôn từ thù ghét",
-        "sexual": "Nội dung tình dục",
-        "selfHarm": "Tự gây hại",
-        "violence": "Bạo lực",
-        "other": "Khác"
-      },
-      "descriptionLabel": "Mô tả",
-      "descriptionPlaceholder": "Vui lòng mô tả vấn đề với nội dung này...",
-      "includeModelInfo": "Kèm thông tin mô hình",
-      "includeModelInfoDescription": "Kèm tên và định danh mô hình để giúp điều tra",
-      "noActiveModelNote": "Hiện không có mô hình nào đang hoạt động",
-      "submit": "Gửi báo cáo",
-      "validation": {
-        "title": "Thiếu thông tin",
-        "message": "Vui lòng chọn danh mục và cung cấp mô tả."
-      },
-      "success": {
-        "title": "Đã gửi báo cáo",
-        "message": "Cảm ơn báo cáo. Chúng tôi sẽ xem xét và xử lý phù hợp."
-      },
-      "error": {
-        "title": "Gửi báo cáo thất bại",
-        "message": "Không gửi được báo cáo. Vui lòng thử lại."
-      }
-    },
-    "modelErrorReportSheet": {
-      "title": "Báo cáo sự cố nạp mô hình",
-      "privacyNote": "Giúp cải thiện PocketPal bằng cách chia sẻ chi tiết lỗi này. Xem bên dưới những gì sẽ được chia sẻ - có thể bỏ chọn mục không muốn kèm theo.",
-      "errorMessage": "Thông báo lỗi",
-      "modelInfo": "Thông tin mô hình",
-      "modelName": "Tên",
-      "modelSource": "Nguồn",
-      "modelSize": "Kích thước",
-      "contextParams": "Tham số ngữ cảnh",
-      "deviceInfo": "Thông tin thiết bị",
-      "deviceModel": "Thiết bị",
-      "osVersion": "OS",
-      "memoryInfo": "Bộ nhớ",
-      "cpuArchitecture": "CPU",
-      "isEmulator": "Trình giả lập",
-      "additionalInfoLabel": "Ngữ cảnh bổ sung (tùy chọn)",
-      "additionalInfoPlaceholder": "Bất kỳ chi tiết bổ sung nào có thể giúp hiểu vấn đề...",
-      "submit": "Gửi báo cáo",
-      "success": {
-        "title": "Đã gửi báo cáo",
-        "message": "Cảm ơn đã giúp cải thiện PocketPal. Báo cáo sẽ giúp sửa sự cố này."
-      },
-      "error": {
-        "title": "Gửi báo cáo thất bại",
-        "message": "Không gửi được báo cáo. Vui lòng thử lại sau."
       }
     },
     "completionSettings": {
@@ -967,14 +777,12 @@
         "render_html": "Xem trước HTML",
         "calculate": "Biểu thức toán học",
         "datetime": "Ngày & giờ",
-        "web_search": "Tìm kiếm web",
         "read_url": "Đọc trang web"
       },
       "talentDescriptions": {
         "render_html": "Hiển thị tài liệu HTML ngay trong trò chuyện",
         "calculate": "Tính biểu thức toán học",
         "datetime": "Lấy ngày và giờ hiện tại",
-        "web_search": "Tìm kiếm trên internet thông tin mới nhất (cần khóa API trong Cài đặt)",
         "read_url": "Đọc toàn bộ nội dung trang web (cần khóa API trong Cài đặt)"
       },
       "greeting": {
@@ -1144,8 +952,7 @@
         "copy": "Sao chép",
         "regenerate": "Tạo lại",
         "regenerateWith": "Tạo lại với",
-        "edit": "Chỉnh sửa",
-        "reportContent": "Báo cáo nội dung"
+        "edit": "Chỉnh sửa"
       }
     },
     "palHeaderRight": {
@@ -1156,11 +963,6 @@
     }
   },
   "palsScreen": {
-    "sectionTitles": {
-      "myPalsLocal": "Pal của tôi (cục bộ)",
-      "myLibrary": "Thư viện của tôi (palshub.ai)",
-      "discoverPals": "Khám phá Pal (palshub.ai)"
-    },
     "systemPrompt": "Prompt hệ thống",
     "videoAnalysis": "Phân tích video",
     "videoAnalysisDescription": "Đây là trợ lý AI dựa trên video, cung cấp bình luận theo thời gian thực trên luồng video từ camera của thiết bị.",
@@ -1179,99 +981,12 @@
     "missingModel": "Thiếu mô hình",
     "missingModelMessage": "Mô hình mặc định \"{{modelName}}\" cho Pal này không khả dụng. Hãy tải xuống trong bảng chỉnh sửa hoặc chọn mô hình khác.",
     "search": "Tìm kiếm",
-    "profile": "Hồ sơ",
-    "signIn": "Đăng nhập",
     "addPal": "Thêm Pal",
-    "signInToAccessLibrary": "Đăng nhập để truy cập thư viện từ palshub.ai",
-    "signOut": "Đăng xuất",
-    "signOutConfirmation": "Chắc chắn muốn đăng xuất?",
-    "signOutError": "Đăng xuất thất bại. Hãy thử lại.",
-    "account": "Tài khoản",
-    "signInToPalsHub": "Đăng nhập PalsHub",
-    "signInDescription": "Truy cập thư viện, tạo Pal riêng tư và đồng bộ giữa các thiết bị",
     "searchAllPals": "Tìm mọi Pal...",
     "deletePalConfirmation": "Chắc chắn muốn xóa \"{{palName}}\"?",
     "filters": {
       "all": "Tất cả",
-      "myPals": "Pal của tôi",
-      "local": "Cục bộ",
-      "video": "Video",
-      "free": "Miễn phí",
-      "premium": "Premium"
-    },
-    "labels": {
-      "free": "Miễn phí",
-      "premium": "Premium",
-      "private": "Riêng tư",
-      "download": "Tải xuống",
-      "getFree": "Nhận miễn phí"
-    },
-    "sortOptions": {
-      "newest": "Mới nhất",
-      "oldest": "Cũ nhất",
-      "rating": "Đánh giá cao nhất",
-      "popular": "Phổ biến nhất"
-    },
-    "palDetailSheet": {
-      "by": "bởi",
-      "unknown": "Không rõ",
-      "rating": "Đánh giá",
-      "reviews": "Nhận xét",
-      "created": "Đã tạo",
-      "description": "Mô tả",
-      "noDescriptionAvailable": "Không có mô tả.",
-      "categories": "Danh mục",
-      "tags": "Thẻ",
-      "systemPrompt": "Prompt hệ thống",
-      "downloaded": "Đã tải xuống",
-      "success": "Thành công",
-      "palAddedToCollection": "Đã thêm Pal vào bộ sưu tập!",
-      "error": "Lỗi",
-      "failedToLoadDetails": "Không tải được chi tiết Pal",
-      "failedToDownload": "Không tải xuống được Pal",
-      "notAvailable": "N/A"
-    },
-    "purchase": {
-      "buy": "{{price}}",
-      "open": "Mở",
-      "install": "Cài đặt",
-      "pending": "Đang chờ",
-      "unlocking": "Đang mở khóa",
-      "retry": "Thử lại",
-      "supportCode": "Mã hỗ trợ: {{code}}",
-      "noLongerAvailable": "Pal này không còn khả dụng. Có thể {{refundLink}}.",
-      "refundLink": "yêu cầu Apple hoàn tiền",
-      "notCompleted": "Không thể hoàn tất giao dịch mua này. Google sẽ hoàn tiền.",
-      "withdrawnRefunding": "Pal này đã bị gỡ. Liên hệ hỗ trợ để hoàn tiền.",
-      "invalid": "Không thể xác minh giao dịch mua này.",
-      "heldInvalid": "Không thể mở khóa giao dịch mua này. Liên hệ hỗ trợ kèm mã này.",
-      "recommendedModel": "Mô hình đề xuất",
-      "sampleExchange": "Cuộc trò chuyện mẫu",
-      "signInLine": "Đã sở hữu? Đăng nhập",
-      "storeOnly": "Khả dụng trong phiên bản Google Play / App Store",
-      "licenseNotice": "Đang mua giấy phép sử dụng Pal này.",
-      "termsOfSale": "Điều khoản bán hàng",
-      "appleMediaTerms": "Điều khoản Apple Media Services",
-      "linkPrompt": "Đăng nhập để dùng trên các thiết bị khác nữa",
-      "linkSignIn": "Đăng nhập",
-      "dismiss": "Để sau",
-      "linkConflict": "Các giao dịch mua này đã liên kết với tài khoản khác.",
-      "restorePurchases": "Khôi phục giao dịch mua",
-      "badgePending": "Đang chờ",
-      "badgeUnlocking": "Đang mở khóa",
-      "badgeUpdate": "Có bản cập nhật",
-      "updatePrompt": "Đã có phiên bản mới từ người tạo.",
-      "updatePromptWithNote": "Đã có phiên bản mới từ người tạo: {{note}}.",
-      "updateButton": "Cập nhật",
-      "updateConfirmText": "Thao tác này thay thế các chỉnh sửa của bạn ở những phần người tạo đã thay đổi.",
-      "updateConfirm": "Cập nhật",
-      "updateCancel": "Hủy",
-      "modelStep": {
-        "download": "Tải xuống · {{size}}",
-        "startChat": "Bắt đầu trò chuyện",
-        "needsMemory": "Pal này cần thiết bị có ít nhất {{size}} bộ nhớ cho mô hình nhỏ nhất của nó.",
-        "noModelFits": "Thiết bị này không đủ bộ nhớ cho Pal này."
-      }
+      "video": "Video"
     }
   },
   "validation": {
@@ -1286,7 +1001,7 @@
   },
   "camera": {
     "permissionTitle": "Cần quyền máy ảnh",
-    "permissionMessage": "PocketPal cần quyền truy cập máy ảnh để phân tích hình ảnh",
+    "permissionMessage": "Arka cần quyền truy cập máy ảnh để phân tích hình ảnh",
     "requestingPermission": "Đang yêu cầu quyền máy ảnh...",
     "noDevice": "Không tìm thấy thiết bị máy ảnh",
     "errorTitle": "Lỗi máy ảnh",
@@ -1300,7 +1015,7 @@
   },
   "video": {
     "permissionTitle": "Cần quyền truy cập camera",
-    "permissionMessage": "PocketPal cần quyền truy cập camera để phân tích video",
+    "permissionMessage": "Arka cần quyền truy cập camera để phân tích video",
     "requestingPermission": "Đang xin quyền truy cập camera...",
     "noDevice": "Không tìm thấy thiết bị camera",
     "errorTitle": "Lỗi camera",
@@ -1388,16 +1103,6 @@
     "generatingPreviewPending": "Đang tạo bản xem trước…",
     "toolUsedChip": "đã dùng {{name}}",
     "toolErrorBlock": "{{name}} thất bại",
-    "webSearch": {
-      "searched": "Đã tìm: {{query}}",
-      "noResults": "Không có kết quả",
-      "noResultsFor": "Không có kết quả cho {{query}}",
-      "resultsCount": "{{count}} kết quả",
-      "resultsCountOne": "1 kết quả",
-      "searchResultsTitle": "Kết quả tìm kiếm",
-      "showResultsAccessibilityLabel": "Hiển thị kết quả tìm kiếm web cho {{query}}",
-      "openLinkError": "Không thể mở liên kết này."
-    },
     "routerLoading": "Đang nạp mô hình…",
     "routerLoadingPercent": "Đang nạp mô hình · {{percent}}%"
   },
@@ -1422,11 +1127,7 @@
       "clearAll": "Xóa tất cả",
       "done": "Xong",
       "cancel": "Hủy",
-      "delete": "Xóa",
-      "share": "Chia sẻ",
-      "sharing": "Đang chia sẻ...",
-      "viewRawData": "Xem dữ liệu thô",
-      "hideRawData": "Ẩn dữ liệu thô"
+      "delete": "Xóa"
     },
     "messages": {
       "pleaseSelectModel": "Vui lòng chọn và khởi tạo mô hình trước",
@@ -1450,13 +1151,6 @@
       "clearAllResults": {
         "title": "Xóa tất cả kết quả",
         "message": "Bạn có chắc muốn xóa tất cả kết quả đo hiệu năng không?"
-      },
-      "shareResults": {
-        "title": "Chia sẻ kết quả đo hiệu năng",
-        "sharedDataTitle": "Dữ liệu chia sẻ gồm:",
-        "deviceAndModelInfo": "• Thông số thiết bị & thông tin mô hình",
-        "performanceMetrics": "• Chỉ số hiệu năng",
-        "dontShowAgain": "Không hiển thị lại thông báo này"
       }
     },
     "sections": {
@@ -1490,20 +1184,7 @@
         "tokensPerSecond": "t/s"
       },
       "actions": {
-        "deleteButton": " ",
-        "submittedText": "✓ Đã chia sẻ lên",
-        "leaderboardLink": "Bảng xếp hạng AI Phone ↗",
-        "cannotShare": "Không thể chia sẻ",
-        "cannotShareTooltip": "Không thể chia sẻ kết quả của mô hình cục bộ",
-        "submitButton": "Gửi lên bảng xếp hạng",
-        "viewLeaderboard": "Xem bảng xếp hạng ↗"
-      },
-      "errors": {
-        "networkRetry": "Kiểm tra kết nối & thử lại",
-        "appCheckRetry": "Thử gửi lại",
-        "serverRetry": "Thử lại sau",
-        "genericRetry": "Thử lại",
-        "failedToSubmit": "Gửi kết quả đo hiệu năng thất bại"
+        "deleteButton": " "
       }
     },
     "deviceInfoCard": {
@@ -1572,7 +1253,7 @@
     "notSet": "Chưa đặt",
     "previewButton": "Nghe thử",
     "stopPreviewButton": "Dừng nghe thử",
-    "speakingNotificationTitle": "PocketPal đang nói",
+    "speakingNotificationTitle": "Arka đang nói",
     "speakingNotificationStop": "Dừng",
     "speakingNotificationChannel": "Lời nói",
     "voicesTitle": "Giọng nói",
@@ -1763,27 +1444,21 @@
     "memoryNeededOfTotal": "{{needed}} trên {{total}} của điện thoại này",
     "continueAnywayCta": "Vẫn tiếp tục",
     "chooseSmallerModelCta": "Chọn mô hình nhỏ hơn",
-    "startLabel": "Bắt đầu chế độ giọng nói",
-    "startLockedLabel": "Giọng nói rảnh tay, PocketPal Plus",
-    "startLockedHint": "Mở bản xem trước ngắn. Gõ chữ và đọc chính tả vẫn miễn phí.",
-    "teaserTitle": "Trò chuyện bằng giọng nói là tính năng Plus",
-    "teaserBody": "Trò chuyện rảnh tay. Ứng dụng trả lời bằng giọng nói.",
-    "teaserGetPlus": "Nâng cấp Plus",
-    "teaserKeepTyping": "Tiếp tục gõ, miễn phí"
+    "startLabel": "Bắt đầu chế độ giọng nói"
   },
   "onboarding": {
     "back": "Quay lại",
     "skip": "Bỏ qua",
     "skipForNow": "Bỏ qua lúc này",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen1": {
       "title": "Gặp các Pal của bạn.",
       "titleAccent": "Pal",
       "body": "Những người bạn nhỏ thông minh sống ngay trong điện thoại của bạn.\nCùng thiết lập nhé - chỉ mất một phút.",
       "cta": "Dẫn tôi đi xem",
-      "eyebrow": "Chào mừng đến với PocketPal"
+      "eyebrow": "Chào mừng đến với Arka"
     },
     "screen2": {
       "title": "Bất cứ lúc nào,\nBất cứ nơi đâu.",
@@ -1868,53 +1543,5 @@
     "extraInProgress": "+{{count}} mục nữa đang tiến hành",
     "failedTitle": "Tải xuống chưa hoàn tất",
     "retry": "Thử lại"
-  },
-  "plus": {
-    "eyebrow": "PocketPal Plus",
-    "headline": "Đẩy AI cục bộ đi xa hơn.",
-    "subline": "Plus giúp PocketPal miễn phí và mã nguồn mở. Các tính năng bổ sung là lời cảm ơn của chúng tôi.",
-    "unsupportedSubline": "Tính năng Plus chưa chạy trên điện thoại này. Bạn vẫn có thể hỗ trợ PocketPal.",
-    "thanksHeadline": "Cảm ơn đã giúp PocketPal tiếp tục phát triển.",
-    "thanksSubline": "Plus đã được mở khóa trên thiết bị này.",
-    "features": {
-      "handsFreeVoice": "Giọng nói rảnh tay",
-      "localApiServer": "Máy chủ API cục bộ"
-    },
-    "ready": "Sẵn sàng",
-    "needsRam": "Cần {{gb}} GB RAM",
-    "comingSoon": "Sắp ra mắt",
-    "optIn": "Tắt",
-    "optInNote": "Đang tắt trên điện thoại này. Bật trong Cài đặt nếu bạn đủ can đảm.",
-    "offInSettingsNote": "Đã tắt trong Cài đặt.",
-    "speedLine": "Tốc độ phụ thuộc vào điện thoại và mô hình.",
-    "inDevelopment": "Tính năng đang phát triển có thể thay đổi hoặc không phát hành.",
-    "chatStaysFree": "Plus là tùy chọn. Trò chuyện vẫn miễn phí.",
-    "priceCaption": "Trả theo mức bạn thấy hợp lý. Mọi mức đều mở khóa cùng các tính năng.",
-    "buyError": "Giao dịch mua không thành công. Thử lại.",
-    "getPlus": "Nhận Plus · {{price}}",
-    "getPlusAnyway": "Vẫn nhận Plus · {{price}}",
-    "chooseAmount": "Chọn số tiền",
-    "loading": "Đang tải",
-    "pending": "Đang chờ",
-    "pendingTitle": "Đang chờ cửa hàng xác nhận thanh toán.",
-    "pendingBody": "Plus sẽ tự mở khóa khi thanh toán hoàn tất. Bạn có thể đóng màn hình này.",
-    "unavailableTitle": "Hiện không thể mua hàng.",
-    "unavailableBody": "Không thể kết nối tới cửa hàng. Thử lại sau, hoặc khôi phục giao dịch mua trước đây.",
-    "done": "Xong",
-    "oneTimePurchase": "Mua một lần",
-    "restore": "Khôi phục",
-    "openSource": "Mã nguồn mở ↗",
-    "licence": "Mua một lần giấy phép sử dụng Plus.",
-    "terms": "Điều khoản",
-    "appleMediaTerms": "Điều khoản Dịch vụ Truyền thông Apple",
-    "noPurchaseFound": "Không tìm thấy giao dịch mua Plus.",
-    "restoreFailed": "Không thể kết nối tới cửa hàng. Thử lại.",
-    "sidebar": {
-      "title": "PocketPal Plus",
-      "unlocked": "Đã mở khóa",
-      "subtitleOne": "{{first}}",
-      "subtitleTwo": "{{first}}, {{second}}",
-      "subtitleMore": "{{first}}, {{second}} và hơn nữa"
-    }
   }
 }

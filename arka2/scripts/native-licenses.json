@@ -1,0 +1,91 @@
+[
+  {
+    "name": "@nozbe/sqlite",
+    "version": "3.46.0",
+    "license": "Public domain (SQLite)"
+  },
+  {
+    "name": "llama.cpp / ggml",
+    "version": null,
+    "license": "MIT",
+    "file": "node_modules/llama.rn/vendor/llama.cpp/LICENSE"
+  },
+  {
+    "name": "codec.cpp",
+    "version": null,
+    "license": "MIT",
+    "file": "node_modules/llama.rn/vendor/codec.cpp/LICENSE"
+  },
+  {
+    "name": "OpenCL-Headers",
+    "version": null,
+    "license": "Apache-2.0",
+    "file": "node_modules/llama.rn/vendor/OpenCL-Headers/LICENSE"
+  },
+  {
+    "name": "whisper.cpp / ggml",
+    "version": null,
+    "license": "MIT",
+    "file": "node_modules/llama.rn/vendor/llama.cpp/LICENSE"
+  },
+  {
+    "name": "ONNX Runtime",
+    "version": null,
+    "license": "MIT",
+    "file": "scripts/licenses/onnxruntime-MIT.txt"
+  },
+  {
+    "name": "Hermes",
+    "version": null,
+    "license": "MIT",
+    "file": "node_modules/react-native/LICENSE"
+  },
+  {
+    "name": "Inter (font)",
+    "version": null,
+    "license": "OFL-1.1",
+    "file": "scripts/licenses/inter-OFL.txt"
+  },
+  {
+    "name": "Fraunces (font)",
+    "version": null,
+    "license": "OFL-1.1",
+    "file": "scripts/licenses/fraunces-OFL.txt"
+  },
+  {
+    "name": "JetBrains Mono (font)",
+    "version": null,
+    "license": "OFL-1.1",
+    "file": "scripts/licenses/jetbrains-mono-OFL.txt"
+  },
+  {
+    "name": "Material Design Icons (fonts)",
+    "version": null,
+    "license": "Apache-2.0",
+    "file": "scripts/licenses/Apache-2.0.txt"
+  },
+  {
+    "name": "AndroidX (Core, AppCompat, Room, WorkManager, Lifecycle, CameraX, Media, WebKit)",
+    "version": null,
+    "license": "Apache-2.0",
+    "file": "scripts/licenses/Apache-2.0.txt"
+  },
+  {
+    "name": "Material Components for Android",
+    "version": null,
+    "license": "Apache-2.0",
+    "file": "scripts/licenses/Apache-2.0.txt"
+  },
+  {
+    "name": "Kotlin and kotlinx.coroutines",
+    "version": null,
+    "license": "Apache-2.0",
+    "file": "scripts/licenses/Apache-2.0.txt"
+  },
+  {
+    "name": "OkHttp and Okio",
+    "version": null,
+    "license": "Apache-2.0",
+    "file": "scripts/licenses/Apache-2.0.txt"
+  }
+]

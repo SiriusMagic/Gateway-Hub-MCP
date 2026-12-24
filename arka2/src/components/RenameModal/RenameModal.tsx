@@ -51,7 +51,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
           <Text style={styles.modalTitle}>{l10n.common.rename}</Text>
           <TextInput
             style={styles.textInput}
-            placeholder="New Title"
+            placeholder={l10n.components.renameModal.placeholder}
             placeholderTextColor={theme.colors.onSurfaceVariant}
             value={newTitle}
             maxLength={40}

@@ -1,9 +1,11 @@
-import React, {useState} from 'react';
+import React, {useState, useContext} from 'react';
 import {View} from 'react-native';
 import {Text, TextInput as PaperTextInput} from 'react-native-paper';
 import {Controller, useFormContext} from 'react-hook-form';
 
 import type {ParameterDefinition} from '../../types/pal';
+import {t} from '../../locales';
+import {L10nContext} from '../../utils';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {TextInput} from '../TextInput';
@@ -119,6 +121,7 @@ export const DynamicComboboxField: React.FC<DynamicComboboxFieldProps> = ({
 }) => {
   const theme = useTheme();
   const styles = createStyles(theme);
+  const l10n = useContext(L10nContext);
   const {control} = useFormContext();
 
   return (
@@ -135,7 +138,9 @@ export const DynamicComboboxField: React.FC<DynamicComboboxFieldProps> = ({
         name={parameter.key}
         rules={{
           required: parameter.required
-            ? `${parameter.label} is required`
+            ? t(l10n.components.palSheet.paramRequired, {
+                label: parameter.label,
+              })
             : false,
         }}
         render={({field: {onChange, value}}) => (

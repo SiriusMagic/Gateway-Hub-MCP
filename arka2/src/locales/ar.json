@@ -127,32 +127,6 @@
     "importButton": "استيراد",
     "importSuccess": "تم استيراد {{count}} من جلسات المحادثات بنجاح.",
     "importError": "تعذّر استيراد جلسات المحادثات. يُرجى التحقق من تنسيق الملف.",
-    "internetSearch": {
-      "title": "البحث على الإنترنت",
-      "description": "اسمح لـ Pals بالبحث على الإنترنت باستخدام أدواتها الخاصة. استخدم مفتاح API الخاص بك — لا يحتفظ PocketPal بمفاتيحك ولا يمرّر استعلاماتك عبر خوادمه.",
-      "providerLabel": "موفّر البحث",
-      "providerGated": "قريبًا",
-      "keyLabel": "مفتاح API",
-      "keyIsSet": "تم تعيين المفتاح لـ {{provider}}.",
-      "keyNotSet": "لم يتم تعيين مفتاح لـ {{provider}}.",
-      "setKeyButton": "تعيين المفتاح",
-      "updateKeyButton": "تحديث المفتاح",
-      "clearKeyButton": "مسح المفتاح",
-      "keyInputPlaceholder": "ألصق مفتاح API الخاص بـ {{provider}}",
-      "keyUpdateError": "تعذّر تحديث المفتاح. يُرجى المحاولة مرة أخرى.",
-      "showKeyAccessibilityLabel": "إظهار مفتاح API",
-      "hideKeyAccessibilityLabel": "إخفاء مفتاح API",
-      "resultCountLabel": "عدد النتائج لكل بحث",
-      "resultCountDescription": "تقليل عدد النتائج يوفّر مساحة أكبر في سياق النموذج.",
-      "consentTitle": "تغادر عمليات البحث جهازك",
-      "consentDescription": "عندما يبحث أحد Pals على الإنترنت، يُرسل استعلام البحث إلى الموفّر المحدد عبر الإنترنت. وعند قراءة صفحة، قد يُرسل عنوان URL ومحتوى الصفحة إلى خدمة القراءة الافتراضية (r.jina.ai) إذا لم يكن لدى الموفّر المحدد قارئ خاص به. لا تُرسل مفاتيح API أو استعلامات البحث إلى PocketPal.",
-      "consentAccept": "أفهم ذلك",
-      "consentRequired": "وافق على الإفصاح أعلاه لتعيين مفتاح الـ API و تفعيل البحث.",
-      "consentGivenTitle": "تم تفعيل البحث على الإنترنت",
-      "consentGivenDescription": "قد تغادر استعلامات البحث وعمليات قراءة الصفحات جهازك كما هو موضح أعلاه.",
-      "consentRevoke": "إلغاء",
-      "keyOptional": "لا حاجة إلى مفتاح لـ {{provider}}. أضف مفتاحًا للحصول على حدود أعلى."
-    },
     "apiSettingsTitle": "إعدادات API",
     "huggingFaceTokenLabel": "رمز Hugging Face",
     "tokenIsSetDescription": "تم تعيين الرمز. يلزم للوصول إلى النماذج المقيّدة.",
@@ -207,12 +181,6 @@
     "retryConnection": "إعادة المحاولة",
     "enterUrlManually": "إدخال عنوان URL يدويًا",
     "manageServers": "إدارة الخوادم",
-    "purchases": {
-      "title": "المشتريات",
-      "statusOwned": "تم الشراء",
-      "statusUnlocking": "جارٍ الفتح",
-      "link": "سجّل الدخول لاستخدامه على أجهزة أخرى"
-    },
     "scanServerQr": "امسح رمز QR للخادم",
     "scanQrPermissionMessage": "اسمح للتطبيق باستخدام الكاميرا لمسح رمز QR الخاص بالخادم، أو أدخل عنوان الخادم يدويًا.",
     "scanQrNotServer": "عنوان غير صالح للخادم",
@@ -235,53 +203,6 @@
       "unloadBoundTitle": "هل تريد إلغاء تحميل هذا النموذج؟",
       "unloadBoundBody": "تستخدم هذه المحادثة هذا النموذج. وسيُحمَّل مجددًا عند إرسال رسالتك التالية.",
       "unloadBoundConfirm": "إلغاء التحميل"
-    },
-    "account": {
-      "title": "الحساب",
-      "deleteAccount": "حذف الحساب",
-      "confirmTitle": "هل تريد حذف الحساب؟",
-      "confirmMessage": "سيؤدي هذا إلى حذف حسابك في PalsHub ومكتبته نهائيًا. ستظل مشترياتك عبر App Store أو Google Play قابلة للاستعادة على هذا الجهاز باستخدام حساب المتجر. و سيُحتفظ بسجلات المشتريات بعد إخفاء هويتك لأسباب قانونية.",
-      "confirmWithoutApple": "تعذّر التأكيد من Apple. هل تريد حذف حسابك على أي حال؟",
-      "deleted": "تم حذف حسابك بنجاح.",
-      "signInAgain": "يُرجى تسجيل الدخول مجددًا",
-      "creatorSupport": "‎لحذف حسابات صنّاع المحتوى، يُرجى التواصل مع فريق الدعم: {{contact}}",
-      "failed": "تعذّر الحذف، حاول مجددًا"
-    },
-    "localApiServer": {
-      "title": "خادم API محلي",
-      "enable": "أتِح النموذج المُحمَّل",
-      "enableDescription": "يتيح للتطبيقات الأخرى استخدام النموذج المُحمَّل عبر واجهة API متوافقة مع OpenAI. تنتظر الطلبات دورها في الصف مع محادثاتك.",
-      "starting": "جارٍ البدء…",
-      "url": "عنوان URL للخادم",
-      "copyUrl": "نسخ عنوان URL",
-      "servedModel": "النموذج المُتاح: {{model}}",
-      "noModel": "لا يوجد نموذج مُحمَّل. ستفشل الطلبات إلى أن تُحمّل نموذجًا.",
-      "port": "المنفذ",
-      "portInvalid": "استخدم منفذًا بين 1024 و65535",
-      "lan": "السماح للأجهزة الأخرى على الشبكة",
-      "lanWarning": "يمكن الوصول إلى الخادم من كل شبكة يتصل بها هذا الهاتف: Wi-Fi وبيانات الجوال ونقطة الاتصال وVPN. عيّن مفتاح API لتحديد من يمكنه استخدامه.",
-      "notOnWifi": "لا يوجد اتصال بشبكة Wi-Fi، لذا لن يظهر عنوان URL على الشبكة.",
-      "apiKey": "مفتاح API",
-      "apiKeySet": "يجب أن ترسل الطلبات هذا المفتاح",
-      "apiKeyNotSet": "لا يوجد مفتاح: أي تطبيق يمكنه الوصول إلى الخادم يستطيع استخدامه، باستثناء صفحات المتصفح.",
-      "setApiKey": "تعيين المفتاح",
-      "clearApiKey": "مسح المفتاح",
-      "apiKeyPlaceholder": "أدخل مفتاح API",
-      "stopToEdit": "أوقف الخادم لتغيير هذه الإعدادات.",
-      "lockedHint": "ميزة Plus. يفتح التفاصيل.",
-      "teaserTitle": "خادم API المحلي ميزة في Plus",
-      "teaserBody": "اسمح للتطبيقات الأخرى باستخدام النموذج المُحمَّل على هذا الهاتف.",
-      "teaserGetPlus": "احصل على Plus",
-      "teaserNotNow": "ليس الآن",
-      "errors": {
-        "portInUse": "المنفذ {{port}} مستخدم بالفعل. أوقف الخادم واختر منفذًا آخر.",
-        "listenFailed": "تعذّر بدء تشغيل الخادم. أوقفه ثم شغّله مرة أخرى، أو اختر منفذًا آخر.",
-        "stoppedListening": "توقف الخادم بشكل غير متوقع. أوقفه ثم شغّله مرة أخرى.",
-        "keyUnavailable": "تعذّر قراءة مفتاح API. افتح قفل هاتفك، ثم أوقف الخادم وشغّله مرة أخرى."
-      },
-      "webApps": "السماح لتطبيقات الويب",
-      "webAppsDescription": "يتيح لمواقع الويب في متصفحك استخدام هذا الخادم.",
-      "webAppsWarning": "أي موقع تفتحه يمكنه استخدام نموذجك. عيّن مفتاح API للحد من ذلك."
     }
   },
   "memory": {
@@ -466,15 +387,6 @@
         "sortLikes": "الأكثر إعجابًا"
       }
     },
-    "hubRun": {
-      "title": "تنزيل النموذج",
-      "resolving": "جارٍ تحميل تفاصيل النموذج…",
-      "cancel": "إلغاء",
-      "retry": "‍إعادة المحاولة",
-      "invalidLinkTitle": "الرابط غير صالح",
-      "invalidLinkMessage": "رابط Hugging Face هذا مفقود أو يحتوي على نموذج أو ملف غير صالح.",
-      "resolveError": "تعذر تحميل تفاصيل النموذج. تحقق من اتصالك بالإنترنت وحاول مرة أخرى."
-    },
     "modelCard": {
       "alerts": {
         "deleteTitle": "حذف النموذج",
@@ -587,57 +499,13 @@
   "about": {
     "screenTitle": "معلومات التطبيق",
     "description": "تطبيق يتيح لك تشغيل نماذج اللغة مباشرة على هاتفك. يعتمد على llama.cpp وllama.rn.",
-    "supportProject": "دعم المشروع",
-    "supportProjectDescription": "إذا أعجبك استخدام PocketPal AI، يُرجى دعم المشروع من خلال:",
-    "githubButton": "وضع نجمة على GitHub",
-    "orBy": "أو من خلال",
     "versionCopiedTitle": "تم نسخ الإصدار",
     "versionCopiedDescription": "تم نسخ معلومات الإصدار إلى الحافظة",
     "tour": "جولة",
-    "tourDescription": "إعادة عرض شاشات الترحيب للتعرّف على ما يقدمه PocketPal AI.",
+    "tourDescription": "إعادة عرض شاشات الترحيب للتعرّف على ما يقدمه Arka.",
     "showIntroButton": "عرض المقدمة مرة أخرى",
-    "privacyPolicy": "سياسة الخصوصية",
-    "termsOfService": "شروط الخدمة",
     "openSourceNotices": "إشعارات المصدر المفتوح",
     "phononNoticesCredit": "نموذج Phonon الصوتي وأصواته من Gradium، بترخيص Apache-2.0. مبني على Pocket TTS ومرمّز Mimi من Kyutai."
-  },
-  "feedback": {
-    "title": "إرسال ملاحظات",
-    "description": "رأيك يهمنا! أخبرنا كيف يساعدك PocketPal AI وما الذي يمكننا تحسينه ليصبح أكثر فائدة لك.",
-    "shareThoughtsButton": "مشاركة أفكارك",
-    "useCase": {
-      "label": "فيما تستخدم PocketPal AI؟",
-      "placeholder": "مثل التلخيص، وتمثيل الأدوار، وغيرها."
-    },
-    "featureRequests": {
-      "label": "طلب ميزة",
-      "placeholder": "ما الميزات التي تود رؤيتها؟"
-    },
-    "generalFeedback": {
-      "label": "ملاحظات عامة",
-      "placeholder": "شاركنا أي أفكار أخرى لديك."
-    },
-    "usageFrequency": {
-      "label": "كم مرة تستخدم PocketPal AI؟ (اختياري)",
-      "options": {
-        "daily": "يومياً",
-        "weekly": "أسبوعياً",
-        "monthly": "شهرياً",
-        "rarely": "نادرًا"
-      }
-    },
-    "email": {
-      "label": "البريد الإلكتروني للتواصل (اختياري)",
-      "placeholder": "عنوان بريدك الإلكتروني"
-    },
-    "submit": "إرسال الملاحظات",
-    "validation": {
-      "required": "يرجى تقديم بعض الملاحظات على الأقل"
-    },
-    "success": "شكرًا لك على ملاحظاتك!",
-    "error": {
-      "general": "خطأ في إرسال الملاحظات. يرجى المحاولة مرة أخرى."
-    }
   },
   "components": {
     "attachmentButton": {
@@ -689,7 +557,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "لا توجد نماذج متاحة",
-      "noModelsDescription": "نزّل نموذجًا لبدء الدردشة مع PocketPal",
+      "noModelsDescription": "نزّل نموذجًا لبدء الدردشة مع Arka",
       "noModelsButton": "تنزيل النموذج",
       "activateModelTitle": "فعّل النموذج للبدء",
       "activateModelDescription": "اختر النموذج ونزّله. بعد التنزيل، اضغط على \"تحميل\" بجانب النموذج وابدأ الدردشة.",
@@ -707,64 +575,6 @@
         "thinkingDisabled": "تم تعطيل وضع التفكير",
         "thinkText": "تفكير",
         "cycleEffort": "‎مستوى جهد الاستدلال: {{level}}. اضغط مرتين لتبديل مستوى الجهد"
-      }
-    },
-    "contentReportSheet": {
-      "title": "الإبلاغ عن المحتوى",
-      "privacyNote": "نحن لا نرسل أي محتوى من الرسائل أو تفاصيل المحادثة. يرجى وصف المشكلة المحددة التي واجهتها.",
-      "categoryLabel": "فئة الإبلاغ",
-      "selectCategory": "اختر فئة",
-      "categories": {
-        "hate": "خطاب كراهية",
-        "sexual": "محتوى جنسي",
-        "selfHarm": "إيذاء النفس",
-        "violence": "العنف",
-        "other": "أخرى"
-      },
-      "descriptionLabel": "الوصف",
-      "descriptionPlaceholder": "يرجى وصف المشكلة المتعلقة بهذا المحتوى...",
-      "includeModelInfo": "تضمين معلومات النموذج",
-      "includeModelInfoDescription": "ضمّن اسم النموذج ومعرّفه لمساعدتنا في التحقيق",
-      "noActiveModelNote": "لا يوجد نموذج نشط حاليًا",
-      "submit": "إرسال الإبلاغ",
-      "validation": {
-        "title": "‎معلومات ناقصة",
-        "message": "يرجى اختيار فئة وتقديم وصف."
-      },
-      "success": {
-        "title": "تم إرسال الإبلاغ",
-        "message": "شكرًا لك على إبلاغك. سنراجعه ونتخذ الإجراء المناسب."
-      },
-      "error": {
-        "title": "فشل الإبلاغ",
-        "message": "تعذّر إرسال الإبلاغ. يرجى المحاولة مرة أخرى."
-      }
-    },
-    "modelErrorReportSheet": {
-      "title": "الإبلاغ عن مشكلة في تحميل النموذج",
-      "privacyNote": "ساعدنا في تحسين PocketPal من خلال مشاركة تفاصيل حول هذا الخطأ. راجع أدناه ما سيتم مشاركته - يمكنك إلغاء تحديد أي عناصر لا تفضّل تضمينها.",
-      "errorMessage": "رسالة الخطأ",
-      "modelInfo": "‎معلومات النموذج",
-      "modelName": "الاسم",
-      "modelSource": "المصدر",
-      "modelSize": "الحجم",
-      "contextParams": "معاملات السياق",
-      "deviceInfo": "معلومات الجهاز",
-      "deviceModel": "الجهاز",
-      "osVersion": "نظام التشغيل",
-      "memoryInfo": "الذاكرة",
-      "cpuArchitecture": "CPU",
-      "isEmulator": "محاكي",
-      "additionalInfoLabel": "سياق إضافي (اختياري)",
-      "additionalInfoPlaceholder": "أي تفاصيل إضافية قد تساعدنا في فهم المشكلة...",
-      "submit": "إرسال الإبلاغ",
-      "success": {
-        "title": "تم إرسال الإبلاغ",
-        "message": "شكرًا لمساعدتك في تحسين PocketPal. سيساعدنا إبلاغك في إصلاح هذه المشكلة."
-      },
-      "error": {
-        "title": "فشل الإبلاغ",
-        "message": "تعذّر إرسال الإبلاغ. يرجى المحاولة لاحقًا."
       }
     },
     "completionSettings": {
@@ -943,14 +753,12 @@
         "render_html": "‏معاينة HTML",
         "calculate": "‎التعبيرات الرياضية",
         "datetime": "التاريخ والوقت",
-        "web_search": "البحث في الويب",
         "read_url": "قراءة صفحة ويب"
       },
       "talentDescriptions": {
         "render_html": "عرض مستندات HTML مباشرةً في الدردشة",
         "calculate": "تقييم التعبيرات الرياضية",
         "datetime": "الحصول على التاريخ والوقت الحاليين",
-        "web_search": "البحث في الإنترنت عن معلومات حديثة (يتطلب مفتاح API في الإعدادات)",
         "read_url": "قراءة المحتوى الكامل لصفحة ويب (يتطلب مفتاح API في الإعدادات)"
       },
       "greeting": {
@@ -1120,8 +928,7 @@
         "copy": "نسخ",
         "regenerate": "إعادة التوليد",
         "regenerateWith": "إعادة التوليد باستخدام",
-        "edit": "تعديل",
-        "reportContent": "الإبلاغ عن المحتوى"
+        "edit": "تعديل"
       }
     },
     "palHeaderRight": {
@@ -1156,11 +963,6 @@
     }
   },
   "palsScreen": {
-    "sectionTitles": {
-      "myPalsLocal": "رفاقي (محلي)",
-      "myLibrary": "مكتبتي (palshub.ai)",
-      "discoverPals": "استكشف الرفاق (palshub.ai)"
-    },
     "videoAnalysis": "تحليل الفيديو",
     "videoAnalysisDescription": "هذا مساعد ذكاء اصطناعي قائم على الفيديو يقدم تعليقًا فوريًا على تدفقات الفيديو من كاميرا جهازك.",
     "captureInterval": "فترة الالتقاط",
@@ -1177,102 +979,15 @@
     "missingModel": "نموذج مفقود",
     "missingModelMessage": "النموذج الافتراضي \"{{modelName}}\" لهذا الرفيق غير متاح. يرجى تنزيله في نافذة التعديل أو اختيار نموذج مختلف.",
     "search": "بحث",
-    "profile": "الملف الشخصي",
-    "signIn": "تسجيل الدخول",
     "addPal": "إضافة رفيق",
-    "signInToAccessLibrary": "سجّل الدخول للوصول إلى مكتبتك من palshub.ai",
-    "signOut": "تسجيل الخروج",
-    "signOutConfirmation": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
-    "signOutError": "تعذّر تسجيل الخروج. يرجى المحاولة مرة أخرى.",
-    "account": "الحساب",
-    "signInToPalsHub": "تسجيل الدخول إلى PalsHub",
-    "signInDescription": "يمكنك الوصول إلى مكتبتك، وإنشاء رفاق خاصين، والمزامنة عبر الأجهزة",
     "searchAllPals": "ابحث في جميع الرفاق...",
     "deletePalConfirmation": "هل أنت متأكد أنك تريد حذف \"{{palName}}\"؟",
     "filters": {
       "all": "الكل",
-      "myPals": "‬رفاقي",
-      "local": "محلي",
-      "video": "فيديو",
-      "free": "مجاني",
-      "premium": "مدفوع"
-    },
-    "labels": {
-      "free": "مجاني",
-      "premium": "مدفوع",
-      "private": "خاص",
-      "download": "تنزيل",
-      "getFree": "احصل عليه مجانًا"
-    },
-    "sortOptions": {
-      "newest": "الأحدث",
-      "oldest": "الأقدم",
-      "rating": "الأعلى تقييمًا",
-      "popular": "الأكثر شعبية"
-    },
-    "palDetailSheet": {
-      "by": "بواسطة",
-      "unknown": "غير معروف",
-      "rating": "التقييم",
-      "reviews": "المراجعات",
-      "created": "تم الإنشاء",
-      "description": "الوصف",
-      "noDescriptionAvailable": "‎لا يوجد وصف متاح.",
-      "categories": "الفئات",
-      "tags": "‎الوسوم",
-      "downloaded": "تم التنزيل",
-      "success": "نجاح",
-      "palAddedToCollection": "تمت إضافة الرفيق إلى مجموعتك!",
-      "error": "خطأ",
-      "failedToLoadDetails": "تعذّر تحميل تفاصيل الرفيق",
-      "failedToDownload": "تعذّر تنزيل الرفيق",
-      "notAvailable": "غير متاح",
-      "systemPrompt": "Prompt النظام"
+      "video": "فيديو"
     },
     "systemPrompt": "Prompt النظام",
-    "prompt": "Prompt",
-    "purchase": {
-      "buy": "{{price}}",
-      "open": "مفتوح",
-      "install": "تثبيت",
-      "pending": "قيد الانتظار",
-      "unlocking": "جارٍ الفتح",
-      "retry": "‏إعادة المحاولة",
-      "supportCode": "رمز الدعم: {{code}}",
-      "noLongerAvailable": "‪لم يعد هذا الرفيق متاحًا. يمكنك {{refundLink}}.",
-      "refundLink": "اسأل Apple حول عملية استرداد",
-      "notCompleted": "تعذّر إتمام عملية الشراء هذه. ستقوم Google برد المبلغ إليك.",
-      "withdrawnRefunding": "تم سحب هذا الرفيق. تواصل مع الدعم لاسترداد المبلغ.",
-      "invalid": "تعذّر التحقق من عملية الشراء هذه.",
-      "heldInvalid": "تعذّر فتح عملية الشراء هذه. تواصل مع الدعم مع هذا الرمز.",
-      "recommendedModel": "النموذج الموصى به",
-      "sampleExchange": "محادثة نموذجية",
-      "signInLine": "هل تملكه بالفعل؟ سجّل الدخول",
-      "licenseNotice": "أنت تشتري ترخيصًا لاستخدام هذا الرفيق.",
-      "termsOfSale": "شروط البيع",
-      "appleMediaTerms": "شروط خدمات وسائط Apple",
-      "linkPrompt": "سجّل الدخول لاستخدامه على أجهزتك الأخرى أيضًا",
-      "linkSignIn": "تسجيل الدخول",
-      "dismiss": "‎ليس الآن",
-      "linkConflict": "عمليات الشراء هذه مرتبطة بحساب آخر.",
-      "restorePurchases": "استعادة المشتريات",
-      "badgePending": "قيد الانتظار",
-      "badgeUnlocking": "جارٍ الفتح",
-      "badgeUpdate": "يتوفر تحديث",
-      "updatePrompt": "يتوفر إصدار جديد من المنشئ.",
-      "updatePromptWithNote": "يتوفر إصدار جديد من المنشئ: {{note}}.",
-      "updateButton": "تحديث",
-      "updateConfirmText": "‎سيؤدي هذا إلى استبدال تعديلاتك للأجزاء التي غيّرها المنشئ.",
-      "updateConfirm": "تحديث",
-      "updateCancel": "إلغاء",
-      "modelStep": {
-        "download": "تنزيل · {{size}}",
-        "startChat": "ابدء الدردشة",
-        "needsMemory": "يحتاج هذا الرفيق إلى جهاز بذاكرة لا تقل عن {{size}} لأصغر نموذج لديه.",
-        "noModelFits": "لا يمتلك هذا الجهاز ذاكرة كافية لهذا الرفيق."
-      },
-      "storeOnly": "متاح فقط في إصدار التطبيق من Google Play / App Store"
-    }
+    "prompt": "Prompt"
   },
   "validation": {
     "nameRequired": "الاسم مطلوب",
@@ -1286,7 +1001,7 @@
   },
   "camera": {
     "permissionTitle": "إذن الكاميرا مطلوب",
-    "permissionMessage": "يحتاج PocketPal إلى الوصول إلى الكاميرا لتحليل الصور",
+    "permissionMessage": "يحتاج Arka إلى الوصول إلى الكاميرا لتحليل الصور",
     "requestingPermission": "جارٍ طلب إذن الكاميرا...",
     "noDevice": "لم يتم العثور على كاميرا",
     "errorTitle": "خطأ في الكاميرا",
@@ -1300,7 +1015,7 @@
   },
   "video": {
     "permissionTitle": "إذن الكاميرا مطلوب",
-    "permissionMessage": "يحتاج PocketPal إلى الوصول إلى الكاميرا لتحليل الفيديو",
+    "permissionMessage": "يحتاج Arka إلى الوصول إلى الكاميرا لتحليل الفيديو",
     "requestingPermission": "جارٍ طلب إذن الكاميرا...",
     "noDevice": "لم يتم العثور على كاميرا",
     "errorTitle": "خطأ في الكاميرا",
@@ -1388,16 +1103,6 @@
     "generatingPreviewPending": "جارٍ إنشاء المعاينة…",
     "toolUsedChip": "استُخدم {{name}}",
     "toolErrorBlock": "فشل {{name}}",
-    "webSearch": {
-      "searched": "تم البحث: {{query}}",
-      "noResults": "لا توجد نتائج",
-      "noResultsFor": "لا توجد نتائج لـ {{query}}",
-      "resultsCount": "{{count}} نتيجة",
-      "resultsCountOne": "نتيجة واحدة",
-      "searchResultsTitle": "نتائج البحث",
-      "showResultsAccessibilityLabel": "عرض نتائج البحث في الويب عن {{query}}",
-      "openLinkError": "تعذّر فتح هذا الرابط."
-    },
     "routerLoading": "جارٍ تحميل النموذج…",
     "routerLoadingPercent": "جارٍ تحميل النموذج · {{percent}}٪"
   },
@@ -1422,11 +1127,7 @@
       "clearAll": "مسح الكل",
       "done": "تم",
       "cancel": "إلغاء",
-      "delete": "حذف",
-      "share": "مشاركة",
-      "sharing": "جارٍ المشاركة...",
-      "viewRawData": "عرض البيانات الخام",
-      "hideRawData": "إخفاء البيانات الخام"
+      "delete": "حذف"
     },
     "messages": {
       "pleaseSelectModel": "يرجى اختيار نموذج وتهيئته أولاً",
@@ -1450,13 +1151,6 @@
       "clearAllResults": {
         "title": "مسح جميع النتائج",
         "message": "هل أنت متأكد أنك تريد حذف جميع نتائج اختبار الأداء؟"
-      },
-      "shareResults": {
-        "title": "مشاركة نتائج اختبار الأداء",
-        "sharedDataTitle": "‎تشمل البيانات المشارَكة:",
-        "deviceAndModelInfo": "• مواصفات الجهاز ومعلومات النموذج",
-        "performanceMetrics": "• مقاييس الأداء",
-        "dontShowAgain": "لا تُظهر هذه الرسالة مرة أخرى"
       }
     },
     "sections": {
@@ -1490,20 +1184,7 @@
         "promptProcessing": "معالجة الـ prompt"
       },
       "actions": {
-        "deleteButton": " ",
-        "submittedText": "✓ تمت المشاركة إلى",
-        "leaderboardLink": "لوحة صدارة هواتف الذكاء الاصطناعي ↗",
-        "cannotShare": "تعذّرت المشاركة",
-        "cannotShareTooltip": "لا يمكن مشاركة نتائج النموذج المحلي",
-        "submitButton": "إرسال إلى لوحة الصدارة",
-        "viewLeaderboard": "‎عرض لوحة الصدارة ↗"
-      },
-      "errors": {
-        "networkRetry": "تحقق من الاتصال وأعد المحاولة",
-        "appCheckRetry": "إعادة محاولة الإرسال",
-        "serverRetry": "حاول مرة أخرى لاحقًا",
-        "genericRetry": "‏إعادة المحاولة",
-        "failedToSubmit": "تعذّر إرسال نتائج اختبار الأداء"
+        "deleteButton": " "
       }
     },
     "deviceInfoCard": {
@@ -1659,7 +1340,7 @@
     "systemIosSettingsHint": "أضف أصواتًا من الإعدادات > تسهيلات الاستخدام > المحتوى المنطوق > الأصوات.",
     "systemLanguageSheetTitle": "لغة الصوت",
     "systemLanguageSearchPlaceholder": "البحث في اللغات",
-    "speakingNotificationTitle": "PocketPal يتحدّث",
+    "speakingNotificationTitle": "Arka يتحدّث",
     "speakingNotificationStop": "إيقاف",
     "speakingNotificationChannel": "الكلام",
     "systemIosReadAndSpeakHint": "أضف أصواتًا من الإعدادات > تسهيلات الاستخدام > القراءة والنطق > الأصوات."
@@ -1669,14 +1350,14 @@
     "skip": "تخطى",
     "skipForNow": "تخطٍى الآن",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen1": {
       "title": "تعرّف على رفاقك.",
       "titleAccent": "الرفاق.",
       "body": "أصدقاء أذكياء صغار يعيشون داخل هاتفك.\nلنُجهّزك — سيستغرق الأمر دقيقة.",
       "cta": "أرِني الجولة",
-      "eyebrow": "مرحبًا بك في PocketPal"
+      "eyebrow": "مرحبًا بك في Arka"
     },
     "screen2": {
       "title": "في أي وقت،\nوفي أي مكان.",
@@ -1808,54 +1489,6 @@
     "memoryAlertBody": "يتطلب الإدخال الصوتي ذاكرة إضافية إلى جانب نموذج الدردشة هذا. وقد يصبح التطبيق بطيئًا جدًا، أو قد يُغلق.",
     "memoryAlertTryAnyway": "حاول على أي حال"
   },
-  "plus": {
-    "eyebrow": "PocketPal Plus",
-    "headline": "اذهب بالذكاء الاصطناعي المحلي إلى مدى أبعد.",
-    "subline": "Plus يُبقي PocketPal مجانيًا ومفتوح المصدر. والميزات الإضافية هي شكرنا لك.",
-    "unsupportedSubline": "ميزات Plus لا تعمل على هذا الهاتف بعد. ما زال بإمكانك دعم PocketPal.",
-    "thanksHeadline": "شكرًا لأنك تُبقي PocketPal مستمرًا.",
-    "thanksSubline": "تم فتح Plus على هذا الجهاز.",
-    "features": {
-      "handsFreeVoice": "صوت بدون استخدام اليدين",
-      "localApiServer": "خادم API محلي"
-    },
-    "ready": "جاهز",
-    "needsRam": "يحتاج {{gb}} GB من ذاكرة RAM",
-    "comingSoon": "قريبًا",
-    "speedLine": "تعتمد السرعة على هاتفك والنموذج المستخدم.",
-    "inDevelopment": "قد تتغيّر الميزات قيد التطوير أو لا تُطلق.",
-    "priceCaption": "ادفع ما تشاء. الميزات نفسها عند أي سعر.",
-    "buyError": "لم تكتمل عملية الشراء. حاول مرة أخرى.",
-    "getPlus": "احصل على Plus · {{price}}",
-    "getPlusAnyway": "احصل على Plus رغم ذلك · {{price}}",
-    "loading": "جارٍ التحميل",
-    "pending": "قيد الانتظار",
-    "pendingTitle": "في انتظار تأكيد المتجر لعملية الدفع.",
-    "pendingBody": "سيُفتح Plus تلقائيًا بعد اكتمال العملية. يمكنك إغلاق هذه الشاشة.",
-    "unavailableTitle": "المشتريات غير متاحة حاليًا.",
-    "unavailableBody": "تعذّر الاتصال بالمتجر. حاول مرة أخرى لاحقًا، أو استعد عملية شراء سابقة.",
-    "done": "تم",
-    "oneTimePurchase": "شراء لمرة واحدة",
-    "restore": "استعادة",
-    "openSource": "مفتوح المصدر ↗",
-    "licence": "شراء لمرة واحدة لترخيص استخدام Plus.",
-    "terms": "الشروط",
-    "appleMediaTerms": "شروط خدمات وسائط Apple",
-    "noPurchaseFound": "لم نجد أي عملية شراء لـ Plus.",
-    "restoreFailed": "تعذّر الاتصال بالمتجر. حاول مرة أخرى.",
-    "sidebar": {
-      "title": "PocketPal Plus",
-      "unlocked": "تم الفتح",
-      "subtitleOne": "{{first}}",
-      "subtitleTwo": "{{first}}، {{second}}",
-      "subtitleMore": "{{first}}، {{second}} والمزيد"
-    },
-    "optIn": "متوقف",
-    "optInNote": "متوقف على هذا الهاتف. فعّله من الإعدادات إن كنت جسورًا.",
-    "offInSettingsNote": "تم إيقافه من الإعدادات.",
-    "chatStaysFree": "Plus اختياري. الدردشة تبقى مجانية.",
-    "chooseAmount": "اختر مبلغًا"
-  },
   "voiceMode": {
     "settingTitle": "صوت بدون استخدام اليدين",
     "settingDescription": "تحدّث مع النموذج في الدردشة واسمع ردوده.",
@@ -1906,12 +1539,6 @@
     "continueAnywayCta": "متابعة رغم ذلك",
     "chooseSmallerModelCta": "اختيار نموذج أصغر",
     "startLabel": "بدء الوضع الصوتي",
-    "startLockedLabel": "صوت بدون استخدام اليدين، PocketPal Plus",
-    "startLockedHint": "يفتح معاينة قصيرة. الكتابة والإملاء يبقيان مجانيين.",
-    "teaserTitle": "المحادثة الصوتية من ميزات Plus",
-    "teaserBody": "تحدّث بدون استخدام يديك، وسيرد عليك بصوت عالٍ.",
-    "teaserGetPlus": "احصل على Plus",
-    "teaserKeepTyping": "تابع الكتابة مجانًا",
     "voiceRowFileMissing": "{{voice}} لم يُنزَّل بعد. اضغط «متابعة» لتنزيله.",
     "voiceRowFileFailed": "تعذّر تنزيل {{voice}}. اتصل بالإنترنت وحاول مرة أخرى.",
     "memoryNeededOfTotal": "{{needed}} من {{total}} على هذا الهاتف",

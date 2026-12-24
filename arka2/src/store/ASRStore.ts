@@ -25,6 +25,7 @@ import type {
   AsrTier,
   CaptureState,
 } from '../services/asr';
+import {conPermiso} from '../net/puerta';
 import {checkNow, residentNow, withAdded} from '../services/memory';
 import type {MemoryFitStatus} from '../services/memory';
 
@@ -328,11 +329,13 @@ export class ASRStore {
     }
 
     try {
-      await whisperAsrEngine.downloadModel(tier, progress => {
-        runInAction(() => {
-          this.downloadProgress[tier] = progress;
-        });
-      });
+      await conPermiso('descargar-voz', () =>
+        whisperAsrEngine.downloadModel(tier, progress => {
+          runInAction(() => {
+            this.downloadProgress[tier] = progress;
+          });
+        }),
+      );
       await this.reconciled;
       runInAction(() => {
         const firstInstall = !this.isSelectedTierReady;

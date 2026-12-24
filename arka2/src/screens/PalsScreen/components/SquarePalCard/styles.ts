@@ -51,16 +51,6 @@ export const createStyles = (theme: Theme) =>
       height: '100%',
       borderRadius: 12,
     },
-    thumbnailOverlay: {
-      position: 'absolute',
-      bottom: 4,
-      right: 4,
-      backgroundColor: theme.colors.backdrop,
-      borderRadius: 8,
-      padding: 4,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
     thumbnailText: {
       fontSize: 24,
       fontWeight: 'bold',
@@ -91,60 +81,6 @@ export const createStyles = (theme: Theme) =>
             elevation: 3,
           }),
     },
-    localBadge: {
-      position: 'absolute',
-      top: 4,
-      right: 4,
-      backgroundColor: theme.colors.primary,
-      borderRadius: 10,
-      width: 20,
-      height: 20,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    protectionBadge: {
-      position: 'absolute',
-      top: 4,
-      left: 4,
-      backgroundColor: theme.colors.tertiary,
-      borderRadius: 8,
-      width: 18,
-      height: 18,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    premiumBadge: {
-      position: 'absolute',
-      top: 16, // 12px card padding + 4px offset from thumbnail edge
-      right: 16, // 12px card padding + 4px offset from thumbnail edge
-      backgroundColor: theme.colors.secondary,
-      borderRadius: 8,
-      paddingHorizontal: 6,
-      paddingVertical: 2,
-      minWidth: 40,
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 10, // Ensure it appears above other elements
-    },
-    purchaseBadge: {
-      backgroundColor: theme.colors.tertiaryContainer,
-      borderRadius: 8,
-      paddingHorizontal: 6,
-      paddingVertical: 2,
-    },
-    purchaseBadgeText: {
-      fontSize: 10,
-      fontWeight: '600',
-      color: theme.colors.onTertiaryContainer,
-      letterSpacing: 0.1,
-    },
-    premiumBadgeText: {
-      fontSize: 10,
-      fontWeight: '600',
-      color: theme.colors.onSecondary,
-      letterSpacing: 0.1,
-      textAlign: 'center',
-    },
     content: {
       flex: 1,
       justifyContent: 'space-between',
@@ -169,90 +105,11 @@ export const createStyles = (theme: Theme) =>
       lineHeight: 18,
       letterSpacing: 0.1, // Subtle letter spacing for better readability
     },
-    priceContainer: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: theme.colors.surfaceVariant,
-      borderRadius: 8,
-      paddingHorizontal: 6,
-      paddingVertical: 2,
-      minWidth: 40,
-    },
-    price: {
-      fontSize: 10,
-      fontWeight: '600',
-      color: theme.colors.onSurfaceVariant,
-      letterSpacing: 0.1,
-      textAlign: 'center',
-    },
-    freePrice: {
-      color: theme.colors.onTertiary,
-    },
-    premiumPrice: {
-      color: theme.colors.onSecondary,
-    },
-    creator: {
-      fontSize: 10, // Reduced from 11px
-      color: theme.colors.onSurfaceVariant,
-      marginBottom: 2, // Reduced from 4px
-      fontWeight: '500',
-      lineHeight: 12, // Tight line height
-    },
     description: {
       fontSize: 11,
       color: theme.colors.onSurfaceVariant,
       lineHeight: 14,
       marginBottom: 4, // Reduced from 6px
-    },
-    footer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 4,
-      marginTop: 'auto',
-    },
-    leftFooter: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-    },
-    ratingContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 3,
-    },
-    rating: {
-      fontSize: 11,
-      fontWeight: '600',
-      color: theme.colors.onSurface,
-    },
-    reviewCount: {
-      fontSize: 10,
-      color: theme.colors.onSurfaceVariant,
-      fontWeight: '500',
-    },
-    tagsContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 4,
-      flex: 1,
-      justifyContent: 'flex-end',
-    },
-    tag: {
-      borderColor: theme.colors.outline,
-      borderRadius: 4,
-      backgroundColor: theme.colors.surfaceContainerHigh,
-    },
-    tagText: {
-      fontSize: 9,
-      lineHeight: 11,
-      fontWeight: '500',
-    },
-    moreTagsText: {
-      fontSize: 9,
-      color: theme.colors.onSurfaceVariant,
-      fontWeight: '500',
     },
     nameSection: {
       flex: 1,

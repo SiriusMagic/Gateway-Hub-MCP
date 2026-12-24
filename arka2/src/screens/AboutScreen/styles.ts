@@ -86,66 +86,6 @@ export const createStyles = (theme: Theme, insets: EdgeInsets) =>
       borderWidth: 1,
       borderColor: theme.colors.surfaceVariant,
     },
-    orText: {
-      ...theme.fonts.bodyMedium,
-      color: theme.colors.onSurfaceVariant,
-      textAlign: 'center',
-      marginVertical: theme.spacing.default,
-      opacity: 0.7,
-    },
-    feedbackButtonContent: {
-      flexDirection: 'row-reverse',
-    },
-    feedbackForm: {
-      padding: theme.spacing.default,
-    },
-    field: {
-      marginBottom: theme.spacing.default,
-    },
-    label: {
-      ...theme.fonts.labelMedium,
-      color: theme.colors.onSurface,
-      marginBottom: theme.spacing.default / 2,
-    },
-    segmentedButtons: {
-      marginTop: theme.spacing.default / 2,
-    },
-    submitButton: {
-      marginTop: theme.spacing.default,
-    },
-    secondaryButtons: {
-      flexDirection: 'row',
-    },
-    legalRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      justifyContent: 'center',
-      alignItems: 'center',
-      paddingVertical: theme.spacing.default * 1.5,
-      columnGap: theme.spacing.default / 2,
-      rowGap: theme.spacing.default / 4,
-    },
-    legalItem: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.default / 2,
-    },
-    legalHit: {
-      minHeight: 44,
-      justifyContent: 'center',
-    },
-    legalLink: {
-      ...theme.fonts.bodySmall,
-      color: theme.colors.onSurfaceVariant,
-    },
-    legalSeparator: {
-      ...theme.fonts.bodySmall,
-      color: theme.colors.onSurfaceVariant,
-      opacity: 0.5,
-    },
-    legalSeparatorHidden: {
-      opacity: 0,
-    },
     noticesContent: {
       padding: theme.spacing.default,
       paddingBottom: insets.bottom + theme.spacing.default,
@@ -154,6 +94,18 @@ export const createStyles = (theme: Theme, insets: EdgeInsets) =>
       ...theme.fonts.bodyMedium,
       color: theme.colors.onSurface,
       marginBottom: theme.spacing.default,
+    },
+    noticesHeading: {
+      marginTop: theme.spacing.default * 2,
+    },
+    packageRow: {
+      minHeight: 44,
+      justifyContent: 'center',
+      paddingVertical: theme.spacing.default / 2,
+    },
+    packageName: {
+      ...theme.fonts.bodyMedium,
+      color: theme.colors.onSurface,
     },
     noticesText: {
       ...theme.fonts.bodySmall,

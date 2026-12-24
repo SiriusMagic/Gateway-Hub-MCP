@@ -36,7 +36,7 @@ export const PalHeaderRight = observer(() => {
       await exportAllPals();
     } catch (error) {
       console.error('Error exporting all pals:', error);
-      Alert.alert('Export Error', 'Failed to export all pals.');
+      Alert.alert(l10n.common.error, l10n.common.exportError);
     }
     closeMenu();
   };
@@ -46,7 +46,7 @@ export const PalHeaderRight = observer(() => {
       const count = await importPals();
       if (count > 0) {
         Alert.alert(
-          'Import Success',
+          l10n.common.importDone,
           t(l10n.components.palHeaderRight.importSuccess, {
             count: count.toString(),
           }),
@@ -54,7 +54,7 @@ export const PalHeaderRight = observer(() => {
       }
     } catch (error) {
       console.error('Error importing pals:', error);
-      Alert.alert('Import Error', l10n.components.palHeaderRight.importError);
+      Alert.alert(l10n.common.error, l10n.components.palHeaderRight.importError);
     }
     closeMenu();
   };

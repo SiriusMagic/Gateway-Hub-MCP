@@ -1,13 +1,10 @@
 import type {Pal} from '../../store';
-import type {PalsHubPal} from '../../types/palshub';
 
 export const H_PADDING = 16;
 export const GAP = 16;
 export const MIN_CARD_WIDTH = 160;
 export const MIN_COLUMNS = 2;
 export const MAX_COLUMNS = 6;
-
-export type PalGridItem = PalsHubPal | Pal;
 
 export interface PalGridLayout {
   columns: number;
@@ -16,7 +13,7 @@ export interface PalGridLayout {
 
 export interface PalGridRowData {
   key: string;
-  items: PalGridItem[];
+  items: Pal[];
 }
 
 export const computePalGridLayout = (width: number): PalGridLayout => {
@@ -31,7 +28,7 @@ export const computePalGridLayout = (width: number): PalGridLayout => {
 };
 
 export const chunkIntoRows = (
-  items: PalGridItem[],
+  items: Pal[],
   columns: number,
 ): PalGridRowData[] => {
   const rows: PalGridRowData[] = [];

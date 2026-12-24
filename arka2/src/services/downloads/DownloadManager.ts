@@ -1,4 +1,6 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
+
+import {downloadFile} from '../../net/descargas';
 import {makeAutoObservable, observable, runInAction} from 'mobx';
 import {NativeEventEmitter, Platform} from 'react-native';
 
@@ -401,7 +403,7 @@ export class DownloadManager {
 
       let notTheModel = false;
       // Create the download task
-      const downloadResult = RNFS.downloadFile({
+      const downloadResult = downloadFile({
         fromUrl: model.downloadUrl!,
         toFile: destinationPath,
         background: uiStore.iOSBackgroundDownloading,

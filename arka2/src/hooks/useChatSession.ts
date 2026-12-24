@@ -59,7 +59,6 @@ import {
 } from '../utils/completionTypes';
 import {
   collectSystemPromptFragments,
-  seedReadUrlAllowlist,
   talentRegistry,
 } from '../services/talents';
 import type {ToolDefinition} from '../services/talents/types';
@@ -175,8 +174,6 @@ const prepareCompletion = async ({
 
   // Reseed the read_url exfiltration allowlist for this run; the trust policy
   // (which sources count) lives in the talents module.
-  seedReadUrlAllowlist(messages, currentMessages);
-
   const completionParamsWithAppProps = {
     ...sessionCompletionSettings,
     // A spoken reply must start talking at once, not after a reasoning pass.

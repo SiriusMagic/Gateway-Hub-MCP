@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {View, TouchableOpacity, ScrollView} from 'react-native';
 import {observer} from 'mobx-react-lite';
 import {useFormContext, Controller} from 'react-hook-form';
@@ -6,6 +6,7 @@ import {useFormContext, Controller} from 'react-hook-form';
 import {useTheme} from '../../../hooks';
 import {createStyles} from './styles';
 import {SectionDivider} from '../SectionDivider';
+import {L10nContext} from '../../../utils';
 import type {PalFormData} from '../types';
 
 type ColorPair = {
@@ -38,6 +39,7 @@ const DualColorCircle = ({
   isSelected: boolean;
 }) => {
   const theme = useTheme();
+  const l10n = useContext(L10nContext);
   const styles = createStyles(theme);
 
   return (
@@ -64,11 +66,12 @@ const DualColorCircle = ({
 export const ColorSection = observer(() => {
   const {control} = useFormContext<PalFormData>();
   const theme = useTheme();
+  const l10n = useContext(L10nContext);
   const styles = createStyles(theme);
 
   return (
     <View>
-      <SectionDivider label="Color" />
+      <SectionDivider label={l10n.components.palSheet.color} />
       <Controller
         control={control}
         name="color"

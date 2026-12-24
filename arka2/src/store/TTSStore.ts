@@ -46,6 +46,7 @@ import {
   VOICE_FIRST_CHUNK_HOLD_MS,
   VOICE_FIRST_CHUNK_MAX_WORDS,
 } from '../services/voice/constants';
+import {conPermiso} from '../net/puerta';
 import {vtrace} from '../utils/voiceTrace';
 import {chatSessionStore} from './ChatSessionStore';
 import {modelStore} from './ModelStore';
@@ -365,11 +366,12 @@ export class TTSStore {
           : null;
       },
       key => {
-        if (key && this.currentVoice) {
-          ensureVoiceFile(this.currentVoice);
+        const voice = this.currentVoice;
+        if (key && voice) {
+          // Only a change made after start gets here: the person picked a voice.
+          conPermiso('descargar-voz', () => ensureVoiceFile(voice));
         }
       },
-      {fireImmediately: true},
     );
   }
 
@@ -409,7 +411,7 @@ export class TTSStore {
   }
 
   /**
-   * Whether Android should keep PocketPal in the foreground for its speech,
+   * Whether Android should keep Arka in the foreground for its speech,
    * which then also keeps playing in the background. Voice replies are left
    * out: voice mode ends when the app leaves the screen.
    */
@@ -722,7 +724,7 @@ export class TTSStore {
     });
 
     try {
-      await ensureVoiceFile(voice);
+      await conPermiso('descargar-voz', () => ensureVoiceFile(voice));
       if (this.playbackState !== playing) {
         return;
       }
@@ -771,7 +773,7 @@ export class TTSStore {
       return this.playbackState;
     });
     try {
-      await ensureVoiceFile(voice);
+      await conPermiso('descargar-voz', () => ensureVoiceFile(voice));
       if (this.playbackState !== playing) {
         return;
       }
@@ -1115,11 +1117,13 @@ export class TTSStore {
       console.warn('[TTSStore] disk-space preflight failed:', err);
     }
     try {
-      await engine.downloadModel(progress => {
-        runInAction(() => {
-          this.setDownloadProgress(id, progress);
-        });
-      });
+      await conPermiso('descargar-voz', () =>
+        engine.downloadModel(progress => {
+          runInAction(() => {
+            this.setDownloadProgress(id, progress);
+          });
+        }),
+      );
       // Auto-select a voice when none is set — so play and auto-speak work
       // immediately after install. If a previous selection for this engine
       // was stashed during init() (e.g. forced re-download after a model

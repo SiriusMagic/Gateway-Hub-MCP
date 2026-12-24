@@ -20,6 +20,8 @@ beforeSettings { settings ->
     desviar(settings.dependencyResolutionManagement.repositories)
 }
 beforeProject { project ->
+    // Varias bibliotecas solo declaran plugins.gradle.org, que reenvía a Maven Central lo que no tiene.
+    project.buildscript.repositories { maven { url = espejo } }
     desviar(project.buildscript.repositories)
     desviar(project.repositories)
 }

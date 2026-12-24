@@ -15,6 +15,7 @@ import {
 } from '../utils/completionTypes';
 
 import {fetchModelFilesDetails} from '../api/hf';
+import {conPermiso} from '../net/puerta';
 import {profileFor} from '../api/servers';
 import {
   LocalCompletionEngine,
@@ -56,7 +57,6 @@ import type {OnboardingPalModelEntry} from './onboarding/onboardingPals';
 import {downloadManager, DownloadCancelledError} from '../services/downloads';
 import {classify, ClassifyPlatform} from '../services/deviceRules/classify';
 import {deriveUrl, parseDeviceRules} from '../services/deviceRules/parse';
-import {fetchRules} from '../services/deviceRules/rules';
 import {readDeviceSignals} from '../services/deviceRules/signals';
 import {
   DeviceRules,
@@ -1005,10 +1005,6 @@ class ModelStore {
       this.removeInvalidLocalModels();
     }
 
-    // Upgrade past the bundled floor to the online rules override in the
-    // background; reconcile (id-keyed, dedup) folds in any newer set.
-    this.upgradeToFetchedRules();
-
     await this.initializeGpuSettings(); // Should be awaited to ensure GPU settings are applied before initializing context
 
     // Initialize available memory ceiling at app startup if not set
@@ -1171,32 +1167,6 @@ class ModelStore {
     } catch (error) {
       console.warn('[ModelStore] preset resolution failed:', error);
       return [];
-    }
-  };
-
-  // Fetch the online rules override and, if it parses to a usable rule set,
-  // re-classify and reconcile so the list upgrades past the bundled floor. Runs
-  // off the first-population path (fire-and-forget); any failure leaves the
-  // already-applied bundled presets in place.
-  private upgradeToFetchedRules = async (): Promise<void> => {
-    try {
-      const fetched = await fetchRules(DeviceInfo.getVersion());
-      if (!fetched) {
-        return;
-      }
-      const signals = await readDeviceSignals();
-      const tier = classify(
-        signals,
-        fetched.classifier,
-        Platform.OS as ClassifyPlatform,
-      );
-      runInAction(() => {
-        this.deviceTier = tier;
-        this.rulesVersion = fetched.rulesVersion;
-      });
-      this.reconcilePresets(this.resolvePresetModels(fetched, signals));
-    } catch (error) {
-      console.warn('[ModelStore] fetched-rules upgrade failed:', error);
     }
   };
 
@@ -1836,7 +1806,9 @@ class ModelStore {
         throw new Error(`Invalid model download path: ${destinationPath}`);
       }
       const authToken = hfStore.shouldUseToken ? hfStore.hfToken : null;
-      await downloadManager.startDownload(model, destinationPath, authToken);
+      await conPermiso('descargar-modelo', () =>
+        downloadManager.startDownload(model, destinationPath, authToken),
+      );
 
       // For vision models, automatically download the projection model
       await this._downloadProjectionModelIfNeeded(model);
@@ -4183,7 +4155,9 @@ class ModelStore {
     }
 
     try {
-      const fileDetails = await fetchModelFilesDetails(model.hfModel.id);
+      const fileDetails = await conPermiso('comprobar-modelo', () =>
+        fetchModelFilesDetails(model.hfModel!.id),
+      );
       const matchingFile = fileDetails.find(
         file => file.path === model.hfModelFile?.rfilename,
       );

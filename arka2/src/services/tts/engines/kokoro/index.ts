@@ -1,6 +1,8 @@
 import {Platform} from 'react-native';
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
+
+import {downloadFile} from '../../../../net/descargas';
 import Speech, {TTSEngine} from '@pocketpalai/react-native-speech';
 import '@pocketpalai/react-native-speech/zh';
 
@@ -149,7 +151,7 @@ export class KokoroEngine implements NeuralEngine {
         const target = this.getFilePath(file.name);
         const fromUrl =
           'url' in file ? file.url : `${KOKORO_MODEL_BASE_URL}/${file.urlPath}`;
-        const result = await RNFS.downloadFile({
+        const result = await downloadFile({
           fromUrl,
           toFile: target,
           background: false,

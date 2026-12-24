@@ -2,15 +2,9 @@
   "about": {
     "screenTitle": "앱 정보",
     "description": "대규모 언어 모델(LLM)을 모바일 기기에서 직접 구동하는 앱입니다. llama.cpp 및 llama.rn 라이브러리를 기반으로 구축되었습니다.",
-    "supportProject": "프로젝트 지원하기",
-    "supportProjectDescription": "PocketPal AI가 마음에 드신다면, 다음 방법으로 프로젝트를 지원해 주세요:",
-    "githubButton": "GitHub Star 주기",
-    "orBy": "또는",
     "versionCopiedDescription": "버전 정보가 클립보드에 복사되었습니다",
     "versionCopiedTitle": "버전 복사됨",
-    "privacyPolicy": "개인정보 처리방침",
-    "termsOfService": "서비스 약관",
-    "tourDescription": "온보딩 화면을 재생하여 PocketPal AI가 제공하는 기능을 확인하세요.",
+    "tourDescription": "온보딩 화면을 재생하여 Arka가 제공하는 기능을 확인하세요.",
     "showIntroButton": "인트로 다시 보기",
     "tour": "둘러보기",
     "openSourceNotices": "오픈소스 고지",
@@ -28,10 +22,6 @@
       "runningTest": "테스트 실행 중...",
       "clearAll": "전체 삭제",
       "done": "완료",
-      "share": "공유",
-      "sharing": "공유 중...",
-      "viewRawData": "RAW 데이터 보기",
-      "hideRawData": "RAW 데이터 숨기기",
       "cancel": "취소",
       "delete": "삭제"
     },
@@ -57,13 +47,6 @@
       "clearAllResults": {
         "title": "모든 결과 삭제하기",
         "message": "모든 벤치마크 결과를 삭제하겠습니까?"
-      },
-      "shareResults": {
-        "title": "벤치마크 결과 공유",
-        "sharedDataTitle": "포함되는 공유 데이터:",
-        "deviceAndModelInfo": "• 기기 사양 및 모델 정보",
-        "performanceMetrics": "• 성능 지표",
-        "dontShowAgain": "이 메시지 다시 보지 않기"
       }
     },
     "sections": {
@@ -97,20 +80,7 @@
         "tokensPerSecond": "토큰/초"
       },
       "actions": {
-        "submittedText": "✓ 공유 대상",
-        "leaderboardLink": "AI Phone 리더보드 ↗",
-        "cannotShare": "공유할 수 없음",
-        "cannotShareTooltip": "로컬 모델 결과는 공유할 수 없습니다.",
-        "submitButton": "리더보드에 제출하기",
-        "viewLeaderboard": "리더보드 보기 ↗",
         "deleteButton": " "
-      },
-      "errors": {
-        "networkRetry": "네트워크 연결 확인 후 다시 시도",
-        "appCheckRetry": "제출 다시 시도",
-        "serverRetry": "나중에 다시 시도해 주세요",
-        "genericRetry": "다시 시도",
-        "failedToSubmit": "벤치마크 제출 실패"
       }
     },
     "deviceInfoCard": {
@@ -201,16 +171,6 @@
     "increaseContextSuccess": "컨텍스트가 {{target}} 토큰으로 늘어났습니다.",
     "increaseContextFailure": "컨텍스트 크기를 늘릴 수 없습니다. 이전 설정으로 복원되었습니다.",
     "palLoadHint": "이 Pal은 현재 컨텍스트 크기보다 더 많은 공간이 필요한 편입니다.",
-    "webSearch": {
-      "searched": "검색함: {{query}}",
-      "noResults": "결과 없음",
-      "noResultsFor": "{{query}}에 대한 결과 없음",
-      "resultsCount": "결과 {{count}}개",
-      "resultsCountOne": "결과 1개",
-      "searchResultsTitle": "검색 결과",
-      "showResultsAccessibilityLabel": "{{query}}에 대한 웹 검색 결과 표시",
-      "openLinkError": "이 링크를 열 수 없습니다."
-    },
     "contextFullRemote": "대화 공간이 가득 찼습니다. 새 채팅을 시작하세요.",
     "speculativeInitFailed": "이 기기에서 이 모델의 추측 디코딩을 시작할 수 없어요 — 드래프트 컨텍스트에 필요한 메모리가 부족한 것 같아요. 설정 → 고급 설정에서 추측 디코딩을 끄고 다시 시도해 주세요.",
     "routerLoading": "모델 로딩 중…",
@@ -287,7 +247,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "사용 가능한 모델 없음",
-      "noModelsDescription": "PocketPal과 채팅을 시작하려면 모델을 다운로드해 주세요",
+      "noModelsDescription": "Arka과 채팅을 시작하려면 모델을 다운로드해 주세요",
       "noModelsButton": "모델 다운로드",
       "activateModelTitle": "시작하려면 모델을 활성화하세요",
       "loading": "로딩 중...",
@@ -547,64 +507,6 @@
     "thinkingBubble": {
       "reasoning": "추론 중"
     },
-    "contentReportSheet": {
-      "title": "콘텐츠 신고",
-      "privacyNote": "메시지 내용이나 대화 세부 정보는 전송되지 않습니다. 발생한 구체적인 문제를 설명해 주세요.",
-      "categoryLabel": "신고 유형",
-      "selectCategory": "유형을 선택하세요",
-      "categories": {
-        "hate": "혐오 표현",
-        "sexual": "성적 콘텐츠",
-        "selfHarm": "자해 및 자살",
-        "violence": "폭력적인 콘텐츠",
-        "other": "기타"
-      },
-      "descriptionLabel": "설명",
-      "descriptionPlaceholder": "이 콘텐츠에서 발견된 문제를 설명해 주세요...",
-      "includeModelInfo": "모델 정보 포함",
-      "includeModelInfoDescription": "조사에 도움이 되도록 모델 이름과 식별자를 포함해 주세요.",
-      "noActiveModelNote": "현재 활성화된 모델이 없습니다.",
-      "submit": "리포트 제출",
-      "validation": {
-        "title": "정보 누락됨",
-        "message": "카테고리를 선택하고 설명을 입력해 주세요."
-      },
-      "success": {
-        "title": "리포트 제출됨",
-        "message": "제보해 주셔서 감사합니다. 검토 후 적절한 조치를 취하겠습니다."
-      },
-      "error": {
-        "title": "리포트 제출 실패",
-        "message": "리포트 제출에 실패했습니다. 다시 시도해 주세요."
-      }
-    },
-    "modelErrorReportSheet": {
-      "title": "모델 로드 문제 신고",
-      "privacyNote": "오류 상세 내용을 공유하여 PocketPal의 성능 개선을 도와주세요. 공유되는 항목을 아래에서 확인하고, 포함하고 싶지 않은 항목은 선택 해제할 수 있습니다.",
-      "errorMessage": "오류 메시지",
-      "modelInfo": "모델 정보",
-      "modelName": "이름",
-      "modelSource": "출처",
-      "modelSize": "크기",
-      "contextParams": "컨텍스트 파라미터",
-      "deviceInfo": "기기 정보",
-      "deviceModel": "기기 모델",
-      "osVersion": "OS",
-      "memoryInfo": "메모리 정보",
-      "cpuArchitecture": "CPU 정보",
-      "isEmulator": "에뮬레이터",
-      "additionalInfoLabel": "추가 정보 (선택 사항)",
-      "additionalInfoPlaceholder": "문제 해결에 도움이 될 수 있는 상세 내용을 입력해 주세요.",
-      "submit": "리포트 제출",
-      "success": {
-        "title": "리포트 제출됨",
-        "message": "PocketPal의 개선을 도와주셔서 감사합니다. 보내주신 리포트는 문제를 해결하는 데 큰 도움이 됩니다."
-      },
-      "error": {
-        "title": "리포트 제출 실패",
-        "message": "리포트 제출에 실패했습니다. 나중에 다시 시도해 주세요."
-      }
-    },
     "palGenerationSettingsSheet": {
       "title": "생성 설정 - {{palName}}",
       "invalidValues": "유효하지 않은 값",
@@ -695,14 +597,12 @@
         "render_html": "HTML 미리보기",
         "calculate": "수학 표현식",
         "datetime": "날짜와 시간",
-        "web_search": "웹 검색",
         "read_url": "웹 페이지 읽기"
       },
       "talentDescriptions": {
         "render_html": "채팅 내 HTML 문서 인라인 렌더링",
         "calculate": "수학 표현식 계산",
         "datetime": "현재 날짜와 시간 가져오기",
-        "web_search": "최신 정보를 인터넷에서 검색 (설정에서 API 키 필요)",
         "read_url": "웹 페이지의 전체 내용 읽기 (설정에서 API 키 필요)"
       },
       "greeting": {
@@ -734,8 +634,7 @@
         "copy": "복사",
         "regenerate": "다시 생성",
         "regenerateWith": "다른 모델로 다시 생성",
-        "edit": "수정",
-        "reportContent": "콘텐츠 리포트"
+        "edit": "수정"
       }
     },
     "palHeaderRight": {
@@ -795,44 +694,6 @@
         "rotorLinks": "링크",
         "rotorImages": "이미지"
       }
-    }
-  },
-  "feedback": {
-    "title": "피드백 보내기",
-    "description": "여러분의 소중한 의견을 들려주세요! PocketPal AI가 어떻게 도움이 되고 있는지, 그리고 더 유용한 앱이 되려면 무엇을 개선하면 좋을지 알려주세요.",
-    "shareThoughtsButton": "의견 공유하기",
-    "useCase": {
-      "label": "PocketPal AI를 어떤 용도로 사용하시나요?",
-      "placeholder": "예: 요약, 역할극 등"
-    },
-    "featureRequests": {
-      "label": "기능 요청",
-      "placeholder": "어떤 기능이 추가되었으면 좋겠나요?"
-    },
-    "generalFeedback": {
-      "placeholder": "그 외에 전달하고 싶은 의견을 공유해 주세요.",
-      "label": "일반 피드백"
-    },
-    "usageFrequency": {
-      "label": "PocketPal AI를 얼마나 자주 사용하시나요? (선택 사항)",
-      "options": {
-        "daily": "매일",
-        "weekly": "매주",
-        "monthly": "매달",
-        "rarely": "거의 없음"
-      }
-    },
-    "success": "의견을 보내주셔서 감사합니다!",
-    "email": {
-      "label": "이메일 (선택 사항)",
-      "placeholder": "이메일 주소"
-    },
-    "submit": "피드백 제출",
-    "validation": {
-      "required": "피드백을 입력해 주세요"
-    },
-    "error": {
-      "general": "피드백 전송이 실패했습니다. 다시 시도해 주세요."
     }
   },
   "generation": {
@@ -1090,15 +951,6 @@
       "cannotDeleteInUse": "이 프로젝션 모델은 다운로드된 LLM 모델에서 사용됩니다:",
       "dependentModels": "종속된 모델:",
       "visionWillBeDisabled": "이 모델들의 시각 기능이 비활성화됩니다."
-    },
-    "hubRun": {
-      "title": "모델 다운로드",
-      "resolving": "모델 정보 불러오는 중…",
-      "cancel": "취소",
-      "retry": "다시 시도",
-      "invalidLinkTitle": "유효하지 않은 링크",
-      "invalidLinkMessage": "이 Hugging Face 링크에 모델이나 파일이 없거나 유효하지 않습니다.",
-      "resolveError": "모델 정보를 불러올 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요."
     }
   },
   "screenTitles": {
@@ -1241,32 +1093,6 @@
     "requestTimeoutPlaceholder": "선택 사항 - 비워 두면 기본값 적용",
     "serverType": "서버 유형",
     "serverTypeHelp": "자동으로 감지된 설정입니다. 틀린 부분이 있다면 변경해 주세요.",
-    "internetSearch": {
-      "title": "인터넷 검색",
-      "description": "Pal이 자체 도구로 웹을 검색할 수 있도록 해보세요. 본인의 API 키만 가져오시면 됩니다 — PocketPal은 사용자의 키를 저장하거나 쿼리를 라우팅하지 않습니다.",
-      "providerLabel": "검색 제공자",
-      "providerGated": "출시 예정",
-      "keyLabel": "API 키",
-      "keyIsSet": "{{provider}}의 키가 설정되었습니다.",
-      "keyNotSet": "{{provider}}의 키가 설정되지 않았습니다.",
-      "setKeyButton": "키 설정",
-      "updateKeyButton": "키 업데이트",
-      "clearKeyButton": "키 삭제",
-      "keyInputPlaceholder": "{{provider}}의 API 키를 붙여넣으세요",
-      "keyUpdateError": "키를 업데이트하지 못했어요. 다시 시도해 주세요.",
-      "showKeyAccessibilityLabel": "API 키 표시",
-      "hideKeyAccessibilityLabel": "API 키 숨기기",
-      "resultCountLabel": "검색당 결과 수",
-      "resultCountDescription": "결과가 적을수록 모델의 컨텍스트에 더 많은 공간이 유지됩니다.",
-      "consentTitle": "검색어는 기기 외부로 전송됩니다",
-      "consentDescription": "Pal이 웹을 검색하면 여러분의 검색어가 인터넷을 통해 선택한 제공자로 전송돼요. Pal이 페이지를 읽을 때, 선택한 제공자에 자체 리더가 없으면 URL과 페이지 내용이 대신 기본 리더 서비스(r.jina.ai)로 전송될 수 있어요. 키와 검색어는 절대 PocketPal로 전송되지 않아요.",
-      "consentAccept": "확인했습니다",
-      "consentRequired": "키를 설정하고 검색을 활성화하려면 위 고지에 동의해 주세요.",
-      "consentGivenTitle": "웹 검색이 활성화됨",
-      "consentGivenDescription": "위에서 설명한 대로 쿼리와 페이지 읽기 결과가 기기를 벗어날 수 있습니다.",
-      "consentRevoke": "동의 철회",
-      "keyOptional": "{{provider}}의 경우 키가 필요하지 않습니다. 키를 추가하면 한도가 늘어납니다."
-    },
     "languageSheetTitle": "언어",
     "languageSearchPlaceholder": "언어 검색",
     "speculativeDecoding": "추측 디코딩",
@@ -1283,12 +1109,6 @@
     "speculativeDraftNGpuLayers": "드래프트 GPU 레이어",
     "speculativeDraftNGpuLayersDescription": "GPU로 오프로드할 드래프트 모델 레이어 수입니다.",
     "speculativeDraftCacheTypeInactiveDescription": "추측 디코딩이 실행되면 적용됩니다.",
-    "purchases": {
-      "title": "구매 항목",
-      "statusOwned": "구매 완료",
-      "statusUnlocking": "잠금 해제 중",
-      "link": "다른 기기에서 사용하려면 로그인"
-    },
     "scanServerQr": "서버 QR 코드 스캔",
     "scanQrPermissionMessage": "서버 QR 코드를 스캔하려면 카메라 접근 권한을 허용해 주세요. 주소를 직접 입력할 수도 있습니다.",
     "scanQrNotServer": "서버 주소가 아닙니다",
@@ -1311,53 +1131,6 @@
       "unloadBoundTitle": "이 모델을 언로드하시겠습니까?",
       "unloadBoundBody": "이 채팅에서 사용 중인 모델입니다. 다음 메시지를 보내면 다시 로드됩니다.",
       "unloadBoundConfirm": "언로드"
-    },
-    "account": {
-      "title": "계정",
-      "deleteAccount": "계정 삭제",
-      "confirmTitle": "계정을 삭제하시겠습니까?",
-      "confirmMessage": "PalsHub 계정과 라이브러리가 영구적으로 삭제됩니다. App Store 또는 Google Play에서 구매한 Pals는 스토어 계정으로 이 기기에서 계속 복원할 수 있습니다. 구매 기록은 법적 의무에 따라 익명 처리되어 보관됩니다.",
-      "confirmWithoutApple": "Apple 계정으로 확인하지 못했습니다. 그래도 계정을 삭제하시겠습니까?",
-      "deleted": "계정이 삭제되었습니다.",
-      "signInAgain": "다시 로그인해 주세요",
-      "creatorSupport": "크리에이터 계정은 고객지원팀에서 삭제해 드립니다: {{contact}}",
-      "failed": "삭제하지 못했습니다. 다시 시도해 주세요"
-    },
-    "localApiServer": {
-      "title": "로컬 API 서버",
-      "enable": "로드된 모델 제공하기",
-      "enableDescription": "다른 앱에서 OpenAI 호환 API로 로드된 모델을 사용할 수 있습니다. 요청은 내 채팅과 같은 대기열에서 차례대로 처리됩니다.",
-      "starting": "시작 중…",
-      "url": "서버 URL",
-      "copyUrl": "URL 복사",
-      "servedModel": "{{model}} 제공 중",
-      "noModel": "로드된 모델이 없습니다. 모델을 로드하기 전까지 요청은 실패합니다.",
-      "port": "포트",
-      "portInvalid": "1024~65535 사이의 포트를 사용해 주세요",
-      "lan": "네트워크의 다른 기기 허용하기",
-      "lanWarning": "이 기기가 연결된 모든 네트워크에서 서버에 접근할 수 있습니다: Wi-Fi, 모바일 데이터, 핫스팟, VPN. 사용할 수 있는 대상을 제한하려면 API 키를 설정해 주세요.",
-      "notOnWifi": "Wi-Fi에 연결되어 있지 않아 네트워크 URL이 표시되지 않습니다.",
-      "apiKey": "API 키",
-      "apiKeySet": "요청에 이 키를 함께 보내야 합니다",
-      "apiKeyNotSet": "키 없음: 브라우저 페이지를 제외하고, 서버에 접근할 수 있는 모든 앱이 사용할 수 있습니다.",
-      "setApiKey": "키 설정",
-      "clearApiKey": "키 삭제",
-      "apiKeyPlaceholder": "API 키 입력",
-      "stopToEdit": "이 설정을 변경하려면 서버를 꺼 주세요.",
-      "lockedHint": "Plus 기능입니다. 세부정보가 열립니다.",
-      "teaserTitle": "로컬 API 서버는 Plus 기능입니다",
-      "teaserBody": "이 기기에 로드된 모델을 다른 앱에서도 사용해 보세요.",
-      "teaserGetPlus": "Plus 구매",
-      "teaserNotNow": "나중에",
-      "errors": {
-        "portInUse": "{{port}} 포트는 이미 사용 중입니다. 서버를 끄고 다른 포트를 선택해 주세요.",
-        "listenFailed": "서버를 시작할 수 없습니다. 서버를 껐다가 다시 켜거나, 다른 포트를 선택해 주세요.",
-        "stoppedListening": "서버가 예기치 않게 중지되었습니다. 서버를 껐다가 다시 켜 주세요.",
-        "keyUnavailable": "API 키를 읽을 수 없습니다. 기기 잠금을 해제한 뒤 서버를 껐다가 다시 켜 주세요."
-      },
-      "webApps": "웹 앱 허용하기",
-      "webAppsDescription": "브라우저에서 접속한 웹사이트가 이 서버를 사용할 수 있습니다.",
-      "webAppsWarning": "접속하는 웹사이트는 모두 내 모델을 사용할 수 있습니다. 사용할 수 있는 대상을 제한하려면 API 키를 설정해 주세요."
     }
   },
   "storage": {
@@ -1375,11 +1148,6 @@
     "toneStyleRequired": "말투 및 스타일을 입력해 주세요"
   },
   "palsScreen": {
-    "sectionTitles": {
-      "myPalsLocal": "내 Pal (로컬)",
-      "myLibrary": "내 라이브러리 (palshub.ai)",
-      "discoverPals": "Pals 둘러보기 (palshub.ai)"
-    },
     "systemPrompt": "시스템 프롬프트",
     "videoAnalysis": "비디오 분석",
     "videoAnalysisDescription": "기기 카메라의 비디오 스트림을 실시간으로 분석하고 해설해 주는 비디오 기반 AI 어시스턴트입니다.",
@@ -1398,106 +1166,19 @@
     "missingModel": "모델 없음",
     "missingModelMessage": "이 Pal의 기본 모델 \"{{modelName}}\"은(는) 사용할 수 없습니다. 편집 시트에서 다운로드하시거나 다른 모델을 선택해 주세요.",
     "search": "검색",
-    "profile": "프로필",
-    "signIn": "로그인",
     "addPal": "Pal 만들기",
-    "signInToAccessLibrary": "로그인하여 palshub.ai에서 귀하의 라이브러리에 접근하세요",
-    "signOut": "로그아웃",
-    "signOutConfirmation": "로그아웃 하시겠습니까?",
-    "signOutError": "로그아웃에 실패했습니다. 다시 시도해 주세요.",
-    "account": "계정",
-    "signInToPalsHub": "PalsHub에 로그인하기",
-    "signInDescription": "라이브러리에 접근하고, 비공개 Pals를 생성하며, 기기 간에 동기화하세요",
     "searchAllPals": "모든 Pals 검색...",
     "deletePalConfirmation": "\"{{palName}}\"을(를) 삭제하시겠습니까?",
     "filters": {
       "all": "전체",
-      "myPals": "내 Pal",
-      "local": "로컬",
-      "video": "비디오",
-      "free": "무료",
-      "premium": "프리미엄"
-    },
-    "labels": {
-      "free": "무료",
-      "premium": "프리미엄",
-      "private": "비공개",
-      "download": "다운로드",
-      "getFree": "무료로 얻기"
-    },
-    "sortOptions": {
-      "newest": "최신순",
-      "oldest": "오래된순",
-      "rating": "높은 평점순",
-      "popular": "인기순"
-    },
-    "palDetailSheet": {
-      "by": "제작됨",
-      "unknown": "알 수 없음",
-      "rating": "평점",
-      "reviews": "리뷰",
-      "created": "제작됨",
-      "description": "설명",
-      "noDescriptionAvailable": "설명이 없습니다.",
-      "categories": "카테고리",
-      "tags": "태그",
-      "systemPrompt": "시스템 프롬프트",
-      "downloaded": "다운로드됨",
-      "success": "성공",
-      "palAddedToCollection": "Pal이 귀하의 컬렉션에 추가되었습니다!",
-      "error": "오류",
-      "failedToLoadDetails": "Pal 세부정보 로드에 실패함",
-      "failedToDownload": "Pal 다운로드 실패",
-      "notAvailable": "비어있음"
-    },
-    "purchase": {
-      "buy": "{{price}}",
-      "open": "열기",
-      "install": "설치",
-      "pending": "처리 중",
-      "unlocking": "잠금 해제 중",
-      "retry": "다시 시도",
-      "supportCode": "지원 코드: {{code}}",
-      "noLongerAvailable": "이 Pal은 더 이상 제공되지 않습니다. {{refundLink}}.",
-      "refundLink": "Apple에 환불을 요청할 수 있습니다",
-      "notCompleted": "구매를 완료하지 못했습니다. Google에서 환불해 드립니다.",
-      "withdrawnRefunding": "이 Pal은 제공이 중단되었습니다. 환불이 필요하시면 고객지원에 문의해 주세요.",
-      "invalid": "이 구매를 확인할 수 없습니다.",
-      "heldInvalid": "이 구매의 잠금을 해제할 수 없습니다. 이 코드와 함께 고객지원에 문의해 주세요.",
-      "recommendedModel": "추천 모델",
-      "sampleExchange": "예시 대화",
-      "signInLine": "이미 구매하셨나요? 로그인",
-      "licenseNotice": "이 Pal을 사용할 수 있는 라이선스를 구매합니다.",
-      "termsOfSale": "판매 약관",
-      "appleMediaTerms": "Apple 미디어 서비스 이용약관",
-      "linkPrompt": "다른 기기에서도 사용하려면 로그인하세요",
-      "linkSignIn": "로그인",
-      "dismiss": "나중에",
-      "linkConflict": "이 구매 항목은 다른 계정에 연결되어 있습니다.",
-      "restorePurchases": "구매 복원",
-      "badgePending": "처리 중",
-      "badgeUnlocking": "잠금 해제 중",
-      "badgeUpdate": "업데이트 있음",
-      "updatePrompt": "제작자가 올린 새 버전이 있습니다.",
-      "updatePromptWithNote": "제작자가 올린 새 버전이 있습니다: {{note}}.",
-      "updateButton": "업데이트",
-      "updateConfirmText": "제작자가 변경한 부분에 내가 수정한 내용은 덮어쓰기됩니다.",
-      "updateConfirm": "업데이트",
-      "updateCancel": "취소",
-      "modelStep": {
-        "download": "다운로드 · {{size}}",
-        "startChat": "채팅 시작",
-        "needsMemory": "이 Pal의 가장 작은 모델을 사용하려면 메모리가 {{size}} 이상인 기기가 필요합니다.",
-        "noModelFits": "이 기기는 이 Pal을 실행할 메모리가 부족합니다."
-      },
-      "storeOnly": "Google Play / App Store 버전 앱에서만 사용할 수 있습니다"
+      "video": "비디오"
     }
   },
   "video": {
     "captureInterval": "촬영 간격",
     "captureIntervalUnit": "ms",
     "permissionTitle": "카메라 권한 필요",
-    "permissionMessage": "PocketPal은 비디오 분석을 위해 카메라 접근 권한이 필요합니다.",
+    "permissionMessage": "Arka은 비디오 분석을 위해 카메라 접근 권한이 필요합니다.",
     "requestingPermission": "카메라 권한 요청 중...",
     "noDevice": "카메라 기기를 찾을 수 없습니다",
     "errorTitle": "카메라 오류",
@@ -1521,7 +1202,7 @@
   },
   "camera": {
     "permissionTitle": "카메라 권한 필요",
-    "permissionMessage": "PocketPal은 이미지를 분석하기 위해 카메라 접근 권한이 필요합니다.",
+    "permissionMessage": "Arka은 이미지를 분석하기 위해 카메라 접근 권한이 필요합니다.",
     "requestingPermission": "카메라 권한 요청 중...",
     "noDevice": "카메라 기기를 찾을 수 없습니다",
     "errorTitle": "카메라 오류",
@@ -1651,7 +1332,7 @@
     "systemIosSettingsHint": "설정 > 손쉬운 사용 > 음성 콘텐츠 > 음성에서 새 음성을 추가할 수 있습니다.",
     "systemLanguageSheetTitle": "음성 언어",
     "systemLanguageSearchPlaceholder": "언어 검색",
-    "speakingNotificationTitle": "PocketPal이 말하는 중",
+    "speakingNotificationTitle": "Arka이 말하는 중",
     "speakingNotificationStop": "중지",
     "speakingNotificationChannel": "음성 읽기",
     "systemIosReadAndSpeakHint": "설정 > 손쉬운 사용 > 읽기 및 말하기 > 음성에서 새 음성을 추가할 수 있습니다."
@@ -1669,14 +1350,14 @@
     "skip": "건너뛰기",
     "skipForNow": "나중에 다시 보기",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen1": {
       "title": "당신의 Pal을 만나보세요.",
       "titleAccent": "Pal.",
       "body": "당신의 휴대폰 안에 사는 똑똑한 작은 친구들.\n설정을 시작해 보세요 - 시간이 잠시 걸립니다.",
       "cta": "둘러보기",
-      "eyebrow": "PocketPal에 오신 걸 환영합니다"
+      "eyebrow": "Arka에 오신 걸 환영합니다"
     },
     "screen2": {
       "title": "언제\n어디서나.",
@@ -1808,54 +1489,6 @@
     "memoryAlertBody": "음성 입력은 이 채팅 모델과 함께 메모리를 추가로 사용합니다. 매우 느려지거나 앱이 종료될 수 있습니다.",
     "memoryAlertTryAnyway": "그래도 시도하기"
   },
-  "plus": {
-    "eyebrow": "PocketPal Plus",
-    "headline": "온디바이스 AI를 한 걸음 더.",
-    "subline": "Plus는 PocketPal을 무료 오픈소스로 유지해 줍니다. 추가 기능은 저희의 감사 표시입니다.",
-    "unsupportedSubline": "Plus 기능은 아직 이 기기에서 실행되지 않습니다. 그래도 PocketPal을 후원할 수 있습니다.",
-    "thanksHeadline": "PocketPal을 계속 이어갈 수 있게 해 주셔서 감사합니다.",
-    "thanksSubline": "이 기기에서 Plus 잠금이 해제되었습니다.",
-    "features": {
-      "handsFreeVoice": "핸즈프리 음성",
-      "localApiServer": "로컬 API 서버"
-    },
-    "ready": "사용 가능",
-    "needsRam": "RAM {{gb}} GB 필요",
-    "comingSoon": "출시 예정",
-    "speedLine": "속도는 기기와 모델에 따라 달라집니다.",
-    "inDevelopment": "개발 중인 기능은 변경되거나 출시되지 않을 수 있습니다.",
-    "priceCaption": "원하는 금액을 선택하세요. 어떤 금액이든 기능은 모두 같습니다.",
-    "buyError": "구매를 완료하지 못했습니다. 다시 시도해 주세요.",
-    "getPlus": "Plus 구매 · {{price}}",
-    "getPlusAnyway": "그래도 Plus 구매 · {{price}}",
-    "loading": "로딩 중",
-    "pending": "처리 중",
-    "pendingTitle": "스토어에서 결제를 확인하는 중입니다.",
-    "pendingBody": "결제가 완료되면 Plus 잠금이 자동으로 해제됩니다. 이 화면은 닫아도 됩니다.",
-    "unavailableTitle": "지금은 구매할 수 없습니다.",
-    "unavailableBody": "스토어에 연결할 수 없습니다. 나중에 다시 시도하거나 이전 구매를 복원해 주세요.",
-    "done": "완료",
-    "oneTimePurchase": "1회 구매",
-    "restore": "복원",
-    "openSource": "오픈소스 ↗",
-    "licence": "Plus를 사용할 수 있는 라이선스를 1회 구매합니다.",
-    "terms": "약관",
-    "appleMediaTerms": "Apple 미디어 서비스 이용약관",
-    "noPurchaseFound": "Plus 구매 내역을 찾을 수 없습니다.",
-    "restoreFailed": "스토어에 연결할 수 없습니다. 다시 시도해 주세요.",
-    "sidebar": {
-      "title": "PocketPal Plus",
-      "unlocked": "잠금 해제됨",
-      "subtitleOne": "{{first}}",
-      "subtitleTwo": "{{first}}, {{second}}",
-      "subtitleMore": "{{first}}, {{second}} 등"
-    },
-    "optIn": "꺼짐",
-    "optInNote": "이 기기에서는 꺼져 있습니다. 용감하시다면 설정에서 켜 보세요.",
-    "offInSettingsNote": "설정에서 꺼져 있습니다.",
-    "chatStaysFree": "Plus는 선택 사항입니다. 채팅은 계속 무료입니다.",
-    "chooseAmount": "금액 선택"
-  },
   "voiceMode": {
     "settingTitle": "핸즈프리 음성",
     "settingDescription": "채팅에서 모델과 대화하고 답변을 음성으로 들을 수 있습니다.",
@@ -1906,12 +1539,6 @@
     "continueAnywayCta": "그래도 계속",
     "chooseSmallerModelCta": "더 작은 모델 선택",
     "startLabel": "음성 모드 시작",
-    "startLockedLabel": "핸즈프리 음성, PocketPal Plus",
-    "startLockedHint": "짧은 미리보기가 열립니다. 텍스트 입력과 음성 입력은 계속 무료입니다.",
-    "teaserTitle": "음성 대화는 Plus 기능입니다",
-    "teaserBody": "핸즈프리로 대화하세요. 음성으로 답해 줍니다.",
-    "teaserGetPlus": "Plus 구매",
-    "teaserKeepTyping": "무료로 계속 입력하기",
     "voiceRowFileMissing": "{{voice}} 음성은 아직 다운로드되지 않았습니다. 계속 버튼을 누르면 다운로드합니다.",
     "voiceRowFileFailed": "{{voice}} 음성을 다운로드하지 못했습니다. 인터넷에 연결한 뒤 다시 시도해 주세요.",
     "memoryNeededOfTotal": "이 기기의 {{total}} 중 {{needed}}",

@@ -12,7 +12,7 @@ const lines: string[] = [];
 let next = 0;
 let t0 = Date.now();
 
-const ENABLED = __DEV__ || __E2E__;
+const ENABLED = __DEV__;
 
 export function vtrace(event: string, data?: Record<string, TraceValue>): void {
   if (!ENABLED) {
@@ -52,22 +52,4 @@ export function clearVoiceTrace(): void {
   lines.length = 0;
   next = 0;
   t0 = Date.now();
-}
-
-// A Release E2E build has no console to read, so the speech library's
-// per-chunk stream lines (chunk start, played, session end) go to the trace.
-if (__E2E__ && !__DEV__) {
-  const log = console.log;
-  console.log = (...args: unknown[]) => {
-    const message = args[0];
-    if (typeof message === 'string' && message.startsWith(LIBRARY_STREAM_LOG)) {
-      vtrace('lib', {
-        m: message.slice(
-          LIBRARY_STREAM_LOG.length,
-          LIBRARY_STREAM_LOG.length + 100,
-        ),
-      });
-    }
-    log(...args);
-  };
 }

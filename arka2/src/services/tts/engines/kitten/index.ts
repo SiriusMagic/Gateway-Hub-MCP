@@ -1,6 +1,8 @@
 import {Platform} from 'react-native';
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
+
+import {downloadFile} from '../../../../net/descargas';
 import Speech, {TTSEngine} from '@pocketpalai/react-native-speech';
 
 import {
@@ -109,7 +111,7 @@ export class KittenEngine implements NeuralEngine {
       for (let i = 0; i < allFiles.length; i++) {
         const file = allFiles[i]!;
         const target = this.getFilePath(file.name);
-        const result = await RNFS.downloadFile({
+        const result = await downloadFile({
           fromUrl: file.url,
           toFile: target,
           background: false,

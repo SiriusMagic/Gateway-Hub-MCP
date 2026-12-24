@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 
-import {oneOf} from '@flyerhq/react-native-link-preview';
 import {observer} from 'mobx-react';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 
@@ -25,7 +24,6 @@ import {
   ReasoningBlock,
   TalentSurface,
   TextMessage,
-  TextMessageTopLevelProps,
 } from '..';
 
 import {MessageType, PressPointEvent} from '../../utils/types';
@@ -43,9 +41,18 @@ const hapticOptions = {
   ignoreAndroidSystemSettings: false,
 };
 
+/** Renders with the custom renderer when there is one, else the default node. */
+const oneOf =
+  <A extends unknown[]>(
+    custom: ((...args: A) => React.ReactNode) | undefined,
+    fallback: React.ReactNode,
+  ) =>
+  (...args: A): React.ReactNode =>
+    custom ? custom(...args) : fallback;
+
 const isKeyboardHidden = () => !Keyboard.isVisible();
 
-export interface MessageTopLevelProps extends TextMessageTopLevelProps {
+export interface MessageTopLevelProps {
   isActiveRun?: boolean;
   /**
    * Active-run pending talent names (from `agentUiState.pendingTalentNames`).
@@ -101,7 +108,6 @@ export interface MessageTopLevelProps extends TextMessageTopLevelProps {
 }
 
 export interface MessageProps extends MessageTopLevelProps {
-  enableAnimation?: boolean;
   message: MessageType.DerivedAny;
   messageWidth: number;
   roundBorder: boolean;
@@ -119,13 +125,11 @@ export interface MessageProps extends MessageTopLevelProps {
  * update. `observer` also provides shallow-prop comparison. */
 export const Message = observer(
   ({
-    enableAnimation,
     isActiveRun,
     message,
     messageWidth,
     onMessageMenuPress,
     onMessagePress,
-    onPreviewDataFetched,
     renderBubble,
     renderCustomMessage,
     renderFileMessage,
@@ -136,7 +140,6 @@ export const Message = observer(
     showName,
     showStatus,
     showUserAvatars,
-    usePreviewData,
   }: MessageProps) => {
     const user = React.useContext(UserContext);
     const l10n = React.useContext(L10nContext);
@@ -279,12 +282,9 @@ export const Message = observer(
             renderTextMessage,
             <TextMessage
               {...{
-                enableAnimation,
                 message,
                 messageWidth,
-                onPreviewDataFetched,
                 showName,
-                usePreviewData,
               }}
             />,
           )(
@@ -327,12 +327,9 @@ export const Message = observer(
         const showNameForBlock = showName && !nameShown;
         const child = (
           <TextMessage
-            enableAnimation={enableAnimation}
             message={turn}
             messageWidth={messageWidth}
-            onPreviewDataFetched={onPreviewDataFetched}
             showName={showNameForBlock}
-            usePreviewData={usePreviewData}
             step={stepFragment}
           />
         );

@@ -1,7 +1,6 @@
-import axios from 'axios';
-
 import {urls} from '../config';
 
+import {getJson} from '../net/http';
 import {hfUserAgent} from '../utils/hfUserAgent';
 import {
   GGUFSpecs,
@@ -55,22 +54,25 @@ export async function fetchModels({
       headers.Authorization = `Bearer ${authToken}`;
     }
 
-    const response = await axios.get(nextPageUrl || urls.modelsList(), {
-      params: {
-        search,
-        author,
-        filter,
-        sort,
-        direction,
-        limit,
-        full,
-        config,
+    const response = await getJson<HuggingFaceModel[]>(
+      nextPageUrl || urls.modelsList(),
+      {
+        params: {
+          search,
+          author,
+          filter,
+          sort,
+          direction,
+          limit,
+          full,
+          config,
+        },
+        headers,
       },
-      headers,
-    });
+    );
 
-    const linkHeader = response.headers.link;
-    let nextLink = null;
+    const linkHeader = response.headers.get('link');
+    let nextLink: string | null = null;
 
     if (linkHeader) {
       const match = linkHeader.match(/<([^>]*)>/);
@@ -80,7 +82,7 @@ export async function fetchModels({
     }
 
     return {
-      models: response.data as HuggingFaceModel[],
+      models: response.data,
       nextLink,
     };
   } catch (error) {
@@ -107,13 +109,7 @@ export const fetchModelFilesDetails = async (
       headers.Authorization = `Bearer ${authToken}`;
     }
 
-    const response = await fetch(url, {headers});
-
-    if (!response.ok) {
-      throw new Error(`Error fetching model files: ${response.statusText}`);
-    }
-
-    const data: ModelFileDetails[] = await response.json();
+    const {data} = await getJson<ModelFileDetails[]>(url, {headers});
     return data;
   } catch (error) {
     console.error('Failed to fetch model files:', error);
@@ -139,13 +135,7 @@ export const fetchGGUFSpecs = async (
       headers.Authorization = `Bearer ${authToken}`;
     }
 
-    const response = await fetch(url, {headers});
-
-    if (!response.ok) {
-      throw new Error(`Error fetching GGUF specs: ${response.statusText}`);
-    }
-
-    const data: GGUFSpecs = await response.json();
+    const {data} = await getJson<GGUFSpecs>(url, {headers});
     return data;
   } catch (error) {
     console.error('Failed to fetch GGUF specs:', error);
@@ -185,7 +175,7 @@ export async function fetchModelInfo({
     : urls.modelSpecs(repoId);
 
   try {
-    const response = await axios.get<any>(base, {
+    const response = await getJson<any>(base, {
       params: {
         full,
       },

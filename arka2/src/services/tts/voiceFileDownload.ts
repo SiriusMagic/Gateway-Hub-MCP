@@ -1,5 +1,7 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
 
+import {downloadFile} from '../../net/descargas';
+
 import {ttsRuntime} from './runtime';
 import type {Voice, VoiceFileSource} from './types';
 
@@ -42,7 +44,7 @@ const fetchIfMissing = async (
       resumable = () => resolve(null);
     });
     const result = await Promise.race([
-      RNFS.downloadFile({
+      downloadFile({
         fromUrl: url,
         toFile: partPath,
         background: false,

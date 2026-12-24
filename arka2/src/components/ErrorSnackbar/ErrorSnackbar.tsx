@@ -1,9 +1,10 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {View} from 'react-native';
 import {Portal, Snackbar, Text} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import {useTheme} from '../../hooks';
+import {L10nContext} from '../../utils';
 import {ErrorState} from '../../utils/errors';
 import {createStyles} from './styles';
 
@@ -12,7 +13,6 @@ interface ErrorSnackbarProps {
   onDismiss: () => void;
   onRetry?: () => void;
   onSettings?: () => void;
-  onReport?: () => void;
 }
 
 export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
@@ -20,9 +20,9 @@ export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
   onDismiss,
   onRetry,
   onSettings,
-  onReport,
 }) => {
   const theme = useTheme();
+  const l10n = useContext(L10nContext);
 
   if (!error) {
     return null;
@@ -37,8 +37,6 @@ export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
       switch (error.service) {
         case 'huggingface':
           return 'key-alert'; // Specific icon for HF auth issues
-        case 'firebase':
-          return 'firebase'; // Firebase-specific icon
         default:
           return 'shield-alert-outline'; // Generic auth icon
       }
@@ -66,7 +64,7 @@ export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
       (error.code === 'authentication' || error.code === 'authorization') &&
       onSettings
     ) {
-      const label = error.service === 'huggingface' ? 'Add Token' : 'Settings';
+      const label = error.service === 'huggingface' ? l10n.common.addToken : l10n.common.settings;
 
       return {
         label,
@@ -75,19 +73,10 @@ export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
       };
     }
 
-    // For model init errors, show report option
-    if (error.context === 'modelInit' && onReport) {
-      return {
-        label: 'Report',
-        onPress: onReport,
-        labelStyle: {color: theme.colors.secondary},
-      };
-    }
-
     // For recoverable errors, show retry button
     if (error.recoverable && onRetry) {
       return {
-        label: 'Retry',
+        label: l10n.common.retry,
         onPress: onRetry,
         labelStyle: {color: theme.colors.secondary},
       };
@@ -95,7 +84,7 @@ export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
 
     // Default action is just to dismiss
     return {
-      label: 'Dismiss',
+      label: l10n.common.dismiss,
       onPress: onDismiss,
       labelStyle: {color: theme.colors.secondary},
     };

@@ -165,32 +165,6 @@
     "useMmapFalse": "Desativado",
     "languageSheetTitle": "Idioma",
     "languageSearchPlaceholder": "Pesquisar idiomas",
-    "internetSearch": {
-      "title": "Pesquisa na Internet",
-      "description": "Permita que os Pals pesquisem na web com as suas próprias ferramentas. Traga a sua própria chave de API — o PocketPal nunca guarda as suas chaves nem encaminha as suas pesquisas.",
-      "providerLabel": "Fornecedor de pesquisa",
-      "providerGated": "Em breve",
-      "keyLabel": "Chave de API",
-      "keyIsSet": "Chave definida para {{provider}}.",
-      "keyNotSet": "Nenhuma chave definida para {{provider}}.",
-      "setKeyButton": "Definir Chave",
-      "updateKeyButton": "Atualizar Chave",
-      "clearKeyButton": "Limpar Chave",
-      "keyInputPlaceholder": "Cole a sua chave de API {{provider}}",
-      "keyUpdateError": "Não foi possível atualizar a chave. Tente novamente.",
-      "showKeyAccessibilityLabel": "Mostrar chave de API",
-      "hideKeyAccessibilityLabel": "Ocultar chave de API",
-      "resultCountLabel": "Resultados por pesquisa",
-      "resultCountDescription": "Menos resultados deixam mais espaço no contexto do modelo.",
-      "consentTitle": "As pesquisas saem do seu dispositivo",
-      "consentDescription": "Quando um Pal pesquisa na web, a sua pesquisa é enviada ao fornecedor selecionado através da internet. Quando um Pal lê uma página, o URL e o conteúdo da página podem, em alternativa, ser enviados a um serviço de leitura predefinido (r.jina.ai) caso o fornecedor selecionado não tenha leitor nativo. As chaves e as pesquisas nunca são enviadas ao PocketPal.",
-      "consentAccept": "Compreendo",
-      "consentRequired": "Aceite o aviso acima para definir uma chave e ativar a pesquisa.",
-      "consentGivenTitle": "A pesquisa na web está ativada",
-      "consentGivenDescription": "As pesquisas e as leituras de páginas podem sair do seu dispositivo conforme descrito acima.",
-      "consentRevoke": "Revogar",
-      "keyOptional": "Não é necessária chave para {{provider}}. Adicione uma para ter limites mais altos."
-    },
     "serverType": "Tipo de Servidor",
     "serverTypeHelp": "Detetado automaticamente; altere se estiver errado.",
     "speculativeDecoding": "Descodificação Especulativa",
@@ -207,12 +181,6 @@
     "speculativeDraftNGpuLayers": "Camadas de GPU do Rascunho",
     "speculativeDraftNGpuLayersDescription": "Número de camadas do modelo de rascunho a descarregar para a GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "Aplica-se assim que a descodificação especulativa estiver a funcionar.",
-    "purchases": {
-      "title": "Compras",
-      "statusOwned": "Comprado",
-      "statusUnlocking": "A desbloquear",
-      "link": "Entrar para usar noutros dispositivos"
-    },
     "scanServerQr": "Ler código QR do servidor",
     "scanQrPermissionMessage": "Permita o acesso à câmara para ler o código QR de um servidor. Também pode escrever o endereço.",
     "scanQrNotServer": "Não é um endereço de servidor",
@@ -235,53 +203,6 @@
       "unloadBoundTitle": "Descarregar este modelo?",
       "unloadBoundBody": "Este chat está a usá-lo. Volta a carregar quando enviar a próxima mensagem.",
       "unloadBoundConfirm": "Descarregar"
-    },
-    "account": {
-      "title": "Conta",
-      "deleteAccount": "Apagar conta",
-      "confirmTitle": "Apagar a conta?",
-      "confirmMessage": "Isto apaga definitivamente a sua conta PalsHub e a respetiva biblioteca. Os Pals comprados através da App Store ou da Google Play podem continuar a ser restaurados neste dispositivo com a conta da sua loja. Os registos de compra são mantidos de forma anónima por motivos legais.",
-      "confirmWithoutApple": "Não foi possível confirmar com a Apple. Apagar a conta mesmo assim?",
-      "deleted": "A sua conta foi apagada.",
-      "signInAgain": "Entre novamente",
-      "creatorSupport": "As contas de criador são apagadas pela nossa equipa de suporte: {{contact}}",
-      "failed": "Não foi possível apagar, tente novamente"
-    },
-    "localApiServer": {
-      "title": "Servidor de API local",
-      "enable": "Disponibilizar o modelo carregado",
-      "enableDescription": "Permite que outras apps usem o modelo carregado através de uma API compatível com OpenAI. Os pedidos entram na mesma fila que as suas conversas.",
-      "starting": "A iniciar…",
-      "url": "URL do servidor",
-      "copyUrl": "Copiar URL",
-      "servedModel": "A disponibilizar {{model}}",
-      "noModel": "Nenhum modelo carregado. Os pedidos falham até que carregue um.",
-      "port": "Porta",
-      "portInvalid": "Use uma porta de 1024 a 65535",
-      "lan": "Permitir o acesso de outros dispositivos na rede",
-      "lanWarning": "O servidor fica acessível em todas as redes a que este telemóvel está ligado: Wi-Fi, dados móveis, hotspot e VPN. Defina uma chave de API para limitar quem o pode usar.",
-      "notOnWifi": "O telemóvel não está ligado ao Wi-Fi, por isso não é mostrado nenhum URL de rede.",
-      "apiKey": "Chave de API",
-      "apiKeySet": "Os pedidos têm de enviar esta chave",
-      "apiKeyNotSet": "Sem chave: qualquer app que consiga alcançar o servidor pode usá-lo, exceto páginas abertas no navegador.",
-      "setApiKey": "Definir chave",
-      "clearApiKey": "Limpar chave",
-      "apiKeyPlaceholder": "Insira uma chave de API",
-      "stopToEdit": "Desligue o servidor para alterar estas definições.",
-      "lockedHint": "Funcionalidade Plus. Abre os pormenores.",
-      "teaserTitle": "O servidor de API local é uma funcionalidade Plus",
-      "teaserBody": "Permita que outras apps usem o modelo carregado neste telemóvel.",
-      "teaserGetPlus": "Obter o Plus",
-      "teaserNotNow": "Agora não",
-      "errors": {
-        "portInUse": "A porta {{port}} já está em uso. Desligue o servidor e escolha outra porta.",
-        "listenFailed": "Não foi possível iniciar o servidor. Desligue-o e volte a ligá-lo ou escolha outra porta.",
-        "stoppedListening": "O servidor parou inesperadamente. Desligue-o e volte a ligá-lo.",
-        "keyUnavailable": "Não foi possível ler a chave de API. Desbloqueie o telemóvel e depois desligue e volte a ligar o servidor."
-      },
-      "webApps": "Permitir apps web",
-      "webAppsDescription": "Permite que as páginas web abertas no navegador usem este servidor.",
-      "webAppsWarning": "Qualquer página web que abrir pode usar o seu modelo. Defina uma chave de API para limitar o acesso."
     }
   },
   "memory": {
@@ -445,15 +366,6 @@
         "sortLikes": "Com Mais Gostos"
       }
     },
-    "hubRun": {
-      "title": "Descarregar modelo",
-      "resolving": "A carregar pormenores do modelo…",
-      "cancel": "Cancelar",
-      "retry": "Tentar Novamente",
-      "invalidLinkTitle": "Ligação inválida",
-      "invalidLinkMessage": "Esta ligação do Hugging Face está sem o modelo ou ficheiro, ou tem um identificador inválido.",
-      "resolveError": "Não foi possível carregar os pormenores do modelo. Verifique a sua conexão e tente novamente."
-    },
     "modelCard": {
       "alerts": {
         "deleteTitle": "Apagar Modelo",
@@ -587,57 +499,13 @@
   "about": {
     "screenTitle": "Sobre a App",
     "description": "Uma app que traz modelos de linguagem diretamente para o seu telemóvel. Construído sobre o llama.cpp e o llama.rn.",
-    "supportProject": "Apoie o Projeto",
-    "supportProjectDescription": "Se gosta de usar o PocketPal AI, considere apoiar o projeto:",
-    "githubButton": "Dar uma estrela no GitHub",
-    "orBy": "ou por",
     "versionCopiedTitle": "Versão copiada",
     "versionCopiedDescription": "As informações de versão foram copiadas para a área de transferência",
     "tour": "Tour",
-    "tourDescription": "Reveja os ecrãs de boas-vindas para ver o que o PocketPal AI oferece.",
+    "tourDescription": "Reveja os ecrãs de boas-vindas para ver o que o Arka oferece.",
     "showIntroButton": "Mostrar introdução novamente",
-    "privacyPolicy": "Política de Privacidade",
-    "termsOfService": "Termos de Serviço",
     "openSourceNotices": "Avisos de código aberto",
     "phononNoticesCredit": "Modelo de voz Phonon e vozes da Gradium, licenciados sob a licença Apache-2.0. Construído sobre o Pocket TTS e o codec Mimi da Kyutai."
-  },
-  "feedback": {
-    "title": "Enviar Feedback",
-    "description": "A sua opinião importa! Conte-nos como o PocketPal AI está a ajudá-lo e o que podemos fazer para fazê-lo ainda mais útil.",
-    "shareThoughtsButton": "A partilhar as suas ideias",
-    "useCase": {
-      "label": "Para que usa o PocketPal AI?",
-      "placeholder": "ex.: resumo, interpretação de personagem, etc."
-    },
-    "featureRequests": {
-      "label": "Solicitação de Recurso",
-      "placeholder": "Quais recursos gostaria de ver?"
-    },
-    "generalFeedback": {
-      "label": "Feedback Geral",
-      "placeholder": "Partilhe quaisquer outras ideias que tenha."
-    },
-    "usageFrequency": {
-      "label": "Com que frequência usa o PocketPal AI? (Opcional)",
-      "options": {
-        "daily": "Diariamente",
-        "weekly": "Semanalmente",
-        "monthly": "Mensalmente",
-        "rarely": "Raramente"
-      }
-    },
-    "email": {
-      "label": "E-mail de Contacto (Opcional)",
-      "placeholder": "O seu endereço de e-mail"
-    },
-    "submit": "Enviar Feedback",
-    "validation": {
-      "required": "Forneça pelo menos algum feedback"
-    },
-    "success": "Obrigado pelo seu feedback!",
-    "error": {
-      "general": "Erro ao enviar feedback. Tente novamente."
-    }
   },
   "components": {
     "attachmentButton": {
@@ -689,7 +557,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "Nenhum Modelo Disponível",
-      "noModelsDescription": "Descarregue um modelo para começar a conversar com o PocketPal",
+      "noModelsDescription": "Descarregue um modelo para começar a conversar com o Arka",
       "noModelsButton": "Descarregar Modelo",
       "activateModelTitle": "Ative um Modelo para Começar",
       "activateModelDescription": "Selecione o modelo e descarregue-o. Após a descarga, toque em Carregar ao lado do modelo e comece a conversar.",
@@ -707,64 +575,6 @@
         "thinkingDisabled": "Modo de raciocínio desativado",
         "thinkText": "Pensar",
         "cycleEffort": "Esforço de raciocínio: {{level}}. Toque duas vezes para alternar o nível de esforço"
-      }
-    },
-    "contentReportSheet": {
-      "title": "Denunciar Conteúdo",
-      "privacyNote": "Não enviamos nenhum conteúdo de mensagem ou pormenores da conversa. Descreva o problema específico que encontrou.",
-      "categoryLabel": "Categoria da Denúncia",
-      "selectCategory": "Selecione uma categoria",
-      "categories": {
-        "hate": "Discurso de Ódio",
-        "sexual": "Conteúdo Sexual",
-        "selfHarm": "Automutilação",
-        "violence": "Violência",
-        "other": "Outro"
-      },
-      "descriptionLabel": "Descrição",
-      "descriptionPlaceholder": "Descreva o problema com este conteúdo...",
-      "includeModelInfo": "Incluir informações do modelo",
-      "includeModelInfoDescription": "Inclua o nome e identificador do modelo para nos ajudar a investigar",
-      "noActiveModelNote": "Nenhum modelo está ativo no momento",
-      "submit": "Enviar Denúncia",
-      "validation": {
-        "title": "Informações faltam",
-        "message": "Selecione uma categoria e forneça uma descrição."
-      },
-      "success": {
-        "title": "Denúncia Enviada",
-        "message": "Obrigado pela sua denúncia. Vamos analisá-la e tomar as medidas adequadas."
-      },
-      "error": {
-        "title": "Falha na Denúncia",
-        "message": "Falha ao enviar a denúncia. Tente novamente."
-      }
-    },
-    "modelErrorReportSheet": {
-      "title": "Denunciar Problema ao Carregar Modelo",
-      "privacyNote": "Ajude-nos a melhorar o PocketPal a partilhar pormenores sobre este erro. Revise abaixo o que será partilhado - pode desmarcar qualquer elemento que preferir não incluir.",
-      "errorMessage": "Mensagem de erro",
-      "modelInfo": "Informações do Modelo",
-      "modelName": "Nome",
-      "modelSource": "Origem",
-      "modelSize": "Tamanho",
-      "contextParams": "Parâmetros de Contexto",
-      "deviceInfo": "Informações do Dispositivo",
-      "deviceModel": "Dispositivo",
-      "osVersion": "SO",
-      "memoryInfo": "Memória",
-      "cpuArchitecture": "CPU",
-      "isEmulator": "Emulador",
-      "additionalInfoLabel": "Contexto adicional (opcional)",
-      "additionalInfoPlaceholder": "Quaisquer pormenores adicionais que possam ajudar-nos a perceber o problema...",
-      "submit": "Enviar Denúncia",
-      "success": {
-        "title": "Denúncia Enviada",
-        "message": "Obrigado por nos ajudar a melhorar o PocketPal. A sua denúncia ajudará-nos a corrigir este problema."
-      },
-      "error": {
-        "title": "Falha na Denúncia",
-        "message": "Falha ao enviar a denúncia. Tente novamente mais tarde."
       }
     },
     "chatGenerationSettingsSheet": {
@@ -936,14 +746,12 @@
         "render_html": "Pré-visualização de HTML",
         "calculate": "Expressões matemáticas",
         "datetime": "Data e hora",
-        "web_search": "Pesquisa na web",
         "read_url": "Ler página web"
       },
       "talentDescriptions": {
         "render_html": "Renderizar documentos HTML diretamente no chat",
         "calculate": "Avaliar expressões matemáticas",
         "datetime": "Obter a data e hora atuais",
-        "web_search": "Pesquisar na internet por informações atuais (requer chave de API nas Configurações)",
         "read_url": "Ler o conteúdo completo de uma página web (requer chave de API nas Configurações)"
       },
       "greeting": {
@@ -1113,8 +921,7 @@
         "copy": "Copiar",
         "regenerate": "Regenerar",
         "regenerateWith": "Regenerar com",
-        "edit": "Editar",
-        "reportContent": "Denunciar Conteúdo"
+        "edit": "Editar"
       }
     },
     "palHeaderRight": {
@@ -1156,11 +963,6 @@
     }
   },
   "palsScreen": {
-    "sectionTitles": {
-      "myPalsLocal": "Os meus Pals (local)",
-      "myLibrary": "A minha Biblioteca (palshub.ai)",
-      "discoverPals": "Descobrir Pals (palshub.ai)"
-    },
     "systemPrompt": "Prompt de Sistema",
     "videoAnalysis": "Análise de Vídeo",
     "videoAnalysisDescription": "Este é um assistente de IA baseado em vídeo que fornece comentários em tempo real sobre transmissões de vídeo da câmara do seu dispositivo.",
@@ -1178,101 +980,14 @@
     "missingModel": "Modelo Ausente",
     "missingModelMessage": "O modelo padrão \"{{modelName}}\" para este pal não está disponível. Descarregue-o no ecrã de edição ou selecione um modelo diferente.",
     "search": "Pesquisar",
-    "profile": "Perfil",
-    "signIn": "Entrar",
     "addPal": "Adicionar Pal",
-    "signInToAccessLibrary": "Entre para aceder a sua biblioteca do palshub.ai",
-    "signOut": "Sair",
-    "signOutConfirmation": "Tem certeza que deseja sair?",
-    "signOutError": "Falha ao sair. Tente novamente.",
-    "account": "Conta",
-    "signInToPalsHub": "Entrar no PalsHub",
-    "signInDescription": "Acede a sua biblioteca, crie Pals privados e sincronize entre dispositivos",
     "searchAllPals": "Pesquisar todos os Pals...",
     "deletePalConfirmation": "Tem certeza que deseja apagar \"{{palName}}\"?",
     "filters": {
       "all": "Todos",
-      "myPals": "Os meus Pals",
-      "local": "Local",
-      "video": "Vídeo",
-      "free": "Grátis",
-      "premium": "Premium"
+      "video": "Vídeo"
     },
-    "labels": {
-      "free": "Grátis",
-      "premium": "Premium",
-      "private": "Privado",
-      "download": "Descarregar",
-      "getFree": "Obter Grátis"
-    },
-    "sortOptions": {
-      "newest": "Mais Recentes",
-      "oldest": "Mais Antigos",
-      "rating": "Melhor Avaliados",
-      "popular": "Mais Populares"
-    },
-    "palDetailSheet": {
-      "by": "por",
-      "unknown": "Desconhecido",
-      "rating": "Avaliação",
-      "reviews": "Avaliações",
-      "created": "Criado",
-      "description": "Descrição",
-      "noDescriptionAvailable": "Nenhuma descrição disponível.",
-      "categories": "Categorias",
-      "tags": "Tags",
-      "systemPrompt": "Prompt de Sistema",
-      "downloaded": "Descarregado",
-      "success": "Sucesso",
-      "palAddedToCollection": "O pal foi adicionado à sua coleção!",
-      "error": "Erro",
-      "failedToLoadDetails": "Falha ao carregar os pormenores do pal",
-      "failedToDownload": "Falha ao descarregar o pal",
-      "notAvailable": "N/D"
-    },
-    "prompt": "Prompt",
-    "purchase": {
-      "buy": "{{price}}",
-      "open": "Abrir",
-      "install": "Instalar",
-      "pending": "Pendente",
-      "unlocking": "A desbloquear",
-      "retry": "Tentar Novamente",
-      "supportCode": "Código de suporte: {{code}}",
-      "noLongerAvailable": "Este Pal já não está disponível. Pode {{refundLink}}.",
-      "refundLink": "pedir um reembolso à Apple",
-      "notCompleted": "Não foi possível concluir esta compra. A Google vai reembolsá-lo.",
-      "withdrawnRefunding": "Este Pal foi retirado. Contacte o suporte para obter um reembolso.",
-      "invalid": "Não foi possível verificar esta compra.",
-      "heldInvalid": "Não foi possível desbloquear esta compra. Contacte o suporte com este código.",
-      "recommendedModel": "Modelo recomendado",
-      "sampleExchange": "Conversa de exemplo",
-      "signInLine": "Já o tem? Entrar",
-      "licenseNotice": "Está a comprar uma licença para usar este Pal.",
-      "termsOfSale": "Termos de Venda",
-      "appleMediaTerms": "Termos dos Serviços Multimédia da Apple",
-      "linkPrompt": "Entre para o usar também nos seus outros dispositivos",
-      "linkSignIn": "Entrar",
-      "dismiss": "Agora não",
-      "linkConflict": "Estas compras estão associadas a outra conta.",
-      "restorePurchases": "Restaurar compras",
-      "badgePending": "Pendente",
-      "badgeUnlocking": "A desbloquear",
-      "badgeUpdate": "Atualização disponível",
-      "updatePrompt": "Está disponível uma nova versão do criador.",
-      "updatePromptWithNote": "Está disponível uma nova versão do criador: {{note}}.",
-      "updateButton": "Atualizar",
-      "updateConfirmText": "Isto substitui as suas edições nas partes que o criador alterou.",
-      "updateConfirm": "Atualizar",
-      "updateCancel": "Cancelar",
-      "modelStep": {
-        "download": "Descarregar · {{size}}",
-        "startChat": "Iniciar chat",
-        "needsMemory": "Este Pal precisa de um dispositivo com, no mínimo, {{size}} de memória para o seu modelo mais pequeno.",
-        "noModelFits": "Este dispositivo não tem memória suficiente para este Pal."
-      },
-      "storeOnly": "Disponível na versão da app para Google Play / App Store"
-    }
+    "prompt": "Prompt"
   },
   "validation": {
     "nameRequired": "O nome é obrigatório",
@@ -1286,7 +1001,7 @@
   },
   "camera": {
     "permissionTitle": "Permissão de Câmara Necessária",
-    "permissionMessage": "O PocketPal precisa de acesso à câmara para analisar imagens",
+    "permissionMessage": "O Arka precisa de acesso à câmara para analisar imagens",
     "requestingPermission": "A solicitar permissão de câmara...",
     "noDevice": "Nenhum dispositivo de câmara encontrado",
     "errorTitle": "Erro de Câmara",
@@ -1300,7 +1015,7 @@
   },
   "video": {
     "permissionTitle": "Permissão de Câmara Necessária",
-    "permissionMessage": "O PocketPal precisa de acesso à câmara para análise de vídeo",
+    "permissionMessage": "O Arka precisa de acesso à câmara para análise de vídeo",
     "requestingPermission": "A solicitar permissão de câmara...",
     "noDevice": "Nenhum dispositivo de câmara encontrado",
     "errorTitle": "Erro de Câmara",
@@ -1387,16 +1102,6 @@
     "contextFullRemote": "A conversa ficou sem espaço. Inicie um novo chat.",
     "increaseContextTokensUnit": "tokens",
     "increaseContextSliderA11yValue": "{{tokens}} tokens",
-    "webSearch": {
-      "searched": "Pesquisado: {{query}}",
-      "noResults": "Sem resultados",
-      "noResultsFor": "Sem resultados para {{query}}",
-      "resultsCount": "{{count}} resultados",
-      "resultsCountOne": "1 resultado",
-      "searchResultsTitle": "Resultados da pesquisa",
-      "showResultsAccessibilityLabel": "Mostrar resultados da pesquisa na web para {{query}}",
-      "openLinkError": "Não foi possível abrir esta ligação."
-    },
     "speculativeInitFailed": "Este dispositivo não conseguiu iniciar a descodificação especulativa para este modelo — provavelmente não há memória suficiente para o contexto do rascunho. Desative a Descodificação Especulativa em Configurações → Configurações Avançadas e tente novamente.",
     "routerLoading": "A carregar modelo…",
     "routerLoadingPercent": "A carregar modelo · {{percent}}%"
@@ -1421,11 +1126,7 @@
       "clearAll": "Limpar Tudo",
       "done": "Concluído",
       "cancel": "Cancelar",
-      "delete": "Apagar",
-      "share": "Partilhar",
-      "sharing": "A partilhar...",
-      "viewRawData": "Ver Dados Brutos",
-      "hideRawData": "Ocultar Dados Brutos"
+      "delete": "Apagar"
     },
     "messages": {
       "pleaseSelectModel": "Selecione e inicialize um modelo primeiro",
@@ -1449,13 +1150,6 @@
       "clearAllResults": {
         "title": "Limpar Todos os Resultados",
         "message": "Tem certeza que deseja apagar todos os resultados de benchmark?"
-      },
-      "shareResults": {
-        "title": "Partilhar Resultados do Benchmark",
-        "sharedDataTitle": "Os dados partilhados incluem:",
-        "deviceAndModelInfo": "• Especificações do dispositivo e informações do modelo",
-        "performanceMetrics": "• Métricas de desempenho",
-        "dontShowAgain": "Não mostrar esta mensagem novamente"
       }
     },
     "sections": {
@@ -1489,20 +1183,7 @@
         "tokensPerSecond": "t/s"
       },
       "actions": {
-        "deleteButton": " ",
-        "submittedText": "✓ Partilhado em",
-        "leaderboardLink": "Ranking de Telemóveis de IA ↗",
-        "cannotShare": "Não é possível partilhar",
-        "cannotShareTooltip": "Resultados de modelos locais não podem ser partilhados",
-        "submitButton": "Enviar para o Ranking",
-        "viewLeaderboard": "Ver ranking ↗"
-      },
-      "errors": {
-        "networkRetry": "Verifique a conexão e tente novamente",
-        "appCheckRetry": "Tentar envio novamente",
-        "serverRetry": "Tente novamente mais tarde",
-        "genericRetry": "Tentar Novamente",
-        "failedToSubmit": "Falha ao enviar o benchmark"
+        "deleteButton": " "
       }
     },
     "deviceInfoCard": {
@@ -1659,7 +1340,7 @@
     "systemIosSettingsHint": "Adicione vozes em Definições > Acessibilidade > Conteúdo Falado > Vozes.",
     "systemLanguageSheetTitle": "Idioma da voz",
     "systemLanguageSearchPlaceholder": "Pesquisar idiomas",
-    "speakingNotificationTitle": "O PocketPal está a falar",
+    "speakingNotificationTitle": "O Arka está a falar",
     "speakingNotificationStop": "Parar",
     "speakingNotificationChannel": "Fala",
     "systemIosReadAndSpeakHint": "Adicione vozes em Definições > Acessibilidade > Ler e falar > Vozes."
@@ -1669,13 +1350,13 @@
     "skip": "Ignorar",
     "skipForNow": "Ignorar por agora",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen1": {
       "title": "Conheça os seus pals.",
       "body": "Pequenos amigos inteligentes que vivem dentro do seu telemóvel.\nVamos ajudá-lo a configurar - vai levar só um minuto.",
       "cta": "Mostre-me Como Funciona",
-      "eyebrow": "Bem-vindo ao PocketPal",
+      "eyebrow": "Bem-vindo ao Arka",
       "titleAccent": "pals."
     },
     "screen2": {
@@ -1808,54 +1489,6 @@
     "memoryAlertBody": "A entrada de voz precisa de memória extra para além deste modelo de chat. Pode ficar tudo muito lento ou a app pode fechar-se.",
     "memoryAlertTryAnyway": "Tentar mesmo assim"
   },
-  "plus": {
-    "eyebrow": "PocketPal Plus",
-    "headline": "Leve a IA local mais longe.",
-    "subline": "O Plus mantém o PocketPal gratuito e de código aberto. As funcionalidades extra são o nosso agradecimento.",
-    "unsupportedSubline": "As funcionalidades Plus ainda não funcionam neste telemóvel. Mesmo assim, pode apoiar o PocketPal.",
-    "thanksHeadline": "Obrigado por ajudar a manter o PocketPal.",
-    "thanksSubline": "O Plus está desbloqueado neste dispositivo.",
-    "features": {
-      "handsFreeVoice": "Voz mãos-livres",
-      "localApiServer": "Servidor de API local"
-    },
-    "ready": "Pronto",
-    "needsRam": "Precisa de {{gb}} GB de RAM",
-    "comingSoon": "Em breve",
-    "speedLine": "A velocidade depende do seu telemóvel e do modelo.",
-    "inDevelopment": "As funcionalidades em desenvolvimento podem mudar ou nunca chegar a ser lançadas.",
-    "priceCaption": "Pague o que achar justo. Qualquer valor desbloqueia as mesmas funcionalidades.",
-    "buyError": "A compra não foi concluída. Tente novamente.",
-    "getPlus": "Obter o Plus · {{price}}",
-    "getPlusAnyway": "Obter o Plus mesmo assim · {{price}}",
-    "loading": "A carregar",
-    "pending": "Pendente",
-    "pendingTitle": "A aguardar que a loja confirme o seu pagamento.",
-    "pendingBody": "O Plus desbloqueia-se sozinho assim que o pagamento for concluído. Pode fechar este ecrã.",
-    "unavailableTitle": "As compras não estão disponíveis neste momento.",
-    "unavailableBody": "Não foi possível contactar a loja. Tente mais tarde ou restaure uma compra anterior.",
-    "done": "Concluído",
-    "oneTimePurchase": "Compra única",
-    "restore": "Restaurar",
-    "openSource": "Código aberto ↗",
-    "licence": "Compra única de uma licença para usar o Plus.",
-    "terms": "Termos",
-    "appleMediaTerms": "Termos dos Serviços Multimédia da Apple",
-    "noPurchaseFound": "Não foi encontrada nenhuma compra do Plus.",
-    "restoreFailed": "Não foi possível contactar a loja. Tente novamente.",
-    "sidebar": {
-      "title": "PocketPal Plus",
-      "unlocked": "Desbloqueado",
-      "subtitleOne": "{{first}}",
-      "subtitleTwo": "{{first}}, {{second}}",
-      "subtitleMore": "{{first}}, {{second}} e mais"
-    },
-    "optIn": "Desativado",
-    "optInNote": "Desativado neste telemóvel. Ative-o nas Definições, se tiver coragem.",
-    "offInSettingsNote": "Desativado nas Definições.",
-    "chatStaysFree": "O Plus é opcional. Conversar continua grátis.",
-    "chooseAmount": "Escolha um valor"
-  },
   "voiceMode": {
     "settingTitle": "Voz mãos-livres",
     "settingDescription": "Fale com o modelo no chat e ouça as respostas.",
@@ -1906,12 +1539,6 @@
     "continueAnywayCta": "Continuar mesmo assim",
     "chooseSmallerModelCta": "Escolher um modelo mais pequeno",
     "startLabel": "Iniciar o modo de voz",
-    "startLockedLabel": "Voz mãos-livres, PocketPal Plus",
-    "startLockedHint": "Abre uma breve demonstração. Escrever e ditar continuam grátis.",
-    "teaserTitle": "A conversa por voz é uma funcionalidade Plus",
-    "teaserBody": "Fale sem usar as mãos. O PocketPal responde em voz alta.",
-    "teaserGetPlus": "Obter o Plus",
-    "teaserKeepTyping": "Continuar a escrever, grátis",
     "voiceRowFileMissing": "{{voice}} ainda não está descarregada. Toque em Continuar para a obter.",
     "voiceRowFileFailed": "Não foi possível descarregar {{voice}}. Ligue-se à internet e tente novamente.",
     "memoryNeededOfTotal": "{{needed}} de {{total}} neste telemóvel",

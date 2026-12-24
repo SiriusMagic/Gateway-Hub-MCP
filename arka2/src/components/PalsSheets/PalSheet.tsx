@@ -27,6 +27,8 @@ import {SectionDivider} from './SectionDivider';
 import {ModelNotAvailable} from './ModelNotAvailable';
 import {SystemPromptSection} from './SystemPromptSection';
 import {DynamicParameterForm} from '../DynamicParameters';
+import {t} from '../../locales';
+import {localizePalParameter} from '../../utils/palParameterText';
 import {PalGenerationSettingsSheet} from '../PalGenerationSettingsSheet';
 
 import {palStore} from '../../store';
@@ -116,7 +118,9 @@ export const PalSheet: React.FC<PalSheetProps> = observer(
         if (param.required) {
           dynamicFields[param.key] = z
             .string()
-            .min(1, `${param.label} is required`);
+            .min(1, t(l10n.components.palSheet.paramRequired, {
+              label: localizePalParameter(l10n, param).label,
+            }));
         } else {
           dynamicFields[param.key] = z.string().optional();
         }

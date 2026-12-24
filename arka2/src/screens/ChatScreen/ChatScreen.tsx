@@ -8,17 +8,14 @@ import {
   Bubble,
   ChatView,
   ErrorSnackbar,
-  ModelErrorReportSheet,
   VoiceMemorySheet,
   VoiceModeControlsContext,
   VoiceModeView,
   VoiceSetupSheet,
-  VoiceTeaser,
 } from '../../components';
 import {PalSheet} from '../../components/PalsSheets';
 
 import {useChatSession, useVoiceMode} from '../../hooks';
-import {usePendingMessage} from '../../hooks/useDeepLinking';
 import {Pal} from '../../types/pal';
 
 import {
@@ -38,7 +35,6 @@ import {
   resolveReasoningCapability,
 } from '../../utils/reasoningCapability';
 import {MessageType} from '../../utils/types';
-import {ErrorState} from '../../utils/errors';
 import {user, assistant} from '../../utils/chat';
 
 import {VideoPalScreen} from './VideoPalScreen';
@@ -76,10 +72,6 @@ export const ChatScreen: React.FC = observer(() => {
   // State for pal sheet
   const [isPalSheetVisible, setIsPalSheetVisible] = useState(false);
 
-  // State for model error report sheet
-  const [isErrorReportVisible, setIsErrorReportVisible] = useState(false);
-  const [errorToReport, setErrorToReport] = useState<ErrorState | null>(null);
-
   const {handleSendPress, handleStopPress} = useChatSession(
     currentMessageInfo,
     user,
@@ -107,10 +99,6 @@ export const ChatScreen: React.FC = observer(() => {
     () => ({tapCloud, toggleMute, end}),
     [tapCloud, toggleMute, end],
   );
-  const handleCloseVoiceTeaser = React.useCallback(
-    () => dismissSheet('teaser'),
-    [dismissSheet],
-  );
   const handleCloseVoiceSetup = React.useCallback(
     () => dismissSheet('setup'),
     [dismissSheet],
@@ -120,9 +108,6 @@ export const ChatScreen: React.FC = observer(() => {
     [dismissSheet],
   );
 
-  // Handle deep linking for message prefill
-  const {pendingMessage, clearPendingMessage} = usePendingMessage();
-
   // Callback handler for opening pal sheet
   const handleOpenPalSheet = React.useCallback((_pal: Pal) => {
     setIsPalSheetVisible(true);
@@ -130,20 +115,6 @@ export const ChatScreen: React.FC = observer(() => {
 
   const handleClosePalSheet = React.useCallback(() => {
     setIsPalSheetVisible(false);
-  }, []);
-
-  // Handlers for model error report
-  const handleReportModelError = React.useCallback(() => {
-    if (modelStore.modelLoadError) {
-      setErrorToReport(modelStore.modelLoadError);
-      setIsErrorReportVisible(true);
-      modelStore.clearModelLoadError();
-    }
-  }, []);
-
-  const handleCloseErrorReport = React.useCallback(() => {
-    setIsErrorReportVisible(false);
-    setErrorToReport(null);
   }, []);
 
   const visionEnabled = modelStore.activeModelCaps.visionActive;
@@ -299,8 +270,7 @@ export const ChatScreen: React.FC = observer(() => {
     return <VideoPalScreen activePal={activePal} />;
   }
 
-  const teaserOpen = voiceMode.sheet?.kind === 'teaser';
-  const chatCovered = voiceModeStore.isFullViewOpen || teaserOpen;
+  const chatCovered = voiceModeStore.isFullViewOpen;
 
   // Otherwise, show the regular chat view
   return (
@@ -322,8 +292,6 @@ export const ChatScreen: React.FC = observer(() => {
           sendButtonVisibilityMode="always"
           showImageUpload={true}
           isVisionEnabled={visionEnabled}
-          initialInputText={pendingMessage || undefined}
-          onInitialTextConsumed={clearPendingMessage}
           onVoiceModePress={voiceMode.requestEntry}
           inputProps={{
             showThinkingToggle: thinkingSupported,
@@ -344,13 +312,6 @@ export const ChatScreen: React.FC = observer(() => {
         />
       </View>
       {voiceModeStore.isFullViewOpen && <VoiceModeView />}
-      {teaserOpen && (
-        <VoiceTeaser
-          onGetPlus={voiceMode.getPlus}
-          onKeepTyping={voiceMode.keepTyping}
-          onClose={handleCloseVoiceTeaser}
-        />
-      )}
       <VoiceSetupSheet
         isVisible={voiceMode.sheet?.kind === 'setup'}
         onClose={handleCloseVoiceSetup}
@@ -374,14 +335,8 @@ export const ChatScreen: React.FC = observer(() => {
         <ErrorSnackbar
           error={modelStore.modelLoadError}
           onDismiss={() => modelStore.clearModelLoadError()}
-          onReport={handleReportModelError}
         />
       )}
-      <ModelErrorReportSheet
-        isVisible={isErrorReportVisible}
-        onClose={handleCloseErrorReport}
-        error={errorToReport}
-      />
       {activePal && (
         <PalSheet
           isVisible={isPalSheetVisible}

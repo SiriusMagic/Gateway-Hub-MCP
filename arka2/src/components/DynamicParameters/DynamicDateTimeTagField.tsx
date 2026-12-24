@@ -1,9 +1,11 @@
-import React from 'react';
+import React, {useContext} from 'react';
 import {View, TouchableOpacity} from 'react-native';
 import {Text} from 'react-native-paper';
 import {Controller, useFormContext} from 'react-hook-form';
 
 import type {ParameterDefinition} from '../../types/pal';
+import {t} from '../../locales';
+import {L10nContext} from '../../utils';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 
@@ -18,6 +20,7 @@ export const DynamicDateTimeTagField: React.FC<
 > = ({parameter, disabled = false, error}) => {
   const theme = useTheme();
   const styles = createStyles(theme);
+  const l10n = useContext(L10nContext);
   const {control} = useFormContext();
 
   const handleInsertDateTime = (onChange: (value: string) => void) => {
@@ -39,7 +42,9 @@ export const DynamicDateTimeTagField: React.FC<
         name={parameter.key}
         rules={{
           required: parameter.required
-            ? `${parameter.label} is required`
+            ? t(l10n.components.palSheet.paramRequired, {
+                label: parameter.label,
+              })
             : false,
         }}
         render={({field: {onChange, value}}) => (

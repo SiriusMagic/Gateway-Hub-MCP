@@ -339,7 +339,7 @@ const ChatGenerationSettingsSheetImpl = ({
                 },
                 {
                   value: 'custom',
-                  label: 'Custom',
+                  label: l10n.common.custom,
                 },
               ]}
               density="medium"

@@ -1,6 +1,8 @@
 import {Platform} from 'react-native';
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
+
+import {downloadFile} from '../../../../net/descargas';
 import Speech from '@pocketpalai/react-native-speech';
 import {
   PHONON,
@@ -279,7 +281,7 @@ export class PhononEngine implements NeuralEngine {
 
   private async downloadIosManifest(): Promise<PhononPinnedFile[]> {
     const dest = this.getFilePath(PHONON_IOS_MANIFEST_FILENAME);
-    const result = await RNFS.downloadFile({
+    const result = await downloadFile({
       fromUrl: hfUrl(
         PHONON_IOS_REPO,
         PHONON_IOS_REVISION,
@@ -313,7 +315,7 @@ export class PhononEngine implements NeuralEngine {
     file: DownloadItem,
     onBytes: (bytesWritten: number) => void,
   ): Promise<void> {
-    const result = await RNFS.downloadFile({
+    const result = await downloadFile({
       fromUrl: file.url,
       toFile: file.dest,
       background: false,

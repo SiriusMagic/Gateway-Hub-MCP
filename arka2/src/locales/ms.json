@@ -165,32 +165,6 @@
     "requestTimeoutPlaceholder": "Pilihan - biarkan kosong untuk nilai lalai",
     "serverType": "Jenis Pelayan",
     "serverTypeHelp": "Dikesan secara automatik; tukar jika salah.",
-    "internetSearch": {
-      "title": "Carian Internet",
-      "description": "Biarkan Pals mencari di web dengan alat mereka sendiri. Bawa kunci API anda sendiri — PocketPal tidak sekali-kali menyimpan kunci atau menghalakan pertanyaan anda.",
-      "providerLabel": "Penyedia carian",
-      "providerGated": "Akan datang",
-      "keyLabel": "Kunci API",
-      "keyIsSet": "Kunci telah ditetapkan untuk {{provider}}.",
-      "keyNotSet": "Tiada kunci ditetapkan untuk {{provider}}.",
-      "setKeyButton": "Tetapkan Kunci",
-      "updateKeyButton": "Kemas Kini Kunci",
-      "clearKeyButton": "Kosongkan Kunci",
-      "keyInputPlaceholder": "Tampalkan kunci API {{provider}} anda",
-      "keyUpdateError": "Tidak dapat mengemas kini kunci. Sila cuba lagi.",
-      "showKeyAccessibilityLabel": "Papar kunci API",
-      "hideKeyAccessibilityLabel": "Sembunyikan kunci API",
-      "resultCountLabel": "Bilangan hasil setiap carian",
-      "resultCountDescription": "Lebih sedikit hasil mengekalkan lebih banyak ruang dalam konteks model.",
-      "consentTitle": "Carian meninggalkan peranti anda",
-      "consentDescription": "Apabila Pal mencari di web, pertanyaan anda dihantar ke penyedia yang dipilih melalui internet. Apabila Pal membaca sesuatu halaman, URL dan kandungan halaman mungkin dihantar ke perkhidmatan pembaca lalai (r.jina.ai) sebaliknya jika penyedia yang dipilih tiada pembaca natif. Kunci dan pertanyaan tidak sekali-kali dihantar ke PocketPal.",
-      "consentAccept": "Saya faham",
-      "consentRequired": "Terima pendedahan di atas untuk menetapkan kunci dan mendayakan carian.",
-      "consentGivenTitle": "Carian web telah didayakan",
-      "consentGivenDescription": "Pertanyaan dan bacaan halaman mungkin meninggalkan peranti anda seperti yang diterangkan di atas.",
-      "consentRevoke": "Batalkan",
-      "keyOptional": "Kunci tidak diperlukan untuk {{provider}}. Tambah kunci untuk had yang lebih tinggi."
-    },
     "languageSheetTitle": "Bahasa",
     "languageSearchPlaceholder": "Cari bahasa",
     "speculativeDecoding": "Penyahkodan Spekulatif",
@@ -207,12 +181,6 @@
     "speculativeDraftNGpuLayers": "Lapisan GPU Draf",
     "speculativeDraftNGpuLayersDescription": "Bilangan lapisan model draf yang dimuatkan ke GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "Digunakan sebaik sahaja penyahkodan spekulatif berjalan.",
-    "purchases": {
-      "title": "Pembelian",
-      "statusOwned": "Dibeli",
-      "statusUnlocking": "Membuka kunci",
-      "link": "Log masuk untuk menggunakannya pada peranti lain"
-    },
     "scanServerQr": "Imbas kod QR pelayan",
     "scanQrPermissionMessage": "Benarkan capaian kamera untuk mengimbas kod QR pelayan. Anda juga boleh taip alamatnya.",
     "scanQrNotServer": "Bukan alamat pelayan",
@@ -235,53 +203,6 @@
       "unloadBoundTitle": "Nyahmuat model ini?",
       "unloadBoundBody": "Sembang ini menggunakannya. Ia akan dimuat semula apabila anda menghantar mesej seterusnya.",
       "unloadBoundConfirm": "Nyahmuat"
-    },
-    "account": {
-      "title": "Akaun",
-      "deleteAccount": "Padam akaun",
-      "confirmTitle": "Padam akaun?",
-      "confirmMessage": "Ini akan memadam akaun PalsHub anda dan pustakanya secara kekal. Pal yang dibeli melalui App Store atau Google Play masih boleh dipulihkan pada peranti ini dengan akaun gedung anda. Rekod pembelian disimpan secara anonim atas sebab perundangan.",
-      "confirmWithoutApple": "Tidak dapat mengesahkan dengan Apple. Tetap padam akaun anda?",
-      "deleted": "Akaun anda telah dipadam.",
-      "signInAgain": "Sila log masuk semula",
-      "creatorSupport": "Akaun pencipta dipadam oleh pasukan sokongan kami: {{contact}}",
-      "failed": "Tidak dapat memadam, cuba lagi"
-    },
-    "localApiServer": {
-      "title": "Pelayan API tempatan",
-      "enable": "Sediakan model yang dimuat untuk aplikasi lain",
-      "enableDescription": "Membenarkan aplikasi lain menggunakan model yang dimuat melalui API serasi OpenAI. Permintaan akan menunggu giliran bersama sembang anda.",
-      "starting": "Memulakan…",
-      "url": "URL Pelayan",
-      "copyUrl": "Salin URL",
-      "servedModel": "Menyediakan {{model}}",
-      "noModel": "Tiada model dimuat. Permintaan akan gagal sehingga anda memuatkan satu model.",
-      "port": "Port",
-      "portInvalid": "Gunakan port dari 1024 hingga 65535",
-      "lan": "Benarkan peranti lain dalam rangkaian",
-      "lanWarning": "Pelayan ini boleh dicapai melalui setiap rangkaian yang digunakan telefon ini: Wi-Fi, data mudah alih, hotspot dan VPN. Tetapkan kunci API untuk mengehadkan siapa yang boleh menggunakannya.",
-      "notOnWifi": "Tiada sambungan Wi-Fi, jadi URL rangkaian tidak dipaparkan.",
-      "apiKey": "Kunci API",
-      "apiKeySet": "Permintaan mesti menghantar kunci ini",
-      "apiKeyNotSet": "Tiada kunci: mana-mana aplikasi yang boleh mencapai pelayan boleh menggunakannya, kecuali halaman dalam pelayar web.",
-      "setApiKey": "Tetapkan Kunci",
-      "clearApiKey": "Kosongkan Kunci",
-      "apiKeyPlaceholder": "Masukkan kunci API",
-      "stopToEdit": "Matikan pelayan untuk menukar tetapan ini.",
-      "lockedHint": "Ciri Plus. Membuka butiran.",
-      "teaserTitle": "Pelayan API tempatan ialah ciri Plus",
-      "teaserBody": "Benarkan aplikasi lain menggunakan model yang dimuat pada telefon ini.",
-      "teaserGetPlus": "Dapatkan Plus",
-      "teaserNotNow": "Bukan sekarang",
-      "errors": {
-        "portInUse": "Port {{port}} sedang digunakan. Matikan pelayan dan pilih port lain.",
-        "listenFailed": "Pelayan tidak dapat dimulakan. Matikan dan hidupkannya semula, atau pilih port lain.",
-        "stoppedListening": "Pelayan berhenti secara tidak dijangka. Matikan dan hidupkannya semula.",
-        "keyUnavailable": "Tidak dapat membaca kunci API. Buka kunci telefon anda, kemudian matikan pelayan dan hidupkannya semula."
-      },
-      "webApps": "Benarkan aplikasi web",
-      "webAppsDescription": "Membenarkan halaman web dalam pelayar anda menggunakan pelayan ini.",
-      "webAppsWarning": "Mana-mana halaman web yang anda buka boleh menggunakan model anda. Tetapkan kunci API untuk mengehadkannya."
     }
   },
   "memory": {
@@ -543,15 +464,6 @@
       "vision": "Penglihatan",
       "mtp": "Spekulatif (MTP)",
       "mtpDraft": "Draf spekulatif"
-    },
-    "hubRun": {
-      "title": "Muat turun model",
-      "resolving": "Memuatkan butiran model…",
-      "cancel": "Batal",
-      "retry": "Cuba Lagi",
-      "invalidLinkTitle": "Pautan tidak sah",
-      "invalidLinkMessage": "Pautan Hugging Face ini tiada atau mempunyai model atau fail yang tidak sah.",
-      "resolveError": "Tidak dapat memuatkan butiran model. Semak sambungan anda dan cuba lagi."
     }
   },
   "completionParams": {
@@ -587,57 +499,13 @@
   "about": {
     "screenTitle": "Maklumat Aplikasi",
     "description": "Aplikasi yang membawa model bahasa terus ke telefon anda. Dibina di atas llama.cpp dan llama.rn.",
-    "supportProject": "Sokong Projek Ini",
-    "supportProjectDescription": "Jika anda menikmati menggunakan PocketPal AI, pertimbangkan untuk menyokong projek ini dengan:",
-    "githubButton": "Beri Bintang di GitHub",
-    "orBy": "atau dengan",
     "versionCopiedTitle": "Versi Disalin",
     "versionCopiedDescription": "Maklumat versi telah disalin ke papan klip",
-    "privacyPolicy": "Dasar Privasi",
-    "termsOfService": "Terma Perkhidmatan",
     "tour": "Lawatan",
-    "tourDescription": "Mainkan semula skrin alu-aluan untuk melihat apa yang ditawarkan oleh PocketPal AI.",
+    "tourDescription": "Mainkan semula skrin alu-aluan untuk melihat apa yang ditawarkan oleh Arka.",
     "showIntroButton": "Tunjuk pengenalan semula",
     "openSourceNotices": "Notis sumber terbuka",
     "phononNoticesCredit": "Model suara Phonon dan suaranya oleh Gradium, dilesenkan di bawah Apache-2.0. Dibina di atas Pocket TTS dan kodek Mimi daripada Kyutai."
-  },
-  "feedback": {
-    "title": "Hantar Maklum Balas",
-    "description": "Suara anda penting! Ceritakan bagaimana PocketPal AI membantu anda dan apa yang boleh kami lakukan untuk menjadikannya lebih berguna.",
-    "shareThoughtsButton": "Kongsi pemikiran anda",
-    "useCase": {
-      "label": "Untuk apa anda menggunakan PocketPal AI?",
-      "placeholder": "cth., meringkaskan, main peranan, dll."
-    },
-    "featureRequests": {
-      "label": "Permintaan Ciri",
-      "placeholder": "Ciri apa yang anda mahu lihat?"
-    },
-    "generalFeedback": {
-      "label": "Maklum Balas Umum",
-      "placeholder": "Kongsi pemikiran lain yang anda ada."
-    },
-    "usageFrequency": {
-      "label": "Seberapa kerap anda menggunakan PocketPal AI? (Pilihan)",
-      "options": {
-        "daily": "Setiap hari",
-        "weekly": "Mingguan",
-        "monthly": "Bulanan",
-        "rarely": "Jarang"
-      }
-    },
-    "email": {
-      "label": "Emel Hubungan (Pilihan)",
-      "placeholder": "Alamat emel anda"
-    },
-    "submit": "Hantar Maklum Balas",
-    "validation": {
-      "required": "Sila berikan sekurang-kurangnya sedikit maklum balas"
-    },
-    "success": "Terima kasih atas maklum balas anda!",
-    "error": {
-      "general": "Gagal menghantar maklum balas. Sila cuba lagi."
-    }
   },
   "components": {
     "attachmentButton": {
@@ -668,7 +536,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "Tiada Model Tersedia",
-      "noModelsDescription": "Muat turun model untuk mula bersembang dengan PocketPal",
+      "noModelsDescription": "Muat turun model untuk mula bersembang dengan Arka",
       "noModelsButton": "Muat Turun Model",
       "activateModelTitle": "Dayakan Model untuk Memulakan",
       "activateModelDescription": "Pilih model dan muat turun. Selepas dimuat turun, ketik Muat di sebelah model dan mula bersembang.",
@@ -686,64 +554,6 @@
         "thinkingDisabled": "Mod berfikir dilumpuhkan",
         "thinkText": "Berpikir",
         "cycleEffort": "Tahap penaakulan: {{level}}. Ketik dua kali untuk menukar tahap penaakulan"
-      }
-    },
-    "contentReportSheet": {
-      "title": "Laporkan Kandungan",
-      "privacyNote": "Kami tidak menghantar kandungan mesej atau butiran perbualan. Sila terangkan masalah khusus yang anda temui.",
-      "categoryLabel": "Kategori Laporan",
-      "selectCategory": "Pilih kategori",
-      "categories": {
-        "hate": "Ucapan Kebencian",
-        "sexual": "Kandungan Seksual",
-        "selfHarm": "Mencederakan Diri Sendiri",
-        "violence": "Keganasan",
-        "other": "Lain-lain"
-      },
-      "descriptionLabel": "Penerangan",
-      "descriptionPlaceholder": "Sila terangkan masalah dengan kandungan ini...",
-      "includeModelInfo": "Sertakan maklumat model",
-      "includeModelInfoDescription": "Sertakan nama dan pengenalan model untuk membantu siasatan",
-      "noActiveModelNote": "Tiada model yang aktif buat masa ini",
-      "submit": "Hantar Laporan",
-      "validation": {
-        "title": "Maklumat Tidak Mencukupi",
-        "message": "Sila pilih kategori dan berikan penerangan."
-      },
-      "success": {
-        "title": "Laporan Dihantar",
-        "message": "Terima kasih atas laporan anda. Kami akan menyemak dan mengambil tindakan yang sesuai."
-      },
-      "error": {
-        "title": "Gagal Menghantar Laporan",
-        "message": "Gagal menghantar laporan. Sila cuba lagi."
-      }
-    },
-    "modelErrorReportSheet": {
-      "title": "Laporkan Masalah Pemuatan Model",
-      "privacyNote": "Bantu kami memperbaiki PocketPal dengan berkongsi butiran tentang ralat ini. Semak di bawah apa yang akan dikongsi – anda boleh membatalkan mana-mana item yang tidak mahu disertakan.",
-      "errorMessage": "Mesej ralat",
-      "modelInfo": "Maklumat Model",
-      "modelName": "Nama",
-      "modelSource": "Sumber",
-      "modelSize": "Saiz",
-      "contextParams": "Parameter Konteks",
-      "deviceInfo": "Maklumat Peranti",
-      "deviceModel": "Peranti",
-      "osVersion": "OS",
-      "memoryInfo": "Memori",
-      "cpuArchitecture": "CPU",
-      "isEmulator": "Emulator",
-      "additionalInfoLabel": "Konteks tambahan (pilihan)",
-      "additionalInfoPlaceholder": "Sebarang butiran tambahan yang boleh membantu kami memahami masalah...",
-      "submit": "Hantar Laporan",
-      "success": {
-        "title": "Laporan Dihantar",
-        "message": "Terima kasih kerana membantu kami memperbaiki PocketPal. Laporan anda akan membantu kami membetulkan masalah ini."
-      },
-      "error": {
-        "title": "Gagal Menghantar Laporan",
-        "message": "Gagal menghantar laporan. Sila cuba lagi kemudian."
       }
     },
     "chatGenerationSettingsSheet": {
@@ -915,14 +725,12 @@
         "render_html": "Pratonton HTML",
         "calculate": "Ungkapan matematik",
         "datetime": "Tarikh & masa",
-        "web_search": "Carian web",
         "read_url": "Baca halaman web"
       },
       "talentDescriptions": {
         "render_html": "Paparkan dokumen HTML secara sebaris dalam sembang",
         "calculate": "Nilaikan ungkapan matematik",
         "datetime": "Dapatkan tarikh dan masa semasa",
-        "web_search": "Cari di internet untuk maklumat terkini (memerlukan kunci API dalam Tetapan)",
         "read_url": "Baca keseluruhan kandungan sesuatu halaman web (memerlukan kunci API dalam Tetapan)"
       },
       "greeting": {
@@ -1092,8 +900,7 @@
         "copy": "Salin",
         "regenerate": "Jana Semula",
         "regenerateWith": "Jana Semula dengan",
-        "edit": "Sunting",
-        "reportContent": "Laporkan Kandungan"
+        "edit": "Sunting"
       }
     },
     "palHeaderRight": {
@@ -1156,11 +963,6 @@
     }
   },
   "palsScreen": {
-    "sectionTitles": {
-      "myPalsLocal": "Pal Saya (tempatan)",
-      "myLibrary": "Pustaka Saya (palshub.ai)",
-      "discoverPals": "Temui Pal (palshub.ai)"
-    },
     "systemPrompt": "Prompt Sistem",
     "videoAnalysis": "Analisis Video",
     "videoAnalysisDescription": "Ini adalah pembantu AI berasaskan video yang memberikan ulasan masa nyata pada strim video daripada kamera peranti anda.",
@@ -1179,99 +981,12 @@
     "missingModel": "Model Tidak Ditemui",
     "missingModelMessage": "Model lalai \"{{modelName}}\" untuk pal ini tidak tersedia. Sila muat turun dalam helaian sunting atau pilih model lain.",
     "search": "Cari",
-    "profile": "Profil",
-    "signIn": "Log Masuk",
     "addPal": "Tambah Pal",
-    "signInToAccessLibrary": "Log masuk untuk mengakses pustaka anda daripada palshub.ai",
-    "signOut": "Log Keluar",
-    "signOutConfirmation": "Pasti mahu log keluar?",
-    "signOutError": "Gagal log keluar. Sila cuba lagi.",
-    "account": "Akaun",
-    "signInToPalsHub": "Log Masuk ke PalsHub",
-    "signInDescription": "Akses pustaka anda, cipta Pal persendirian, dan segerak merentas peranti",
     "searchAllPals": "Cari semua Pal...",
     "deletePalConfirmation": "Pasti mahu memadam \"{{palName}}\"?",
     "filters": {
       "all": "Semua",
-      "myPals": "Pal Saya",
-      "local": "Tempatan",
-      "video": "Video",
-      "free": "Percuma",
-      "premium": "Premium"
-    },
-    "labels": {
-      "free": "Percuma",
-      "premium": "Premium",
-      "private": "Persendirian",
-      "download": "Muat Turun",
-      "getFree": "Dapatkan Percuma"
-    },
-    "sortOptions": {
-      "newest": "Terbaharu",
-      "oldest": "Terlama",
-      "rating": "Rating Tertinggi",
-      "popular": "Paling Popular"
-    },
-    "palDetailSheet": {
-      "by": "oleh",
-      "unknown": "Tidak Diketahui",
-      "rating": "Rating",
-      "reviews": "Ulasan",
-      "created": "Dicipta",
-      "description": "Penerangan",
-      "noDescriptionAvailable": "Tiada penerangan tersedia.",
-      "categories": "Kategori",
-      "tags": "Tag",
-      "systemPrompt": "Prompt Sistem",
-      "downloaded": "Dimuat Turun",
-      "success": "Berjaya",
-      "palAddedToCollection": "Pal telah ditambah ke koleksi anda!",
-      "error": "Ralat",
-      "failedToLoadDetails": "Gagal memuatkan butiran pal",
-      "failedToDownload": "Gagal memuat turun pal",
-      "notAvailable": "T/A"
-    },
-    "purchase": {
-      "buy": "{{price}}",
-      "open": "Buka",
-      "install": "Pasang",
-      "pending": "Menunggu",
-      "unlocking": "Membuka kunci",
-      "retry": "Cuba lagi",
-      "supportCode": "Kod sokongan: {{code}}",
-      "noLongerAvailable": "Pal ini tidak lagi tersedia. Anda boleh {{refundLink}}.",
-      "refundLink": "minta bayaran balik daripada Apple",
-      "notCompleted": "Pembelian ini tidak dapat diselesaikan. Google akan mengembalikan bayaran anda.",
-      "withdrawnRefunding": "Pal ini telah ditarik balik. Hubungi sokongan untuk mendapatkan bayaran balik.",
-      "invalid": "Kami tidak dapat mengesahkan pembelian ini.",
-      "heldInvalid": "Kami tidak dapat membuka kunci pembelian ini. Hubungi sokongan dengan kod ini.",
-      "recommendedModel": "Model yang disyorkan",
-      "sampleExchange": "Contoh perbualan",
-      "signInLine": "Sudah memilikinya? Log masuk",
-      "licenseNotice": "Anda membeli lesen untuk menggunakan Pal ini.",
-      "termsOfSale": "Terma Jualan",
-      "appleMediaTerms": "Terma Perkhidmatan Media Apple",
-      "linkPrompt": "Log masuk untuk menggunakannya pada peranti anda yang lain juga",
-      "linkSignIn": "Log Masuk",
-      "dismiss": "Bukan sekarang",
-      "linkConflict": "Pembelian ini dipautkan ke akaun lain.",
-      "restorePurchases": "Pulihkan pembelian",
-      "badgePending": "Menunggu",
-      "badgeUnlocking": "Membuka kunci",
-      "badgeUpdate": "Kemas kini tersedia",
-      "updatePrompt": "Versi baharu daripada pencipta kini tersedia.",
-      "updatePromptWithNote": "Versi baharu daripada pencipta kini tersedia: {{note}}.",
-      "updateButton": "Kemas Kini",
-      "updateConfirmText": "Ini akan menggantikan suntingan anda pada bahagian yang diubah oleh pencipta.",
-      "updateConfirm": "Kemas Kini",
-      "updateCancel": "Batal",
-      "modelStep": {
-        "download": "Muat Turun · {{size}}",
-        "startChat": "Mulakan sembang",
-        "needsMemory": "Pal ini memerlukan peranti dengan sekurang-kurangnya {{size}} memori untuk model terkecilnya.",
-        "noModelFits": "Peranti ini tidak mempunyai memori yang mencukupi untuk Pal ini."
-      },
-      "storeOnly": "Tersedia dalam aplikasi versi Google Play / App Store sahaja"
+      "video": "Video"
     }
   },
   "validation": {
@@ -1286,7 +1001,7 @@
   },
   "camera": {
     "permissionTitle": "Kebenaran Kamera Diperlukan",
-    "permissionMessage": "PocketPal memerlukan capaian kamera untuk menganalisis imej",
+    "permissionMessage": "Arka memerlukan capaian kamera untuk menganalisis imej",
     "requestingPermission": "Memohon kebenaran kamera...",
     "noDevice": "Tiada peranti kamera ditemui",
     "errorTitle": "Ralat Kamera",
@@ -1300,7 +1015,7 @@
   },
   "video": {
     "permissionTitle": "Kebenaran Kamera Diperlukan",
-    "permissionMessage": "PocketPal memerlukan capaian kamera untuk analisis video",
+    "permissionMessage": "Arka memerlukan capaian kamera untuk analisis video",
     "requestingPermission": "Memohon kebenaran kamera...",
     "noDevice": "Tiada peranti kamera ditemui",
     "errorTitle": "Ralat Kamera",
@@ -1386,16 +1101,6 @@
     "generatingPreviewPending": "Menjana pratonton…",
     "toolUsedChip": "menggunakan {{name}}",
     "toolErrorBlock": "{{name}} gagal",
-    "webSearch": {
-      "searched": "Dicari: {{query}}",
-      "noResults": "Tiada hasil",
-      "noResultsFor": "Tiada hasil untuk {{query}}",
-      "resultsCount": "{{count}} hasil",
-      "resultsCountOne": "1 hasil",
-      "searchResultsTitle": "Hasil carian",
-      "showResultsAccessibilityLabel": "Papar hasil carian web untuk {{query}}",
-      "openLinkError": "Tidak dapat membuka pautan ini."
-    },
     "contextFullRemote": "Perbualan ini sudah kehabisan ruang. Mulakan sembang baharu.",
     "speculativeInitFailed": "Peranti ini tidak dapat memulakan penyahkodan spekulatif untuk model ini — kemungkinan besar memori tidak mencukupi untuk konteks draf. Matikan Penyahkodan Spekulatif di bawah Tetapan → Tetapan Lanjutan dan cuba lagi.",
     "routerLoading": "Memuatkan model…",
@@ -1414,11 +1119,7 @@
       "clearAll": "Kosongkan Semua",
       "done": "Selesai",
       "cancel": "Batal",
-      "delete": "Padam",
-      "share": "Kongsi",
-      "sharing": "Mengongsi...",
-      "viewRawData": "Lihat Data Mentah",
-      "hideRawData": "Sembunyikan Data Mentah"
+      "delete": "Padam"
     },
     "messages": {
       "pleaseSelectModel": "Sila pilih dan mulakan model terlebih dahulu",
@@ -1442,13 +1143,6 @@
       "clearAllResults": {
         "title": "Kosongkan Semua Keputusan",
         "message": "Pasti mahu memadam semua keputusan tolok ukur?"
-      },
-      "shareResults": {
-        "title": "Kongsi Keputusan Tolok Ukur",
-        "sharedDataTitle": "Data yang dikongsi termasuk:",
-        "deviceAndModelInfo": "• Spesifikasi peranti & maklumat model",
-        "performanceMetrics": "• Metrik prestasi",
-        "dontShowAgain": "Jangan paparkan mesej ini lagi"
       }
     },
     "sections": {
@@ -1482,20 +1176,7 @@
         "tokensPerSecond": "t/s"
       },
       "actions": {
-        "deleteButton": " ",
-        "submittedText": "✓ Dikongsi ke",
-        "leaderboardLink": "Papan Pendahulu Telefon AI ↗",
-        "cannotShare": "Tidak Boleh Dikongsi",
-        "cannotShareTooltip": "Keputusan model tempatan tidak boleh dikongsi",
-        "submitButton": "Hantar ke Papan Pendahulu",
-        "viewLeaderboard": "Lihat papan pendahulu ↗"
-      },
-      "errors": {
-        "networkRetry": "Semak sambungan & cuba lagi",
-        "appCheckRetry": "Cuba hantar semula",
-        "serverRetry": "Cuba lagi kemudian",
-        "genericRetry": "Cuba lagi",
-        "failedToSubmit": "Gagal menghantar tolok ukur"
+        "deleteButton": " "
       }
     },
     "deviceInfoCard": {
@@ -1659,7 +1340,7 @@
     "systemIosSettingsHint": "Tambah suara dalam Settings > Accessibility > Spoken Content > Voices.",
     "systemLanguageSheetTitle": "Bahasa suara",
     "systemLanguageSearchPlaceholder": "Cari bahasa",
-    "speakingNotificationTitle": "PocketPal sedang bercakap",
+    "speakingNotificationTitle": "Arka sedang bercakap",
     "speakingNotificationStop": "Hentikan",
     "speakingNotificationChannel": "Pertuturan",
     "systemIosReadAndSpeakHint": "Tambah suara dalam Seting > Kebolehcapaian > Baca & Sebut > Suara."
@@ -1669,14 +1350,14 @@
     "skip": "Langkau",
     "skipForNow": "Langkau buat masa ini",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen1": {
       "title": "Kenali pal anda.",
       "titleAccent": "pal anda.",
       "body": "Kawan kecil yang bijak, hidup di dalam telefon anda.\nJom siapkan persediaan - hanya ambil seminit.",
       "cta": "Tunjuk sekeliling",
-      "eyebrow": "Selamat datang ke PocketPal"
+      "eyebrow": "Selamat datang ke Arka"
     },
     "screen2": {
       "title": "Bila-bila,\nDi mana-mana.",
@@ -1808,54 +1489,6 @@
     "memoryAlertBody": "Input suara memerlukan memori tambahan selain model sembang ini. Ia mungkin menjadi sangat perlahan, atau aplikasi mungkin ditutup.",
     "memoryAlertTryAnyway": "Tetap cuba"
   },
-  "plus": {
-    "eyebrow": "PocketPal Plus",
-    "headline": "Bawa AI tempatan lebih jauh.",
-    "subline": "Plus memastikan PocketPal kekal percuma dan sumber terbuka. Ciri tambahan ialah tanda terima kasih kami.",
-    "unsupportedSubline": "Ciri Plus belum boleh berjalan pada telefon ini. Anda masih boleh menyokong PocketPal.",
-    "thanksHeadline": "Terima kasih kerana memastikan PocketPal terus berjalan.",
-    "thanksSubline": "Kunci Plus telah dibuka pada peranti ini.",
-    "features": {
-      "handsFreeVoice": "Suara bebas tangan",
-      "localApiServer": "Pelayan API tempatan"
-    },
-    "ready": "Sedia",
-    "needsRam": "Perlu RAM {{gb}} GB",
-    "comingSoon": "Akan datang",
-    "speedLine": "Kelajuan bergantung kepada telefon dan model anda.",
-    "inDevelopment": "Ciri yang masih dalam pembangunan mungkin berubah atau tidak dikeluarkan.",
-    "priceCaption": "Bayar jumlah yang anda rasa sesuai. Setiap jumlah membuka kunci ciri yang sama.",
-    "buyError": "Pembelian tidak berjaya. Cuba lagi.",
-    "getPlus": "Dapatkan Plus · {{price}}",
-    "getPlusAnyway": "Tetap dapatkan Plus · {{price}}",
-    "loading": "Memuat",
-    "pending": "Menunggu",
-    "pendingTitle": "Menunggu gedung mengesahkan pembayaran anda.",
-    "pendingBody": "Kunci Plus akan terbuka sendiri sebaik sahaja pembayaran berjaya. Anda boleh menutup skrin ini.",
-    "unavailableTitle": "Pembelian tidak tersedia buat masa ini.",
-    "unavailableBody": "Gedung tidak dapat dihubungi. Cuba lagi nanti, atau pulihkan pembelian lepas.",
-    "done": "Selesai",
-    "oneTimePurchase": "Pembelian sekali sahaja",
-    "restore": "Pulihkan",
-    "openSource": "Sumber terbuka ↗",
-    "licence": "Pembelian lesen sekali sahaja untuk menggunakan Plus.",
-    "terms": "Terma",
-    "appleMediaTerms": "Terma Perkhidmatan Media Apple",
-    "noPurchaseFound": "Tiada pembelian Plus ditemui.",
-    "restoreFailed": "Tidak dapat menghubungi gedung. Cuba lagi.",
-    "sidebar": {
-      "title": "PocketPal Plus",
-      "unlocked": "Kunci dibuka",
-      "subtitleOne": "{{first}}",
-      "subtitleTwo": "{{first}}, {{second}}",
-      "subtitleMore": "{{first}}, {{second}} dan lain-lain"
-    },
-    "optIn": "Mati",
-    "optInNote": "Mati pada telefon ini. Hidupkannya dalam Tetapan jika anda berani.",
-    "offInSettingsNote": "Dimatikan dalam Tetapan.",
-    "chatStaysFree": "Plus ialah pilihan. Bersembang kekal percuma.",
-    "chooseAmount": "Pilih jumlah"
-  },
   "voiceMode": {
     "settingTitle": "Suara bebas tangan",
     "settingDescription": "Bercakap dengan model dalam sembang dan dengar balasannya.",
@@ -1906,12 +1539,6 @@
     "continueAnywayCta": "Tetap teruskan",
     "chooseSmallerModelCta": "Pilih model yang lebih kecil",
     "startLabel": "Mulakan mod suara",
-    "startLockedLabel": "Suara bebas tangan, PocketPal Plus",
-    "startLockedHint": "Membuka pratonton pendek. Menaip dan input suara kekal percuma.",
-    "teaserTitle": "Perbualan suara ialah ciri Plus",
-    "teaserBody": "Bercakap bebas tangan. Ia menjawab secara lisan.",
-    "teaserGetPlus": "Dapatkan Plus",
-    "teaserKeepTyping": "Terus menaip, percuma",
     "voiceRowFileMissing": "{{voice}} belum dimuat turun. Ketik Teruskan untuk memuat turunnya.",
     "voiceRowFileFailed": "Tidak dapat memuat turun {{voice}}. Sambung ke internet dan cuba lagi.",
     "memoryNeededOfTotal": "{{needed}} daripada {{total}} pada telefon ini",

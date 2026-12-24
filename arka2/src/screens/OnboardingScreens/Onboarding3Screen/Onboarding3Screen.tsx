@@ -1,5 +1,6 @@
 import React from 'react';
-import {Image} from 'react-native';
+import {View} from 'react-native';
+import {Text} from 'react-native-paper';
 import {observer} from 'mobx-react';
 
 import {OnboardingScaffold} from '../components/OnboardingScaffold';
@@ -8,28 +9,36 @@ import {OnboardingContent} from '../components/OnboardingContent';
 import {ItalicAccentTitle} from '../components/ItalicAccentTitle';
 import {HighlightText} from '../components/HighlightText';
 import {useOnboardingHandlers} from '../useOnboardingHandlers';
-import {styles} from './styles';
+import {ArkaMark} from '../../../components/ArkaMark';
+import {CloudIcon} from '../../../assets/icons';
+import {useTheme} from '../../../hooks';
+import {createStyles} from './styles';
 
-// Screen 3 "Cards" composition is a flat illustration in Figma
-// (`3699:23649`). The asset was re-exported at 1572×925 (~4× density
-// of the natural 369×217 layout slot).
-
-const cardsImage = require('../../../assets/onboarding/screen-3-cards.png');
 
 export const Onboarding3Screen: React.FC = observer(() => {
   const {l10n, next, goBack} = useOnboardingHandlers(3);
   const t = l10n.onboarding;
+  const theme = useTheme();
+  const styles = createStyles(theme);
   return (
     <OnboardingScaffold
       step={3}
       illustration={
-        <Image
-          source={cardsImage}
+        <View
           style={styles.cards}
-          resizeMode="contain"
           accessibilityElementsHidden
-          importantForAccessibility="no"
-        />
+          importantForAccessibility="no-hide-descendants">
+          <View style={[styles.card, styles.own]}>
+            <ArkaMark size={64} />
+            <Text style={styles.name}>{t.screen3.phoneTitle}</Text>
+            <Text style={styles.detail}>{t.screen3.phoneDetail}</Text>
+          </View>
+          <View style={[styles.card, styles.cloud]}>
+            <CloudIcon width={64} height={64} stroke={theme.colors.outline} />
+            <Text style={styles.name}>{t.screen3.cloudTitle}</Text>
+            <Text style={styles.detail}>{t.screen3.cloudDetail}</Text>
+          </View>
+        </View>
       }
       content={
         <OnboardingContent

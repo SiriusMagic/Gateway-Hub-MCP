@@ -3,17 +3,9 @@ import {View, TouchableOpacity, Image, Alert} from 'react-native';
 
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
-import {
-  ActivityIndicator,
-  Text,
-  Card,
-  Chip,
-  IconButton,
-} from 'react-native-paper';
+import {Text, Card, IconButton} from 'react-native-paper';
 
 import {
-  StarIcon,
-  LockIcon,
   ChatIcon,
   CameraIcon,
   TrashIcon,
@@ -26,9 +18,7 @@ import {createStyles} from './styles';
 
 import type {Pal} from '../../../../store/PalStore';
 import {palStore} from '../../../../store/PalStore';
-import {modelStore, purchaseStore} from '../../../../store';
-
-import type {PalsHubPal} from '../../../../types/palshub';
+import {modelStore} from '../../../../store';
 
 import {L10nContext} from '../../../../utils';
 import {t} from '../../../../locales';
@@ -36,18 +26,12 @@ import {exportPal} from '../../../../utils/exportUtils';
 import {activatePalWithModel} from '../../../../utils/activatePal';
 import {getContrastColor} from '../../../../utils/colorUtils';
 import {getFullThumbnailUri} from '../../../../utils/imageUtils';
-import {getPalDisplayLabel} from '../../../../utils/palshub-display';
 import {hasVideoCapability} from '../../../../utils/pal-capabilities';
-import {isLocalPal, isPalsHubPal} from '../../../../utils/pal-type-guards';
 
 interface SquarePalCardProps {
-  pal: PalsHubPal | Pal;
+  pal: Pal;
   onPress: () => void;
-  isLocal?: boolean;
-  onUpdatePress?: (palshubId: string) => void;
 }
-
-const UPDATE_BADGE_HIT_SLOP = {top: 13, bottom: 13, left: 4, right: 4};
 
 const generateParameterSummary = (pal: Pal): string => {
   // Safety check for parameters
@@ -91,63 +75,27 @@ const cleanSystemPrompt = (systemPrompt: string): string => {
   return cleaned;
 };
 
-const getDisplayContent = (pal: PalsHubPal | Pal): string => {
-  // Priority 1: PalsHub description
-  if (pal.description) {
-    return pal.description;
-  }
-
-  // Priority 2: Parameter-based summary (for local pals with meaningful parameters)
-  if (isLocalPal(pal)) {
-    const summary = generateParameterSummary(pal);
-    if (summary) {
-      return summary;
-    }
-  }
-
-  // Priority 3: Cleaned system prompt
-  const systemPrompt = isPalsHubPal(pal) ? pal.system_prompt : pal.systemPrompt;
-
-  if (systemPrompt) {
-    return cleanSystemPrompt(systemPrompt);
-  }
-
-  // Priority 4: Fallback based on capabilities (local pals only)
-  if (isLocalPal(pal)) {
-    // Check capabilities
-    if (hasVideoCapability(pal)) {
-      return 'Video AI Assistant';
-    }
-
-    // Check if it has any advanced capabilities
-    if (pal.capabilities && Object.keys(pal.capabilities).length > 0) {
-      return 'Advanced AI Assistant';
-    }
-
-    return 'AI Assistant';
-  }
-
-  return '';
-};
+const getDisplayContent = (pal: Pal): string =>
+  pal.description ||
+  generateParameterSummary(pal) ||
+  cleanSystemPrompt(pal.systemPrompt);
 
 const PalThumbnail: React.FC<{
-  pal: PalsHubPal | Pal;
-  isLocal?: boolean;
+  pal: Pal;
   onChatPress: () => void;
-}> = ({pal, isLocal, onChatPress}) => {
+}> = ({pal, onChatPress}) => {
   const theme = useTheme();
   const styles = createStyles(theme);
 
-  const palName = isPalsHubPal(pal) ? pal.title : pal.name;
-  const firstLetter = palName?.[0]?.toUpperCase() || 'P';
+  const firstLetter = pal.name?.[0]?.toUpperCase() || 'P';
 
   // Get thumbnail image URL - convert relative paths to full URIs for Image component
   const thumbnailUrl = pal.thumbnail_url
     ? getFullThumbnailUri(pal.thumbnail_url)
     : undefined;
 
-  // Get pal colors for gradient background (local pals only)
-  const palColors = isLocalPal(pal) ? pal.color : null;
+  // Get pal colors for gradient background
+  const palColors = pal.color;
   const gradientColors =
     Array.isArray(palColors) && palColors.length >= 2
       ? palColors
@@ -155,8 +103,7 @@ const PalThumbnail: React.FC<{
 
   // Get chat navigation icon (combines type + chat functionality)
   const getChatNavigationIcon = () => {
-    // Use capability-based detection for video pals (local pals only)
-    if (isLocalPal(pal) && hasVideoCapability(pal)) {
+    if (hasVideoCapability(pal)) {
       return (
         <CameraIcon stroke={theme.colors.primary} width={18} height={18} />
       );
@@ -195,96 +142,37 @@ const PalThumbnail: React.FC<{
         </Text>
       )}
 
-      {/* Chat Navigation Button (only for downloaded/local pals) */}
-      {(isLocal ||
-        (isPalsHubPal(pal) && palStore.isPalsHubPalDownloaded(pal.id))) && (
-        <TouchableOpacity style={styles.chatButton} onPress={onChatPress}>
-          {getChatNavigationIcon()}
-        </TouchableOpacity>
-      )}
-
-      {/* Badges */}
-      {isPalsHubPal(pal) && pal.protection_level === 'reveal_on_purchase' && (
-        <View style={styles.protectionBadge}>
-          <LockIcon stroke={theme.colors.onPrimary} width={10} height={10} />
-        </View>
-      )}
+      {/* Chat Navigation Button */}
+      <TouchableOpacity style={styles.chatButton} onPress={onChatPress}>
+        {getChatNavigationIcon()}
+      </TouchableOpacity>
     </View>
   );
 };
 
 export const SquarePalCard: React.FC<SquarePalCardProps> = observer(
-  ({pal, onPress, isLocal = false, onUpdatePress}) => {
+  ({pal, onPress}) => {
     const theme = useTheme();
     const styles = createStyles(theme);
     const l10n = useContext(L10nContext);
     const navigation = useNavigation();
 
-    // Check if pal needs a model warning
-    // Only for local pals (downloaded pals) that have a default model
     const shouldShowModelWarning =
-      isLocal &&
-      isLocalPal(pal) &&
-      pal.defaultModel &&
-      !modelStore.isModelAvailable(pal.defaultModel.id);
+      pal.defaultModel && !modelStore.isModelAvailable(pal.defaultModel.id);
 
-    // Chat handler with 3-step pal activation logic
     const handleStartChat = async () => {
       try {
-        // Handle PalsHub pals that need to be downloaded first
-        let localPal: Pal | undefined;
-
-        if (isPalsHubPal(pal)) {
-          // Check if this PalsHub pal is already downloaded
-          localPal = palStore.pals.find(p => p.palshub_id === pal.id);
-
-          if (!localPal) {
-            // Need to download first
-            Alert.alert(
-              'Download Pal',
-              `Download "${pal.title}" to start chatting?`,
-              [
-                {text: 'Cancel', style: 'cancel'},
-                {
-                  text: 'Download',
-                  onPress: async () => {
-                    try {
-                      const downloadedPal =
-                        await palStore.downloadPalsHubPal(pal);
-                      await activatePalAndNavigate(downloadedPal);
-                    } catch (error) {
-                      console.error('Error downloading pal:', error);
-                      Alert.alert(
-                        'Download Error',
-                        'Failed to download pal. Please try again.',
-                      );
-                    }
-                  },
-                },
-              ],
-            );
-            return;
-          }
-        } else {
-          localPal = pal;
-        }
-
-        await activatePalAndNavigate(localPal);
+        await activatePalWithModel(pal, navigation as any);
       } catch (error) {
         console.error('Error starting chat:', error);
-        Alert.alert('Error', 'Failed to start chat. Please try again.');
+        Alert.alert(l10n.common.error, l10n.palsScreen.startChatError);
       }
     };
 
-    const activatePalAndNavigate = (localPal: Pal) =>
-      activatePalWithModel(localPal, navigation as any);
-
-    // Action handlers for local pals only
     const handleDelete = () => {
-      const palName = isPalsHubPal(pal) ? pal.title : pal.name;
       Alert.alert(
         l10n.palsScreen.deletePal,
-        t(l10n.palsScreen.deletePalConfirmation, {palName}),
+        t(l10n.palsScreen.deletePalConfirmation, {palName: pal.name}),
         [
           {text: l10n.common.cancel, style: 'cancel'},
           {
@@ -301,39 +189,11 @@ export const SquarePalCard: React.FC<SquarePalCardProps> = observer(
         await exportPal(pal.id);
       } catch (error) {
         console.error('Error sharing pal:', error);
-        Alert.alert('Share Error', 'Failed to share pal. Please try again.', [
-          {text: 'OK'},
-        ]);
+        Alert.alert(l10n.common.error, l10n.palsScreen.shareError);
       }
     };
 
-    // Get display label for pal
-    const getDisplayLabel = (pal_: PalsHubPal) => {
-      return getPalDisplayLabel(pal_);
-    };
-
-    const palColors = isLocalPal(pal) ? pal.color : null;
-    const palName = isPalsHubPal(pal) ? pal.title : pal.name;
-    const palLabel = isPalsHubPal(pal) ? getDisplayLabel(pal) : null;
-    const palRating = isPalsHubPal(pal) ? pal.average_rating : pal.rating;
-    const palReviewCount = isPalsHubPal(pal)
-      ? pal.review_count
-      : pal.review_count;
-    const palTags = isPalsHubPal(pal) ? pal.tags : undefined;
-    const palCreator = isPalsHubPal(pal) ? pal.creator : undefined;
-    const isProtected =
-      isPalsHubPal(pal) && pal.protection_level === 'reveal_on_purchase';
-    const palshubId = isPalsHubPal(pal) ? pal.id : pal.palshub_id;
-    const purchaseStatus = palshubId
-      ? purchaseStore.recordFor(palshubId)?.status
-      : undefined;
-    const isPending = purchaseStatus === 'pending_payment';
-    const isUnlocking =
-      purchaseStatus === 'unlocking' || purchaseStatus === 'granted';
-    const updatePalId =
-      palshubId && purchaseStore.updateAvailable(palshubId)
-        ? palshubId
-        : undefined;
+    const palColors = pal.color;
 
     // Create card style with optional color theming
     const cardStyle = [
@@ -347,28 +207,14 @@ export const SquarePalCard: React.FC<SquarePalCardProps> = observer(
     return (
       <View style={styles.cardOuter}>
         <TouchableOpacity
-          testID={`${isPalsHubPal(pal) ? 'palshub' : 'local'}-pal-card-${pal.id}`}
+          testID={`local-pal-card-${pal.id}`}
           style={styles.container}
           onPress={onPress}
-          activeOpacity={0.7}
-          {...(updatePalId && {
-            accessibilityActions: [
-              {name: 'update', label: l10n.palsScreen.purchase.badgeUpdate},
-            ],
-            onAccessibilityAction: event => {
-              if (event.nativeEvent.actionName === 'update') {
-                onUpdatePress?.(updatePalId);
-              }
-            },
-          })}>
+          activeOpacity={0.7}>
           <Card elevation={0} style={cardStyle} contentStyle={styles.cardInner}>
             <View style={styles.cardContent}>
               {/* Thumbnail */}
-              <PalThumbnail
-                pal={pal}
-                isLocal={isLocal}
-                onChatPress={handleStartChat}
-              />
+              <PalThumbnail pal={pal} onChatPress={handleStartChat} />
 
               {/* Content */}
               <View style={styles.content}>
@@ -376,62 +222,43 @@ export const SquarePalCard: React.FC<SquarePalCardProps> = observer(
                 <View style={styles.header}>
                   <View style={styles.nameSection}>
                     <Text style={styles.palName} numberOfLines={1}>
-                      {palName}
+                      {pal.name}
                     </Text>
-                    {isProtected && (
-                      <LockIcon
-                        stroke={theme.colors.onSurfaceVariant}
-                        width={14}
-                        height={14}
-                      />
-                    )}
                   </View>
 
                   {/* Action buttons */}
                   <View style={styles.headerActions}>
-                    {/* Share button for local pals only */}
-                    {isLocal && (
-                      <IconButton
-                        icon={() => (
-                          <ShareIcon
-                            stroke={theme.colors.onSurface}
-                            width={16}
-                            height={16}
-                          />
-                        )}
-                        size={20}
-                        style={styles.actionButton}
-                        onPress={handleShare}
-                      />
-                    )}
-
-                    {/* Delete button for local pals only */}
-                    {isLocal && (
-                      <IconButton
-                        icon={() => (
-                          <TrashIcon
-                            stroke={theme.colors.error}
-                            width={16}
-                            height={16}
-                          />
-                        )}
-                        size={20}
-                        style={styles.actionButton}
-                        onPress={handleDelete}
-                      />
-                    )}
+                    <IconButton
+                      icon={() => (
+                        <ShareIcon
+                          stroke={theme.colors.onSurface}
+                          width={16}
+                          height={16}
+                        />
+                      )}
+                      size={20}
+                      style={styles.actionButton}
+                      accessibilityLabel={l10n.common.share}
+                      onPress={handleShare}
+                    />
+                    <IconButton
+                      icon={() => (
+                        <TrashIcon
+                          stroke={theme.colors.error}
+                          width={16}
+                          height={16}
+                        />
+                      )}
+                      size={20}
+                      style={styles.actionButton}
+                      accessibilityLabel={l10n.common.delete}
+                      onPress={handleDelete}
+                    />
                   </View>
                 </View>
 
                 {/* Middle content */}
                 <View style={styles.middleContent}>
-                  {/* Creator */}
-                  {palCreator && (
-                    <Text style={styles.creator} numberOfLines={1}>
-                      by {palCreator.display_name}
-                    </Text>
-                  )}
-
                   {/* Description */}
                   {(() => {
                     const displayContent = getDisplayContent(pal);
@@ -462,92 +289,8 @@ export const SquarePalCard: React.FC<SquarePalCardProps> = observer(
                     </View>
                   )}
                 </View>
-
-                {/* Footer with rating, price, and tags */}
-                <View style={styles.footer}>
-                  <View style={styles.leftFooter}>
-                    {palRating && (
-                      <View style={styles.ratingContainer}>
-                        <StarIcon
-                          stroke={theme.colors.tertiary}
-                          fill={theme.colors.tertiary}
-                          width={12}
-                          height={12}
-                        />
-                        <Text style={styles.rating}>
-                          {palRating.toFixed(1)}
-                        </Text>
-                        {palReviewCount && palReviewCount > 0 && (
-                          <Text style={styles.reviewCount}>
-                            ({palReviewCount})
-                          </Text>
-                        )}
-                      </View>
-                    )}
-
-                    {palTags && palTags.length > 0 && (
-                      <View style={styles.tagsContainer}>
-                        <Chip
-                          mode="outlined"
-                          compact
-                          style={styles.tag}
-                          textStyle={styles.tagText}>
-                          {palTags[0].name}
-                        </Chip>
-                        {palTags.length > 1 && (
-                          <Text style={styles.moreTagsText}>
-                            +{palTags.length - 1}
-                          </Text>
-                        )}
-                      </View>
-                    )}
-                  </View>
-                  {isPending && (
-                    <View
-                      testID="pal-badge-pending"
-                      style={styles.purchaseBadge}>
-                      <Text style={styles.purchaseBadgeText} numberOfLines={1}>
-                        {l10n.palsScreen.purchase.badgePending}
-                      </Text>
-                    </View>
-                  )}
-                  {isUnlocking && (
-                    <ActivityIndicator
-                      testID="pal-badge-unlocking"
-                      size={12}
-                      accessibilityLabel={
-                        l10n.palsScreen.purchase.badgeUnlocking
-                      }
-                    />
-                  )}
-                  {updatePalId && (
-                    <TouchableOpacity
-                      testID="pal-badge-update"
-                      style={styles.purchaseBadge}
-                      accessibilityRole="button"
-                      accessibilityLabel={l10n.palsScreen.purchase.badgeUpdate}
-                      hitSlop={UPDATE_BADGE_HIT_SLOP}
-                      onPress={() => onUpdatePress?.(updatePalId)}>
-                      <Text style={styles.purchaseBadgeText} numberOfLines={1}>
-                        {l10n.palsScreen.purchase.badgeUpdate}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
               </View>
             </View>
-
-            {/* Premium Badge - Top right corner of entire card */}
-            {isPalsHubPal(pal) &&
-              palLabel &&
-              palLabel.showLabel &&
-              palLabel.type === 'premium' && (
-                <View style={styles.premiumBadge}>
-                  <Text style={styles.premiumBadgeText} numberOfLines={1}>
-                    {palLabel.label}
-                  </Text>
-                </View>
-              )}
           </Card>
         </TouchableOpacity>
       </View>

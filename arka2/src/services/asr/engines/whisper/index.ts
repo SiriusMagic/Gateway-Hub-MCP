@@ -1,6 +1,8 @@
 import {Platform} from 'react-native';
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
+
+import {downloadFile} from '../../../../net/descargas';
 import {initWhisper, type WhisperContext} from 'whisper.rn';
 
 import {
@@ -121,7 +123,7 @@ export class WhisperAsrEngine implements AsrEngine {
     await RNFS.mkdir(tierDir, {NSURLIsExcludedFromBackupKey: true});
 
     try {
-      const result = await RNFS.downloadFile({
+      const result = await downloadFile({
         fromUrl: manifest.modelUrl,
         toFile: this.getModelPath(tier),
         background: false,

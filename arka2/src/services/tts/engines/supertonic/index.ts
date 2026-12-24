@@ -1,6 +1,8 @@
 import {Platform} from 'react-native';
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
+
+import {downloadFile} from '../../../../net/descargas';
 import Speech, {
   TTSEngine,
   type SupertonicLanguage,
@@ -208,7 +210,7 @@ export class SupertonicEngine implements NeuralEngine {
       for (let i = 0; i < SUPERTONIC_MODEL_FILES.length; i++) {
         const file = SUPERTONIC_MODEL_FILES[i]!;
         const target = this.getFilePath(file.name);
-        const result = await RNFS.downloadFile({
+        const result = await downloadFile({
           fromUrl: `${SUPERTONIC_MODEL_BASE_URL}/${file.urlPath}`,
           toFile: target,
           background: false,

@@ -127,32 +127,6 @@
     "importButton": "İçe aktar",
     "importSuccess": "{{count}} sohbet oturumu başarıyla içe aktarıldı.",
     "importError": "Sohbet oturumları içe aktarılamadı. Lütfen dosya biçimini denetleyin.",
-    "internetSearch": {
-      "title": "İnternette Arama",
-      "description": "Pal'lerin kendi araçlarıyla web'de arama yapmasına izin verin. Kendi API anahtarınızı kullanın — PocketPal anahtarlarınızı tutmaz ve sorgularınızı yönlendirmez.",
-      "providerLabel": "Arama sağlayıcısı",
-      "providerGated": "Yakında",
-      "keyLabel": "API anahtarı",
-      "keyIsSet": "{{provider}} için anahtar ayarlandı.",
-      "keyNotSet": "{{provider}} için anahtar ayarlanmadı.",
-      "keyOptional": "{{provider}} için anahtar gerekmiyor. Daha yüksek sınırlar için bir anahtar ekleyebilirsiniz.",
-      "setKeyButton": "Anahtarı Ayarla",
-      "updateKeyButton": "Anahtarı Güncelle",
-      "clearKeyButton": "Anahtarı Temizle",
-      "keyInputPlaceholder": "{{provider}} API anahtarınızı yapıştırın",
-      "keyUpdateError": "Anahtar güncellenemedi. Lütfen tekrar deneyin.",
-      "showKeyAccessibilityLabel": "API anahtarını göster",
-      "hideKeyAccessibilityLabel": "API anahtarını gizle",
-      "resultCountLabel": "Arama başına sonuç sayısı",
-      "resultCountDescription": "Daha az sonuç, modelin bağlamında daha çok yer bırakır.",
-      "consentTitle": "Aramalar cihazınızdan çıkar",
-      "consentDescription": "Bir Pal web'de arama yaptığında, sorgunuz internet üzerinden seçtiğiniz sağlayıcıya gönderilir. Bir Pal bir sayfayı okuduğunda, seçtiğiniz sağlayıcının kendi okuyucusu yoksa URL ve sayfa içeriği öntanımlı bir okuyucu hizmetine (r.jina.ai) gönderilebilir. Anahtarlar ve sorgular hiçbir zaman PocketPal'a gönderilmez.",
-      "consentAccept": "Anladım",
-      "consentRequired": "Anahtar ayarlamak ve aramayı etkinleştirmek için yukarıdaki bilgilendirmeyi kabul edin.",
-      "consentGivenTitle": "Web'de arama etkin",
-      "consentGivenDescription": "Sorgular ve sayfa okumaları, yukarıda açıklandığı gibi cihazınızdan çıkabilir.",
-      "consentRevoke": "Geri al"
-    },
     "apiSettingsTitle": "API Ayarları",
     "huggingFaceTokenLabel": "Hugging Face Belirteci",
     "tokenIsSetDescription": "Belirteç ayarlandı. Erişimi kısıtlı modeller için gereklidir.",
@@ -229,56 +203,6 @@
       "unloadBoundTitle": "Bu model bellekten çıkarılsın mı?",
       "unloadBoundBody": "Bu sohbet onu kullanıyor. Sonraki iletinizi gönderdiğinizde yeniden yüklenir.",
       "unloadBoundConfirm": "Bellekten çıkar"
-    },
-    "purchases": {
-      "title": "Satın Alımlar",
-      "statusOwned": "Satın alındı",
-      "statusUnlocking": "Kilidi açılıyor",
-      "link": "Diğer cihazlarda kullanmak için oturum açın"
-    },
-    "account": {
-      "title": "Hesap",
-      "deleteAccount": "Hesabı sil",
-      "confirmTitle": "Hesap silinsin mi?",
-      "confirmMessage": "Bu işlem PalsHub hesabınızı ve kitaplığını kalıcı olarak siler. App Store veya Google Play üzerinden satın alınan Pal'ler, mağaza hesabınızla bu cihazda geri yüklenebilir kalır. Satın alma kayıtları yasal gereklilikler nedeniyle anonimleştirilerek saklanır.",
-      "confirmWithoutApple": "Apple ile doğrulanamadı. Hesabınız yine de silinsin mi?",
-      "deleted": "Hesabınız silindi.",
-      "signInAgain": "Lütfen yeniden oturum açın",
-      "creatorSupport": "Üretici hesapları destek ekibimiz tarafından silinir: {{contact}}",
-      "failed": "Silinemedi, tekrar deneyin"
-    },
-    "localApiServer": {
-      "title": "Yerel API sunucusu",
-      "enable": "Yüklü modeli sun",
-      "enableDescription": "Diğer uygulamaların, yüklü modeli OpenAI uyumlu bir API üzerinden kullanmasına izin verir. İstekler sohbetlerinizle aynı sırada beklemeye alınır.",
-      "starting": "Başlatılıyor…",
-      "url": "Sunucu URL'si",
-      "copyUrl": "URL'yi kopyala",
-      "servedModel": "{{model}} sunuluyor",
-      "noModel": "Yüklü model yok. Bir model yükleyene kadar istekler başarısız olur.",
-      "port": "Port",
-      "portInvalid": "1024 ile 65535 arasında bir port kullanın",
-      "lan": "Ağdaki diğer cihazlara izin ver",
-      "lanWarning": "Sunucu, bu telefonun bağlı olduğu her ağdan erişilebilir olur: Wi-Fi, mobil veri, kişisel erişim noktası ve VPN. Kimlerin kullanabileceğini sınırlamak için bir API anahtarı ayarlayın.",
-      "notOnWifi": "Wi-Fi'ye bağlı değil, bu yüzden ağ URL'si gösterilmiyor.",
-      "apiKey": "API anahtarı",
-      "apiKeySet": "İsteklerin bu anahtarı göndermesi gerekir",
-      "apiKeyNotSet": "Anahtar yok: tarayıcı sayfaları dışında, sunucuya ulaşabilen her uygulama onu kullanabilir.",
-      "setApiKey": "Anahtarı ayarla",
-      "clearApiKey": "Anahtarı temizle",
-      "apiKeyPlaceholder": "Bir API anahtarı girin",
-      "stopToEdit": "Bu ayarları değiştirmek için sunucuyu kapatın.",
-      "lockedHint": "Plus özelliği. Ayrıntıları açar.",
-      "teaserTitle": "Yerel API sunucusu bir Plus özelliğidir",
-      "teaserBody": "Diğer uygulamaların bu telefondaki yüklü modeli kullanmasına izin verin.",
-      "teaserGetPlus": "Plus'ı edin",
-      "teaserNotNow": "Şimdi değil",
-      "errors": {
-        "portInUse": "{{port}} portu zaten kullanımda. Sunucuyu kapatıp başka bir port seçin.",
-        "listenFailed": "Sunucu başlatılamadı. Kapatıp yeniden açın veya başka bir port seçin.",
-        "stoppedListening": "Sunucu beklenmedik biçimde durdu. Kapatıp yeniden açın.",
-        "keyUnavailable": "API anahtarı okunamadı. Telefonunuzun kilidini açın, ardından sunucuyu kapatıp yeniden açın."
-      }
     }
   },
   "memory": {
@@ -442,15 +366,6 @@
         "sortLikes": "En çok beğenilen"
       }
     },
-    "hubRun": {
-      "title": "Modeli indir",
-      "resolving": "Model ayrıntıları yükleniyor…",
-      "cancel": "İptal",
-      "retry": "Tekrar dene",
-      "invalidLinkTitle": "Geçersiz bağlantı",
-      "invalidLinkMessage": "Bu Hugging Face bağlantısında model veya dosya eksik ya da geçersiz.",
-      "resolveError": "Model ayrıntıları yüklenemedi. Bağlantınızı denetleyip tekrar deneyin."
-    },
     "modelCard": {
       "alerts": {
         "deleteTitle": "Modeli Sil",
@@ -584,57 +499,13 @@
   "about": {
     "screenTitle": "Uygulama Bilgisi",
     "description": "Dil modellerini doğrudan telefonunuza getiren bir uygulama. llama.cpp ve llama.rn omuzlarında yükseliyor.",
-    "supportProject": "Projeye Destek Olun",
-    "supportProjectDescription": "PocketPal AI'yı kullanmaktan memnunsanız, projeye şu yollarla destek olmayı düşünebilirsiniz:",
-    "githubButton": "GitHub'da yıldız verin",
-    "orBy": "ya da",
     "versionCopiedTitle": "Sürüm kopyalandı",
     "versionCopiedDescription": "Sürüm bilgisi panoya kopyalandı",
     "tour": "Tanıtım",
-    "tourDescription": "PocketPal AI'nın neler sunduğunu görmek için karşılama ekranlarını yeniden oynatın.",
+    "tourDescription": "Arka'nın neler sunduğunu görmek için karşılama ekranlarını yeniden oynatın.",
     "showIntroButton": "Tanıtımı yeniden göster",
-    "privacyPolicy": "Gizlilik Politikası",
-    "termsOfService": "Hizmet Koşulları",
     "openSourceNotices": "Açık kaynak bildirimleri",
     "phononNoticesCredit": "Phonon ses modeli ve sesleri Gradium tarafından hazırlanmıştır, Apache-2.0 ile lisanslanmıştır. Kyutai'nin Pocket TTS ve Mimi kodeki üzerine kuruludur."
-  },
-  "feedback": {
-    "title": "Geri Bildirim Gönder",
-    "description": "Sesiniz önemli! PocketPal AI'nın size nasıl yardımcı olduğunu ve onu daha da kullanışlı kılmak için ne yapabileceğimizi anlatın.",
-    "shareThoughtsButton": "Düşüncelerinizi paylaşarak",
-    "useCase": {
-      "label": "PocketPal AI'yı ne için kullanıyorsunuz?",
-      "placeholder": "örn. özetleme, rol yapma vb."
-    },
-    "featureRequests": {
-      "label": "Özellik İsteği",
-      "placeholder": "Hangi özellikleri görmek isterdiniz?"
-    },
-    "generalFeedback": {
-      "label": "Genel Geri Bildirim",
-      "placeholder": "Aklınızdaki diğer düşünceleri paylaşın."
-    },
-    "usageFrequency": {
-      "label": "PocketPal AI'yı ne sıklıkla kullanıyorsunuz? (İsteğe bağlı)",
-      "options": {
-        "daily": "Her gün",
-        "weekly": "Her hafta",
-        "monthly": "Her ay",
-        "rarely": "Nadiren"
-      }
-    },
-    "email": {
-      "label": "İletişim E-postası (İsteğe bağlı)",
-      "placeholder": "E-posta adresiniz"
-    },
-    "submit": "Geri Bildirimi Gönder",
-    "validation": {
-      "required": "Lütfen en azından bir geri bildirim yazın"
-    },
-    "success": "Geri bildiriminiz için teşekkürler!",
-    "error": {
-      "general": "Geri bildirim gönderilirken hata oluştu. Lütfen tekrar deneyin."
-    }
   },
   "components": {
     "attachmentButton": {
@@ -686,7 +557,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "Kullanılabilir Model Yok",
-      "noModelsDescription": "PocketPal ile sohbete başlamak için bir model indirin",
+      "noModelsDescription": "Arka ile sohbete başlamak için bir model indirin",
       "noModelsButton": "Model İndir",
       "activateModelTitle": "Başlamak için bir model etkinleştirin",
       "activateModelDescription": "Modeli seçip indirin. İndirdikten sonra modelin yanındaki Yükle düğmesine dokunup sohbete başlayın.",
@@ -704,64 +575,6 @@
         "thinkingDisabled": "Düşünme kipi kapalı",
         "thinkText": "Düşün",
         "cycleEffort": "Akıl yürütme çabası: {{level}}. Çaba düzeyleri arasında geçiş yapmak için iki kez dokunun"
-      }
-    },
-    "contentReportSheet": {
-      "title": "İçeriği Bildir",
-      "privacyNote": "Hiçbir ileti içeriğini veya konuşma ayrıntısını göndermiyoruz. Lütfen karşılaştığınız sorunu açıkça anlatın.",
-      "categoryLabel": "Bildirim Kategorisi",
-      "selectCategory": "Bir kategori seçin",
-      "categories": {
-        "hate": "Nefret söylemi",
-        "sexual": "Cinsel içerik",
-        "selfHarm": "Kendine zarar verme",
-        "violence": "Şiddet",
-        "other": "Diğer"
-      },
-      "descriptionLabel": "Açıklama",
-      "descriptionPlaceholder": "Lütfen bu içerikle ilgili sorunu anlatın...",
-      "includeModelInfo": "Model bilgisini ekle",
-      "includeModelInfoDescription": "İncelememize yardımcı olmak için model adını ve tanımlayıcısını ekleyin",
-      "noActiveModelNote": "Şu anda etkin bir model yok",
-      "submit": "Bildirimi Gönder",
-      "validation": {
-        "title": "Eksik Bilgi",
-        "message": "Lütfen bir kategori seçin ve bir açıklama yazın."
-      },
-      "success": {
-        "title": "Bildirim Gönderildi",
-        "message": "Bildiriminiz için teşekkürler. İnceleyip gereken adımları atacağız."
-      },
-      "error": {
-        "title": "Bildirim Başarısız",
-        "message": "Bildirim gönderilemedi. Lütfen tekrar deneyin."
-      }
-    },
-    "modelErrorReportSheet": {
-      "title": "Model Yükleme Sorununu Bildir",
-      "privacyNote": "Bu hatayla ilgili ayrıntıları paylaşarak PocketPal'ı iyileştirmemize yardımcı olun. Paylaşılacakları aşağıda inceleyin — eklemek istemediğiniz öğelerin seçimini kaldırabilirsiniz.",
-      "errorMessage": "Hata iletisi",
-      "modelInfo": "Model Bilgisi",
-      "modelName": "Ad",
-      "modelSource": "Kaynak",
-      "modelSize": "Boyut",
-      "contextParams": "Bağlam Parametreleri",
-      "deviceInfo": "Cihaz Bilgisi",
-      "deviceModel": "Cihaz",
-      "osVersion": "İşletim sistemi",
-      "memoryInfo": "Bellek",
-      "cpuArchitecture": "CPU",
-      "isEmulator": "Emülatör",
-      "additionalInfoLabel": "Ek bilgi (isteğe bağlı)",
-      "additionalInfoPlaceholder": "Sorunu anlamamıza yardımcı olabilecek diğer ayrıntılar...",
-      "submit": "Bildirimi Gönder",
-      "success": {
-        "title": "Bildirim Gönderildi",
-        "message": "PocketPal'ı iyileştirmemize yardımcı olduğunuz için teşekkürler. Bildiriminiz bu sorunu gidermemize yardımcı olacak."
-      },
-      "error": {
-        "title": "Bildirim Başarısız",
-        "message": "Bildirim gönderilemedi. Lütfen daha sonra tekrar deneyin."
       }
     },
     "completionSettings": {
@@ -940,14 +753,12 @@
         "render_html": "HTML önizleme",
         "calculate": "Matematik ifadeleri",
         "datetime": "Tarih ve saat",
-        "web_search": "Web'de arama",
         "read_url": "Web sayfası okuma"
       },
       "talentDescriptions": {
         "render_html": "HTML belgelerini sohbet içinde işler",
         "calculate": "Matematiksel ifadeleri hesaplar",
         "datetime": "Geçerli tarih ve saati verir",
-        "web_search": "Güncel bilgi için internette arama yapar (Ayarlar'da API anahtarı gerekir)",
         "read_url": "Bir web sayfasının tüm içeriğini okur (Ayarlar'da API anahtarı gerekir)"
       },
       "greeting": {
@@ -1117,8 +928,7 @@
         "copy": "Kopyala",
         "regenerate": "Yeniden üret",
         "regenerateWith": "Şununla yeniden üret",
-        "edit": "Düzenle",
-        "reportContent": "İçeriği bildir"
+        "edit": "Düzenle"
       }
     },
     "palHeaderRight": {
@@ -1129,11 +939,6 @@
     }
   },
   "palsScreen": {
-    "sectionTitles": {
-      "myPalsLocal": "Pal'lerim (yerel)",
-      "myLibrary": "Kitaplığım (palshub.ai)",
-      "discoverPals": "Pal'leri keşfet (palshub.ai)"
-    },
     "systemPrompt": "Sistem İstemi",
     "videoAnalysis": "Video Çözümlemesi",
     "videoAnalysisDescription": "Bu, cihazınızın kamerasından gelen video akışına gerçek zamanlı yorum yapan, video tabanlı bir yapay zekâ asistanıdır.",
@@ -1152,98 +957,12 @@
     "missingModel": "Model Eksik",
     "missingModelMessage": "Bu Pal'in öntanımlı modeli \"{{modelName}}\" kullanılabilir değil. Lütfen düzenleme panelinden indirin veya başka bir model seçin.",
     "search": "Ara",
-    "profile": "Profil",
-    "signIn": "Oturum Aç",
     "addPal": "Pal Ekle",
-    "signInToAccessLibrary": "palshub.ai'deki kitaplığınıza erişmek için oturum açın",
-    "signOut": "Oturumu Kapat",
-    "signOutConfirmation": "Oturumu kapatmak istediğinizden emin misiniz?",
-    "signOutError": "Oturum kapatılamadı. Lütfen tekrar deneyin.",
-    "account": "Hesap",
-    "signInToPalsHub": "PalsHub'a Oturum Aç",
-    "signInDescription": "Kitaplığınıza erişin, özel Pal'ler oluşturun ve cihazlar arasında eşitleyin",
     "searchAllPals": "Tüm Pal'lerde ara...",
     "deletePalConfirmation": "\"{{palName}}\" Pal'ini silmek istediğinizden emin misiniz?",
     "filters": {
       "all": "Tümü",
-      "myPals": "Pal'lerim",
-      "local": "Yerel",
-      "video": "Video",
-      "free": "Ücretsiz",
-      "premium": "Premium"
-    },
-    "labels": {
-      "free": "Ücretsiz",
-      "premium": "Premium",
-      "private": "Özel",
-      "download": "İndir",
-      "getFree": "Ücretsiz edin"
-    },
-    "sortOptions": {
-      "newest": "En yeni",
-      "oldest": "En eski",
-      "rating": "En yüksek puanlı",
-      "popular": "En popüler"
-    },
-    "palDetailSheet": {
-      "by": "yapan:",
-      "unknown": "Bilinmiyor",
-      "rating": "Puan",
-      "reviews": "Değerlendirmeler",
-      "created": "Oluşturulma",
-      "description": "Açıklama",
-      "noDescriptionAvailable": "Açıklama yok.",
-      "categories": "Kategoriler",
-      "tags": "Etiketler",
-      "systemPrompt": "Sistem İstemi",
-      "downloaded": "İndirildi",
-      "success": "Başarılı",
-      "palAddedToCollection": "Pal derlemenize eklendi!",
-      "error": "Hata",
-      "failedToLoadDetails": "Pal ayrıntıları yüklenemedi",
-      "failedToDownload": "Pal indirilemedi",
-      "notAvailable": "Yok"
-    },
-    "purchase": {
-      "buy": "{{price}}",
-      "open": "Aç",
-      "install": "Kur",
-      "pending": "Beklemede",
-      "unlocking": "Kilidi açılıyor",
-      "retry": "Tekrar dene",
-      "supportCode": "Destek kodu: {{code}}",
-      "noLongerAvailable": "Bu Pal artık kullanılamıyor. {{refundLink}}.",
-      "refundLink": "Apple'dan geri ödeme isteyebilirsiniz",
-      "notCompleted": "Bu satın alma tamamlanamadı. Google size geri ödeme yapacak.",
-      "withdrawnRefunding": "Bu Pal yayından çekildi. Geri ödeme için destekle iletişime geçin.",
-      "invalid": "Bu satın almayı doğrulayamadık.",
-      "heldInvalid": "Bu satın almanın kilidini açamadık. Bu kodla destekle iletişime geçin.",
-      "recommendedModel": "Önerilen model",
-      "sampleExchange": "Örnek konuşma",
-      "signInLine": "Zaten sizde mi? Oturum açın",
-      "licenseNotice": "Bu Pal'i kullanmak için bir lisans satın alıyorsunuz.",
-      "termsOfSale": "Satış Koşulları",
-      "appleMediaTerms": "Apple Media Services Koşulları",
-      "linkPrompt": "Diğer cihazlarınızda da kullanmak için oturum açın",
-      "linkSignIn": "Oturum aç",
-      "dismiss": "Şimdi değil",
-      "linkConflict": "Bu satın alımlar başka bir hesaba bağlı.",
-      "restorePurchases": "Satın alımları geri yükle",
-      "badgePending": "Beklemede",
-      "badgeUnlocking": "Kilidi açılıyor",
-      "badgeUpdate": "Güncelleme var",
-      "updatePrompt": "Üreticiden yeni bir sürüm var.",
-      "updatePromptWithNote": "Üreticiden yeni bir sürüm var: {{note}}.",
-      "updateButton": "Güncelle",
-      "updateConfirmText": "Bu işlem, üreticinin değiştirdiği bölümlerdeki düzenlemelerinizin üzerine yazar.",
-      "updateConfirm": "Güncelle",
-      "updateCancel": "İptal",
-      "modelStep": {
-        "download": "İndir · {{size}}",
-        "startChat": "Sohbete başla",
-        "needsMemory": "Bu Pal'in en küçük modeli için en az {{size}} belleğe sahip bir cihaz gerekiyor.",
-        "noModelFits": "Bu cihazın belleği bu Pal için yeterli değil."
-      }
+      "video": "Video"
     }
   },
   "validation": {
@@ -1258,7 +977,7 @@
   },
   "camera": {
     "permissionTitle": "Kamera İzni Gerekli",
-    "permissionMessage": "PocketPal'ın görselleri çözümleyebilmesi için kamera erişimine ihtiyacı var",
+    "permissionMessage": "Arka'ın görselleri çözümleyebilmesi için kamera erişimine ihtiyacı var",
     "requestingPermission": "Kamera izni isteniyor...",
     "noDevice": "Kamera aygıtı bulunamadı",
     "errorTitle": "Kamera Hatası",
@@ -1272,7 +991,7 @@
   },
   "video": {
     "permissionTitle": "Kamera İzni Gerekli",
-    "permissionMessage": "PocketPal'ın video çözümlemesi için kamera erişimine ihtiyacı var",
+    "permissionMessage": "Arka'ın video çözümlemesi için kamera erişimine ihtiyacı var",
     "requestingPermission": "Kamera izni isteniyor...",
     "noDevice": "Kamera aygıtı bulunamadı",
     "errorTitle": "Kamera Hatası",
@@ -1360,16 +1079,6 @@
     "generatingPreviewPending": "Önizleme üretiliyor…",
     "toolUsedChip": "{{name}} kullanıldı",
     "toolErrorBlock": "{{name}} başarısız oldu",
-    "webSearch": {
-      "searched": "Arandı: {{query}}",
-      "noResults": "Sonuç yok",
-      "noResultsFor": "{{query}} için sonuç yok",
-      "resultsCount": "{{count}} sonuç",
-      "resultsCountOne": "1 sonuç",
-      "searchResultsTitle": "Arama sonuçları",
-      "showResultsAccessibilityLabel": "{{query}} için web arama sonuçlarını göster",
-      "openLinkError": "Bu bağlantı açılamadı."
-    },
     "routerLoading": "Model yükleniyor…",
     "routerLoadingPercent": "Model yükleniyor · {{percent}}%"
   },
@@ -1394,11 +1103,7 @@
       "clearAll": "Tümünü Temizle",
       "done": "Tamam",
       "cancel": "İptal",
-      "delete": "Sil",
-      "share": "Paylaş",
-      "sharing": "Paylaşılıyor...",
-      "viewRawData": "Ham Veriyi Göster",
-      "hideRawData": "Ham Veriyi Gizle"
+      "delete": "Sil"
     },
     "messages": {
       "pleaseSelectModel": "Lütfen önce bir model seçip başlatın",
@@ -1422,13 +1127,6 @@
       "clearAllResults": {
         "title": "Tüm Sonuçları Temizle",
         "message": "Tüm benchmark sonuçlarını silmek istediğinizden emin misiniz?"
-      },
-      "shareResults": {
-        "title": "Benchmark Sonuçlarını Paylaş",
-        "sharedDataTitle": "Paylaşılan veriler şunları içerir:",
-        "deviceAndModelInfo": "• Cihaz donanımı ve model bilgisi",
-        "performanceMetrics": "• Performans ölçümleri",
-        "dontShowAgain": "Bu iletiyi bir daha gösterme"
       }
     },
     "sections": {
@@ -1462,20 +1160,7 @@
         "tokensPerSecond": "t/s"
       },
       "actions": {
-        "deleteButton": " ",
-        "submittedText": "✓ Şuraya paylaşıldı:",
-        "leaderboardLink": "AI Phone Leaderboard ↗",
-        "cannotShare": "Paylaşılamaz",
-        "cannotShareTooltip": "Yerel model sonuçları paylaşılamaz",
-        "submitButton": "Liderlik Tablosuna Gönder",
-        "viewLeaderboard": "Liderlik tablosunu görüntüle ↗"
-      },
-      "errors": {
-        "networkRetry": "Bağlantıyı denetleyip tekrar deneyin",
-        "appCheckRetry": "Göndermeyi tekrar dene",
-        "serverRetry": "Daha sonra tekrar deneyin",
-        "genericRetry": "Tekrar dene",
-        "failedToSubmit": "Benchmark gönderilemedi"
+        "deleteButton": " "
       }
     },
     "deviceInfoCard": {
@@ -1718,27 +1403,21 @@
     "memoryNeededOfTotal": "Bu telefondaki {{total}} belleğin {{needed}} kadarı",
     "continueAnywayCta": "Yine de devam et",
     "chooseSmallerModelCta": "Daha küçük bir model seç",
-    "startLabel": "Ses kipini başlat",
-    "startLockedLabel": "Eller serbest ses, PocketPal Plus",
-    "startLockedHint": "Kısa bir önizleme açar. Yazmak ve dikte etmek ücretsiz kalır.",
-    "teaserTitle": "Sesli konuşma bir Plus özelliğidir",
-    "teaserBody": "Eller serbest konuşun. Sesli yanıt verir.",
-    "teaserGetPlus": "Plus'ı edin",
-    "teaserKeepTyping": "Yazmaya devam et, ücretsiz"
+    "startLabel": "Ses kipini başlat"
   },
   "onboarding": {
     "back": "Geri",
     "skip": "Atla",
     "skipForNow": "Şimdilik atla",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen1": {
       "title": "Pal'lerinizle tanışın.",
       "titleAccent": "Pal'lerinizle",
       "body": "Telefonunuzun içinde yaşayan küçük, akıllı arkadaşlar.\nHadi kurulumu yapalım - bir dakikanızı alacak.",
       "cta": "Beni gezdir",
-      "eyebrow": "PocketPal'a hoş geldiniz"
+      "eyebrow": "Arka'a hoş geldiniz"
     },
     "screen2": {
       "title": "Her zaman,\nher yerde.",
@@ -1823,53 +1502,5 @@
     "extraInProgress": "+{{count}} tane daha sürüyor",
     "failedTitle": "İndirme tamamlanmadı",
     "retry": "Tekrar dene"
-  },
-  "plus": {
-    "eyebrow": "PocketPal Plus",
-    "headline": "Yerel yapay zekâyı daha ileri taşıyın.",
-    "subline": "Plus, PocketPal'ı ücretsiz ve açık kaynak tutuyor. Ek özellikler bizim teşekkürümüz.",
-    "unsupportedSubline": "Plus özellikleri bu telefonda henüz çalışmıyor. Yine de PocketPal'a destek olabilirsiniz.",
-    "thanksHeadline": "PocketPal'ı yaşattığınız için teşekkürler.",
-    "thanksSubline": "Plus bu cihazda etkin.",
-    "features": {
-      "handsFreeVoice": "Eller serbest ses",
-      "localApiServer": "Yerel API sunucusu"
-    },
-    "ready": "Hazır",
-    "needsRam": "{{gb}} GB RAM gerekir",
-    "comingSoon": "Yakında",
-    "optIn": "Kapalı",
-    "optInNote": "Bu telefonda kapalı. Cesaretiniz varsa Ayarlar'dan açın.",
-    "offInSettingsNote": "Ayarlar'dan kapatıldı.",
-    "speedLine": "Hız, telefonunuza ve modele bağlıdır.",
-    "inDevelopment": "Geliştirme aşamasındaki özellikler değişebilir veya hiç yayınlanmayabilir.",
-    "chatStaysFree": "Plus isteğe bağlıdır. Sohbet etmek ücretsiz kalır.",
-    "priceCaption": "Size uygun geleni ödeyin. Her tutar aynı özelliklerin kilidini açar.",
-    "buyError": "Satın alma gerçekleşmedi. Tekrar deneyin.",
-    "getPlus": "Plus'ı edin · {{price}}",
-    "getPlusAnyway": "Yine de Plus'ı edin · {{price}}",
-    "chooseAmount": "Bir tutar seçin",
-    "loading": "Yükleniyor",
-    "pending": "Beklemede",
-    "pendingTitle": "Mağazanın ödemenizi onaylaması bekleniyor.",
-    "pendingBody": "Onaylandığında Plus kendiliğinden etkinleşir. Bu ekranı kapatabilirsiniz.",
-    "unavailableTitle": "Satın alma şu anda kullanılamıyor.",
-    "unavailableBody": "Mağazaya ulaşılamadı. Daha sonra tekrar deneyin veya geçmiş bir satın alımı geri yükleyin.",
-    "done": "Tamam",
-    "oneTimePurchase": "Tek seferlik satın alma",
-    "restore": "Geri yükle",
-    "openSource": "Açık kaynak ↗",
-    "licence": "Plus'ı kullanmak için tek seferlik lisans satın alımı.",
-    "terms": "Koşullar",
-    "appleMediaTerms": "Apple Media Services Koşulları",
-    "noPurchaseFound": "Plus satın alımı bulunamadı.",
-    "restoreFailed": "Mağazaya ulaşılamadı. Tekrar deneyin.",
-    "sidebar": {
-      "title": "PocketPal Plus",
-      "unlocked": "Etkin",
-      "subtitleOne": "{{first}}",
-      "subtitleTwo": "{{first}}, {{second}}",
-      "subtitleMore": "{{first}}, {{second}} ve daha fazlası"
-    }
   }
 }

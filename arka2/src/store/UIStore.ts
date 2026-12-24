@@ -38,8 +38,8 @@ export class UIStore {
   colorScheme: 'light' | 'dark' =
     Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
 
-  // Current selected language (default to English)
-  _language: AvailableLanguage = 'en';
+  // Current selected language (Spanish by default)
+  _language: AvailableLanguage = 'es';
 
   // List of supported languages (derived from locales registry)
   get supportedLanguages(): readonly AvailableLanguage[] {
@@ -49,10 +49,6 @@ export class UIStore {
   displayMemUsage = false;
 
   iOSBackgroundDownloading = true;
-
-  benchmarkShareDialog = {
-    shouldShow: true,
-  };
 
   // Warning state for chat-related warnings (like multimodal warnings)
   chatWarning: ErrorState | null = null;
@@ -117,7 +113,6 @@ export class UIStore {
         'colorScheme',
         'autoNavigatetoChat',
         'displayMemUsage',
-        'benchmarkShareDialog',
         '_language',
         'toolCompatWarnedModels',
         'hasCompletedOnboarding',
@@ -183,12 +178,6 @@ export class UIStore {
     });
   }
 
-  setBenchmarkShareDialogPreference(shouldShow: boolean) {
-    runInAction(() => {
-      this.benchmarkShareDialog.shouldShow = shouldShow;
-    });
-  }
-
   setOnboardingStep(step: OnboardingStep) {
     runInAction(() => {
       this.onboardingState.currentStep = step;
@@ -223,7 +212,7 @@ export class UIStore {
     });
   }
 
-  // Test / E2E only — callers MUST gate with `__DEV__ || __E2E__`.
+  // Test / E2E only — callers MUST gate with `__DEV__`.
   resetOnboarding() {
     runInAction(() => {
       this.hasCompletedOnboarding = false;

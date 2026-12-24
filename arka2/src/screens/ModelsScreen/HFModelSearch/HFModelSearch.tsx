@@ -7,6 +7,7 @@ import {SearchView} from './SearchView';
 import {DetailsView} from './DetailsView';
 
 import {hfStore} from '../../../store';
+import {abrirPermiso} from '../../../net/puerta';
 
 import {HuggingFaceModel} from '../../../utils/types';
 import {Sheet} from '../../../components';
@@ -31,6 +32,12 @@ export const HFModelSearch: React.FC<HFModelSearchProps> = observer(
         setSelectedModel(null);
       }
     }, [visible]);
+
+    // The network door stays open only while the person has the search open.
+    useEffect(
+      () => (visible ? abrirPermiso('buscar-modelos') : undefined),
+      [visible],
+    );
 
     const debouncedSearch = useMemo(
       () =>

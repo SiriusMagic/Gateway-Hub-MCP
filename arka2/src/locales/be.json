@@ -61,26 +61,6 @@
     "displayMemoryUsage": "Паказваць выкарыстанне памяці",
     "exportButton": "Экспартаваць",
     "importButton": "Імпартаваць",
-    "internetSearch": {
-      "title": "Пошук у інтэрнэце",
-      "setKeyButton": "Задаць ключ",
-      "updateKeyButton": "Абнавіць ключ",
-      "clearKeyButton": "Выдаліць ключ",
-      "keyInputPlaceholder": "Устаўце свой ключ API {{provider}}",
-      "keyUpdateError": "Не ўдалося абнавіць ключ. Паспрабуйце зноў.",
-      "showKeyAccessibilityLabel": "Паказаць ключ API",
-      "hideKeyAccessibilityLabel": "Схаваць ключ API",
-      "consentRevoke": "Адклікаць",
-      "consentAccept": "Я разумею",
-      "keyLabel": "Ключ API",
-      "keyIsSet": "Для {{provider}} зададзены ключ.",
-      "keyNotSet": "Для {{provider}} не зададзена ключа.",
-      "consentGivenTitle": "Пошук у інтэрнэце ўключаны",
-      "consentTitle": "Пошукавыя запыты выходзяць за межы вашай прылады",
-      "providerLabel": "Сэрвіс пошуку",
-      "providerGated": "Ужо хутка",
-      "resultCountLabel": "Вынікаў на пошукавы запыт"
-    },
     "cacheStorageTitle": "Кэш і сховішча",
     "serverType": "Тып сервера",
     "yourServers": "Вашы серверы",
@@ -130,9 +110,6 @@
       "actions": {
         "deleteButton": " "
       },
-      "errors": {
-        "genericRetry": "Паўтарыць спробу"
-      },
       "results": {
         "tokensPerSecond": "ток/с",
         "totalTime": "Агульны час"
@@ -167,10 +144,6 @@
       "deviceSummary": "{{brand}} {{model}} • {{systemName}} {{systemVersion}}"
     },
     "dialogs": {
-      "shareResults": {
-        "performanceMetrics": "• Метрыкі прадукцыйнасці",
-        "dontShowAgain": "Больш не паказваць гэта паведамленне"
-      },
       "deleteResult": {
         "title": "Выдаліць вынік"
       }
@@ -183,11 +156,7 @@
       "done": "Гатова",
       "cancel": "Скасаваць",
       "delete": "Выдаліць",
-      "share": "Абагуліць",
-      "sharing": "Ідзе абагульванне…",
-      "viewRawData": "Паказаць неапрацаваныя даныя",
       "advancedSettings": "Пашыраныя налады",
-      "hideRawData": "Схаваць неапрацаваныя даныя",
       "startTest": "Пачаць тэст",
       "runningTest": "Ідзе правядзенне тэста…"
     },
@@ -261,11 +230,6 @@
   },
   "chat": {
     "increaseContextCancel": "Не зараз",
-    "webSearch": {
-      "noResults": "Няма рэзультатаў",
-      "searchResultsTitle": "Рэзультаты пошуку",
-      "resultsCountOne": "1 рэзультат"
-    },
     "increaseContextReloadingShort": "Ідзе перазагрузка…",
     "increaseContextSliderA11yLabel": "Памер кантэксту",
     "increaseContextSliderA11yValue": "Токенаў: {{tokens}}",
@@ -307,7 +271,7 @@
     "skip": "Прапусціць",
     "skipForNow": "Пакуль прапусціць",
     "splash": {
-      "brand": "PocketPal"
+      "brand": "Arka"
     },
     "screen3": {
       "cta": "Зразумела",
@@ -404,12 +368,6 @@
         "authorPlaceholder": "Фільтраваць паводле аўтара…"
       },
       "modelUpdatedJustNowShort": "толькі што"
-    },
-    "hubRun": {
-      "title": "Спампаваць мадэль",
-      "cancel": "Скасаваць",
-      "retry": "Паўтарыць спробу",
-      "invalidLinkTitle": "Няправільная спасылка"
     },
     "modelsResetDialog": {
       "confirmReset": "Пацвердзіць скід",

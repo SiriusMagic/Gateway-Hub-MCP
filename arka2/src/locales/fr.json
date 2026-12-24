@@ -274,50 +274,8 @@
   "about": {
     "screenTitle": "Infos sur l'application",
     "description": "Une application qui apporte des modèles de langage directement sur votre téléphone. Repose sur llama.cpp et llama.rn.",
-    "supportProject": "Soutenir le projet",
-    "supportProjectDescription": "Si vous appréciez PocketPal AI, merci de soutenir le projet en :",
-    "githubButton": "Ajouter une étoile sur GitHub",
-    "orBy": "ou en",
     "versionCopiedTitle": "Version copiée",
     "versionCopiedDescription": "Les informations de version ont été copiées dans le presse-papier"
-  },
-  "feedback": {
-    "title": "Envoyer un feedback",
-    "description": "Votre avis compte ! Dites-nous comment PocketPal AI vous aide et ce que nous pourrions faire pour le rendre encore plus utile.",
-    "shareThoughtsButton": "Partagez vos impressions",
-    "useCase": {
-      "label": "Pour quoi utilisez-vous PocketPal AI ?",
-      "placeholder": "ex. résumé, jeu de rôle, etc."
-    },
-    "featureRequests": {
-      "label": "Demande de fonctionnalité",
-      "placeholder": "Quelles fonctionnalités aimeriez-vous voir ?"
-    },
-    "generalFeedback": {
-      "label": "Feedback général",
-      "placeholder": "Partagez toute autre idée que vous pourriez avoir."
-    },
-    "usageFrequency": {
-      "label": "À quelle fréquence utilisez-vous PocketPal AI ? (Optionnel)",
-      "options": {
-        "daily": "Quotidiennement",
-        "weekly": "Hebdomadairement",
-        "monthly": "Mensuellement",
-        "rarely": "Rarement"
-      }
-    },
-    "email": {
-      "label": "Email de contact (Optionnel)",
-      "placeholder": "Votre adresse email"
-    },
-    "submit": "Soumettre le feedback",
-    "validation": {
-      "required": "Veuillez fournir au moins un feedback"
-    },
-    "success": "Merci pour votre feedback !",
-    "error": {
-      "general": "Erreur lors de l'envoi du feedback. Veuillez réessayer."
-    }
   },
   "components": {
     "attachmentButton": {
@@ -348,7 +306,7 @@
     },
     "chatEmptyPlaceholder": {
       "noModelsTitle": "Aucun modèle disponible",
-      "noModelsDescription": "Téléchargez un modèle pour commencer à discuter avec PocketPal",
+      "noModelsDescription": "Téléchargez un modèle pour commencer à discuter avec Arka",
       "noModelsButton": "Télécharger un modèle",
       "activateModelTitle": "Activez un modèle pour commencer",
       "activateModelDescription": "Sélectionnez le modèle et téléchargez-le. Après le téléchargement, appuyez sur Charger à côté du modèle et commencez à discuter.",
@@ -637,11 +595,7 @@
       "clearAll": "Tout effacer",
       "done": "Terminé",
       "cancel": "Annuler",
-      "delete": "Supprimer",
-      "share": "Partager",
-      "sharing": "Partage en cours...",
-      "viewRawData": "Voir données brutes",
-      "hideRawData": "Masquer données brutes"
+      "delete": "Supprimer"
     },
     "messages": {
       "pleaseSelectModel": "Veuillez d'abord sélectionner et initialiser un modèle",
@@ -664,13 +618,6 @@
       "clearAllResults": {
         "title": "Effacer tous les résultats",
         "message": "Êtes-vous sûr de vouloir supprimer tous les résultats de benchmark ?"
-      },
-      "shareResults": {
-        "title": "Partager les résultats du benchmark",
-        "sharedDataTitle": "Les données partagées incluent :",
-        "deviceAndModelInfo": "• Spécifications de l'appareil et infos du modèle",
-        "performanceMetrics": "• Métriques de performance",
-        "dontShowAgain": "Ne plus afficher ce message"
       }
     },
     "sections": {
@@ -702,21 +649,7 @@
         "peakMemory": "Mémoire maximale",
         "tokensPerSecond": "t/s"
       },
-      "actions": {
-        "submittedText": "✓ Partagé à",
-        "leaderboardLink": "Classement AI Phone ↗",
-        "cannotShare": "Impossible de partager",
-        "cannotShareTooltip": "Les résultats des modèles locaux ne peuvent pas être partagés",
-        "submitButton": "Soumettre au classement",
-        "viewLeaderboard": "Voir le classement ↗"
-      },
-      "errors": {
-        "networkRetry": "Vérifier la connexion et réessayer",
-        "appCheckRetry": "Réessayer la soumission",
-        "serverRetry": "Réessayer plus tard",
-        "genericRetry": "Réessayer",
-        "failedToSubmit": "Échec de soumission du benchmark"
-      }
+      "actions": {}
     },
     "deviceInfoCard": {
       "title": "Informations sur l'appareil",

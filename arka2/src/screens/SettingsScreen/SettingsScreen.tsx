@@ -43,13 +43,8 @@ import {
   Divider,
   HFTokenSheet,
   LanguageSelector,
-  SearchProviderKeySheet,
   InputSlider,
 } from '../../components';
-import {AuthSheet} from '../../components/PalsHub';
-import {AccountCard} from './AccountCard';
-import {LocalApiServerCard} from './LocalApiServerCard';
-import {PurchasesCard} from './PurchasesCard';
 
 import {useTheme} from '../../hooks';
 
@@ -63,12 +58,8 @@ import {
   hfStore,
   ttsStore,
   asrStore,
-  searchProviderStore,
-  purchaseStore,
   voiceModeStore,
 } from '../../store';
-import {authService} from '../../services';
-import type {SearchProviderId} from '../../services/search/types';
 import {
   ASR_DISK_HEADROOM_FACTOR,
   ASR_INSUFFICIENT_STORAGE,
@@ -120,10 +111,7 @@ export const SettingsScreen: React.FC = observer(() => {
   const draftKeyCacheMenu = useMenuAnchor();
   const draftValueCacheMenu = useMenuAnchor();
   const draftModelMenu = useMenuAnchor();
-  const searchProviderMenu = useMenuAnchor();
   const [showHfTokenDialog, setShowHfTokenDialog] = useState(false);
-  const [showAuthSheet, setShowAuthSheet] = useState(false);
-  const [showSearchKeySheet, setShowSearchKeySheet] = useState(false);
   const [gpuSupported, setGpuSupported] = useState(false);
   const [deviceOptions, setDeviceOptions] = useState<DeviceOption[]>([]);
   const [currentBackend, setCurrentBackend] = useState<
@@ -344,12 +332,6 @@ export const SettingsScreen: React.FC = observer(() => {
     }
     // Otherwise, keep the user's current flash attention preference
   };
-
-  const activeSearchProvider = searchProviderStore.providers.find(
-    p => p.id === searchProviderStore.activeProviderId,
-  );
-  const activeSearchProviderId = searchProviderStore.activeProviderId;
-  const searchHasConsent = searchProviderStore.hasConsentedToSearch;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
@@ -1370,177 +1352,6 @@ export const SettingsScreen: React.FC = observer(() => {
             </Card.Content>
           </Card>
 
-          {/* Internet Search */}
-          <Card elevation={0} style={styles.card} testID="internet-search-card">
-            <Card.Title title={l10n.settings.internetSearch.title} />
-            <Card.Content>
-              <View style={styles.settingItemContainer}>
-                <Text variant="labelSmall" style={styles.textDescription}>
-                  {l10n.settings.internetSearch.description}
-                </Text>
-
-                {/* First-enable consent gate / revoke affordance */}
-                {!searchHasConsent ? (
-                  <View
-                    testID="internet-search-consent"
-                    style={styles.consentContainer}>
-                    <Text variant="titleMedium" style={styles.textLabel}>
-                      {l10n.settings.internetSearch.consentTitle}
-                    </Text>
-                    <Text variant="labelSmall" style={styles.textDescription}>
-                      {l10n.settings.internetSearch.consentDescription}
-                    </Text>
-                    <Button
-                      testID="internet-search-consent-accept"
-                      mode="contained"
-                      onPress={() => searchProviderStore.setConsent(true)}
-                      style={styles.consentButton}>
-                      {l10n.settings.internetSearch.consentAccept}
-                    </Button>
-                  </View>
-                ) : (
-                  <View
-                    testID="internet-search-consent-given"
-                    style={styles.consentContainer}>
-                    <Text variant="titleMedium" style={styles.textLabel}>
-                      {l10n.settings.internetSearch.consentGivenTitle}
-                    </Text>
-                    <Text variant="labelSmall" style={styles.textDescription}>
-                      {l10n.settings.internetSearch.consentGivenDescription}
-                    </Text>
-                    <Button
-                      testID="internet-search-consent-revoke"
-                      mode="outlined"
-                      onPress={() => searchProviderStore.setConsent(false)}
-                      style={styles.consentButton}>
-                      {l10n.settings.internetSearch.consentRevoke}
-                    </Button>
-                  </View>
-                )}
-
-                {/* Provider picker */}
-                <Divider style={styles.divider} />
-                <View style={styles.switchContainer}>
-                  <View style={styles.textContainer}>
-                    <Text variant="titleMedium" style={styles.textLabel}>
-                      {l10n.settings.internetSearch.providerLabel}
-                    </Text>
-                  </View>
-                  <View style={styles.menuContainer}>
-                    <Button
-                      ref={searchProviderMenu.buttonRef}
-                      testID="search-provider-selector-button"
-                      mode="outlined"
-                      onPress={searchProviderMenu.open}
-                      style={styles.menuButton}
-                      contentStyle={styles.buttonContent}
-                      icon={({size, color}) => (
-                        <Icon source="chevron-down" size={size} color={color} />
-                      )}>
-                      {activeSearchProvider?.label ?? activeSearchProviderId}
-                    </Button>
-                    <Menu
-                      visible={searchProviderMenu.visible}
-                      onDismiss={searchProviderMenu.close}
-                      anchor={searchProviderMenu.anchor}
-                      selectable>
-                      {searchProviderStore.providers.map(provider => (
-                        <Menu.Item
-                          key={provider.id}
-                          testID={`search-provider-option-${provider.id}`}
-                          disabled={!provider.selectable}
-                          style={styles.menu}
-                          label={
-                            provider.selectable
-                              ? provider.label
-                              : `${provider.label} (${l10n.settings.internetSearch.providerGated})`
-                          }
-                          selected={provider.id === activeSearchProviderId}
-                          onPress={() => {
-                            searchProviderStore.setActiveProvider(
-                              provider.id as SearchProviderId,
-                            );
-                            searchProviderMenu.close();
-                          }}
-                        />
-                      ))}
-                    </Menu>
-                  </View>
-                </View>
-
-                {/* Per-provider BYOK key entry */}
-                <Divider style={styles.divider} />
-                <View style={styles.switchContainer}>
-                  <View style={styles.textContainer}>
-                    <Text variant="titleMedium" style={styles.textLabel}>
-                      {l10n.settings.internetSearch.keyLabel}
-                    </Text>
-                    <Text variant="labelSmall" style={styles.textDescription}>
-                      {searchProviderStore.hasKey(activeSearchProviderId)
-                        ? t(l10n.settings.internetSearch.keyIsSet, {
-                            provider:
-                              activeSearchProvider?.label ??
-                              activeSearchProviderId,
-                          })
-                        : searchProviderStore.isKeyOptional(
-                              activeSearchProviderId,
-                            )
-                          ? t(l10n.settings.internetSearch.keyOptional, {
-                              provider:
-                                activeSearchProvider?.label ??
-                                activeSearchProviderId,
-                            })
-                          : t(l10n.settings.internetSearch.keyNotSet, {
-                              provider:
-                                activeSearchProvider?.label ??
-                                activeSearchProviderId,
-                            })}
-                    </Text>
-                    {!searchHasConsent && (
-                      <Text variant="labelSmall" style={styles.textDescription}>
-                        {l10n.settings.internetSearch.consentRequired}
-                      </Text>
-                    )}
-                  </View>
-                  <Button
-                    testID="search-provider-key-button"
-                    mode="outlined"
-                    disabled={!searchHasConsent}
-                    onPress={() => setShowSearchKeySheet(true)}
-                    style={styles.menuButton}>
-                    {searchProviderStore.hasKey(activeSearchProviderId)
-                      ? l10n.settings.internetSearch.updateKeyButton
-                      : l10n.settings.internetSearch.setKeyButton}
-                  </Button>
-                </View>
-
-                {/* Result-count control */}
-                <Divider style={styles.divider} />
-                <View style={styles.textContainer}>
-                  <Text variant="titleMedium" style={styles.textLabel}>
-                    {l10n.settings.internetSearch.resultCountLabel}
-                  </Text>
-                  <InputSlider
-                    testID="search-result-count-slider"
-                    accessibilityLabel={
-                      l10n.settings.internetSearch.resultCountLabel
-                    }
-                    value={searchProviderStore.resultCount}
-                    onValueChange={value =>
-                      searchProviderStore.setResultCount(Math.round(value))
-                    }
-                    min={1}
-                    max={8}
-                    step={1}
-                  />
-                  <Text variant="labelSmall" style={styles.textDescription}>
-                    {l10n.settings.internetSearch.resultCountDescription}
-                  </Text>
-                </View>
-              </View>
-            </Card.Content>
-          </Card>
-
           {/* API Settings */}
           <Card elevation={0} style={styles.card}>
             <Card.Title title={l10n.settings.apiSettingsTitle} />
@@ -1685,12 +1496,6 @@ export const SettingsScreen: React.FC = observer(() => {
             </Card>
           )}
 
-          <PurchasesCard onSignInPress={() => setShowAuthSheet(true)} />
-
-          <AccountCard />
-
-          <LocalApiServerCard />
-
           {/* Export Options */}
           <Card elevation={0} style={styles.card}>
             <Card.Title title={l10n.settings.exportOptions} />
@@ -1721,8 +1526,8 @@ export const SettingsScreen: React.FC = observer(() => {
                         await exportLegacyChatSessions();
                       } catch {
                         Alert.alert(
-                          'Export Error',
-                          'Failed to export legacy chat sessions. The file may not exist.',
+                          l10n.common.error,
+                          l10n.settings.exportLegacyChatsError,
                         );
                       }
                     }}
@@ -1740,23 +1545,6 @@ export const SettingsScreen: React.FC = observer(() => {
         onDismiss={() => setShowHfTokenDialog(false)}
         onSave={() => setShowHfTokenDialog(false)}
       />
-      <SearchProviderKeySheet
-        isVisible={showSearchKeySheet}
-        providerId={activeSearchProviderId}
-        providerLabel={activeSearchProvider?.label ?? activeSearchProviderId}
-        onDismiss={() => setShowSearchKeySheet(false)}
-      />
-      {showAuthSheet && (
-        <AuthSheet
-          isVisible={showAuthSheet}
-          onClose={() => {
-            setShowAuthSheet(false);
-            if (!authService.isAuthenticated) {
-              purchaseStore.cancelLinkRequest();
-            }
-          }}
-        />
-      )}
     </SafeAreaView>
   );
 });

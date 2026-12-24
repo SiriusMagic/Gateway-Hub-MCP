@@ -2,7 +2,7 @@
  * Error classes for better error handling throughout the application
  */
 
-import axios from 'axios';
+import {HttpError} from '../net/http';
 import {uiStore} from '../store/UIStore';
 import type {RouterFailure} from '../store/routerVerdicts';
 /**
@@ -13,17 +13,6 @@ export class NetworkError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'NetworkError';
-  }
-}
-
-/**
- * AppCheckError - Used for Firebase App Check verification errors
- * Examples: App not installed from official store, verification failed, etc.
- */
-export class AppCheckError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'AppCheckError';
   }
 }
 
@@ -101,7 +90,7 @@ export interface ErrorState {
     | 'multimodal'
     | 'systemStop'
     | 'unknown';
-  service?: 'huggingface' | 'firebase' | 'localapi';
+  service?: 'huggingface' | 'localapi';
   message: string;
   context: 'search' | 'download' | 'modelDetails' | 'chat' | 'modelInit';
   recoverable: boolean;
@@ -128,12 +117,12 @@ export function createErrorState(
   let recoverable = true;
   let errorService = service;
 
-  if (axios.isAxiosError(error)) {
-    const statusCode = error.response?.status;
+  if (error instanceof HttpError) {
+    const statusCode = error.status;
 
     // Check URL to determine service if not explicitly provided
     if (!errorService) {
-      const url = error.config?.url || '';
+      const url = error.url;
       if (url.includes('huggingface.co') || url.includes('hf.co')) {
         errorService = 'huggingface';
       }
@@ -159,13 +148,13 @@ export function createErrorState(
         errorService === 'huggingface'
           ? l10nObject.errors.hfServerError
           : l10nObject.errors.serverError;
-    } else if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    } else if (error.code === 'timeout') {
       code = 'network';
       message =
         errorService === 'huggingface'
           ? l10nObject.errors.hfNetworkTimeout
           : l10nObject.errors.networkTimeout;
-    } else if (error.code === 'ERR_NETWORK') {
+    } else if (error.code === 'network') {
       code = 'network';
       message =
         errorService === 'huggingface'

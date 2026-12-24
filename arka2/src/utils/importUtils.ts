@@ -20,7 +20,7 @@ import {
 import {CompletionParams} from './completionTypes';
 import {migrateCompletionSettings} from './completionSettingsVersions';
 import {palStore} from '../store';
-import {getAbsoluteThumbnailPath, isRemoteThumbnailUrl} from './imageUtils';
+import {getAbsoluteThumbnailPath} from './imageUtils';
 import {isAllowedChatImageUri} from './chatImageUri';
 import type {Pal, ParameterDefinition} from '../types/pal';
 import type {
@@ -376,16 +376,6 @@ export interface ImportedPal {
   greeting?: Pal['greeting'];
   parameters: Record<string, any>;
   parameterSchema: ParameterDefinition[];
-  source: 'local' | 'palshub';
-  palshub_id?: string;
-  creator_info?: any;
-  categories?: string[];
-  tags?: string[];
-  rating?: number;
-  review_count?: number;
-  protection_level?: string;
-  price_cents?: number;
-  is_owned?: boolean;
   generation_settings?: any;
   created_at?: string;
   updated_at?: string;
@@ -471,10 +461,6 @@ const validateSinglePal = (pal: any): ImportedPal => {
     pal.parameterSchema = [];
   }
 
-  if (!pal.source) {
-    pal.source = 'local';
-  }
-
   if (!pal.id) {
     pal.id = uuidv4();
   }
@@ -515,9 +501,6 @@ const saveBase64Image = async (
   return fileName;
 };
 
-const keepRemoteThumbnailUrl = (url: unknown): string | undefined =>
-  typeof url === 'string' && isRemoteThumbnailUrl(url) ? url : undefined;
-
 /**
  * Transform imported pal to the format expected by palStore.createPal
  */
@@ -525,7 +508,8 @@ const transformImportPal = async (
   pal: ImportedPal,
 ): Promise<Omit<Pal, 'id' | 'created_at' | 'updated_at'>> => {
   // Handle thumbnail image - save base64 data as local file if present
-  let thumbnailUrl = keepRemoteThumbnailUrl(pal.thumbnail_url);
+  // A remote URL would be loaded on every render, so it is never kept.
+  let thumbnailUrl: string | undefined;
 
   if (pal.thumbnail_data) {
     try {
@@ -556,20 +540,7 @@ const transformImportPal = async (
     greeting: pal.greeting,
     parameters: pal.parameters,
     parameterSchema: pal.parameterSchema,
-    source: pal.source,
-    palshub_id: pal.palshub_id,
-    creator_info: pal.creator_info,
-    categories: pal.categories,
-    tags: pal.tags,
-    rating: pal.rating,
-    review_count: pal.review_count,
-    protection_level: pal.protection_level as
-      | 'public'
-      | 'reveal_on_purchase'
-      | 'private'
-      | undefined,
-    price_cents: pal.price_cents,
-    is_owned: pal.is_owned,
+    source: 'local',
     completionSettings: pal.generation_settings,
   };
 };

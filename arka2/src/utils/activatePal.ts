@@ -1,6 +1,7 @@
 import {Alert} from 'react-native';
 
-import {chatSessionStore, modelStore} from '../store';
+import {t} from '../locales';
+import {chatSessionStore, modelStore, uiStore} from '../store';
 import {ROUTES} from './navigationConstants';
 import type {Pal} from '../types/pal';
 import type {Model} from './types';
@@ -19,13 +20,14 @@ const loadPalDefaultModel = async (localPal: Pal) => {
   if (!modelStore.activeModel) {
     await modelStore.selectModel(palDefaultModel);
   } else if (palDefaultModel.id !== modelStore.activeModelId) {
+    const l10n = uiStore.l10n.palsScreen.switchModel;
     Alert.alert(
-      'Switch Model?',
-      `Switch to "${palDefaultModel.name}" for this pal?`,
+      l10n.title,
+      t(l10n.message, {modelName: palDefaultModel.name}),
       [
-        {text: 'Keep Current', style: 'cancel'},
+        {text: l10n.keep, style: 'cancel'},
         {
-          text: 'Switch',
+          text: l10n.confirm,
           onPress: () => {
             modelStore.selectModel(palDefaultModel);
           },

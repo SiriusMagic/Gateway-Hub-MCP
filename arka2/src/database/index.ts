@@ -7,16 +7,13 @@ import {
   Message,
   CompletionSetting,
   GlobalSetting,
-  CachedPal,
-  UserLibrary,
-  SyncStatus,
   LocalPal,
 } from './models';
 
 const adapter = new SQLiteAdapter({
   schema,
   migrations,
-  dbName: 'pocketpalai',
+  dbName: 'arka',
   jsi: true, // enable JSI for better performance if available
   onSetUpError: error => {
     console.error('Database setup error:', error);
@@ -30,20 +27,8 @@ export const database = new Database({
     Message,
     CompletionSetting,
     GlobalSetting,
-    CachedPal,
-    UserLibrary,
-    SyncStatus,
     LocalPal,
   ],
 });
 
-export {
-  ChatSession,
-  Message,
-  CompletionSetting,
-  GlobalSetting,
-  CachedPal,
-  UserLibrary,
-  SyncStatus,
-  LocalPal,
-};
+export {ChatSession, Message, CompletionSetting, GlobalSetting, LocalPal};

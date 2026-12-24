@@ -13,7 +13,7 @@ import {Checkbox} from '../Checkbox';
 import {ModelSelector} from './ModelSelector';
 import {useStructuredOutput} from '../../hooks/useStructuredOutput';
 import {modelStore} from '../../store';
-import {generateFinalSystemPrompt} from '../../utils/palshub-template-parser';
+import {generateFinalSystemPrompt} from '../../utils/prompt-template-parser';
 
 import {ModelNotAvailable} from './ModelNotAvailable';
 import {L10nContext} from '../../utils';
@@ -414,9 +414,11 @@ export const SystemPromptSection = observer(
               /* Template Mode - Show raw template */
               <FormField
                 name="systemPrompt"
-                label="Template (Advanced)"
-                sublabel="Edit the raw template with {{parameter}} placeholders"
-                placeholder="You are {{role}} in {{setting}}..."
+                label={l10n.components.systemPromptSection.template.label}
+                sublabel={l10n.components.systemPromptSection.template.sublabel}
+                placeholder={
+                  l10n.components.systemPromptSection.template.placeholder
+                }
                 multiline
                 required
                 disabled={useAIPrompt && isGenerating}

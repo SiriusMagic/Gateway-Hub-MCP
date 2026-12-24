@@ -11,6 +11,7 @@ import {asrStore, ttsStore} from '../../store';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
 import {isVoiceModeVoice} from '../../services/voice';
+import {conPermiso} from '../../net/puerta';
 import {ensureVoiceFile, hasVoiceFile} from '../../services/tts/voiceFiles';
 import type {Voice} from '../../services/tts';
 import {
@@ -110,7 +111,9 @@ export const VoiceSetupSheet: React.FC<VoiceSetupSheetProps> = observer(
         if (file !== 'present') {
           setFile('downloading');
         }
-        const downloaded = await ensureVoiceFile(target);
+        const downloaded = await conPermiso('descargar-voz', () =>
+          ensureVoiceFile(target),
+        );
         if (voiceKey(ttsStore.currentVoice) !== voiceKey(target)) {
           return;
         }
