@@ -1,0 +1,25 @@
+// Opcional: ./gradlew -I gradle/central-espejo.init.gradle …
+//
+// Maven Central limita por IP y en redes compartidas contesta «404 + Retry-After» a ratos en vez de 429. Gradle toma ese
+// 404 por «el fichero no existe»: se queda sin el .module de kotlin-gradle-plugin-api, deduce las variantes del .pom y
+// falla con «no variant with capability …-gradle813». Este guion solo cambia de dónde se bajan los mismos ficheros: el
+// espejo oficial de Maven Central que mantiene Google, por HTTPS. No toca versiones ni comprobaciones.
+def espejo = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def desviar = { repos ->
+    repos.withType(MavenArtifactRepository).configureEach { r ->
+        if (r.url.toString().startsWith('https://repo.maven.apache.org/maven2')) r.url = espejo
+    }
+}
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = espejo }
+        google()
+        gradlePluginPortal()
+    }
+    desviar(settings.buildscript.repositories)
+    desviar(settings.dependencyResolutionManagement.repositories)
+}
+beforeProject { project ->
+    desviar(project.buildscript.repositories)
+    desviar(project.repositories)
+}
