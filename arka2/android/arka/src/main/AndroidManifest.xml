@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo que necesitan las órdenes de Arka. Solo permisos y visibilidad de apps: ninguna actividad, servicio, receptor ni
+     proveedor. Los permisos delicados se piden al usarlos. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Entre apps de la familia: «signature», solo las firmadas con la misma clave. Se declaran aquí también para que
+         existan sea cual sea la app que se instale primero. -->
+    <permission android:name="com.zirakusa.gatewayhub.permission.LINK" android:protectionLevel="signature"
+        android:label="@string/link_permission" />
+    <uses-permission android:name="com.zirakusa.gatewayhub.permission.LINK" />
+    <permission android:name="com.zirakusa.family.permission.SUMMARY" android:protectionLevel="signature"
+        android:label="@string/summary_permission" />
+    <uses-permission android:name="com.zirakusa.family.permission.SUMMARY" />
+    <permission android:name="com.zirakusa.family.permission.ACT" android:protectionLevel="signature"
+        android:label="@string/act_permission" />
+    <uses-permission android:name="com.zirakusa.family.permission.ACT" />
+    <!-- «Llama a Ana» y «contesta / cuelga»: solo por orden de la persona. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- «Pon una alarma a las 7», «cierra Spotify». -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <!-- «Baja el brillo»: la persona lo permite en «Modificar ajustes del sistema»; Arka solo cambia el brillo. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Solo las apps de la familia, las que declaran que funcionan con Arka y los iconos de la pantalla de inicio
+         («abre Spotify»); nunca QUERY_ALL_PACKAGES. -->
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <provider android:authorities="com.zirakusa.stone.localmcp;com.zirakusa.stone.kotlin.preview.localmcp" />
+        <intent><action android:name="com.zirakusa.gatewayhub.action.APP" /></intent>
+        <intent><action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" /></intent>
+        <intent><action android:name="android.intent.action.SEARCH" /></intent>
+        <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
+        <intent><action android:name="android.intent.action.SET_TIMER" /></intent>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <intent><action android:name="android.intent.action.SENDTO" /><data android:scheme="smsto" /></intent>
+        <package android:name="com.zirakusa.stone" />
+        <package android:name="com.zirakusa.stone.kotlin.preview" />
+        <package android:name="com.zirakusa.stone.video" />
+        <package android:name="app.luma.gallery" />
+        <package android:name="com.zirakusa.camara" />
+        <package android:name="com.zirakusa.reloj" />
+        <package android:name="com.zirakusa.calendario" />
+        <package android:name="com.zirakusa.clima" />
+        <package android:name="com.zirakusa.notas" />
+        <package android:name="com.zirakusa.filem" />
+        <package android:name="com.zirakusa.calculadora" />
+        <package android:name="com.zirakusa.contactos" />
+        <package android:name="com.zirakusa.telefono" />
+        <package android:name="com.zirakusa.sms" />
+        <package android:name="com.zirakusa.qr" />
+        <package android:name="com.zirakusa.redes" />
+        <package android:name="com.zirakusa.brujula" />
+        <package android:name="com.zirakusa.nivel" />
+        <package android:name="com.zirakusa.grabadora" />
+        <package android:name="com.zirakusa.walkie" />
+        <package android:name="com.zirakusa.launcher" />
+    </queries>
+</manifest>

@@ -1,0 +1,43 @@
+// Las órdenes de Arka 1.1.2: entender, contestar y pedir a las apps de la familia.
+// Kotlin sin React Native ni Compose. Mismo paquete que en 1.1.2, para que sus
+// pruebas entren sin editar.
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+
+android {
+    namespace "com.zirakusa.gatewayhub"
+    compileSdk rootProject.ext.compileSdkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    defaultConfig {
+        minSdkVersion 26
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        // El Android con el que se probaron en 1.1.2 (Robolectric con el 36 pide Java 21).
+        targetSdk 35
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            systemProperty "robolectric.conscryptMode", "OFF"
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core-ktx:1.17.0"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test:core-ktx:1.7.0")
+    // Solo para las pruebas: las copias del canal de las apps de la familia guardan su estado con Compose.
+    testImplementation("androidx.compose.runtime:runtime:1.11.4")
+}
