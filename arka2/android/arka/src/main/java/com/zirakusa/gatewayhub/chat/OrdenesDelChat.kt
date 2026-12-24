@@ -94,7 +94,7 @@ class OrdenesDelChat(manos: Hands, private val textos: Resources, private val re
     /** Hace la orden y dice cómo quedó. Vacío si no era una orden: no se hace nada. */
     fun atender(texto: String, porVoz: Boolean, enChat: String): List<Respuesta> {
         if (!entiende(texto, enChat)) return emptyList()
-        return recoge { estado.send(texto, porVoz) }
+        return recoge { estado.send(FiltroDelChat.sinQueDiga(texto), porVoz) }
     }
 
     /** La persona contestó al permiso que pidió la última respuesta. */

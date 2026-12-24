@@ -27,6 +27,13 @@ internal object FiltroDelChat {
     private val deMusica = Regex("\\b(?:musica|cancion(?:es)?|temas?|pistas?|discos?|album(?:es)?|artistas?|playlists?|stone|spotify|youtube|reproduccion|reproductor|podcasts?|radio|" +
         "lista de reproduccion|recomendaciones|mix|play|audio|video)\\b")
 
+    /** «Manda a Luis a dormir» no es un mensaje: no dice ni «mensaje» ni «que…». */
+    private val mandaAHacer = Regex("^(?:manda|mandale|envia|enviale|escribe|escribele)(?: a| al)? (?!(?:un |el )?(?:mensaje|sms|texto|whatsapp)\\b)(?:(?!que |diciendo ).)*? (?:a|al|para) \\S+")
+    /** «Llama la atención», «marca la diferencia», «marca un antes y un después»; «marca el 099…» y «marca el número…» sí llaman. */
+    private val noEsMarcar = Regex("^(?:llama|llamar|marca|marcar) (?:la|el|los|las|un|una|unos|unas|en|con|como|si|esto|eso|todas?|todos?) (?!(?:numero |telefono )?[0-9])")
+    /** «Crea una nota musical», «haz una nota aclaratoria»: ahí «nota» no es la de Notas. */
+    private val notaDeOtraCosa = Regex("^(?:crea|haz|escribe|guarda|nueva)(?: una)? nota (?:musical|musicales|aclaratoria|informativa|periodistica|de prensa|de voz|al pie|a pie|final|media|alta|baja|perfecta|maxima|minima|adhesiva|simple|formal|bonita|graciosa|corta|larga|breve)\\b")
+
     private const val ABRIR = "(?:abre|abrir|abreme|abras|inicia|iniciar|lanza|ejecuta|entra a|entra en|ve a|ir a|llevame a|muestra|muestrame|ensename|pon|sal de|cierra|cerrar|cierrame|quita)"
     private val abrir = Regex("^(?:quiero |quiero que |puedes |por favor )?$ABRIR\\b")
     private val conArticulo = Regex("^(?:quiero |quiero que |puedes |por favor )?$ABRIR (?:el|la|los|las|un|una|unos|unas|mi|mis|tu|tus|su|este|esta|ese|esa) (?!app |aplicacion )")
@@ -41,6 +48,11 @@ internal object FiltroDelChat {
     private val AGENDA = palabras(RELLENO, CUANDO, "tengo agenda calendario evento eventos reunion reuniones cita citas pendiente pendientes plan planes para algo compromisos hacer recordatorios")
     private val DIA = palabras(RELLENO, CUANDO, "buenos buenas resumen resumeme dame haz muestrame cuentame novedades agenda pendientes tengo mocos arka")
     private val RECOMENDADO = palabras(RELLENO, "recomienda recomiendame recomendaciones recomendacion recomendada recomendadas recomendado sugiere sugiereme sugerencias pon ponme reproduce toca musica cancion canciones temas stone una un algo mix diario dia descubre descubrimientos para escuchar unas")
+
+    private val queDiga = Regex("^((?:\\S+\\s+){0,4}?(?:an[oó]ta(?:me)?|ap[uú]nta(?:me)?|toma nota|nueva nota|(?:guarda|crea|haz|escribe)(?:me)? una nota))\\s*[,:]?\\s+" +
+        "(?:que|donde)\\s+(?:diga|ponga)(?:\\s+que)?\\s*:?\\s+(?=\\S)", RegexOption.IGNORE_CASE)
+    /** «Crea una nota que diga comprar leche» → «Crea una nota comprar leche»: las reglas guardaban «diga comprar leche». */
+    fun sinQueDiga(dicho: String): String = queDiga.replace(dicho.trim()) { it.groupValues[1] + " " }
 
     private fun solo(t: String, permitidas: Set<String>) = t.split(' ').all { it.isBlank() || it in permitidas }
 
@@ -65,9 +77,9 @@ internal object FiltroDelChat {
         if (!llevaTexto && deTexto.containsMatchIn(t)) return false
         return when (c.action) {
             Action.OPEN, Action.CLOSE -> abre(t, n, c, tieneApp)
-            Action.MESSAGE -> c["who"].orEmpty().let { quien -> quien.split(' ').size <= 3 && Regex("\\b(?:a|al|para)(?: el| la| mi| mis)? ${Regex.escape(quien.removePrefix("mi ").removePrefix("la ").removePrefix("el "))}\\b").containsMatchIn(t) }
+            Action.MESSAGE -> !mandaAHacer.containsMatchIn(t) && c["who"].orEmpty().let { quien -> quien.split(' ').size <= 3 && Regex("\\b(?:a|al|para)(?: el| la| mi| mis)? ${Regex.escape(quien.removePrefix("mi ").removePrefix("la ").removePrefix("el "))}\\b").containsMatchIn(t) }
             Action.CALL -> c["who"].orEmpty().let { quien -> quien.split(' ').size <= 3 || quien.any(Char::isDigit) } &&
-                !Regex("^llama (?:la|el|los|las|un|una) ").containsMatchIn(t)
+                !noEsMarcar.containsMatchIn(t)
             Action.PLAY_MUSIC -> c["query"].let { q -> q == null || deMusica.containsMatchIn(t) && n <= 12 || cancion(if ("escuchar a " in t) q.removePrefix("a ") else q) }
             Action.PLAY_RECOMMENDED -> solo(t, RECOMENDADO) && (deMusica.containsMatchIn(t) || "recomendacion" in t || "algo" in t)
             Action.MEDIA -> deMusica.containsMatchIn(t) || n > 2 || musicaAntes ||
@@ -77,7 +89,7 @@ internal object FiltroDelChat {
             Action.DATE -> solo(t, FECHA)
             Action.AGENDA -> solo(t, AGENDA)
             Action.TODAY -> solo(t, DIA) && t !in setOf("haz un resumen", "dame un resumen", "resumen", "haz resumen")
-            Action.NOTE -> !Regex("^(?:escribe|haz|crea|genera) (?:me )?una nota (?:de|sobre) |\\b(?:este texto|del texto|ideas principales|lo que te|lo que me|lo anterior|lo que dij)").containsMatchIn(t)
+            Action.NOTE -> !notaDeOtraCosa.containsMatchIn(t) && !Regex("^(?:escribe|haz|crea|genera) (?:me )?una nota (?:de|sobre) |\\b(?:este texto|del texto|ideas principales|lo que te|lo que me|lo anterior|lo que dij)").containsMatchIn(t)
             Action.TOOL -> herramienta(t, n, c, herramientas)
             else -> true
         }

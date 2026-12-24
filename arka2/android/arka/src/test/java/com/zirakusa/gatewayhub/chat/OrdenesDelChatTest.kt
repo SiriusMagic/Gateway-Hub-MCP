@@ -53,6 +53,17 @@ class OrdenesDelChatTest {
         assertEquals(listOf("alarm 7:0"), manos.done)
     }
 
+    @Test fun laNotaGuardaSoloLoQueDebeDecir() {
+        for (t in listOf("crea una nota que diga comprar leche", "Crea una nota que diga: comprar leche", "haz una nota que diga que comprar leche", "Mocos, guarda una nota que diga comprar leche",
+            "crea una nota comprar leche", "anota comprar leche", "por favor crea una nota donde diga comprar leche")) {
+            manos.notes.clear(); nuevas().atender(t, false, "a")
+            assertEquals(t, listOf("comprar leche"), manos.notes.map { it.second.lowercase() })
+        }
+        // Lo que va dentro de la nota no se toca.
+        manos.notes.clear(); nuevas().atender("anota que Luis quiere una nota que diga hola", false, "a")
+        assertTrue(manos.notes.toString(), manos.notes.single().second.contains("que diga hola"))
+    }
+
     @Test fun variasEnUnaFrase() {
         val o = nuevas()
         val r = o.atender("enciende la linterna y dime la hora", false, "a")
