@@ -41,9 +41,6 @@ jest.mock('../../services/downloads', () => ({
     syncWithActiveDownloads: jest.fn().mockResolvedValue(undefined),
   },
 }));
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
 
 type HeaderFixture = {
   source: {file: string; bytes: number};

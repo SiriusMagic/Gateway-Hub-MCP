@@ -15,9 +15,6 @@ import * as estimator from '../../utils/memoryEstimator';
 import {Model, ModelOrigin} from '../../utils/types';
 import {modelStore, uiStore} from '..';
 
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
 jest.mock('../../services/memory/budget', () => {
   const actual = jest.requireActual('../../services/memory/budget');
   return {...actual, budgetFor: jest.fn(actual.budgetFor)};

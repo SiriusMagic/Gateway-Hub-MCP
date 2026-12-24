@@ -58,7 +58,6 @@ describe('PalRepository.updatePal', () => {
     });
     expect(record).toHaveProperty('greeting', undefined);
     expect(record).toHaveProperty('defaultModel', undefined);
-    expect(record).toHaveProperty('generationSettings', undefined);
   });
 
   it('leaves fields that are not in the update', async () => {

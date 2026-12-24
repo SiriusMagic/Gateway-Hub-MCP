@@ -597,7 +597,9 @@
         "messageInput": "Escribe tu mensaje",
         "addImage": "Añadir imagen",
         "selectPal": "Elegir pal",
-        "startVideo": "Empezar el análisis de video"
+        "startVideo": "Empezar el análisis de video",
+        "imagePreview": "Imagen {{index}} de {{total}}",
+        "removeImage": "Quitar imagen {{index}}"
       }
     },
     "chatGenerationSettingsSheet": {
@@ -824,7 +826,8 @@
         "removePromptLabel": "Eliminar prompt"
       },
       "color": "Color",
-      "paramRequired": "Falta {{label}}"
+      "paramRequired": "Falta {{label}}",
+      "paramSelect": "Elige {{label}}"
     },
     "assistantPalSheet": {
       "title": {
@@ -1065,6 +1068,8 @@
     "emptyNoMatches": "Ningún pal coincide con la búsqueda.",
     "startChatError": "No se pudo iniciar el chat. Inténtalo de nuevo.",
     "shareError": "No se pudo compartir el pal. Inténtalo de nuevo.",
+    "cardFallback": "Asistente",
+    "cardFallbackVideo": "Asistente con cámara",
     "switchModel": {
       "title": "¿Cambiar de modelo?",
       "message": "¿Cambiar a \"{{modelName}}\" para este pal?",
@@ -1084,7 +1089,7 @@
   },
   "camera": {
     "permissionTitle": "Permiso de cámara requerido",
-    "permissionMessage": "Pocket Pal necesita acceso a la cámara para analizar imágenes",
+    "permissionMessage": "Arka necesita acceso a la cámara para analizar imágenes",
     "requestingPermission": "Solicitando permiso de cámara...",
     "noDevice": "No se encontró ningún dispositivo de cámara",
     "errorTitle": "Error de cámara",

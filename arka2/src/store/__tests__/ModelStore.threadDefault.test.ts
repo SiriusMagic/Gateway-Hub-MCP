@@ -19,10 +19,6 @@ jest.mock('../../services/downloads', () => ({
   },
 }));
 
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
-
 const repeat = (value: number, count: number) =>
   Array.from({length: count}, () => value);
 

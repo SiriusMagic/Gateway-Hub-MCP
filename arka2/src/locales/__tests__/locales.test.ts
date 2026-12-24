@@ -23,7 +23,6 @@ const EXPECTED_SECTIONS = [
   'models',
   'completionParams',
   'about',
-  'feedback',
   'components',
   'palsScreen',
   'validation',
@@ -40,7 +39,6 @@ const EXPECTED_SECTIONS = [
   'downloadBanner',
   'voiceInput',
   'voiceMode',
-  'plus',
 ];
 
 const ALL_LANGUAGES: AvailableLanguage[] = [

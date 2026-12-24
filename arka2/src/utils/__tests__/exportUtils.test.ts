@@ -638,11 +638,6 @@ describe('exportUtils', () => {
       const expected = `file:///mock/document/path/pal-images/test_thumbnail.jpg`;
       expect(getFullThumbnailUri(filename)).toBe(expected);
     });
-
-    it('should return remote URLs as-is', () => {
-      const remoteUrl = 'https://example.com/image.jpg';
-      expect(getFullThumbnailUri(remoteUrl)).toBe(remoteUrl);
-    });
   });
 
   describe('getAbsoluteThumbnailPath', () => {

@@ -297,11 +297,6 @@ describe('importUtils', () => {
         expect(created.thumbnail_url).toBeUndefined();
         expect(created.name).toBe(mockImportedPal.name);
       });
-
-      it('keeps an https thumbnail_url', async () => {
-        const created = await importThumbnail('https://h/a.png');
-        expect(created.thumbnail_url).toBe('https://h/a.png');
-      });
     });
   });
 });

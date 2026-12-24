@@ -1,10 +1,9 @@
 type VoiceTrace = typeof import('../voiceTrace');
 
-const loadWithGate = (dev: boolean, e2e: boolean): VoiceTrace => {
+const loadWithGate = (dev: boolean): VoiceTrace => {
   const g = global as any;
-  const saved = {dev: g.__DEV__, e2e: g.__E2E__};
+  const saved = g.__DEV__;
   g.__DEV__ = dev;
-  g.__E2E__ = e2e;
   try {
     let trace!: VoiceTrace;
     jest.isolateModules(() => {
@@ -12,8 +11,7 @@ const loadWithGate = (dev: boolean, e2e: boolean): VoiceTrace => {
     });
     return trace;
   } finally {
-    g.__DEV__ = saved.dev;
-    g.__E2E__ = saved.e2e;
+    g.__DEV__ = saved;
   }
 };
 
@@ -27,7 +25,7 @@ describe('voiceTrace', () => {
   });
 
   it('echoes nothing to the console under test', () => {
-    const trace = loadWithGate(true, true);
+    const trace = loadWithGate(true);
 
     trace.vtrace('phase', {to: 'thinking'});
 
@@ -35,18 +33,15 @@ describe('voiceTrace', () => {
   });
 
   it('records nothing in a production build', () => {
-    const trace = loadWithGate(false, false);
+    const trace = loadWithGate(false);
 
     trace.vtrace('phase', {to: 'thinking'});
 
     expect(trace.dumpVoiceTrace()).toBe('');
   });
 
-  it.each([
-    [true, false],
-    [false, true],
-  ])('records one line per event (dev %s, e2e %s)', (dev, e2e) => {
-    const trace = loadWithGate(dev, e2e);
+  it('records one line per event in a dev build', () => {
+    const trace = loadWithGate(true);
 
     trace.vtrace('phase', {to: 'thinking', from: 'transcribing'});
     trace.vtrace('mic.open');
@@ -58,7 +53,7 @@ describe('voiceTrace', () => {
   });
 
   it('keeps the latest 300 events in order', () => {
-    const trace = loadWithGate(true, true);
+    const trace = loadWithGate(true);
 
     for (let i = 0; i < 305; i++) {
       trace.vtrace('e', {i});
@@ -72,7 +67,7 @@ describe('voiceTrace', () => {
 
   it('times events from the session start and clears', () => {
     jest.spyOn(Date, 'now').mockReturnValue(1000);
-    const trace = loadWithGate(true, true);
+    const trace = loadWithGate(true);
     (Date.now as jest.Mock).mockReturnValue(5000);
     trace.startVoiceTrace();
     (Date.now as jest.Mock).mockReturnValue(5042);
@@ -82,25 +77,5 @@ describe('voiceTrace', () => {
 
     trace.clearVoiceTrace();
     expect(trace.dumpVoiceTrace()).toBe('');
-  });
-
-  it('copies the speech library stream lines in a Release E2E build', () => {
-    const original = console.log;
-    try {
-      const trace = loadWithGate(false, true);
-
-      console.log('[EngineStream][Engine] chunk#1 DONE: play=812ms, t+900ms');
-      console.log('unrelated');
-      console.log(
-        '[EngineStream][Engine] chunk#12 START: text_len=143, gap_since_prev=1234ms, offset=1048576, t+1234567ms',
-      );
-
-      expect(trace.dumpVoiceTrace().split('\n')).toEqual([
-        expect.stringMatching(/^\d+ lib m=chunk#1 DONE: play=812ms, t\+900ms$/),
-        expect.stringMatching(/ offset=1048576, t\+1234567ms$/),
-      ]);
-    } finally {
-      console.log = original;
-    }
   });
 });

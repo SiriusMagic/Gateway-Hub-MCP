@@ -21,9 +21,6 @@ jest.mock('../../services/downloads', () => ({
     syncWithActiveDownloads: jest.fn().mockResolvedValue(undefined),
   },
 }));
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
 jest.mock('../../services/deviceRules/signals', () => ({
   readDeviceSignals: jest
     .fn()

@@ -3288,14 +3288,17 @@ describe('ModelStore', () => {
     });
 
     describe('addHFModel over an existing record', () => {
-      const ios = cases[0];
+      const caso = cases[0];
+      const proyectores = ['BF16', 'F16', 'F32'].map(
+        tipo => `${caso.repo}/mmproj-${tipo}.gguf`,
+      );
       const snapshot = (value: unknown) => JSON.parse(JSON.stringify(value));
       const projectorIds = () =>
         modelStore.models
           .filter(
             m =>
               m.modelType === ModelType.PROJECTION &&
-              m.id.startsWith(`${ios.repo}/`),
+              m.id.startsWith(`${caso.repo}/`),
           )
           .map(m => m.id);
 
@@ -3312,7 +3315,7 @@ describe('ModelStore', () => {
       };
 
       it('upgrades a preset stub and keeps its identity and settings', async () => {
-        const preset = seedPresets(ios);
+        const preset = seedPresets(caso);
         runInAction(() => {
           preset.capabilities = ['questionAnswering'];
           preset.completionSettings = {
@@ -3321,8 +3324,8 @@ describe('ModelStore', () => {
           };
         });
         const before = snapshot(preset);
-        const hfModel = searchModel(ios.repo);
-        const modelFile = fileOf(hfModel, ios.filename);
+        const hfModel = searchModel(caso.repo);
+        const modelFile = fileOf(hfModel, caso.filename);
 
         await modelStore.addHFModel(hfModel, modelFile);
 
@@ -3337,8 +3340,8 @@ describe('ModelStore', () => {
           modelType: ModelType.VISION,
           capabilities: ['questionAnswering', 'vision'],
           visionEnabled: true,
-          defaultProjectionModel: ios.projector,
-          compatibleProjectionModels: [ios.projector],
+          defaultProjectionModel: caso.projector,
+          compatibleProjectionModels: proyectores,
           hfModelFile: expect.objectContaining({oid: modelFile.oid}),
         });
         expect(record?.hfModel?.siblings).toEqual(hfModel.siblings);
@@ -3346,13 +3349,13 @@ describe('ModelStore', () => {
           before.completionSettings,
         );
         expect(snapshot(record?.chatTemplate)).toEqual(before.chatTemplate);
-        expect(projectorIds()).toEqual([ios.projector]);
+        expect(projectorIds()).toEqual(proyectores);
       });
 
       it('leaves the record unchanged when the repo ships no mmproj', async () => {
-        const preset = seedPresets(ios);
+        const preset = seedPresets(caso);
         const before = snapshot(modelStore.models);
-        const searched = searchModel(ios.repo);
+        const searched = searchModel(caso.repo);
         const hfModel = {
           ...searched,
           siblings: searched.siblings.filter(
@@ -3360,25 +3363,25 @@ describe('ModelStore', () => {
           ),
         };
 
-        await modelStore.addHFModel(hfModel, fileOf(hfModel, ios.filename));
+        await modelStore.addHFModel(hfModel, fileOf(hfModel, caso.filename));
 
         expect(snapshot(modelStore.models)).toEqual(before);
         expect(modelStore.models.find(m => m.id === preset.id)).toBe(preset);
       });
 
       it('leaves an onboarding entry (no siblings) text-only', async () => {
-        const preset = seedPresets(ios);
+        const preset = seedPresets(caso);
         const before = snapshot(modelStore.models);
-        const hfModel = {...searchModel(ios.repo), siblings: []};
+        const hfModel = {...searchModel(caso.repo), siblings: []};
 
-        await modelStore.addHFModel(hfModel, {rfilename: ios.filename});
+        await modelStore.addHFModel(hfModel, {rfilename: caso.filename});
 
         expect(snapshot(modelStore.models)).toEqual(before);
         expect(preset.supportsMultimodal).toBeFalsy();
       });
 
       it('leaves a draft-only file next to an mmproj text-only', async () => {
-        const searched = searchModel(ios.repo);
+        const searched = searchModel(caso.repo);
         const draftFile = {rfilename: 'mtp-gemma-3-4b-it-Q8_0.gguf'};
         const hfModel = {
           ...searched,
@@ -3398,8 +3401,8 @@ describe('ModelStore', () => {
       });
 
       it('writes no projector fields onto a draft-only record by its header', async () => {
-        const hfModel = searchModel(ios.repo);
-        const modelFile = fileOf(hfModel, ios.filename);
+        const hfModel = searchModel(caso.repo);
+        const modelFile = fileOf(hfModel, caso.filename);
         const record = seedRecord(
           {
             ...hfAsModel({...hfModel, siblings: []}, modelFile),
@@ -3419,8 +3422,8 @@ describe('ModelStore', () => {
       });
 
       it('writes no projector fields onto a DRAFT stub', async () => {
-        const hfModel = searchModel(ios.repo);
-        const modelFile = fileOf(hfModel, ios.filename);
+        const hfModel = searchModel(caso.repo);
+        const modelFile = fileOf(hfModel, caso.filename);
         const record = seedRecord({
           ...hfAsModel({...hfModel, siblings: []}, modelFile),
           modelType: ModelType.DRAFT,
@@ -3434,10 +3437,9 @@ describe('ModelStore', () => {
       });
 
       it('refreshes the projector list of a vision record and keeps the user pick', async () => {
-        const android = cases[1];
-        const hfModel = searchModel(android.repo);
-        const modelFile = fileOf(hfModel, android.filename);
-        const userPick = `${android.repo}/mmproj-F32.gguf`;
+        const hfModel = searchModel(caso.repo);
+        const modelFile = fileOf(hfModel, caso.filename);
+        const userPick = `${caso.repo}/mmproj-F32.gguf`;
         const record = seedRecord({
           ...hfAsModel(hfModel, modelFile),
           compatibleProjectionModels: [userPick],
@@ -3447,18 +3449,17 @@ describe('ModelStore', () => {
         await modelStore.addHFModel(hfModel, modelFile);
 
         expect(record.compatibleProjectionModels).toEqual([
-          `${android.repo}/mmproj-BF16.gguf`,
-          `${android.repo}/mmproj-F16.gguf`,
+          `${caso.repo}/mmproj-BF16.gguf`,
+          `${caso.repo}/mmproj-F16.gguf`,
           userPick,
         ]);
         expect(record.defaultProjectionModel).toBe(userPick);
       });
 
       it('keeps the user pick on a vision record that has no modelType', async () => {
-        const android = cases[1];
-        const hfModel = searchModel(android.repo);
-        const modelFile = fileOf(hfModel, android.filename);
-        const userPick = `${android.repo}/mmproj-F32.gguf`;
+        const hfModel = searchModel(caso.repo);
+        const modelFile = fileOf(hfModel, caso.filename);
+        const userPick = `${caso.repo}/mmproj-F32.gguf`;
         const record = seedRecord({
           ...hfAsModel(hfModel, modelFile),
           modelType: undefined,
@@ -3475,8 +3476,8 @@ describe('ModelStore', () => {
       });
 
       it('takes projector ids only from mmproj .gguf siblings', async () => {
-        const preset = seedPresets(ios);
-        const searched = searchModel(ios.repo);
+        const preset = seedPresets(caso);
+        const searched = searchModel(caso.repo);
         const hfModel = {
           ...searched,
           siblings: [
@@ -3488,19 +3489,19 @@ describe('ModelStore', () => {
           ],
         };
 
-        await modelStore.addHFModel(hfModel, fileOf(hfModel, ios.filename));
+        await modelStore.addHFModel(hfModel, fileOf(hfModel, caso.filename));
 
-        expect(preset.compatibleProjectionModels).toEqual([ios.projector]);
-        expect(projectorIds()).toEqual([ios.projector]);
+        expect(preset.compatibleProjectionModels).toEqual(proyectores);
+        expect(projectorIds()).toEqual(proyectores);
       });
 
       it('a Vision-off download over a preset stub keeps Vision off and fetches only the LLM', async () => {
-        const preset = seedPresets(ios);
-        const hfModel = searchModel(ios.repo);
+        const preset = seedPresets(caso);
+        const hfModel = searchModel(caso.repo);
 
         await modelStore.downloadHFModel(
           hfModel,
-          fileOf(hfModel, ios.filename),
+          fileOf(hfModel, caso.filename),
           {enableVision: false},
         );
         await new Promise(resolve => setTimeout(resolve, 50));

@@ -8,10 +8,6 @@ import {createModel} from '../../../jest/fixtures/models';
 import {modelStore} from '..';
 import {LOOKIE_DEFAULT_MODEL} from '../builtinPalModels';
 
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
-
 jest.mock('../../services/downloads', () => ({
   DownloadCancelledError: class extends Error {},
   downloadManager: require('../../../__mocks__/services/downloads')

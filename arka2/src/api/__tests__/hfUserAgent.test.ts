@@ -2,14 +2,11 @@
  * Attribution User-Agent on outbound HF requests.
  *
  * Asserts the versioned UA header is present on all four hf.ts request sites:
- *   fetchModels (axios), fetchModelInfo (axios),
- *   fetchModelFilesDetails (fetch), fetchGGUFSpecs (fetch).
+ *   fetchModels, fetchModelInfo, fetchModelFilesDetails, fetchGGUFSpecs.
  *
  * DeviceInfo.getVersion() is mocked to '1.0.0' via the device-info fixture, so
- * the expected UA is `PocketPal/1.0.0 (ai.pocketpal)`.
+ * the expected UA is `Arka/1.0.0 (com.zirakusa.gatewayhub)`.
  */
-
-import axios from 'axios';
 
 import {
   fetchModels,
@@ -19,26 +16,28 @@ import {
 } from '../hf';
 import {hfUserAgent} from '../../utils/hfUserAgent';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
-
-const EXPECTED_UA = 'PocketPal/1.0.0 (ai.pocketpal)';
+const EXPECTED_UA = 'Arka/1.0.0 (com.zirakusa.gatewayhub)';
 
 describe('hf.ts attribution User-Agent', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('hfUserAgent builds PocketPal/<version> (ai.pocketpal)', () => {
+  it('hfUserAgent builds Arka/<version>', () => {
     expect(hfUserAgent()).toBe(EXPECTED_UA);
   });
 
-  it('fetchModels (axios) sends the UA header', async () => {
-    mockedAxios.get.mockResolvedValueOnce({data: [], headers: {}});
+  it('fetchModels sends the UA header', async () => {
+    const fetchSpy = jest.fn().mockResolvedValue({
+      ok: true,
+      headers: {get: () => null},
+      json: () => Promise.resolve([]),
+    });
+    global.fetch = fetchSpy as any;
 
     await fetchModels({search: 'x'});
 
-    expect(mockedAxios.get).toHaveBeenCalledWith(
+    expect(fetchSpy).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
         headers: expect.objectContaining({'User-Agent': EXPECTED_UA}),
@@ -46,12 +45,17 @@ describe('hf.ts attribution User-Agent', () => {
     );
   });
 
-  it('fetchModelInfo (axios) sends the UA header', async () => {
-    mockedAxios.get.mockResolvedValueOnce({data: {id: 'author/model'}});
+  it('fetchModelInfo sends the UA header', async () => {
+    const fetchSpy = jest.fn().mockResolvedValue({
+      ok: true,
+      headers: {get: () => null},
+      json: () => Promise.resolve({id: 'author/model'}),
+    });
+    global.fetch = fetchSpy as any;
 
     await fetchModelInfo({repoId: 'author/model'});
 
-    expect(mockedAxios.get).toHaveBeenCalledWith(
+    expect(fetchSpy).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
         headers: expect.objectContaining({'User-Agent': EXPECTED_UA}),
@@ -59,7 +63,7 @@ describe('hf.ts attribution User-Agent', () => {
     );
   });
 
-  it('fetchModelFilesDetails (fetch) sends the UA header', async () => {
+  it('fetchModelFilesDetails sends the UA header', async () => {
     const fetchSpy = jest.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve([]),
@@ -76,7 +80,7 @@ describe('hf.ts attribution User-Agent', () => {
     );
   });
 
-  it('fetchGGUFSpecs (fetch) sends the UA header', async () => {
+  it('fetchGGUFSpecs sends the UA header', async () => {
     const fetchSpy = jest.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({gguf: {}}),
@@ -94,11 +98,16 @@ describe('hf.ts attribution User-Agent', () => {
   });
 
   it('keeps Authorization alongside the UA when a token is supplied', async () => {
-    mockedAxios.get.mockResolvedValueOnce({data: [], headers: {}});
+    const fetchSpy = jest.fn().mockResolvedValue({
+      ok: true,
+      headers: {get: () => null},
+      json: () => Promise.resolve([]),
+    });
+    global.fetch = fetchSpy as any;
 
     await fetchModels({search: 'x', authToken: 'hf_abc'});
 
-    expect(mockedAxios.get).toHaveBeenCalledWith(
+    expect(fetchSpy).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
         headers: expect.objectContaining({

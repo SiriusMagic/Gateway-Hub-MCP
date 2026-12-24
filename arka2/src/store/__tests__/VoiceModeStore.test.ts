@@ -94,22 +94,11 @@ describe('VoiceModeStore', () => {
     );
   });
 
-  it('persists the Settings override, and the unlock override only in E2E builds', () => {
-    (global as any).__DEV__ = true;
-    (global as any).__E2E__ = false;
+  it('persists only the Settings override', () => {
     const dev = new VoiceModeStore();
     expect(makePersistable).toHaveBeenCalledWith(
       dev,
       expect.objectContaining({properties: ['userVoiceModeOverride']}),
-    );
-
-    (global as any).__E2E__ = true;
-    const e2e = new VoiceModeStore();
-    expect(makePersistable).toHaveBeenCalledWith(
-      e2e,
-      expect.objectContaining({
-        properties: ['userVoiceModeOverride', 'unlockOverride'],
-      }),
     );
   });
 

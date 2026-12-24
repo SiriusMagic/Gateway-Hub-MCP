@@ -120,7 +120,7 @@ class MockModelStore {
   generationSlot = new GenerationSlot();
   benchmarkActive: boolean = false;
   isContextLoading: boolean = false;
-  loadingModel: Model | undefined;
+  loadingModel: Model | undefined = undefined;
   appState: AppStateStatus = 'active';
 
   constructor() {

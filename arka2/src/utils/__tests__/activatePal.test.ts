@@ -79,7 +79,7 @@ describe('activatePalWithModel', () => {
     await activatePalWithModel(pal(downloaded), navigation);
 
     expect(alert).toHaveBeenCalledWith(
-      'Switch Model?',
+      'Switch model?',
       expect.any(String),
       expect.any(Array),
     );

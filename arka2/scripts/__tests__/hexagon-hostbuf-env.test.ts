@@ -3,7 +3,7 @@ import * as path from 'path';
 
 const MAIN_APPLICATION = path.join(
   __dirname,
-  '../../android/app/src/main/java/com/pocketpalai/MainApplication.kt',
+  '../../android/app/src/main/java/com/zirakusa/arka/MainApplication.kt',
 );
 
 it('turns Hexagon host buffers off before the native libraries load', () => {

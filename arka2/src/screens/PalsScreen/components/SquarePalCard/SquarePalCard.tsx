@@ -260,16 +260,14 @@ export const SquarePalCard: React.FC<SquarePalCardProps> = observer(
                 {/* Middle content */}
                 <View style={styles.middleContent}>
                   {/* Description */}
-                  {(() => {
-                    const displayContent = getDisplayContent(pal);
-                    return displayContent ? (
-                      <Text
-                        style={styles.description}
-                        numberOfLines={shouldShowModelWarning ? 1 : 2}>
-                        {displayContent}
-                      </Text>
-                    ) : null;
-                  })()}
+                  <Text
+                    style={styles.description}
+                    numberOfLines={shouldShowModelWarning ? 1 : 2}>
+                    {getDisplayContent(pal) ||
+                      (hasVideoCapability(pal)
+                        ? l10n.palsScreen.cardFallbackVideo
+                        : l10n.palsScreen.cardFallback)}
+                  </Text>
 
                   {/* Model Warning */}
                   {shouldShowModelWarning && (

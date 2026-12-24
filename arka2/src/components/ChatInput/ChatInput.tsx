@@ -475,9 +475,10 @@ export const ChatInput = observer(
                     <Image
                       source={{uri}}
                       style={styles.previewImage}
-                      accessibilityLabel={`Image preview ${index + 1} of ${
-                        selectedImages.length
-                      }`}
+                      accessibilityLabel={t(
+                        l10n.components.chatInput.a11y.imagePreview,
+                        {index: index + 1, total: selectedImages.length},
+                      )}
                     />
                     <IconButton
                       icon="close-circle"
@@ -485,7 +486,10 @@ export const ChatInput = observer(
                       iconColor={theme.colors.error}
                       style={styles.removeImageButton}
                       onPress={() => handleRemoveImage(index)}
-                      accessibilityLabel={`Remove image ${index + 1}`}
+                      accessibilityLabel={t(
+                        l10n.components.chatInput.a11y.removeImage,
+                        {index: index + 1},
+                      )}
                     />
                   </View>
                 ))}

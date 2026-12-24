@@ -81,16 +81,17 @@ describe('PalsScreen', () => {
   });
 
   it('reflows the flat list on a width change without remounting it', () => {
-    const {UNSAFE_getByType, UNSAFE_getAllByType, rerender} = renderScreen();
+    const {getByTestId, UNSAFE_getByType, UNSAFE_getAllByType} = renderScreen();
     const list = UNSAFE_getByType(FlatList).instance;
     expect(UNSAFE_getAllByType(PalGridRow)[0].props.row.items).toHaveLength(2);
 
     (useWindowDimensions as jest.Mock).mockReturnValue({
       ...mockWindow,
-      width: 1200,
+      width: 500,
     });
     const before = UNSAFE_getAllByType(PalGridRow)[0].props.cardWidth;
-    rerender(<PalsScreen />);
+    // The mocked hook does not re-render by itself.
+    fireEvent.press(getByTestId('bottom-action-search'));
     expect(UNSAFE_getByType(FlatList).instance).toBe(list);
     expect(UNSAFE_getAllByType(PalGridRow)[0].props.cardWidth).not.toBe(before);
   });

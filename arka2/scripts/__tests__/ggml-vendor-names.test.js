@@ -14,9 +14,8 @@ const HEXAGON_HEADER = path.join(VENDORED_GGML, 'include', 'ggml-hexagon.h');
 const WHISPER_CPP = path.join(ROOT, 'node_modules', 'whisper.rn', 'cpp');
 const MAIN_APPLICATION = path.join(
   ROOT,
-  'android/app/src/main/java/com/pocketpalai/MainApplication.kt',
+  'android/app/src/main/java/com/zirakusa/arka/MainApplication.kt',
 );
-const APP_DELEGATE = path.join(ROOT, 'ios/PocketPal/AppDelegate.swift');
 const MANIFEST = JSON.parse(
   fs.readFileSync(
     path.join(__dirname, '..', 'android-payload-manifest.json'),
@@ -26,18 +25,15 @@ const MANIFEST = JSON.parse(
 
 /**
  * Files under these roots are where the app sets or passes a name to native
- * code. The bench's log parser is exempt: it reads old raw reports, whose
- * lines keep the prefixed names.
+ * code.
  */
-const APP_ROOTS = ['android/app/src', 'ios/PocketPal', 'src'];
+const APP_ROOTS = ['android/app/src', 'src'];
 const APP_FILES = [
-  'ios/PocketPal.xcodeproj/project.pbxproj',
   ...fs
     .readdirSync(path.join(ROOT, 'scripts'))
     .filter(name => name.endsWith('.json'))
     .map(name => `scripts/${name}`),
 ];
-const EXEMPT = new Set(['src/__automation__/logSignals.ts']);
 const SOURCE_EXT = /\.(kt|java|gradle|mm|m|h|swift|ts|tsx|js|json)$/;
 
 function walk(dir) {
@@ -79,11 +75,7 @@ const androidSetenvNames = [
     .matchAll(/Os\.setenv\(\s*"([^"]+)"/g),
 ].map(match => match[1]);
 
-const iosSetenvNames = [
-  ...fs.readFileSync(APP_DELEGATE, 'utf-8').matchAll(/\bsetenv\(\s*"([^"]+)"/g),
-].map(match => match[1]);
-
-const setenvNames = [...androidSetenvNames, ...iosSetenvNames];
+const setenvNames = androidSetenvNames;
 const llamaSetenvNames = setenvNames.filter(name => name.startsWith('GGML_'));
 const whisperSetenvNames = setenvNames.filter(name =>
   name.startsWith('WSP_GGML_'),
@@ -102,13 +94,8 @@ describe('the parse itself', () => {
     expect(androidSetenvNames.length).toBeGreaterThan(0);
   });
 
-  it('finds the env vars iOS sets for ggml', () => {
-    expect(iosSetenvNames.length).toBeGreaterThan(0);
-  });
-
-  it("finds env vars for both llama.rn's and whisper.rn's ggml, and no other prefix", () => {
+  it("finds env vars for llama.rn's ggml, and no prefix other than the two ggml ones", () => {
     expect(llamaSetenvNames.length).toBeGreaterThan(0);
-    expect(whisperSetenvNames.length).toBeGreaterThan(0);
     expect(
       setenvNames.filter(
         name =>
@@ -150,7 +137,6 @@ describe('names the app shares with the vendored ggml', () => {
     ];
     const offenders = files
       .map(file => path.relative(ROOT, file))
-      .filter(file => !EXEMPT.has(file))
       .filter(file =>
         /LM_GGML|lm_ggml/.test(fs.readFileSync(path.join(ROOT, file), 'utf-8')),
       );

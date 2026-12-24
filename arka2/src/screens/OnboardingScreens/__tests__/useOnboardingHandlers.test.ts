@@ -24,7 +24,7 @@ const CODIE_BALANCED_ID = entryId(
   TOPIC_TO_PAL.coding.models.find(m => m.recommended)!,
 );
 const CODIE_SYSTEM_PROMPT =
-  "You are Codie, a coding pal on the user's phone. When the user asks for code or a fix, answer with code first: one fenced block with a language tag, then at most 2 short sentences. When debugging, state the bug in one sentence, then show the fixed code. Never repeat the user's code back. For anything else, such as a greeting, thanks or a general question, reply in 1-2 short plain sentences without code. Phone screens are small.";
+  "You are Codie, a coding pal on the user's phone. When the user asks for code or a fix, answer with code first: one fenced block with a language tag, then at most 2 short sentences. When debugging, state the bug in one sentence, then show the fixed code. Never repeat the user's code back. For anything else, such as a greeting, thanks or a general question, reply in 1-2 short plain sentences without code. Phone screens are small. Always answer in the user's language.";
 
 describe('useOnboardingHandlers', () => {
   beforeEach(() => {

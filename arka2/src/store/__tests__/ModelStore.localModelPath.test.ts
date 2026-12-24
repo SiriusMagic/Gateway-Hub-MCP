@@ -33,9 +33,6 @@ jest.mock('../../services/downloads', () => {
 
 // Keep the device-rules network boundary and signal read deterministic, matching
 // the main ModelStore suite.
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
 jest.mock('../../services/deviceRules/signals', () => ({
   readDeviceSignals: jest
     .fn()

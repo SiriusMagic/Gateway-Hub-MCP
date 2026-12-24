@@ -42,11 +42,7 @@ describe('Phonon release pins', () => {
   });
 
   it('commits no local Phonon binary override', () => {
-    for (const file of [
-      'android/gradle.properties',
-      'android/build.gradle',
-      'ios/Podfile',
-    ]) {
+    for (const file of ['android/gradle.properties', 'android/build.gradle']) {
       expect(read(file)).not.toMatch(
         /RNSpeech_phonon|RN_SPEECH_PHONON|\bphonon(LibDir|Abis|ForceReason|SkipHwcapGate)\b/,
       );

@@ -365,6 +365,8 @@ describe('KokoroEngine', () => {
           configurable: true,
           get: () => os,
         });
+        // La puerta de red de este registro: descarga pedida por la persona.
+        require('../../../../../net/puerta').abrirPermiso('descargar-voz');
         const fs = require('@dr.pogodin/react-native-fs');
         fs.exists.mockImplementation(async (path: string) => files.has(path));
         fs.mkdir.mockResolvedValue(undefined);

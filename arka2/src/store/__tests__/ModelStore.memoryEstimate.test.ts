@@ -44,10 +44,6 @@ import {
 } from '../../../jest/fixtures/ggufMemory';
 import {localReadFor} from '../../utils/__tests__/ggufFixture';
 
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
-
 jest.mock('../../utils/ggufHeader', () => ({
   ...jest.requireActual('../../utils/ggufHeader'),
   readLocalGGUFTensorTail: jest.fn(),

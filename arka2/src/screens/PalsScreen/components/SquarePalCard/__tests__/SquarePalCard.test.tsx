@@ -368,8 +368,6 @@ describe('SquarePalCard', () => {
     });
   });
 
-  describe('Premium Badge', () => {});
-
   describe('Error Handling', () => {
     it('handles share error gracefully', async () => {
       jest.spyOn(Alert, 'alert');
@@ -391,9 +389,8 @@ describe('SquarePalCard', () => {
 
       await waitFor(() => {
         expect(Alert.alert).toHaveBeenCalledWith(
-          'Share Error',
-          'Failed to share pal. Please try again.',
-          [{text: 'OK'}],
+          'Error',
+          'The pal could not be shared. Please try again.',
         );
       });
     });

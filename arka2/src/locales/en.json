@@ -621,7 +621,9 @@
         "messageInput": "Message input",
         "addImage": "Add image",
         "selectPal": "Select pal",
-        "startVideo": "Start video analysis"
+        "startVideo": "Start video analysis",
+        "imagePreview": "Image preview {{index}} of {{total}}",
+        "removeImage": "Remove image {{index}}"
       }
     },
     "completionSettings": {
@@ -821,7 +823,8 @@
         "removePromptLabel": "Remove prompt"
       },
       "color": "Color",
-      "paramRequired": "{{label}} is required"
+      "paramRequired": "{{label}} is required",
+      "paramSelect": "Select {{label}}"
     },
     "assistantPalSheet": {
       "title": {
@@ -1065,6 +1068,8 @@
     "emptyNoMatches": "No pal matches your search.",
     "startChatError": "The chat could not be started. Please try again.",
     "shareError": "The pal could not be shared. Please try again.",
+    "cardFallback": "AI Assistant",
+    "cardFallbackVideo": "Video AI Assistant",
     "switchModel": {
       "title": "Switch model?",
       "message": "Switch to \"{{modelName}}\" for this pal?",

@@ -1,25 +1,23 @@
-import axios from 'axios';
 import {fetchGGUFSpecs, fetchModelFilesDetails, fetchModels} from '../hf';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+const responder = (datos: unknown, link: string | null = null) => {
+  const fetchSpy = jest.fn().mockResolvedValueOnce({
+    ok: true,
+    json: () => Promise.resolve(datos),
+    headers: {get: (nombre: string) => (nombre === 'link' ? link : null)},
+  });
+  global.fetch = fetchSpy as any;
+  return fetchSpy;
+};
 
 describe('fetchModels', () => {
   it('should fetch models with basic parameters', async () => {
-    const mockResponse = {
-      data: [{id: 'model1'}],
-      headers: {link: '<next-page-link>'},
-    };
-    mockedAxios.get.mockResolvedValueOnce(mockResponse);
+    const fetchSpy = responder([{id: 'model1'}], '<next-page-link>');
 
     const result = await fetchModels({search: 'test'});
 
-    expect(mockedAxios.get).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({
-        params: expect.objectContaining({search: 'test'}),
-      }),
-    );
+    // Solo viaja lo que se pidió: los parámetros sin valor no se envían.
+    expect(fetchSpy.mock.calls[0][0]).toMatch(/\?search=test$/);
     expect(result).toEqual({
       models: [{id: 'model1'}],
       nextLink: 'next-page-link',
@@ -27,11 +25,7 @@ describe('fetchModels', () => {
   });
 
   it('should handle missing pagination link', async () => {
-    const mockResponse = {
-      data: [{id: 'model1'}],
-      headers: {},
-    };
-    mockedAxios.get.mockResolvedValueOnce(mockResponse);
+    responder([{id: 'model1'}]);
 
     const result = await fetchModels({});
     expect(result.nextLink).toBeNull();
@@ -41,7 +35,7 @@ describe('fetchModels', () => {
 describe('API error handling', () => {
   it('should handle network errors in fetchModels', async () => {
     const error = new Error('Network error');
-    mockedAxios.get.mockRejectedValueOnce(error);
+    global.fetch = jest.fn().mockRejectedValueOnce(error);
 
     await expect(fetchModels({})).rejects.toThrow('Network error');
   });
@@ -49,11 +43,11 @@ describe('API error handling', () => {
   it('should handle non-ok responses in fetchModelFilesDetails', async () => {
     global.fetch = jest.fn().mockResolvedValueOnce({
       ok: false,
-      statusText: 'Not Found',
+      status: 404,
     });
 
     await expect(fetchModelFilesDetails('model1')).rejects.toThrow(
-      'Error fetching model files: Not Found',
+      'Request failed with status code 404',
     );
   });
 });

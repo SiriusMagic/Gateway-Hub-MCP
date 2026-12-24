@@ -237,7 +237,3 @@ jest.mock('../src/database', () => {
     database: require('../__mocks__/database').mockDatabase,
   };
 });
-
-jest.mock('../src/services', () => {
-  return require('../__mocks__/services');
-});

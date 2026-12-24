@@ -72,6 +72,7 @@ describe('red', () => {
       'src/api/servers/detect.ts',
       'src/net/descargas.ts',
       'src/net/http.ts',
+      'src/net/puerta.ts',
     ]);
   });
 
@@ -128,6 +129,9 @@ describe('textos', () => {
   it.each(
     fs.readdirSync(path.join(RAIZ, 'src/locales')).filter(n => /json$/.test(n)),
   )('%s no lleva la marca de PocketPal ni PalsHub', nombre => {
-    expect(leer(`src/locales/${nombre}`)).not.toMatch(/pocket ?pal|palshub/i);
+    const textos = JSON.parse(leer(`src/locales/${nombre}`));
+    // Licencias es el único sitio que debe nombrar el proyecto de origen.
+    delete textos.about?.licensesIntro;
+    expect(JSON.stringify(textos)).not.toMatch(/pocket ?pal|palshub/i);
   });
 });

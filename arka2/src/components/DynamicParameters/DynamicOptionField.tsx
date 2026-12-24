@@ -49,7 +49,9 @@ export const DynamicOptionField: React.FC<DynamicOptionFieldProps> = ({
           onChange={onChange}
           label={parameter.label}
           sublabel={parameter.description}
-          placeholder={parameter.label}
+          placeholder={t(l10n.components.palSheet.paramSelect, {
+            label: parameter.label.toLowerCase(),
+          })}
           disabled={disabled}
           required={parameter.required}
           error={!!error}

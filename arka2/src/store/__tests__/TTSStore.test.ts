@@ -1406,9 +1406,9 @@ describe('TTSStore', () => {
       const {played} = await startPlaying(store);
       expect(mockHoldSpeechService).toHaveBeenCalledTimes(1);
       expect(mockHoldSpeechService).toHaveBeenCalledWith({
-        title: 'PocketPal is speaking',
-        stopLabel: 'Stop',
-        channelName: 'Speech',
+        title: 'Arka está hablando',
+        stopLabel: 'Detener',
+        channelName: 'Voz',
       });
       expect(mockReleaseSpeechService).not.toHaveBeenCalled();
 
@@ -2929,7 +2929,7 @@ describe('TTSStore', () => {
       return {promise, resolve};
     };
 
-    it('ensures the restored voice on init when its engine is ready', async () => {
+    it('asks the network for nothing on init, even with a restored voice', async () => {
       mockKokoroIsInstalled.mockResolvedValueOnce(true);
       (DeviceInfo.getTotalMemory as jest.Mock).mockResolvedValueOnce(8 * GIB);
       const store = new TTSStore();
@@ -2937,10 +2937,8 @@ describe('TTSStore', () => {
 
       await store.init();
 
-      expect(mockEnsureVoiceFile).toHaveBeenCalledTimes(1);
-      expect(mockEnsureVoiceFile).toHaveBeenCalledWith(
-        expect.objectContaining({engine: 'kokoro', id: 'af_bella'}),
-      );
+      expect(store.kokoroDownloadState).toBe('ready');
+      expect(mockEnsureVoiceFile).not.toHaveBeenCalled();
     });
 
     it('ensures again when the voice changes', async () => {
@@ -2971,9 +2969,9 @@ describe('TTSStore', () => {
       mockEnsureVoiceFile.mockResolvedValueOnce(false);
       (DeviceInfo.getTotalMemory as jest.Mock).mockResolvedValueOnce(8 * GIB);
       const store = new TTSStore();
-      store.setCurrentVoice(KOKORO_VOICE);
-
       await store.init();
+
+      store.setCurrentVoice(KOKORO_VOICE);
       await flush();
 
       expect(mockEnsureVoiceFile).toHaveBeenCalledTimes(1);

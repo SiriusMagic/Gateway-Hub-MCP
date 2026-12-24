@@ -3,10 +3,12 @@ import path from 'path';
 
 import React from 'react';
 import {Alert, Linking} from 'react-native';
+import {within} from '@testing-library/react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 
 import {render as baseRender, fireEvent} from '../../../../jest/test-utils';
 import {AboutScreen} from '../AboutScreen';
+import {LicensesSheet} from '../LicensesSheet';
 import licenses from '../../../assets/licenses/packages.json';
 import {l10n} from '../../../locales';
 import {uiStore} from '../../../store';
@@ -33,13 +35,15 @@ describe('AboutScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('shows the name, the version and the privacy text, and no PocketPal brand', () => {
-    const {getByText, queryByText} = render(<AboutScreen />);
+  it('shows the name, the version and the privacy text, and names PocketPal only in the licenses', () => {
+    const {getByText, getAllByText, UNSAFE_getByType} = render(<AboutScreen />);
 
     expect(getByText('Arka')).toBeTruthy();
     expect(getByText('v2.0.0-a1 (90)')).toBeTruthy();
     expect(getByText(l10n.en.about.privacyText)).toBeTruthy();
-    expect(queryByText(/PocketPal/)).toBeNull();
+    expect(getAllByText(/PocketPal/)).toEqual(
+      within(UNSAFE_getByType(LicensesSheet)).getAllByText(/PocketPal/),
+    );
   });
 
   it('copies the version', () => {

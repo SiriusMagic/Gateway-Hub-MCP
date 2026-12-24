@@ -832,7 +832,7 @@ describe('DownloadManager', () => {
     expect(RNFS.downloadFile).toHaveBeenCalledWith(
       expect.objectContaining({
         headers: expect.objectContaining({
-          'User-Agent': 'PocketPal/1.0.0 (ai.pocketpal)',
+          'User-Agent': 'Arka/1.0.0 (com.zirakusa.gatewayhub)',
         }),
       }),
     );
@@ -872,7 +872,7 @@ describe('DownloadManager', () => {
     );
   });
 
-  it('does not attach the HF auth token for a non-huggingface.co URL (iOS)', async () => {
+  it('refuses a non-huggingface.co URL and sends no token (iOS)', async () => {
     (Platform as any).OS = 'ios';
 
     const iosDownloadManager = new DownloadManager();
@@ -897,14 +897,14 @@ describe('DownloadManager', () => {
       downloadUrl: 'https://evil.example.com/test/test-model-1',
     };
 
-    await iosDownloadManager.startDownload(
-      offHostModel,
-      '/path/to/model.bin',
-      'secret-token',
-    );
-
-    const headers = (RNFS.downloadFile as jest.Mock).mock.calls[0][0].headers;
-    expect(headers.Authorization).toBeUndefined();
+    await expect(
+      iosDownloadManager.startDownload(
+        offHostModel,
+        '/path/to/model.bin',
+        'secret-token',
+      ),
+    ).rejects.toThrow('Red cerrada');
+    expect(RNFS.downloadFile).not.toHaveBeenCalled();
   });
 
   it('does not forward the HF auth token to the native module for a non-HF URL (Android)', async () => {

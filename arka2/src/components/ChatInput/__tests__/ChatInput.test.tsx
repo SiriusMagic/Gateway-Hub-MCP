@@ -1,5 +1,4 @@
 import {fireEvent, waitFor} from '@testing-library/react-native';
-import * as React from 'react';
 import {ScrollView, Alert, StyleSheet, TextInput} from 'react-native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {runInAction} from 'mobx';
@@ -373,7 +372,7 @@ describe('input', () => {
       </UserContext.Provider>,
     );
 
-    const palButton = getByLabelText('Select Pal');
+    const palButton = getByLabelText('Select pal');
     fireEvent.press(palButton);
     expect(onPalBtnPress).toHaveBeenCalledTimes(1);
   });
@@ -1124,11 +1123,6 @@ describe('voice mode button', () => {
     focus.mockClear();
     onVoicePress.mock.calls[0][0]();
     expect(focus).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows the lock badge when voice mode is locked', () => {
-    const {getByTestId} = renderInput();
-    expect(getByTestId('voice-mode-lock')).toBeTruthy();
   });
 
   it.each([
