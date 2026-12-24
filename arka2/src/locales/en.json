@@ -664,7 +664,8 @@
       "inheritedSettingsFor": "Inherited settings for {{palName}}"
     },
     "chatHeaderTitle": {
-      "defaultTitle": "Chat"
+      "defaultTitle": "Chat",
+      "newChat": "New chat"
     },
     "fileMessage": {
       "fileButtonAccessibilityLabel": "File"

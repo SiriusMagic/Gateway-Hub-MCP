@@ -1,9 +1,10 @@
-# Agent Instructions
+# Reglas para agentes
 
-Before opening a pull request:
-
-- `yarn lint`, `yarn typecheck` and `yarn test` pass. PRs with failing CI are not reviewed.
-- One logical change, on a feature branch off the latest `main`. Follow the existing pattern for what you're changing; don't add parallel stores, registries or abstractions.
-- Edit only `src/locales/en.json`; other locales come from Weblate.
-- Run the change on at least one platform (device, simulator or emulator) and say on the PR how you verified it. For visible UI changes, attach screenshots or a recording to the PR. Never claim a check you didn't run.
-- E2E builds and specs: `e2e/README.md`. Maintainer workflows, for reference: https://github.com/a-ghorbani/pocketpal-dev-team
+- `yarn lint`, `yarn typecheck`, `yarn test` y `:app:testDebugUnitTest` deben
+  pasar. No desactives ni saltes pruebas.
+- Todo lo que salga a internet pasa por `src/net/` o por `red/NetGate.kt`.
+  `src/net/__tests__/guardia.test.ts` falla si no. Nada abre un puerto.
+- Cada texto nuevo va en `src/locales/en.json` y `es.json`.
+- Al cambiar dependencias: `yarn licenses:generate`.
+- Los cambios en bibliotecas van en `patches/` (patch-package).
+- Solo el icono es una actividad exportada.

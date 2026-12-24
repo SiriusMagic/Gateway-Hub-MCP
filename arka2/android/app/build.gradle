@@ -81,7 +81,8 @@ android {
     namespace "com.zirakusa.arka"
     defaultConfig {
         applicationId "com.zirakusa.gatewayhub"
-        minSdkVersion rootProject.ext.minSdkVersion
+        // El de Arka 1.x. Las bibliotecas siguen en el de PocketPal (24).
+        minSdkVersion 26
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 90
         versionName "2.0.0-a1"
