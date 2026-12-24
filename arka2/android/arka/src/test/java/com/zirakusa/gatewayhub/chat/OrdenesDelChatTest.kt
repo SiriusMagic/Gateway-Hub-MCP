@@ -60,8 +60,8 @@ class OrdenesDelChatTest {
             assertEquals(t, listOf("comprar leche"), manos.notes.map { it.second.lowercase() })
         }
         // Lo que va dentro de la nota no se toca.
-        manos.notes.clear(); nuevas().atender("anota que Luis quiere una nota que diga hola", false, "a")
-        assertTrue(manos.notes.toString(), manos.notes.single().second.contains("que diga hola"))
+        manos.notes.clear(); nuevas().atender("anota que Luis quiere una nota que diga gracias a todos", false, "a")
+        assertTrue(manos.notes.toString(), manos.notes.single().second.contains("que diga gracias a todos"))
     }
 
     @Test fun variasEnUnaFrase() {
