@@ -45,15 +45,21 @@ class ManifiestoTest {
 
     @Test
     fun nadaDeGoogleArrancaSolo() {
-        val piezas = paquete.services.orEmpty() + paquete.receivers.orEmpty() + paquete.providers.orEmpty()
-        assertEquals(emptyList<String>(), piezas.map { it.name }.filter { it.startsWith("com.google.") })
+        val piezas = paquete.services.orEmpty().map { it.name } +
+            paquete.receivers.orEmpty().map { it.name } +
+            paquete.providers.orEmpty().map { it.name }
+        assertTrue(piezas.isNotEmpty())
+        assertEquals(emptyList<String>(), piezas.filter { it.startsWith("com.google.") })
     }
 
-    /** El lector de códigos no está, pero la cámara tiene que cargar igual. */
+    /**
+     * El lector de códigos no está: los tipos que nombran las clases de la cámara tienen que resolverse sin él.
+     * No se inicializan, porque su biblioteca nativa solo existe en Android: la cámara se prueba en un teléfono.
+     */
     @Test
-    fun laCamaraCargaSinElLectorDeCodigos() {
+    fun laCamaraNoNombraElLectorDeCodigos() {
         listOf("react.CameraView", "react.CameraViewManager", "react.CameraViewModule", "core.CameraSession").forEach {
-            val clase = Class.forName("com.mrousavy.camera.$it", true, javaClass.classLoader)
+            val clase = Class.forName("com.mrousavy.camera.$it", false, javaClass.classLoader)
             assertTrue(clase.declaredMethods.isNotEmpty())
             assertTrue(clase.declaredConstructors.isNotEmpty())
         }
