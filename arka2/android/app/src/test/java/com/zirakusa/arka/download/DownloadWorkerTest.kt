@@ -7,6 +7,7 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
+import com.zirakusa.arka.red.NetGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -40,7 +41,13 @@ class DownloadWorkerTest {
     private val dao = database.downloadDao()
     private val runs = DownloadRuns()
     private var clock = 0L
-    private val engine = DownloadEngine(dao, runs, now = { clock }, sleep = { clock += it })
+    private val engine = DownloadEngine(
+        dao,
+        runs,
+        client = NetGate.clienteDescargas { it.host == server.hostName },
+        now = { clock },
+        sleep = { clock += it },
+    )
     private val content = ByteArray(200_000) { (it % 251).toByte() }.also { "GGUF".toByteArray().copyInto(it) }
     private val destination by lazy { File(tmp.root, "model.gguf") }
     private val part by lazy { File(destination.path + DownloadEngine.PART_SUFFIX) }

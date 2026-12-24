@@ -687,7 +687,7 @@ class DownloadEngineTest {
     fun unverifiedPeerIsPermanent() {
         insert()
         var attempts = 0
-        val client = DownloadEngine.sharedClient.newBuilder()
+        val client = NetGate.clienteDescargas { it.host == server.hostName }.newBuilder()
             .addInterceptor(Interceptor {
                 attempts++
                 throw SSLPeerUnverifiedException("peer not verified")

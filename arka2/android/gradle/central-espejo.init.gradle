@@ -25,3 +25,7 @@ beforeProject { project ->
     desviar(project.buildscript.repositories)
     desviar(project.repositories)
 }
+// Robolectric baja por su cuenta los android-all de las pruebas.
+allprojects {
+    tasks.withType(Test).configureEach { systemProperty 'robolectric.dependency.repo.url', espejo }
+}
