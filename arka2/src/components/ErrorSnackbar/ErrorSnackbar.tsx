@@ -64,7 +64,10 @@ export const ErrorSnackbar: React.FC<ErrorSnackbarProps> = ({
       (error.code === 'authentication' || error.code === 'authorization') &&
       onSettings
     ) {
-      const label = error.service === 'huggingface' ? l10n.common.addToken : l10n.common.settings;
+      const label =
+        error.service === 'huggingface'
+          ? l10n.common.addToken
+          : l10n.common.settings;
 
       return {
         label,

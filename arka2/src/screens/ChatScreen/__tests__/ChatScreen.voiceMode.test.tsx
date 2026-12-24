@@ -3,11 +3,7 @@ import {runInAction} from 'mobx';
 
 import {act, fireEvent, render} from '../../../../jest/test-utils';
 import {modelsList} from '../../../../jest/fixtures/models';
-import {
-  asrStore,
-  modelStore,
-  voiceModeStore,
-} from '../../../store';
+import {asrStore, modelStore, voiceModeStore} from '../../../store';
 
 import {ChatScreen} from '../ChatScreen';
 

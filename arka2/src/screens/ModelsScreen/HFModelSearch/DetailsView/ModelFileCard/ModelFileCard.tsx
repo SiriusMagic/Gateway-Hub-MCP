@@ -396,7 +396,9 @@ export const ModelFileCard: FC<ModelFileCardProps> = observer(
                   <View>
                     <IconButton
                       testID="download-button"
-                      accessibilityLabel={l10n.models.modelFile.buttons.downloadLabel}
+                      accessibilityLabel={
+                        l10n.models.modelFile.buttons.downloadLabel
+                      }
                       icon={downloadIcon}
                       onPress={
                         isDownloaded

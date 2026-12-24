@@ -13,7 +13,13 @@ import {
 
 import {SettingsScreen} from '../SettingsScreen';
 
-import {modelStore, uiStore, ttsStore, asrStore, voiceModeStore} from '../../../store';
+import {
+  modelStore,
+  uiStore,
+  ttsStore,
+  asrStore,
+  voiceModeStore,
+} from '../../../store';
 import {l10n, t} from '../../../locales';
 import {
   ASR_DISK_HEADROOM_FACTOR,

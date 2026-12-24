@@ -10,13 +10,17 @@ jest.mock('@dr.pogodin/react-native-fs', () => ({
 }));
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
-import {deletePalThumbnail, localThumbnailExists, cleanupOrphanedThumbnails, getAbsoluteThumbnailPath} from '../imageUtils';
+import {
+  deletePalThumbnail,
+  localThumbnailExists,
+  cleanupOrphanedThumbnails,
+  getAbsoluteThumbnailPath,
+} from '../imageUtils';
 
 const mockRNFS = RNFS as jest.Mocked<typeof RNFS>;
 
 describe('imageUtils', () => {
   const mockPalId = 'test-pal-123';
-  const mockImageUrl = 'https://example.com/image.jpg';
   const expectedLocalPath = `${mockDocumentPath}/pal-images/${mockPalId}_thumbnail.jpg`;
   const expectedFilename = `${mockPalId}_thumbnail.jpg`;
 

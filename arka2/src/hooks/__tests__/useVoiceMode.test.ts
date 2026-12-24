@@ -215,7 +215,6 @@ describe('useVoiceMode', () => {
   });
 
   describe('entry', () => {
-
     it('opens only the model picker when no model is loaded', async () => {
       runInAction(() => {
         model.activeModelId = undefined;

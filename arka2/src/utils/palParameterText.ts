@@ -13,9 +13,8 @@ export const localizePalParameter = (
   l10n: Translations,
   parameter: ParameterDefinition,
 ): ParameterDefinition => {
-  const builtIn = allL10n.en.components.palParameters[
-    parameter.key as BuiltInKey
-  ];
+  const builtIn =
+    allL10n.en.components.palParameters[parameter.key as BuiltInKey];
   if (!builtIn || builtIn.label !== parameter.label) {
     return parameter;
   }

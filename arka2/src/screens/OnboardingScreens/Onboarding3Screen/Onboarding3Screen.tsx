@@ -14,7 +14,6 @@ import {CloudIcon} from '../../../assets/icons';
 import {useTheme} from '../../../hooks';
 import {createStyles} from './styles';
 
-
 export const Onboarding3Screen: React.FC = observer(() => {
   const {l10n, next, goBack} = useOnboardingHandlers(3);
   const t = l10n.onboarding;

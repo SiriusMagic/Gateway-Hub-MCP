@@ -115,7 +115,6 @@ describe('BenchmarkScreen', () => {
   });
 
   describe('Benchmark Execution', () => {
-
     it('should show benchmark loading indicator during execution', async () => {
       modelStore.activeModelId = modelStore.models[0].id;
       modelStore.context = new LlamaContext(mockLlamaContextParams);

@@ -54,7 +54,10 @@ export const PalHeaderRight = observer(() => {
       }
     } catch (error) {
       console.error('Error importing pals:', error);
-      Alert.alert(l10n.common.error, l10n.components.palHeaderRight.importError);
+      Alert.alert(
+        l10n.common.error,
+        l10n.components.palHeaderRight.importError,
+      );
     }
     closeMenu();
   };

@@ -1,5 +1,11 @@
 import {HttpError} from '../../net/http';
-import {createErrorState, createMultimodalWarning, NetworkError, ServerError, SystemStopError} from '../errors';
+import {
+  createErrorState,
+  createMultimodalWarning,
+  NetworkError,
+  ServerError,
+  SystemStopError,
+} from '../errors';
 
 // Mock uiStore
 jest.mock('../../store/UIStore', () => ({
@@ -47,7 +53,11 @@ describe('errors.ts', () => {
 
   describe('createErrorState', () => {
     it('should handle HTTP 401 errors', () => {
-      const httpError = new HttpError('failed', 'https://huggingface.co/api/models', 401);
+      const httpError = new HttpError(
+        'failed',
+        'https://huggingface.co/api/models',
+        401,
+      );
 
       const errorState = createErrorState(httpError, 'search', 'huggingface');
 
@@ -69,7 +79,11 @@ describe('errors.ts', () => {
     });
 
     it('should handle HTTP 500+ errors', () => {
-      const httpError = new HttpError('failed', 'https://huggingface.co/api', 502);
+      const httpError = new HttpError(
+        'failed',
+        'https://huggingface.co/api',
+        502,
+      );
 
       const errorState = createErrorState(httpError, 'search', 'huggingface');
 
@@ -79,7 +93,12 @@ describe('errors.ts', () => {
     });
 
     it('should handle network timeout errors', () => {
-      const httpError = new HttpError('failed', 'https://huggingface.co/api', undefined, 'timeout');
+      const httpError = new HttpError(
+        'failed',
+        'https://huggingface.co/api',
+        undefined,
+        'timeout',
+      );
 
       const errorState = createErrorState(httpError, 'search', 'huggingface');
 
@@ -88,7 +107,12 @@ describe('errors.ts', () => {
     });
 
     it('should handle network connection errors', () => {
-      const httpError = new HttpError('failed', 'https://huggingface.co/api', undefined, 'network');
+      const httpError = new HttpError(
+        'failed',
+        'https://huggingface.co/api',
+        undefined,
+        'network',
+      );
 
       const errorState = createErrorState(httpError, 'search', 'huggingface');
 
@@ -97,7 +121,11 @@ describe('errors.ts', () => {
     });
 
     it('should auto-detect HuggingFace service from URL', () => {
-      const httpError = new HttpError('failed', 'https://hf.co/api/models', 401);
+      const httpError = new HttpError(
+        'failed',
+        'https://hf.co/api/models',
+        401,
+      );
 
       const errorState = createErrorState(httpError, 'search');
 

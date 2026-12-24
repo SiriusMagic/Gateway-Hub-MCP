@@ -116,11 +116,12 @@ export const PalSheet: React.FC<PalSheetProps> = observer(
       const dynamicFields: Record<string, z.ZodTypeAny> = {};
       activeSchema.forEach(param => {
         if (param.required) {
-          dynamicFields[param.key] = z
-            .string()
-            .min(1, t(l10n.components.palSheet.paramRequired, {
+          dynamicFields[param.key] = z.string().min(
+            1,
+            t(l10n.components.palSheet.paramRequired, {
               label: localizePalParameter(l10n, param).label,
-            }));
+            }),
+          );
         } else {
           dynamicFields[param.key] = z.string().optional();
         }
@@ -166,7 +167,7 @@ export const PalSheet: React.FC<PalSheetProps> = observer(
         promptGenerationModel: pal.promptGenerationModel,
         generatingPrompt: pal.generatingPrompt || '',
         completionSettings: pal.completionSettings,
-        talents: pal.pact?.talents?.map(t => t.name) ?? [],
+        talents: pal.pact?.talents?.map(talent => talent.name) ?? [],
         greetingText: pal.greeting?.text ?? '',
         suggestedPrompts: pal.greeting?.suggestedPrompts ?? [],
         ...pal.parameters, // Spread dynamic parameters
@@ -188,7 +189,7 @@ export const PalSheet: React.FC<PalSheetProps> = observer(
         promptGenerationModel: pal.promptGenerationModel,
         generatingPrompt: pal.generatingPrompt || '',
         completionSettings: pal.completionSettings,
-        talents: pal.pact?.talents?.map(t => t.name) ?? [],
+        talents: pal.pact?.talents?.map(talent => talent.name) ?? [],
         greetingText: pal.greeting?.text ?? '',
         suggestedPrompts: pal.greeting?.suggestedPrompts ?? [],
         ...pal.parameters, // Spread dynamic parameters

@@ -368,8 +368,7 @@ describe('SquarePalCard', () => {
     });
   });
 
-  describe('Premium Badge', () => {
-  });
+  describe('Premium Badge', () => {});
 
   describe('Error Handling', () => {
     it('handles share error gracefully', async () => {

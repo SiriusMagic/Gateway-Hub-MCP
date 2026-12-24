@@ -14,24 +14,20 @@ const {execFileSync} = require('child_process');
 const {readDynsym} = require('./verify-android-payload');
 
 const leer = (apk, entrada) =>
-  execFileSync('unzip', ['-p', apk, entrada], {maxBuffer: 1 << 30});
+  execFileSync('unzip', ['-p', apk, entrada], {maxBuffer: 2 ** 30});
 
 const listar = apk =>
-  execFileSync('unzip', ['-Z1', apk], {maxBuffer: 1 << 26})
+  execFileSync('unzip', ['-Z1', apk], {maxBuffer: 2 ** 26})
     .toString()
     .split('\n');
 
-function leerUleb(datos, desde) {
-  let valor = 0;
-  let paso = 0;
+/** Salta la longitud (uleb128) que precede a cada texto. */
+function trasLongitud(datos, desde) {
   let i = desde;
-  let byte;
-  do {
-    byte = datos[i++];
-    valor |= (byte & 0x7f) << paso;
-    paso += 7;
-  } while (byte & 0x80);
-  return [valor, i];
+  while (datos[i] >= 0x80) {
+    i++;
+  }
+  return i + 1;
 }
 
 /** Tabla de métodos de un dex: todo lo que define o llama. */
@@ -44,7 +40,7 @@ function metodosDelDex(datos) {
   const cuantos = datos.readUInt32LE(0x58);
   const metodos = datos.readUInt32LE(0x5c);
   const texto = indice => {
-    const [, inicio] = leerUleb(datos, datos.readUInt32LE(textos + indice * 4));
+    const inicio = trasLongitud(datos, datos.readUInt32LE(textos + indice * 4));
     return datos.toString('utf8', inicio, datos.indexOf(0, inicio));
   };
   return Array.from({length: cuantos}, (_, i) => {

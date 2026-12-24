@@ -1151,10 +1151,7 @@ class ModelStore {
   private resolvePresets = async (): Promise<Model[]> => {
     try {
       const signals = await readDeviceSignals();
-      const rules = parseDeviceRules(
-        androidRulesRaw,
-        DeviceInfo.getVersion(),
-      );
+      const rules = parseDeviceRules(androidRulesRaw, DeviceInfo.getVersion());
       const tier = classify(
         signals,
         rules.classifier,

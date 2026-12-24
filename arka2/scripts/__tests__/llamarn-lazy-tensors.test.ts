@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import {LAZY_TENSORS, LOAD_LAZY_MODE} from '../../src/utils/lazyTensors';
+import {LAZY_TENSORS} from '../../src/utils/lazyTensors';
 
 const APP_ROOT = path.join(__dirname, '..', '..');
 const LLAMA_RN = path.join(APP_ROOT, 'node_modules', 'llama.rn');

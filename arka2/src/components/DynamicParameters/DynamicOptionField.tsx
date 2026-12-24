@@ -36,9 +36,11 @@ export const DynamicOptionField: React.FC<DynamicOptionFieldProps> = ({
       control={control}
       name={parameter.key}
       rules={{
-        required: parameter.required ? t(l10n.components.palSheet.paramRequired, {
-                label: parameter.label,
-              }) : false,
+        required: parameter.required
+          ? t(l10n.components.palSheet.paramRequired, {
+              label: parameter.label,
+            })
+          : false,
       }}
       render={({field: {onChange, value}}) => (
         <Selector

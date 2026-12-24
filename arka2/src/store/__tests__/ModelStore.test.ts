@@ -1012,9 +1012,7 @@ describe('ModelStore', () => {
       // url so the projector Model is downloadable (checkSpaceAndDownload early-
       // returns on !downloadUrl). Require at least one.
       let sawProjection = false;
-      for (const [os, raw] of [
-        ['android', androidBundledRules],
-      ] as const) {
+      for (const [os, raw] of [['android', androidBundledRules]] as const) {
         Platform.OS = os;
         const rules = parseDeviceRules(raw, '1.17.3');
         const signals = {

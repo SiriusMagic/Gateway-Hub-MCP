@@ -39,7 +39,6 @@ const DualColorCircle = ({
   isSelected: boolean;
 }) => {
   const theme = useTheme();
-  const l10n = useContext(L10nContext);
   const styles = createStyles(theme);
 
   return (

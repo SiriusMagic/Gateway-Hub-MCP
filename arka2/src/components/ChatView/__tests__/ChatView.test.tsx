@@ -562,7 +562,8 @@ describe('chat', () => {
       labels.copy,
       labels.regenerate,
       labels.regenerateWith,
-      labels.edit];
+      labels.edit,
+    ];
     const options = {withNavigation: true, withBottomSheetProvider: true};
     const assistant = {id: 'assistant'};
 
@@ -603,18 +604,12 @@ describe('chat', () => {
       [
         'an assistant row without copyable',
         {...textMessage, author: assistant},
-        [
-          labels.copy,
-          labels.regenerate,
-          labels.regenerateWith],
+        [labels.copy, labels.regenerate, labels.regenerateWith],
       ],
       [
         'a system row',
         {...textMessage, author: assistant, metadata: {system: true}},
-        [
-          labels.copy,
-          labels.regenerate,
-          labels.regenerateWith],
+        [labels.copy, labels.regenerate, labels.regenerateWith],
       ],
       [
         'a copyable user row (it has no footer Copy)',
@@ -677,9 +672,7 @@ describe('chat', () => {
         metadata: {copyable: true},
       });
 
-      for (const label of [
-        labels.regenerate,
-        labels.regenerateWith]) {
+      for (const label of [labels.regenerate, labels.regenerateWith]) {
         expect(isItemDisabled(items, label)).toBe(false);
       }
     });
@@ -730,9 +723,7 @@ describe('chat', () => {
       const menu = messageMenu(utils);
       expect(menu.props.visible).toBe(true);
       expect(menu.props.anchor).toEqual({x: 10, y: 20});
-      expect(utils.shown).toEqual([
-        labels.copy,
-        labels.edit]);
+      expect(utils.shown).toEqual([labels.copy, labels.edit]);
     });
 
     it.each([

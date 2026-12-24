@@ -30,10 +30,7 @@ export const SplashScreen: React.FC = () => {
 
   return (
     <View testID="onboarding-splash" style={styles.root}>
-      <ArkaMark
-        size={112}
-        accessibilityLabel={l10n.onboarding.splash.brand}
-      />
+      <ArkaMark size={112} accessibilityLabel={l10n.onboarding.splash.brand} />
     </View>
   );
 };

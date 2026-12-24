@@ -569,7 +569,9 @@ export const ChatInput = observer(
                         onPress={
                           isPlusButtonEnabled ? handlePlusButtonPress : () => {}
                         }
-                        accessibilityLabel={l10n.components.chatInput.a11y.addImage}
+                        accessibilityLabel={
+                          l10n.components.chatInput.a11y.addImage
+                        }
                         accessibilityRole="button">
                         <PlusIcon width={20} height={20} stroke={plusColor} />
                       </TouchableOpacity>
@@ -603,7 +605,9 @@ export const ChatInput = observer(
                       },
                     ]}
                     onPress={onPalBtnPress}
-                    accessibilityLabel={l10n.components.chatInput.a11y.selectPal}
+                    accessibilityLabel={
+                      l10n.components.chatInput.a11y.selectPal
+                    }
                     accessibilityRole="button">
                     <Animated.View
                       style={{
@@ -735,7 +739,9 @@ export const ChatInput = observer(
                       },
                     ]}
                     onPress={onStartCamera}
-                    accessibilityLabel={l10n.components.chatInput.a11y.startVideo}
+                    accessibilityLabel={
+                      l10n.components.chatInput.a11y.startVideo
+                    }
                     accessibilityRole="button">
                     <VideoRecorderIcon
                       width={16}

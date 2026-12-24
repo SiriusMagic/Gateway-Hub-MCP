@@ -1,12 +1,11 @@
 /**
  * A ring buffer of voice-mode events for device runs, one compact line per
  * event: `<ms since session start> <event> key=value ...`. It records only in
- * dev and E2E builds; in production every call returns at once.
+ * dev builds; in production every call returns at once.
  */
 type TraceValue = string | number | boolean | null | undefined;
 
 const CAPACITY = 300;
-const LIBRARY_STREAM_LOG = '[EngineStream][Engine] ';
 
 const lines: string[] = [];
 let next = 0;
