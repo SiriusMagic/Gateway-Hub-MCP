@@ -382,3 +382,16 @@ index 3c4241c..b416877 100644
                            }
  
                            if (blockquotePrefix) {
+diff --git a/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/ImageDownloader.kt b/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/ImageDownloader.kt
+index 7a2071e..d55a9fe 100644
+--- a/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/ImageDownloader.kt
++++ b/node_modules/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/ImageDownloader.kt
+@@ -41,6 +41,8 @@ object ImageDownloader {
+     val cacheDir = File(context.applicationContext.cacheDir, "enrm_image_cache")
+     return OkHttpClient
+       .Builder()
++      // Arka: an answer must not reach the internet by naming an image.
++      .addInterceptor { throw IOException("Remote images are blocked") }
+       .cache(Cache(cacheDir, DISK_CACHE_SIZE))
+       .connectTimeout(TIMEOUT, TimeUnit.SECONDS)
+       .readTimeout(TIMEOUT, TimeUnit.SECONDS)

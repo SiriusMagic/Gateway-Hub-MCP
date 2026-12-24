@@ -1,0 +1,65 @@
+diff --git a/node_modules/@dr.pogodin/react-native-fs/android/src/main/java/com/drpogodin/reactnativefs/Downloader.kt b/node_modules/@dr.pogodin/react-native-fs/android/src/main/java/com/drpogodin/reactnativefs/Downloader.kt
+index f48a146..f3ffbfc 100644
+--- a/node_modules/@dr.pogodin/react-native-fs/android/src/main/java/com/drpogodin/reactnativefs/Downloader.kt
++++ b/node_modules/@dr.pogodin/react-native-fs/android/src/main/java/com/drpogodin/reactnativefs/Downloader.kt
+@@ -39,24 +39,28 @@ class Downloader : AsyncTask<DownloadParams?, LongArray?, DownloadResult>() {
+         var connection: HttpURLConnection? = null
+         try {
+             connection = param!!.src!!.openConnection() as HttpURLConnection
+-            val iterator = param.headers!!.keySetIterator()
+-            while (iterator.hasNextKey()) {
+-                val key = iterator.nextKey()
+-                val value = param.headers!!.getString(key)
+-                connection.setRequestProperty(key, value)
+-            }
++            connection.instanceFollowRedirects = false
++            setHeaders(connection, param)
+             connection.connectTimeout = param.connectionTimeout
+             connection.readTimeout = param.readTimeout
+             connection.connect()
+             var statusCode = connection.responseCode
+             var lengthOfFile = getContentLength(connection)
+-            val isRedirect = statusCode != HttpURLConnection.HTTP_OK &&
+-                    (statusCode == HttpURLConnection.HTTP_MOVED_PERM || statusCode == HttpURLConnection.HTTP_MOVED_TEMP || statusCode == 307 || statusCode == 308)
+-            if (isRedirect) {
+-                val redirectURL = connection.getHeaderField("Location")
++            // Each hop goes through URL.openConnection() again, so the app's
++            // network gate sees every address, relative ones included.
++            var hops = 0
++            while (statusCode in REDIRECTS) {
++                if (++hops > MAX_REDIRECTS) throw Exception("Too many redirects")
++                val from = connection!!.url
++                val next = URL(from, connection.getHeaderField("Location"))
+                 connection.disconnect()
+-                connection = URL(redirectURL).openConnection() as HttpURLConnection
+-                connection.connectTimeout = 5000
++                connection = next.openConnection() as HttpURLConnection
++                connection.instanceFollowRedirects = false
++                if (next.protocol == from.protocol && next.authority == from.authority) {
++                    setHeaders(connection, param)
++                }
++                connection.connectTimeout = param.connectionTimeout
++                connection.readTimeout = param.readTimeout
+                 connection.connect()
+                 statusCode = connection.responseCode
+                 lengthOfFile = getContentLength(connection)
+@@ -124,6 +128,19 @@ class Downloader : AsyncTask<DownloadParams?, LongArray?, DownloadResult>() {
+         }
+     }
+ 
++    private fun setHeaders(connection: HttpURLConnection, param: DownloadParams) {
++        val iterator = param.headers!!.keySetIterator()
++        while (iterator.hasNextKey()) {
++            val key = iterator.nextKey()
++            connection.setRequestProperty(key, param.headers!!.getString(key))
++        }
++    }
++
++    private companion object {
++        const val MAX_REDIRECTS = 5
++        val REDIRECTS = setOf(301, 302, 303, 307, 308)
++    }
++
+     private fun getContentLength(connection: HttpURLConnection?): Long {
+         return connection!!.contentLengthLong
+     }

@@ -19,6 +19,8 @@ y ajustes de generación, en español por defecto.
   redirección, y después de que la persona abra el buscador de modelos o pida
   una descarga. En la compilación de desarrollo la nativa no se instala: Metro
   la necesita abierta.
+- El Markdown no carga imágenes remotas y las vistas HTML no tienen red
+  (`patches/`).
 - Los servidores remotos de PocketPal siguen en el código, sin entrada en la
   interfaz y cerrados por la puerta.
 
