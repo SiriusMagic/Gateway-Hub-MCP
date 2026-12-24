@@ -14,6 +14,7 @@ import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.facebook.react.modules.network.OkHttpClientProvider
 import com.zirakusa.arka.download.DownloadPackage
+import com.zirakusa.arka.ordenes.ArkaBrainPackage
 import com.zirakusa.arka.red.ArkaNetGatePackage
 import com.zirakusa.arka.red.NetGate
 import com.zirakusa.arka.red.PuertaUrl
@@ -33,6 +34,7 @@ class MainApplication : Application(), ReactApplication {
               add(NavigationBarPackage())
               add(SpeechPlaybackPackage())
               add(ArkaNetGatePackage())
+              add(ArkaBrainPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"
