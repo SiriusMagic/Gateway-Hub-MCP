@@ -59,6 +59,9 @@ class AndroidHands(context: Context, private val memoria: Memoria? = null) : Han
         return InstalledApps.best(name, icons)
     }
 
+    /** Whether an icon of the home screen has that [name] (nothing is opened). */
+    fun hasApp(name: String) = icon(name) != null
+
     override fun openInstalled(name: String): String? {
         val found = icon(name) ?: return null
         val launch = pm.getLaunchIntentForPackage(found.pkg) ?: return null

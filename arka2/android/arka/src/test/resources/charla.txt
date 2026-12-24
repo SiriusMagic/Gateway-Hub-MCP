@@ -1,0 +1,241 @@
+Hola
+Hola, ¿cómo estás?
+¿Quién eres?
+¿Qué puedes hacer?
+Gracias
+Explícame la fotosíntesis
+¿Qué es la fotosíntesis?
+Escribe un poema sobre el mar
+Escríbeme un correo para mi jefe pidiendo vacaciones
+Escribe un mensaje de cumpleaños para mi mamá
+Escribe una carta de renuncia
+Redacta un mensaje para Ana disculpándome
+Mándame un resumen de la Segunda Guerra Mundial
+Dame una receta de lasaña
+Receta de arroz con pollo
+Pon un ejemplo de función en Python
+Pon tres ejemplos de metáforas
+Ponme un ejemplo de carta formal
+Pon esto en inglés: me gusta el café
+Ponle título a este texto
+Pon el texto en mayúsculas
+Pon las comas que faltan: hola qué tal
+Traduce al inglés buenos días
+Traduce: abre la puerta
+¿Cómo se dice alarma en inglés?
+¿Cómo pongo una alarma en Android?
+¿Cómo funciona una alarma?
+¿Qué es una alarma?
+¿Cuál es la capital de Francia?
+¿Cuánto es la raíz cuadrada de 144?
+¿Cuánto mide la torre Eiffel?
+¿Cuántos días tiene un año bisiesto?
+¿Cuántos kilómetros hay de Quito a Guayaquil?
+¿Qué hora es la mejor para estudiar?
+¿Qué tiempo verbal es «había comido»?
+¿Qué tiempo tarda un huevo en cocerse?
+¿Qué día se celebra la Navidad?
+¿Qué día es el día de la madre en Ecuador?
+Abre tu mente y cuéntame una historia
+Abre un debate sobre la eutanasia
+Abre la conversación con un chiste
+Cierra el texto con una frase motivadora
+Cierra el párrafo
+Cierra la historia
+Llama la atención del lector con un título
+Llámame Pedro
+Llama a la acción en un anuncio
+¿Cómo llamo a una función en JavaScript?
+¿Cómo se llama el presidente de Ecuador?
+¿Quién canta De Música Ligera?
+Recomiéndame música para estudiar
+Recomiéndame una película
+Recomiéndame un libro
+¿Qué música me recomiendas?
+Háblame de la música barroca
+Cuéntame un chiste
+Cuéntame un cuento
+Cuenta hasta diez
+Cuenta las palabras de este texto
+Cuenta una historia de terror
+Busca errores en este código: x = 1
+Busca sinónimos de feliz
+Busca un nombre para mi perro
+Busca información sobre los incas
+Encuentra el error en esta frase
+Resume este texto
+Resume el Quijote en tres líneas
+Resta importancia al asunto
+Suma los números del 1 al 100
+Calcula el área de un círculo de radio 5
+Calcula el IVA de 120 dólares
+Haz una tabla con los planetas
+Haz una lista de la compra
+Haz una lista de países de Europa
+Haz un resumen
+Crea una lista de ideas para un negocio
+Crea una nota sobre la reunión
+Crea un evento ficticio para mi novela
+Crea un plan de entrenamiento
+Crea una contraseña segura
+Genera una imagen de un gato
+Genera un código QR
+Dibuja un gato en ASCII
+Anota las ideas principales de este texto
+Recuérdame qué es un verbo
+Recuérdame la fórmula del agua
+Recuérdame comprar pan
+Recuerda lo que te dije antes
+Guarda silencio
+Para
+Para qué sirve el hierro
+Sigue
+Continúa
+Siguiente
+Siguiente pregunta
+Otra vez
+Otra
+Más
+Más corto
+Repite
+Repítelo
+Sí
+No
+Ok
+Claro
+Vale
+Deshaz eso
+El anterior
+Anterior
+Mejor no
+Primero
+La primera
+La primera opción
+Opción 2
+¿Y la segunda?
+¿Cuál es el más barato?
+Borra eso
+Borra lo anterior
+Borra la última frase
+Elimina los adjetivos de este texto
+Quita las tildes
+Cambia el tono a formal
+Cambia el final de la historia
+Sube el tono del correo
+Sube el nivel de dificultad
+Baja el nivel
+Baja la voz del personaje
+Envía saludos a Ana en un poema
+Manda un saludo a mi hermana en verso
+Dile a Ana que la quiero, en forma de poema
+Dime algo interesante
+Dime un sinónimo de rápido
+Dime el clima ideal para plantar tomates
+¿Qué clima tiene Quito en agosto?
+¿Qué tengo que estudiar para ser médico?
+¿Qué hay de nuevo?
+¿Qué sabes de la luna?
+Activa el modo experto
+Activa tu creatividad
+Desactiva el filtro
+Enciende mi imaginación
+Apaga la tele
+Apágate
+Silencio
+Mide la velocidad de la luz
+Velocidad de la luz
+Velocidad del sonido
+Escanea este texto
+Lee este texto
+Léeme un cuento
+Graba en tu memoria que soy zurdo
+Muestra un ejemplo
+Muéstrame cómo hacer un bucle
+Mis notas son malas, ¿qué hago?
+Tengo una reunión mañana, ¿qué me pongo?
+Tengo mensajes para la clase de lengua, corrígelos
+Mañana tengo examen, ayúdame a estudiar
+Quiero escuchar tu opinión
+Escucha esto
+Reproduce el diálogo de Romeo y Julieta
+Reproduce este texto en inglés
+Toca madera
+Juega conmigo al ahorcado
+Juguemos a las adivinanzas
+Dame ideas para un video
+Haz un guion para un video
+Haz un video
+Video de gatos
+Mapa conceptual de la célula
+Contactos en la electricidad
+¿Qué es un contacto?
+Calendario maya
+¿Cómo funciona el calendario maya?
+Reloj de arena
+¿Qué es una brújula?
+Nivel de inglés B1
+Nivela este texto
+Galería de arte famosa
+Cámara de diputados
+¿Qué es la cámara de diputados?
+Teléfono móvil o celular, ¿cuál es correcto?
+¿Qué redes sociales hay?
+Redes neuronales
+Explica las redes neuronales
+Radio de la Tierra
+Área de un triángulo
+Volumen de una esfera
+Volumen de un cubo de lado 3
+Fórmula del volumen
+Temperatura del Sol
+Temporizador en JavaScript
+Escribe un temporizador en JavaScript
+Escribe una nota de agradecimiento
+Pasa este texto a primera persona
+Pasa a la siguiente pregunta
+Pon música triste en la escena
+Ponte en el lugar de un abogado
+Ponte serio
+Ponme nota del 1 al 10
+Pon nota a mi redacción
+Compara Spotify y YouTube Music
+¿Qué es mejor, Spotify o YouTube?
+¿Qué es WhatsApp?
+Contesta en español
+Contesta como un pirata
+Responde en inglés
+Responde solo sí o no
+Cuelga un cuadro, ¿qué necesito?
+Dobla el papel en tres partes
+Dobla la receta
+Dame un número al azar
+Dime un número
+Elige un número
+Número 7
+100 dólares
+¿Es primo el 7?
+Ordena estos números: 3, 1, 2
+Agrega un párrafo más
+Añade más detalles
+Agrega ejemplos
+Añade una conclusión
+Agrega leche a la lista
+Añade humor
+Corrige: aller fui al cine
+Planifica mi semana
+Organiza mis ideas
+Organiza un viaje a Cuenca
+Tareas para niños de 5 años
+Memoria a corto plazo
+Habilidades blandas
+hello
+tell me a joke
+what time is it
+play a game with me
+open your mind
+write a poem
+set an alarm for 7
+call me Pedro
+turn off
+stop
+next

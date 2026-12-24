@@ -132,11 +132,13 @@ class AssistantState(private val brain: Brain, private val speak: (Reply) -> Uni
         complete(brain.handle(request.heard, request.byVoice, request.command))
     }
 
-    internal fun finishCallPermission(granted: Boolean) {
+    /** [corrected] gets the answer that takes the place of the last one, before the orders that were waiting. */
+    internal fun finishCallPermission(granted: Boolean, corrected: (Turn) -> Unit = {}) {
         val turn = last?.takeIf { it.reply.say == Say.NEED_CALL_PERMISSION } ?: return
         val rest = waiting.also { waiting = emptyList() }
         val (reply, ok) = brain.finishCallPermission(granted) ?: return
         turns = turns.dropLast(1) + turn.copy(reply = reply, ok = ok)
+        corrected(turns.last())
         if (turn.byVoice && voiceAnswers) speak(reply)
         if (reply.say == Say.CALL_STARTED && rest.isNotEmpty()) runAll(rest, turn.byVoice)
     }
