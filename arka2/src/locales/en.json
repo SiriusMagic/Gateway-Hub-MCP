@@ -1640,5 +1640,21 @@
     "extraInProgress": "+{{count}} more in progress",
     "failedTitle": "Download didn't finish",
     "retry": "Retry"
+  },
+  "arka": {
+    "name": "Arka",
+    "withApp": "Arka · {{app}}",
+    "waiting": "Not done yet: confirm it in {{app}}.",
+    "waitingNoApp": "Not done yet: it needs your confirmation.",
+    "question": "Arka is asking. The answer is valid for one minute.",
+    "permission": "A permission is missing.",
+    "failed": "Not completed.",
+    "error": "Arka could not do it.",
+    "placeholder": "Give an order, or load a model to chat",
+    "settingsTitle": "Arka",
+    "chatOrders": "Orders in the chat",
+    "chatOrdersDescription": "What you write goes through Arka first, on the phone. If it is an order («pon una alarma a las 7»), it does it without the model. Orders are in Spanish.",
+    "localMcp": "Allow local MCP",
+    "localMcpDescription": "Arka can use the tools of the family apps on this phone, without internet. Each app also has its own switch."
   }
 }

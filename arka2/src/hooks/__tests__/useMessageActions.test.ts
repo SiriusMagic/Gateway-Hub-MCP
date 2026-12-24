@@ -181,6 +181,50 @@ describe('useMessageActions', () => {
   });
 
   describe('handleTryAgainWith', () => {
+    it('al elegir un modelo para algo de Arka, contesta el modelo', async () => {
+      const deArka = [
+        {
+          id: 'a-2',
+          type: 'text' as const,
+          text: 'Alarma a las 7:00.',
+          author: {id: 'assistant'},
+          createdAt: 1,
+          metadata: {arka: {id: 'r', app: 'Reloj', estado: 'hecho'}},
+        },
+        {
+          id: 'a-1',
+          type: 'text' as const,
+          text: 'pon una alarma a las 7',
+          author: user,
+          createdAt: 0,
+          metadata: {arka: {}},
+        },
+      ];
+      modelStore.activeModelId = 'model-1';
+      const {result} = renderHook(() =>
+        useMessageActions({
+          user,
+          messages: deArka,
+          handleSendPress: mockHandleSendPress,
+          setInputText: mockSetInputText,
+        }),
+      );
+      await act(async () => {
+        await result.current.handleTryAgainWith('model-1', deArka[0]);
+      });
+      expect(mockHandleSendPress).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: 'pon una alarma a las 7',
+          metadata: {soloModelo: true},
+        }),
+      );
+      mockHandleSendPress.mockClear();
+      await act(async () => {
+        await result.current.handleTryAgain(deArka[0]);
+      });
+      expect(mockHandleSendPress.mock.calls[0][0].metadata).toBeUndefined();
+    });
+
     it('uses current model if model ID matches', async () => {
       const {result} = renderHook(() =>
         useMessageActions({

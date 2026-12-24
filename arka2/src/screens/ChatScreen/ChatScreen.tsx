@@ -2,6 +2,7 @@ import React, {useMemo, useRef, ReactNode, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
 import {observer} from 'mobx-react';
+import {NavigationContext, type NavigationProp} from '@react-navigation/native';
 import {runInAction} from 'mobx';
 
 import {
@@ -15,6 +16,7 @@ import {
 } from '../../components';
 import {PalSheet} from '../../components/PalsSheets';
 
+import {hayOrdenes, type PaginaDeArka} from '../../arka/ordenes';
 import {useChatSession, useVoiceMode} from '../../hooks';
 import {Pal} from '../../types/pal';
 
@@ -36,6 +38,7 @@ import {
 } from '../../utils/reasoningCapability';
 import {MessageType} from '../../utils/types';
 import {user, assistant} from '../../utils/chat';
+import {ROUTES} from '../../utils/navigationConstants';
 
 import {VideoPalScreen} from './VideoPalScreen';
 
@@ -72,10 +75,23 @@ export const ChatScreen: React.FC = observer(() => {
   // State for pal sheet
   const [isPalSheetVisible, setIsPalSheetVisible] = useState(false);
 
+  const navigation = React.useContext(NavigationContext) as
+    | NavigationProp<any>
+    | undefined;
+  // «Ajustes del modelo», «mide la velocidad del modelo».
+  const abrirPagina = React.useCallback(
+    (pagina: PaginaDeArka) =>
+      navigation?.navigate(
+        pagina === 'prueba' ? ROUTES.BENCHMARK : ROUTES.MODELS,
+      ),
+    [navigation],
+  );
+
   const {handleSendPress, handleStopPress} = useChatSession(
     currentMessageInfo,
     user,
     assistant,
+    abrirPagina,
   );
 
   const voiceMode = useVoiceMode({
@@ -306,7 +322,9 @@ export const ChatScreen: React.FC = observer(() => {
             placeholder: !modelStore.engine
               ? modelStore.isContextLoading
                 ? l10n.chat.loadingModel
-                : l10n.chat.modelNotLoaded
+                : hayOrdenes()
+                  ? l10n.arka.placeholder
+                  : l10n.chat.modelNotLoaded
               : l10n.chat.typeYourMessage,
           }}
         />

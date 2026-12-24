@@ -46,8 +46,10 @@ import {
   InputSlider,
 } from '../../components';
 
+import {hayArka} from '../../arka/ordenes';
 import {useTheme} from '../../hooks';
 
+import {ArkaSettings} from './ArkaSettings';
 import {createStyles} from './styles';
 import {CacheTypeMenuRow} from './CacheTypeMenuRow';
 import {useMenuAnchor} from './useMenuAnchor';
@@ -1024,6 +1026,8 @@ export const SettingsScreen: React.FC = observer(() => {
               </View>
             </Card.Content>
           </Card>
+
+          {hayArka() && <ArkaSettings />}
 
           {/* UI Settings */}
           <Card elevation={0} style={styles.card}>

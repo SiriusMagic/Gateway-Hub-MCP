@@ -1,5 +1,6 @@
 import {applyTemplate, Templates} from 'chat-formatter';
 import {JinjaFormattedChatResult, LlamaContext} from 'llama.rn';
+import {esFilaDeArka, MODELO_VE_ORDENES} from './arka';
 import {CompletionParams} from './completionTypes';
 import {defaultCompletionParams} from './completionSettingsVersions';
 
@@ -196,6 +197,9 @@ export function convertToChatMessages(
 ): ChatMessage[] {
   const groups: ChatMessage[][] = messages
     .filter(message => {
+      if (!MODELO_VE_ORDENES && esFilaDeArka(message)) {
+        return false;
+      }
       if (message.type === 'assistant_turn') {
         // Include any AssistantTurn whose steps array is non-empty.
         // Filter rule preserves turns where a step has only tool_calls

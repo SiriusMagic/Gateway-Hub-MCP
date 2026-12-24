@@ -26,6 +26,7 @@ import {
   AtomIcon,
 } from '../../assets/icons';
 
+import {esOrden, hayOrdenes} from '../../arka/ordenes';
 import {useTheme, useVoiceCapture} from '../../hooks';
 
 import {createStyles} from './styles';
@@ -256,11 +257,26 @@ export const ChatInput = observer(
       }
     };
 
-    const handleSend = () => {
+    // Las órdenes de Arka no necesitan el modelo. Mientras se lee si lo es, un
+    // segundo toque no la manda otra vez.
+    const leyendoOrden = React.useRef(false);
+    const esOrdenSinModelo = async (text: string) => {
+      leyendoOrden.current = true;
+      try {
+        return await esOrden({text, imageUris: selectedImages});
+      } finally {
+        leyendoOrden.current = false;
+      }
+    };
+
+    const handleSend = async () => {
       const trimmedValue = value.trim();
-      if (trimmedValue) {
+      if (trimmedValue && !leyendoOrden.current) {
         // Check if model is loaded before sending
-        if (!hasActiveModel) {
+        if (
+          !hasActiveModel &&
+          !(hayOrdenes() && (await esOrdenSinModelo(trimmedValue)))
+        ) {
           // Trigger haptic feedback to indicate the action is blocked
           ReactNativeHapticFeedback.trigger(
             'notificationWarning',
@@ -401,7 +417,9 @@ export const ChatInput = observer(
       !isVideoCapable && // Hide send button for video-capable pals
       (sendButtonVisibilityMode === 'always' || value.trim());
     const isSendButtonEnabled =
-      value.trim().length > 0 && hasActiveModel && !isStopping;
+      value.trim().length > 0 &&
+      (hasActiveModel || hayOrdenes()) &&
+      !isStopping;
     const isVoiceModeButtonVisible =
       !!onVoicePress &&
       voiceModeStore.supported &&

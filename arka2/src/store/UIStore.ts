@@ -34,6 +34,9 @@ export class UIStore {
   // This is a flag to auto-navigate to the chat page after loading a model
   autoNavigatetoChat = true;
 
+  // Lo que la persona escribe en el chat pasa primero por Arka (órdenes).
+  ordenesEnChat = true;
+
   //colorScheme = useColorScheme();
   colorScheme: 'light' | 'dark' =
     Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
@@ -113,6 +116,7 @@ export class UIStore {
         'colorScheme',
         'autoNavigatetoChat',
         'displayMemUsage',
+        'ordenesEnChat',
         '_language',
         'toolCompatWarnedModels',
         'hasCompletedOnboarding',
@@ -163,6 +167,12 @@ export class UIStore {
   setAutoNavigateToChat(value: boolean) {
     runInAction(() => {
       this.autoNavigatetoChat = value;
+    });
+  }
+
+  setOrdenesEnChat(value: boolean) {
+    runInAction(() => {
+      this.ordenesEnChat = value;
     });
   }
 

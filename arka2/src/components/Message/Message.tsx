@@ -25,6 +25,7 @@ import {
   TalentSurface,
   TextMessage,
 } from '..';
+import {ArkaEstado, ArkaNombre} from '../ArkaRotulo';
 
 import {MessageType, PressPointEvent} from '../../utils/types';
 import {
@@ -461,7 +462,9 @@ export const Message = observer(
         </View>
       ) : (
         <>
+          <ArkaNombre message={message} />
           {renderBubbleContainer()}
+          <ArkaEstado message={message} />
           {assistantFooter}
         </>
       );

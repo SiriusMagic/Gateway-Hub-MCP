@@ -4,6 +4,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 
 import {chatSessionStore, modelStore} from '../store';
 
+import {esFilaDeArka} from '../utils/arka';
 import {derivedText} from '../utils/chat';
 import {MessageType, User} from '../utils/types';
 
@@ -54,10 +55,12 @@ export const useMessageActions = ({
   );
 
   const handleTryAgain = useCallback(
-    async (message: CopyableMessage) => {
+    async (message: CopyableMessage, soloModelo = false) => {
       if (message.type !== 'text' && message.type !== 'assistant_turn') {
         return;
       }
+      // Al elegir un modelo para algo que contestó Arka, contesta el modelo.
+      const extra = soloModelo ? {metadata: {soloModelo: true}} : {};
 
       // If it's the user's message (only Text rows can be authored by
       // the user), resubmit it.
@@ -73,6 +76,7 @@ export const useMessageActions = ({
             relatedImages && relatedImages.length > 0
               ? relatedImages
               : undefined,
+          ...extra,
         });
         return;
       }
@@ -99,6 +103,7 @@ export const useMessageActions = ({
             relatedImages && relatedImages.length > 0
               ? relatedImages
               : undefined,
+          ...extra,
         });
       }
     },
@@ -108,13 +113,13 @@ export const useMessageActions = ({
   const handleTryAgainWith = useCallback(
     async (modelId: string, message: CopyableMessage) => {
       if (modelId === modelStore.activeModelId) {
-        await handleTryAgain(message);
+        await handleTryAgain(message, esFilaDeArka(message));
         return;
       }
       const model = modelStore.availableModels.find(m => m.id === modelId);
       if (model) {
         await modelStore.selectModel(model);
-        await handleTryAgain(message);
+        await handleTryAgain(message, esFilaDeArka(message));
       }
     },
     [handleTryAgain],

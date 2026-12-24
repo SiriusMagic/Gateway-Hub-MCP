@@ -1640,5 +1640,21 @@
     "voiceRowFileFailed": "No se pudo descargar {{voice}}. Conéctate a internet e inténtalo de nuevo.",
     "memoryNeededOfTotal": "{{needed}} de {{total}} en este teléfono",
     "voiceRowChoose": "Elige una voz para las respuestas habladas."
+  },
+  "arka": {
+    "name": "Arka",
+    "withApp": "Arka · {{app}}",
+    "waiting": "Todavía no está hecho: falta que lo confirmes en {{app}}.",
+    "waitingNoApp": "Todavía no está hecho: falta que lo confirmes.",
+    "question": "Arka te pregunta. La respuesta vale un minuto.",
+    "permission": "Falta un permiso.",
+    "failed": "Sin completar.",
+    "error": "Arka no pudo hacerlo.",
+    "placeholder": "Da una orden o carga un modelo para chatear",
+    "settingsTitle": "Arka",
+    "chatOrders": "Órdenes en el chat",
+    "chatOrdersDescription": "Lo que escribes pasa primero por Arka, en el teléfono. Si es una orden («pon una alarma a las 7»), la hace sin el modelo.",
+    "localMcp": "Permitir MCP local",
+    "localMcpDescription": "Arka puede usar las herramientas de las apps de la familia en este teléfono, sin internet. Cada app tiene además su propio interruptor."
   }
 }

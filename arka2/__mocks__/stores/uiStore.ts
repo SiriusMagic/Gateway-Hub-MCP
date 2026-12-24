@@ -37,6 +37,8 @@ export const mockUiStore = {
   l10n: l10n.en,
   setValue: jest.fn(),
   displayMemUsage: false,
+  ordenesEnChat: true,
+  setOrdenesEnChat: jest.fn(),
   setAutoNavigateToChat: jest.fn(),
   setColorScheme: jest.fn(setColorScheme),
   setDisplayMemUsage: jest.fn(),

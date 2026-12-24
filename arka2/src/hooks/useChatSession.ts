@@ -37,6 +37,12 @@ import {
   RemoteModelRequestWithdrawnError,
   createMultimodalWarning,
 } from '../utils/errors';
+import {
+  atenderOrden,
+  esOrden,
+  hayOrdenes,
+  type PaginaDeArka,
+} from '../arka/ordenes';
 import {routerFailureMessage} from '../utils/routerCopy';
 import {
   assembleMessages,
@@ -670,6 +676,7 @@ export const useChatSession = (
   } | null>,
   user: User,
   assistant: User,
+  abrirPagina?: (pagina: PaginaDeArka) => void,
 ) => {
   const l10n = React.useContext(L10nContext);
   const conversationIdRef = useRef<string>(randId());
@@ -705,6 +712,23 @@ export const useChatSession = (
   ): Promise<UndoneSend | undefined> => {
     const sentFrom = chatSessionStore.activeSessionId;
     const stopsAtSend = stopsBeforeLease.current;
+    // Arka primero: no necesita el modelo ni para lo que esté escribiendo.
+    if (hayOrdenes() && (await esOrden(message))) {
+      if (
+        chatSessionStore.activeSessionId !== sentFrom ||
+        stopsBeforeLease.current !== stopsAtSend
+      ) {
+        chatSessionStore.restoreUnsentText(sentFrom, message.text);
+        return;
+      }
+      await atenderOrden(message, {
+        porVoz: opts.spoken,
+        alCrear: opts.onTurnCreated,
+        abrirPagina,
+        textoDeError: l10n.arka.error,
+      });
+      return;
+    }
     if (modelStore.isGenerationBusy) {
       chatSessionStore.setIsStopping(true);
     }
