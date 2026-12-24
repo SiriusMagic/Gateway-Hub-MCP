@@ -1,7 +1,15 @@
+export interface WebSearchResultItem {
+  title: string;
+  url: string;
+  snippet: string;
+}
+
 /**
  * Result shape returned by a TalentEngine.
  * - `type: 'html'` with `html` populated means a visual preview is available.
  * - `type: 'text'` means only a textual summary is produced.
+ * - `type: 'search'` and `links` come only from imported PocketPal chats: no
+ *   talent produces them, and the steps are kept as they were exported.
  * - `type: 'audio'` means an audio file was produced (future TTS support).
  * - `type: 'error'` means the engine failed; errorMessage describes what went wrong.
  * `summary` is always present and is what gets fed back to the model as the
@@ -9,7 +17,13 @@
  */
 export type TalentResult =
   | {type: 'html'; html: string; title?: string; summary: string}
-  | {type: 'text'; summary: string}
+  | {type: 'text'; summary: string; links?: string[]}
+  | {
+      type: 'search';
+      query: string;
+      results: WebSearchResultItem[];
+      summary: string;
+    }
   | {type: 'audio'; audioUri: string; summary: string}
   | {type: 'error'; summary: string; errorMessage: string};
 

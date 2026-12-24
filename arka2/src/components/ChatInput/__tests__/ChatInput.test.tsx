@@ -1090,7 +1090,6 @@ describe('voice mode button', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (voiceModeStore as any).reset();
-    voiceModeStore.setUnlockOverride(true);
     runInAction(() => {
       modelStore.activeModelId = 'test-model-id';
       modelStore.deviceTier = 'high';
@@ -1128,7 +1127,6 @@ describe('voice mode button', () => {
   });
 
   it('shows the lock badge when voice mode is locked', () => {
-    voiceModeStore.setUnlockOverride(false);
     const {getByTestId} = renderInput();
     expect(getByTestId('voice-mode-lock')).toBeTruthy();
   });

@@ -17,7 +17,7 @@ const pal = (defaultModel?: any): Pal =>
     useAIPrompt: false,
     parameters: {},
     parameterSchema: [],
-    source: 'palshub',
+    source: 'local',
     defaultModel,
   }) as Pal;
 

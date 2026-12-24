@@ -10,14 +10,7 @@ jest.mock('@dr.pogodin/react-native-fs', () => ({
 }));
 
 import * as RNFS from '@dr.pogodin/react-native-fs';
-import {
-  downloadPalThumbnail,
-  deletePalThumbnail,
-  localThumbnailExists,
-  getLocalThumbnailPath,
-  cleanupOrphanedThumbnails,
-  getAbsoluteThumbnailPath,
-} from '../imageUtils';
+import {deletePalThumbnail, localThumbnailExists, cleanupOrphanedThumbnails, getAbsoluteThumbnailPath} from '../imageUtils';
 
 const mockRNFS = RNFS as jest.Mocked<typeof RNFS>;
 
@@ -29,63 +22,6 @@ describe('imageUtils', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  describe('downloadPalThumbnail', () => {
-    it('should create directory and download image successfully', async () => {
-      // Setup mocks
-      mockRNFS.exists.mockResolvedValueOnce(false); // Directory doesn't exist
-      mockRNFS.mkdir.mockResolvedValueOnce(undefined);
-      mockRNFS.exists.mockResolvedValueOnce(false); // File doesn't exist
-      mockRNFS.downloadFile.mockReturnValueOnce({
-        jobId: 1,
-        promise: Promise.resolve({statusCode: 200}),
-      } as any);
-
-      // Execute
-      const result = await downloadPalThumbnail(mockPalId, mockImageUrl);
-
-      // Verify
-      expect(mockRNFS.mkdir).toHaveBeenCalledWith(
-        `${mockDocumentPath}/pal-images`,
-      );
-      expect(mockRNFS.downloadFile).toHaveBeenCalledWith({
-        fromUrl: mockImageUrl,
-        toFile: expectedLocalPath,
-        background: false,
-        discretionary: false,
-        progressInterval: 1000,
-      });
-      expect(result).toBe(expectedFilename);
-    });
-
-    it('should return existing file path if image already exists', async () => {
-      // Setup mocks
-      mockRNFS.exists.mockResolvedValueOnce(true); // Directory exists
-      mockRNFS.exists.mockResolvedValueOnce(true); // File exists
-
-      // Execute
-      const result = await downloadPalThumbnail(mockPalId, mockImageUrl);
-
-      // Verify
-      expect(mockRNFS.downloadFile).not.toHaveBeenCalled();
-      expect(result).toBe(expectedFilename);
-    });
-
-    it('should throw error if download fails', async () => {
-      // Setup mocks
-      mockRNFS.exists.mockResolvedValueOnce(true); // Directory exists
-      mockRNFS.exists.mockResolvedValueOnce(false); // File doesn't exist
-      mockRNFS.downloadFile.mockReturnValueOnce({
-        jobId: 1,
-        promise: Promise.resolve({statusCode: 404}),
-      } as any);
-
-      // Execute & Verify
-      await expect(
-        downloadPalThumbnail(mockPalId, mockImageUrl),
-      ).rejects.toThrow('Download failed with status: 404');
-    });
   });
 
   describe('deletePalThumbnail', () => {
@@ -131,24 +67,6 @@ describe('imageUtils', () => {
       const result = await localThumbnailExists(expectedFilename);
 
       expect(result).toBe(false);
-    });
-  });
-
-  describe('getLocalThumbnailPath', () => {
-    it('should return filename if file exists', async () => {
-      mockRNFS.exists.mockResolvedValueOnce(true);
-
-      const result = await getLocalThumbnailPath(mockPalId, mockImageUrl);
-
-      expect(result).toBe(expectedFilename);
-    });
-
-    it('should return null if file does not exist', async () => {
-      mockRNFS.exists.mockResolvedValueOnce(false);
-
-      const result = await getLocalThumbnailPath(mockPalId, mockImageUrl);
-
-      expect(result).toBe(null);
     });
   });
 
@@ -227,16 +145,5 @@ describe('imageUtils', () => {
       expect(mockRNFS.exists).not.toHaveBeenCalled();
       expect(mockRNFS.unlink).not.toHaveBeenCalled();
     });
-
-    it.each(['https://h/a.b/../x', 'https://h/a.b//etc/hosts'])(
-      'download from %s throws before touching disk',
-      async url => {
-        await expect(downloadPalThumbnail(mockPalId, url)).rejects.toThrow(
-          'Invalid thumbnail filename',
-        );
-        expect(mockRNFS.exists).not.toHaveBeenCalled();
-        expect(mockRNFS.downloadFile).not.toHaveBeenCalled();
-      },
-    );
   });
 });

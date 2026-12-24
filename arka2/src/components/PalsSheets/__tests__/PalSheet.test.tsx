@@ -646,30 +646,6 @@ describe('PalSheet', () => {
         );
       });
     });
-
-    it('handles palshub pal editing', async () => {
-      const {getByText, getByTestId} = renderPalSheet(
-        createExistingPal({
-          source: 'palshub',
-          palshub_id: 'palshub-123',
-        }),
-      );
-
-      const nameInput = getByTestId('form-field-name');
-      fireEvent.changeText(nameInput, 'Updated PalsHub Pal');
-
-      fireEvent.press(getByText('Save'));
-
-      await waitFor(() => {
-        expect(palStore.updatePal).toHaveBeenCalledWith(
-          'test-pal-id',
-          expect.objectContaining({
-            name: 'Updated PalsHub Pal',
-            source: 'palshub',
-          }),
-        );
-      });
-    });
   });
 
   describe('Completion Settings', () => {

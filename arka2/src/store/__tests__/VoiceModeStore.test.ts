@@ -4,30 +4,18 @@ import {makePersistable} from 'mobx-persist-store';
 
 import {mockASRStore} from '../../../__mocks__/stores/asrStore';
 import {mockModelStore} from '../../../__mocks__/stores/modelStore';
-import {mockPurchaseStore} from '../../../__mocks__/stores/purchaseStore';
-import {plusGate} from '../../services/plus/gate';
 
 jest.mock('../ModelStore', () => ({
   modelStore: require('../../../__mocks__/stores/modelStore').mockModelStore,
 }));
 
-import {
-  VoiceModeStore,
-  voiceEntitlement,
-  voiceModeStore,
-} from '../VoiceModeStore';
+import {VoiceModeStore, voiceModeStore} from '../VoiceModeStore';
 
 describe('VoiceModeStore', () => {
-  const defaultSource = voiceEntitlement.source;
-
   afterEach(() => {
-    voiceEntitlement.register(defaultSource);
-    voiceModeStore.setUnlockOverride(null);
     runInAction(() => {
       voiceModeStore.userVoiceModeOverride = null;
     });
-    (global as any).__DEV__ = true;
-    (global as any).__E2E__ = true;
   });
 
   it.each([
@@ -83,64 +71,7 @@ describe('VoiceModeStore', () => {
     Platform.OS = platform;
   });
 
-  it('is locked by default', () => {
-    expect(voiceModeStore.isUnlocked).toBe(false);
-  });
-
-  it('the dev override unlocks the default source', () => {
-    voiceModeStore.setUnlockOverride(true);
-    expect(voiceModeStore.isUnlocked).toBe(true);
-  });
-
-  it('a registered source decides, and its paywall opens', () => {
-    const source = {isUnlocked: () => true, openPaywall: jest.fn()};
-    voiceEntitlement.register(source);
-
-    expect(voiceModeStore.isUnlocked).toBe(true);
-    const onUnlocked = jest.fn();
-    voiceEntitlement.source.openPaywall({onUnlocked});
-    expect(source.openPaywall).toHaveBeenCalledWith({onUnlocked});
-  });
-
-  it('unlocks with Plus', () => {
-    runInAction(() => {
-      mockPurchaseStore.plusUnlocked = true;
-    });
-    expect(voiceModeStore.isUnlocked).toBe(true);
-    runInAction(() => {
-      mockPurchaseStore.plusUnlocked = false;
-    });
-    expect(voiceModeStore.isUnlocked).toBe(false);
-  });
-
-  it('opens the Plus screen as its paywall', () => {
-    const onUnlocked = jest.fn();
-    voiceEntitlement.source.openPaywall({onUnlocked});
-    expect(plusGate.request).toEqual({onUnlocked});
-    runInAction(() => {
-      plusGate.request = null;
-    });
-  });
-
-  describe('in an ungated build', () => {
-    beforeEach(() => {
-      (global as any).__PLUS_STORE_GATE__ = false;
-    });
-
-    afterEach(() => {
-      (global as any).__PLUS_STORE_GATE__ = true;
-    });
-
-    it('is unlocked without a purchase', () => {
-      expect(mockPurchaseStore.plusUnlocked).toBe(false);
-      expect(voiceModeStore.isUnlocked).toBe(true);
-    });
-
-    it('the unlock override still locks', () => {
-      voiceModeStore.setUnlockOverride(false);
-      expect(voiceModeStore.isUnlocked).toBe(false);
-    });
-
+  describe('the device gate', () => {
     it.each([
       ['low', null, false],
       ['low', true, true],

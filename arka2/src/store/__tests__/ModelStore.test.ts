@@ -46,10 +46,8 @@ import {getVisionModelSizeBreakdown} from '../../utils/multimodalHelpers';
 import {MODEL_LIST_VERSION} from '../ModelStore';
 import * as parseModule from '../../services/deviceRules/parse';
 import {parseDeviceRules} from '../../services/deviceRules/parse';
-import {fetchRules} from '../../services/deviceRules/rules';
 import {readDeviceSignals} from '../../services/deviceRules/signals';
 import androidBundledRules from '../bundledDeviceRules/rules.android.json';
-import iosBundledRules from '../bundledDeviceRules/rules.ios.json';
 import hfGemma3VisionRepos from '../../../jest/fixtures/hfGemma3VisionRepos.json';
 import {hfAsModel} from '../../utils';
 import {processHFSearchResults} from '../../utils/hf';
@@ -93,9 +91,6 @@ jest.mock('../../services/downloads', () => {
 // Control the network rules fetch and device-signal read at the module boundary
 // while keeping the real parse/classify. Defaults: no fetched override (bundled
 // floor), mid-tier Android signals.
-jest.mock('../../services/deviceRules/rules', () => ({
-  fetchRules: jest.fn().mockResolvedValue(null),
-}));
 jest.mock('../../services/deviceRules/signals', () => ({
   readDeviceSignals: jest
     .fn()
@@ -1012,30 +1007,13 @@ describe('ModelStore', () => {
       }
     });
 
-    it('ios: parses + classifies non-low and resolves origin:HF presets', () => {
-      Platform.OS = 'ios';
-      const rules = parseDeviceRules(iosBundledRules, '1.17.3');
-      const signals = {ramBytes: 8 * 1e9, machine: 'iPhone16,1'};
-      const tier = classify(signals as any, rules.classifier, 'ios');
-      expect(tier).not.toBe('low');
-      expect(rules.tiers[tier].models.length).toBeGreaterThan(0);
-
-      const presets = modelStore.resolvePresetModels(rules, signals as any);
-      expect(presets.length).toBeGreaterThan(0);
-      for (const m of presets) {
-        expect(m.origin).toBe(ModelOrigin.HF);
-        expect(m.downloadUrl).toContain('/resolve/main/');
-      }
-    });
-
     it('every synthesized mmproj projection carries a downloadable url', () => {
       // Regression lock: the synthesized projector sibling must carry a derived
       // url so the projector Model is downloadable (checkSpaceAndDownload early-
-      // returns on !downloadUrl). Walk both platforms; require at least one.
+      // returns on !downloadUrl). Require at least one.
       let sawProjection = false;
       for (const [os, raw] of [
         ['android', androidBundledRules],
-        ['ios', iosBundledRules],
       ] as const) {
         Platform.OS = os;
         const rules = parseDeviceRules(raw, '1.17.3');
@@ -1072,13 +1050,6 @@ describe('ModelStore', () => {
 
     it('all four tiers parse to a non-empty, origin:HF model set on android', () => {
       const rules = parseDeviceRules(androidBundledRules, '1.17.3');
-      for (const tier of ['low', 'mid', 'high', 'flagship'] as const) {
-        expect(rules.tiers[tier].models.length).toBeGreaterThan(0);
-      }
-    });
-
-    it('all four tiers parse to a non-empty, origin:HF model set on ios', () => {
-      const rules = parseDeviceRules(iosBundledRules, '1.17.3');
       for (const tier of ['low', 'mid', 'high', 'flagship'] as const) {
         expect(rules.tiers[tier].models.length).toBeGreaterThan(0);
       }
@@ -1188,7 +1159,6 @@ describe('ModelStore', () => {
         ramBytes: 16 * 1e9,
         socModel: 'SM8850',
       });
-      (fetchRules as jest.Mock).mockResolvedValue(null);
     });
     afterEach(async () => {
       // resetModels fires an un-awaited loadMissingGGUFMetadata; let it settle
@@ -1259,7 +1229,6 @@ describe('ModelStore', () => {
         modelStore.version = undefined;
         modelStore.availableMemoryCeiling = 1;
       });
-      (fetchRules as jest.Mock).mockResolvedValue(null);
     });
     afterEach(async () => {
       // initializeStore fires several un-awaited background tasks; let them
@@ -1402,7 +1371,6 @@ describe('ModelStore', () => {
       modelStore.models = [];
       modelStore.deviceTier = null;
       modelStore.rulesVersion = null;
-      (fetchRules as jest.Mock).mockResolvedValue(null);
       (readDeviceSignals as jest.Mock).mockResolvedValue({
         ramBytes: 16 * 1e9,
         socModel: 'SM8850',
@@ -1410,15 +1378,13 @@ describe('ModelStore', () => {
     });
     afterEach(() => {
       Platform.OS = savedOS;
-      (fetchRules as jest.Mock).mockResolvedValue(null);
     });
 
     it('applies the bundled floor (no fetch) and sets deviceTier/rulesVersion', async () => {
       const presets = await (modelStore as any).resolvePresets();
 
       // The bundled floor populated a non-empty origin:HF preset set without the
-      // network fetch being consulted on this path.
-      expect(fetchRules).not.toHaveBeenCalled();
+      // network being consulted.
       expect(presets.length).toBeGreaterThan(0);
       expect(presets.every((m: Model) => m.origin === ModelOrigin.HF)).toBe(
         true,
@@ -1448,11 +1414,6 @@ describe('ModelStore', () => {
         } finally {
           parseSpy.mockRestore();
         }
-      });
-
-      it('fetches the online rules with it', async () => {
-        await (modelStore as any).upgradeToFetchedRules();
-        expect(fetchRules).toHaveBeenCalledWith('4.5.6');
       });
 
       it('drops only the gated floor presets when the app version is unknown', async () => {
@@ -1497,52 +1458,6 @@ describe('ModelStore', () => {
         new Error('signals exploded'),
       );
       await expect((modelStore as any).resolvePresets()).resolves.toEqual([]);
-    });
-
-    it('upgrades to fetched rules and reconciles when newer rules arrive', async () => {
-      const fetchedRules = parseDeviceRules(
-        {
-          schema_version: '2.0.0',
-          platform: 'android',
-          rules_version: '2999-01-01.1',
-          classifier: {
-            ram_bands: [{id: 'all', max_bytes: null}],
-            tier_matrix: [{ram_band: 'all', soc_class: 'mid', tier: 'mid'}],
-            soc_model_to_class: {SM8850: 'mid'},
-          },
-          tiers: {
-            mid: {
-              candidates: [
-                {
-                  model: 'fetched',
-                  hf_repo: 'ggml-org/fetched-repo',
-                  hf_filename: 'fetched.gguf',
-                  size_bytes: 500,
-                },
-              ],
-            },
-          },
-        },
-        '1.17.3',
-      );
-      (fetchRules as jest.Mock).mockResolvedValue(fetchedRules);
-
-      await (modelStore as any).upgradeToFetchedRules();
-
-      const ids = modelStore.models.map(m => m.id);
-      expect(ids).toContain('ggml-org/fetched-repo/fetched.gguf');
-      expect(modelStore.rulesVersion).toBe('2999-01-01.1');
-    });
-
-    it('leaves the bundled presets in place when the fetch returns null', async () => {
-      modelStore.models = [
-        {...presetModelFixture, origin: ModelOrigin.HF, isRulePreset: true},
-      ];
-      (fetchRules as jest.Mock).mockResolvedValue(null);
-
-      await (modelStore as any).upgradeToFetchedRules();
-
-      expect(modelStore.models).toHaveLength(1);
     });
   });
 
@@ -3178,14 +3093,6 @@ describe('ModelStore', () => {
       hfModel.siblings.find(s => s.rfilename === rfilename)!;
 
     const cases = [
-      {
-        platform: 'ios' as const,
-        rules: iosBundledRules,
-        signals: {ramBytes: 8 * 1024 ** 3, machine: 'iPhone16,1'},
-        repo: 'ggml-org/gemma-3-4b-it-GGUF' as Repo,
-        filename: 'gemma-3-4b-it-Q4_K_M.gguf',
-        projector: 'ggml-org/gemma-3-4b-it-GGUF/mmproj-model-f16.gguf',
-      },
       {
         platform: 'android' as const,
         rules: androidBundledRules,

@@ -172,8 +172,6 @@ const prepareCompletion = async ({
     {role: 'user', content: userMessageContent},
   ]);
 
-  // Reseed the read_url exfiltration allowlist for this run; the trust policy
-  // (which sources count) lives in the talents module.
   const completionParamsWithAppProps = {
     ...sessionCompletionSettings,
     // A spoken reply must start talking at once, not after a reasoning pass.

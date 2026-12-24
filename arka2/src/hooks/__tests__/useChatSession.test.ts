@@ -1,5 +1,11 @@
 import {LlamaContext} from 'llama.rn';
 import {AccessibilityInfo} from 'react-native';
+import {fetchingTalent} from '../../../jest/fetchingTalent';
+import {
+  registerDefaultTalents,
+  resetRegisteredFlag,
+  talentRegistry,
+} from '../../services/talents';
 import {renderHook, act, waitFor} from '@testing-library/react-native';
 import {runInAction} from 'mobx';
 
@@ -13,7 +19,6 @@ import {
 } from '../../../jest/fixtures/models';
 
 import {useChatSession} from '../useChatSession';
-import {isReadUrlAllowed} from '../../services/talents';
 import {bodyExtras} from '../../api/servers';
 
 import {
@@ -973,7 +978,22 @@ describe('useChatSession', () => {
     expect(systemMessage.content).toBe('You are a helpful assistant.');
   });
 
-  describe('search grounding', () => {
+  describe('talent grounding', () => {
+    // No talent Arka ships adds a prompt fragment; a registered one still does.
+    beforeEach(() => {
+      registerDefaultTalents();
+      talentRegistry.register({
+        ...fetchingTalent(),
+        systemPromptFragment: ctx =>
+          `Today's date is ${ctx.now.toISOString().slice(0, 10)}. Use web_search.`,
+      });
+    });
+
+    afterEach(() => {
+      talentRegistry.reset();
+      resetRegisteredFlag();
+    });
+
     const webSearchTool = {
       type: 'function',
       function: {name: 'web_search', description: '', parameters: {}},
@@ -1090,25 +1110,6 @@ describe('useChatSession', () => {
       );
       expect(systemMessages).toHaveLength(1);
       expect(systemMessages[0].content).toBe('You are a research assistant.');
-    });
-
-    it('seeds the read_url allowlist from URLs the user wrote', async () => {
-      useSessionWithPal('');
-      await activateSearchTools();
-      captureMessages();
-
-      const {result} = renderHook(() =>
-        useChatSession({current: null}, textMessage.author, mockAssistant),
-      );
-      await act(async () => {
-        await result.current.handleSendPress({
-          ...textMessage,
-          text: 'summarize https://user.example.com/doc please',
-        });
-      });
-
-      expect(isReadUrlAllowed('https://user.example.com/doc')).toBe(true);
-      expect(isReadUrlAllowed('https://other.example.com/x')).toBe(false);
     });
   });
 

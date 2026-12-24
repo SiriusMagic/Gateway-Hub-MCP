@@ -1,12 +1,5 @@
-import axios from 'axios';
-import {
-  createErrorState,
-  createMultimodalWarning,
-  NetworkError,
-  ServerError,
-  AppCheckError,
-  SystemStopError,
-} from '../errors';
+import {HttpError} from '../../net/http';
+import {createErrorState, createMultimodalWarning, NetworkError, ServerError, SystemStopError} from '../errors';
 
 // Mock uiStore
 jest.mock('../../store/UIStore', () => ({
@@ -50,25 +43,13 @@ describe('errors.ts', () => {
       expect(error.message).toBe('Server is down');
       expect(error instanceof Error).toBe(true);
     });
-
-    it('should create AppCheckError correctly', () => {
-      const error = new AppCheckError('App check failed');
-      expect(error.name).toBe('AppCheckError');
-      expect(error.message).toBe('App check failed');
-      expect(error instanceof Error).toBe(true);
-    });
   });
 
   describe('createErrorState', () => {
-    it('should handle axios 401 errors', () => {
-      const axiosError = {
-        isAxiosError: true,
-        response: {status: 401},
-        config: {url: 'https://huggingface.co/api/models'},
-      };
-      jest.spyOn(axios, 'isAxiosError').mockReturnValue(true);
+    it('should handle HTTP 401 errors', () => {
+      const httpError = new HttpError('failed', 'https://huggingface.co/api/models', 401);
 
-      const errorState = createErrorState(axiosError, 'search', 'huggingface');
+      const errorState = createErrorState(httpError, 'search', 'huggingface');
 
       expect(errorState.code).toBe('authentication');
       expect(errorState.service).toBe('huggingface');
@@ -77,30 +58,20 @@ describe('errors.ts', () => {
       expect(errorState.recoverable).toBe(true);
     });
 
-    it('should handle axios 403 errors', () => {
-      const axiosError = {
-        isAxiosError: true,
-        response: {status: 403},
-        config: {url: 'https://api.example.com'},
-      };
-      jest.spyOn(axios, 'isAxiosError').mockReturnValue(true);
+    it('should handle HTTP 403 errors', () => {
+      const httpError = new HttpError('failed', 'https://api.example.com', 403);
 
-      const errorState = createErrorState(axiosError, 'download');
+      const errorState = createErrorState(httpError, 'download');
 
       expect(errorState.code).toBe('authorization');
       expect(errorState.message).toBe('Authorization error');
       expect(errorState.context).toBe('download');
     });
 
-    it('should handle axios 500+ errors', () => {
-      const axiosError = {
-        isAxiosError: true,
-        response: {status: 502},
-        config: {url: 'https://huggingface.co/api'},
-      };
-      jest.spyOn(axios, 'isAxiosError').mockReturnValue(true);
+    it('should handle HTTP 500+ errors', () => {
+      const httpError = new HttpError('failed', 'https://huggingface.co/api', 502);
 
-      const errorState = createErrorState(axiosError, 'search', 'huggingface');
+      const errorState = createErrorState(httpError, 'search', 'huggingface');
 
       expect(errorState.code).toBe('server');
       expect(errorState.service).toBe('huggingface');
@@ -108,42 +79,27 @@ describe('errors.ts', () => {
     });
 
     it('should handle network timeout errors', () => {
-      const axiosError = {
-        isAxiosError: true,
-        code: 'ECONNABORTED',
-        config: {url: 'https://huggingface.co/api'},
-      };
-      jest.spyOn(axios, 'isAxiosError').mockReturnValue(true);
+      const httpError = new HttpError('failed', 'https://huggingface.co/api', undefined, 'timeout');
 
-      const errorState = createErrorState(axiosError, 'search', 'huggingface');
+      const errorState = createErrorState(httpError, 'search', 'huggingface');
 
       expect(errorState.code).toBe('network');
       expect(errorState.message).toBe('HF network timeout');
     });
 
     it('should handle network connection errors', () => {
-      const axiosError = {
-        isAxiosError: true,
-        code: 'ERR_NETWORK',
-        config: {url: 'https://huggingface.co/api'},
-      };
-      jest.spyOn(axios, 'isAxiosError').mockReturnValue(true);
+      const httpError = new HttpError('failed', 'https://huggingface.co/api', undefined, 'network');
 
-      const errorState = createErrorState(axiosError, 'search', 'huggingface');
+      const errorState = createErrorState(httpError, 'search', 'huggingface');
 
       expect(errorState.code).toBe('network');
       expect(errorState.message).toBe('HF network error');
     });
 
     it('should auto-detect HuggingFace service from URL', () => {
-      const axiosError = {
-        isAxiosError: true,
-        response: {status: 401},
-        config: {url: 'https://hf.co/api/models'},
-      };
-      jest.spyOn(axios, 'isAxiosError').mockReturnValue(true);
+      const httpError = new HttpError('failed', 'https://hf.co/api/models', 401);
 
-      const errorState = createErrorState(axiosError, 'search');
+      const errorState = createErrorState(httpError, 'search');
 
       expect(errorState.service).toBe('huggingface');
       expect(errorState.message).toBe('HF authentication error during search');

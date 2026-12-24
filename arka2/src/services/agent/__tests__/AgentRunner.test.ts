@@ -1,4 +1,5 @@
 import {abortableFetch} from '../../../../jest/abortableFetch';
+import {fetchingTalent} from '../../../../jest/fetchingTalent';
 
 import {runAgent} from '../AgentRunner';
 import type {AgentEvent} from '../AgentRunner.types';
@@ -13,21 +14,6 @@ import type {
   TalentExecuteContext,
   TalentResult,
 } from '../../talents/types';
-import type {SearchAccess} from '../../talents/searchAccess';
-import {WebSearchEngine} from '../../talents/WebSearchEngine';
-import {ReadUrlEngine} from '../../talents/ReadUrlEngine';
-import {
-  allowReadUrls,
-  matchReadUrl,
-  resetReadUrlAllowlist,
-} from '../../talents/readUrlAllowlist';
-import {TavilyProvider} from '../../search/providers/tavily';
-import {
-  getCachedHits,
-  resetSearchCache,
-  setCachedHits,
-} from '../../search/searchBudget';
-import type {SearchProvider} from '../../search/types';
 
 /**
  * Helper: build a CompletionEngine whose `completion()` invokes the
@@ -1765,75 +1751,10 @@ describe('runAgent', () => {
       expect(execute.mock.calls[0]).toHaveLength(1);
     });
 
-    it('continues to the follow-up turn when a search times out without Stop', async () => {
-      jest.useFakeTimers();
-      try {
-        resetSearchCache();
-        const controller = new AbortController();
-        global.fetch = abortableFetch();
-        const access: SearchAccess = {
-          getActiveProvider: () => new TavilyProvider(() => 'key'),
-          canSearch: () => true,
-          getResultCount: () => 3,
-          readWithDefaultReader: jest.fn(),
-        };
-        const engine = makeScriptedEngine({
-          scripts: [
-            {
-              tokens: [],
-              result: {
-                text: '',
-                content: '',
-                tool_calls: [
-                  {
-                    id: 'c0',
-                    type: 'function',
-                    function: {
-                      name: 'web_search',
-                      arguments: JSON.stringify({query: 'mars'}),
-                    },
-                  },
-                ],
-              },
-            },
-            {tokens: [], result: {text: 'done', content: 'done'}},
-          ],
-        });
-
-        const done = collect(
-          runAgent({
-            engine,
-            initialParams: baseParams,
-            allowedTalentNames: ['web_search'],
-            talentLookup: () => new WebSearchEngine(access),
-            messageId: 'msg',
-            triggerMarkers: [],
-            signal: controller.signal,
-          }),
-        );
-        await jest.advanceTimersByTimeAsync(12000);
-        const events = await done;
-
-        const finished = events.find(e => e.type === 'tool_call_finished');
-        expect((finished as any).outcome.result.errorMessage).toBe('timed out');
-        expect(engine.completion).toHaveBeenCalledTimes(2);
-        expect(controller.signal.aborted).toBe(false);
-      } finally {
-        jest.useRealTimers();
-      }
-    });
-
     it('cancels both searches of a batch when Stop lands during the first', async () => {
-      resetSearchCache();
       const controller = new AbortController();
       global.fetch = abortableFetch({onCall: () => controller.abort()});
-      const access: SearchAccess = {
-        getActiveProvider: () => new TavilyProvider(() => 'key'),
-        canSearch: () => true,
-        getResultCount: () => 3,
-        readWithDefaultReader: jest.fn(),
-      };
-      const webSearch = new WebSearchEngine(access);
+      const webSearch = fetchingTalent();
       const search = (id: string, query: string) => ({
         id,
         type: 'function' as const,
@@ -1953,16 +1874,6 @@ describe('runAgent', () => {
         triggerMarkers: [],
         signal,
       });
-    const searchAccess = (provider: SearchProvider): SearchAccess => ({
-      getActiveProvider: () => provider,
-      canSearch: () => true,
-      getResultCount: () => 3,
-      readWithDefaultReader: jest.fn(async (url: string) => ({
-        url,
-        title: 'Mars',
-        text: 'The red planet.',
-      })),
-    });
     const flush = async () => {
       for (let i = 0; i < 50; i += 1) {
         await Promise.resolve();
@@ -1987,13 +1898,6 @@ describe('runAgent', () => {
       events
         .filter(e => e.type === 'tool_call_finished')
         .map(e => (e as any).outcome.result);
-    const pageUrl = 'https://example.com/mars';
-    const hit = {title: 'Mars', url: pageUrl, snippet: 'The red planet.'};
-
-    beforeEach(() => {
-      resetSearchCache();
-      resetReadUrlAllowlist();
-    });
 
     afterEach(() => {
       jest.useRealTimers();
@@ -2074,9 +1978,7 @@ describe('runAgent', () => {
           }
         },
       });
-      const webSearch = new WebSearchEngine(
-        searchAccess(new TavilyProvider(() => 'key')),
-      );
+      const webSearch = fetchingTalent();
       const engine = batchEngine([
         toolCall('c0', 'web_search', {query: 'mars'}),
         toolCall('c1', 'web_search', {query: 'venus'}),
@@ -2103,67 +2005,16 @@ describe('runAgent', () => {
       ]);
     });
 
-    it('refuses a read_url of a URL only a sibling network search returns', async () => {
-      const provider: SearchProvider = {
-        id: 'tavily',
-        search: jest.fn(async () => [hit]),
-      };
-      const access = searchAccess(provider);
-      const engine = batchEngine([
-        toolCall('c0', 'web_search', {query: 'mars'}),
-        toolCall('c1', 'read_url', {url: pageUrl}),
-      ]);
-
-      const events = await collect(
-        run(engine, {
-          web_search: new WebSearchEngine(access),
-          read_url: new ReadUrlEngine(access),
-        }),
-      );
-
-      const [search, read] = events
-        .filter(e => e.type === 'tool_call_finished')
-        .map(e => (e as any).outcome.result);
-      expect(search.type).toBe('search');
-      expect(read.summary).toContain('this URL is not allowed');
-      expect(access.readWithDefaultReader).not.toHaveBeenCalled();
-    });
-
-    it('allows a read_url of a URL a sibling search returns from the cache', async () => {
-      const provider: SearchProvider = {
-        id: 'tavily',
-        search: jest.fn(async () => []),
-      };
-      const access = searchAccess(provider);
-      setCachedHits('tavily', 'mars', 3, [hit]);
-      const engine = batchEngine([
-        toolCall('c0', 'web_search', {query: 'mars'}),
-        toolCall('c1', 'read_url', {url: pageUrl}),
-      ]);
-
-      const events = await collect(
-        run(engine, {
-          web_search: new WebSearchEngine(access),
-          read_url: new ReadUrlEngine(access),
-        }),
-      );
-
-      const read = events.filter(e => e.type === 'tool_call_finished')[1];
-      expect((read as any).outcome.result.type).toBe('text');
-      expect(provider.search).not.toHaveBeenCalled();
-      expect(access.readWithDefaultReader).toHaveBeenCalledWith(
-        pageUrl,
-        undefined,
-      );
-    });
-
     it('a consumer that stops at a finish waits for the rest of the batch and its side effects', async () => {
       jest.useFakeTimers();
       const calculate = makeTalent('calculate', () => ({
         type: 'text',
         summary: '4',
       }));
-      const search = timedTalent('search', 300, () => allowReadUrls([pageUrl]));
+      let sideEffect = false;
+      const search = timedTalent('search', 300, () => {
+        sideEffect = true;
+      });
       const iterator = run(
         batchEngine([toolCall('c0', 'calculate'), toolCall('c1', 'search')]),
         {calculate, search: search.talent},
@@ -2173,16 +2024,16 @@ describe('runAgent', () => {
         event = await iterator.next();
       }
 
-      let allowedWhenReturned: string | null | undefined;
+      let seenWhenReturned: boolean | undefined;
       const returning = iterator.return(undefined).then(() => {
-        allowedWhenReturned = matchReadUrl(pageUrl);
+        seenWhenReturned = sideEffect;
       });
       await flush();
-      expect(allowedWhenReturned).toBeUndefined();
+      expect(seenWhenReturned).toBeUndefined();
 
       await jest.advanceTimersByTimeAsync(300);
       await returning;
-      expect(allowedWhenReturned).toBe(pageUrl);
+      expect(seenWhenReturned).toBe(true);
     });
 
     it.each(['break', 'throw'])(
@@ -2194,9 +2045,7 @@ describe('runAgent', () => {
           type: 'text',
           summary: '4',
         }));
-        const webSearch = new WebSearchEngine(
-          searchAccess(new TavilyProvider(() => 'key')),
-        );
+        const webSearch = fetchingTalent();
         const iterator = run(
           batchEngine([
             toolCall('c0', 'calculate'),
@@ -2225,8 +2074,6 @@ describe('runAgent', () => {
 
         expect(settled).toBe(true);
         expect(global.fetch).toHaveBeenCalledTimes(1);
-        expect(getCachedHits('tavily', 'venus', 3)).toBeUndefined();
-        expect(matchReadUrl(pageUrl)).toBeNull();
         expect(controller.signal.aborted).toBe(false);
       },
     );
@@ -2335,9 +2182,7 @@ describe('runAgent', () => {
     it('a Stop with calls still queued never dispatches them and cancels them in call order', async () => {
       const controller = new AbortController();
       global.fetch = abortableFetch();
-      const webSearch = new WebSearchEngine(
-        searchAccess(new TavilyProvider(() => 'key')),
-      );
+      const webSearch = fetchingTalent();
       const searchExecute = jest.spyOn(webSearch, 'execute');
       const calculate = jest.fn(
         async (): Promise<TalentResult> => ({type: 'text', summary: '4'}),
@@ -2504,9 +2349,7 @@ describe('runAgent', () => {
     it('a Stop between the start events cancels every search without a fetch, finishing in call order', async () => {
       const controller = new AbortController();
       global.fetch = abortableFetch();
-      const webSearch = new WebSearchEngine(
-        searchAccess(new TavilyProvider(() => 'key')),
-      );
+      const webSearch = fetchingTalent();
       const iterator = run(
         batchEngine([
           toolCall('c0', 'web_search', {query: 'mars'}),

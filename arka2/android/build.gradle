@@ -1,7 +1,7 @@
 buildscript {
     ext {
         buildToolsVersion = "37.0.0"
-        minSdkVersion = 24
+        minSdkVersion = 26
         compileSdkVersion = 37
         targetSdkVersion = 36
         ndkVersion = "27.3.13750724"
@@ -15,11 +15,6 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
-
-        // Add the Google Services plugin dependency
-        // This is used exclusively for sending benchmarks (with user consent) to Hugging Face Spaces via Firebase.
-        // Firebase is used for App Check functionality, allowing unauthenticated users to submit their benchmark data securely.
-        classpath 'com.google.gms:google-services:4.4.4'
     }
 }
 
@@ -43,5 +38,12 @@ allprojects {
             // onnxruntime-react-native floats this at latest.integration; ship the AAR it was released with.
             force "com.microsoft.onnxruntime:onnxruntime-android:${onnxruntimeVersion}"
         }
+    }
+}
+
+// Las bibliotecas que no fijan NDK bajarían el de AGP; todas usan el del proyecto.
+subprojects {
+    plugins.withId("com.android.library") {
+        android.ndkVersion = rootProject.ext.ndkVersion
     }
 }

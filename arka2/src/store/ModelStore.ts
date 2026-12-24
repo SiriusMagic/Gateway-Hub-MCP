@@ -67,7 +67,6 @@ import {
 } from '../services/deviceRules/types';
 
 import androidRulesRaw from './bundledDeviceRules/rules.android.json';
-import iosRulesRaw from './bundledDeviceRules/rules.ios.json';
 
 // Bump when the migration logic that re-merges the persisted model list
 // changes. Crossing this version runs the one-time prune-and-reconcile.
@@ -1152,8 +1151,10 @@ class ModelStore {
   private resolvePresets = async (): Promise<Model[]> => {
     try {
       const signals = await readDeviceSignals();
-      const bundledRaw = Platform.OS === 'ios' ? iosRulesRaw : androidRulesRaw;
-      const rules = parseDeviceRules(bundledRaw, DeviceInfo.getVersion());
+      const rules = parseDeviceRules(
+        androidRulesRaw,
+        DeviceInfo.getVersion(),
+      );
       const tier = classify(
         signals,
         rules.classifier,

@@ -26,13 +26,13 @@ module.exports = {
   setupFiles: ['./jest/setup.ts'],
   setupFilesAfterEnv: ['./jest/setupFilesAfterEnv.ts'],
   transformIgnorePatterns: [
-    'node_modules/(?!(@supabase|isows|@react-native-google-signin|@flyerhq|@react-native|react-native|react-native-url-polyfill|uuid|react-native-reanimated|react-native-gesture-handler|react-native-vector-icons|react-native-image-viewing|react-native-parsed-text|@react-navigation/.*|@react-native-masked-view/masked-view|react-native-linear-gradient|react-native-picker-select|react-native-paper|react-native-keyboard-controller|react-native-drawer-layout|react-native-code-highlighter|react-native-enriched-markdown|react-syntax-highlighter|trim-newlines|react-native-worklets|react-native-iap)/)',
+    'node_modules/(?!(@react-native|react-native|react-native-url-polyfill|uuid|react-native-reanimated|react-native-gesture-handler|react-native-vector-icons|react-native-image-viewing|@react-navigation/.*|@react-native-masked-view/masked-view|react-native-linear-gradient|react-native-picker-select|react-native-paper|react-native-keyboard-controller|react-native-drawer-layout|react-native-code-highlighter|react-native-enriched-markdown|react-syntax-highlighter|trim-newlines|react-native-worklets)/)',
   ],
   testMatch: [
     '**/__tests__/**/*.test.[jt]s?(x)',
     '**/?(*.)+(spec|test).[jt]s?(x)',
   ],
-  testPathIgnorePatterns: ['/node_modules/', '/e2e/'],
+  testPathIgnorePatterns: ['/node_modules/'],
   moduleNameMapper: {
     '^react-native-paper$': '<rootDir>/node_modules/react-native-paper/src',
     '@react-native-async-storage/async-storage':
@@ -54,15 +54,9 @@ module.exports = {
       '<rootDir>/__mocks__/external/@dr.pogodin/react-native-fs.js',
     'react-native-haptic-feedback':
       '<rootDir>/__mocks__/external/react-native-haptic-feedback.js',
-    '@react-native-firebase/app':
-      '<rootDir>/__mocks__/external/@react-native-firebase/app.js',
-    '@react-native-firebase/app-check':
-      '<rootDir>/__mocks__/external/@react-native-firebase/app-check.js',
     '\\.svg': '<rootDir>/__mocks__/external/react-native-svg.js',
     'react-native-keychain':
       '<rootDir>/__mocks__/external/react-native-keychain.js',
-    'react-native-tcp-socket':
-      '<rootDir>/__mocks__/external/react-native-tcp-socket.ts',
     '@nozbe/watermelondb':
       '<rootDir>/__mocks__/external/@nozbe/watermelondb.js',
     '@nozbe/watermelondb/adapters/sqlite':
@@ -84,13 +78,8 @@ module.exports = {
       '<rootDir>/__mocks__/external/react-native-image-picker.js',
     'react-native-vision-camera':
       '<rootDir>/__mocks__/external/react-native-vision-camera.ts',
-    '@react-native-google-signin/google-signin':
-      '<rootDir>/__mocks__/external/@react-native-google-signin/google-signin.ts',
-    '@invertase/react-native-apple-authentication':
-      '<rootDir>/__mocks__/external/@invertase/react-native-apple-authentication.ts',
     'react-native-code-highlighter':
       '<rootDir>/__mocks__/external/react-native-code-highlighter.js',
-    '@env': '<rootDir>/__mocks__/external/@env.js',
     '@gorhom/bottom-sheet':
       '<rootDir>/__mocks__/external/@gorhom/bottom-sheet.js',
     '^@pocketpalai/react-native-speech$':
@@ -99,10 +88,5 @@ module.exports = {
       '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech-zh.ts',
     '^@pocketpalai/react-native-speech-phonon$':
       '<rootDir>/__mocks__/external/@pocketpalai/react-native-speech-phonon.ts',
-    '^react-native-iap$': '<rootDir>/__mocks__/external/react-native-iap.ts',
-    '^react-native-iap-actual-error$':
-      '<rootDir>/node_modules/react-native-iap/lib/module/utils/error.js',
-    '^react-native-iap-actual-types$':
-      '<rootDir>/node_modules/react-native-iap/lib/module/types.js',
   },
 };

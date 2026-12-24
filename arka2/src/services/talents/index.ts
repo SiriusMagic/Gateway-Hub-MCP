@@ -10,9 +10,6 @@ export type {TalentUI} from './TalentUIRegistry';
 export {RenderHtmlEngine} from './RenderHtmlEngine';
 export {CalculateEngine} from './CalculateEngine';
 export {DatetimeEngine} from './DatetimeEngine';
-// Deliberately narrow: the raw allowlist writers stay module-internal so all
-// writes happen inside services/talents (seed at run start, WebSearchEngine
-// per search, ReadUrlEngine per page read).
 export type {
   TalentEngine,
   TalentResult,

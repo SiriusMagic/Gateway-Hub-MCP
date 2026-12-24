@@ -1,4 +1,3 @@
-import * as React from 'react';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {pick} from '@react-native-documents/picker';
 import {Q} from '@nozbe/watermelondb';
@@ -13,21 +12,11 @@ import {chatSessionRepository} from '../../repositories/ChatSessionRepository';
 import {exportAllChatSessions, exportChatSession} from '../exportUtils';
 import {importChatSessions} from '../importUtils';
 import {convertToChatMessages, derivedText} from '../chat';
-import {
-  extractUrls,
-  isReadUrlAllowed,
-  resetReadUrlAllowlist,
-  seedReadUrlAllowlist,
-} from '../../services/talents/readUrlAllowlist';
 import {runAgent} from '../../services/agent/AgentRunner';
 import {CalculateEngine} from '../../services/talents/CalculateEngine';
 import {DatetimeEngine} from '../../services/talents/DatetimeEngine';
 import {RenderHtmlEngine} from '../../services/talents/RenderHtmlEngine';
-import {WebSearchEngine} from '../../services/talents/WebSearchEngine';
-import {ReadUrlEngine} from '../../services/talents/ReadUrlEngine';
-import {resetSearchCache} from '../../services/search/searchBudget';
-import type {SearchAccess} from '../../services/talents/searchAccess';
-import type {SearchProvider} from '../../services/search/types';
+import {fetchingTalent} from '../../../jest/fetchingTalent';
 import type {TalentEngine} from '../../services/talents/types';
 import type {CompletionEngine} from '../completionTypes';
 import type {AgentStep, MessageType} from '../types';
@@ -328,30 +317,6 @@ describe('chat export -> import round trip', () => {
     ]);
   });
 
-  it('seeds the read_url allowlist from imported replies as the original chat did', async () => {
-    const originalId = seedSession('allowlist', [
-      ['user', 'What is Firecrawl? Search the web, then answer.'],
-      ['assistant', toolTurnSteps],
-    ]);
-    const original = await openSession(originalId);
-    await exportChatSession(originalId);
-    const json = lastWrittenJson();
-    const {created} = await importJson(json);
-    const imported = await openSession(created[0].id);
-
-    const allowedUrls = (messages: MessageType.Any[]) => {
-      seedReadUrlAllowlist(convertToChatMessages(messages), messages);
-      return extractUrls(json).filter(isReadUrlAllowed);
-    };
-    const searchHits = toolTurnSteps[0].toolOutcomes!.flatMap(o =>
-      o.result.type === 'search' ? o.result.results.map(r => r.url) : [],
-    );
-
-    expect(searchHits.length).toBeGreaterThan(0);
-    expect(allowedUrls(original)).toEqual(expect.arrayContaining(searchHits));
-    expect(allowedUrls(imported)).toEqual(allowedUrls(original));
-  });
-
   describe('a file exported by a released build (v1.22.1)', () => {
     // Produced by v1.22.1's exportChatSession from the verbatim device steps
     // in toolCallEchoSteps.json.
@@ -408,10 +373,9 @@ describe('chat export -> import round trip', () => {
       const toolTurn = byCreatedAt.get(
         exportedReplies.find(m => m.id === 'h6NgzLwcSoKHidpC')!.createdAt,
       )!;
-      const {getByTestId} = render(<TalentSurface step={toolTurn.steps[0]} />);
       expect(
-        getByTestId('web-search-result-trigger').props.accessibilityLabel,
-      ).toContain('Firecrawl');
+        toolTurn.steps[0].toolOutcomes!.some(o => o.result.type === 'search'),
+      ).toBe(true);
     });
   });
 
@@ -437,7 +401,6 @@ describe('chat export -> import round trip', () => {
       expect(count).toBe(1);
       const messages = await openSession(created[0].id);
       expect(() => convertToChatMessages(messages)).not.toThrow();
-      expect(() => seedReadUrlAllowlist([], messages)).not.toThrow();
       const turn = messages[1] as MessageType.AssistantTurn;
       expect(turn.type).toBe('assistant_turn');
       return {steps: turn.steps, text: derivedText(turn)};
@@ -702,30 +665,6 @@ describe('chat export -> import round trip', () => {
   });
 
   describe('replies written by the agent runner', () => {
-    const pageUrl = 'https://mars.example/news';
-    const linkedUrl = 'https://mars.example/rover';
-
-    const searchAccess = (): SearchAccess => {
-      const provider: SearchProvider = {
-        id: 'tavily',
-        search: async () => [
-          {title: 'Mars news', url: pageUrl, snippet: 'Rover lands.'},
-          {title: '', url: 'https://mars.example/empty', snippet: ''},
-        ],
-        read: async url => ({
-          url,
-          title: 'Mars news',
-          text: `The rover landed. More at ${linkedUrl}`,
-        }),
-      };
-      return {
-        getActiveProvider: () => provider,
-        canSearch: () => true,
-        getResultCount: () => 5,
-        readWithDefaultReader: async url => ({url, text: ''}),
-      };
-    };
-
     const throwing = (name: string): TalentEngine => ({
       name,
       execute: async () => {
@@ -823,18 +762,15 @@ describe('chat export -> import round trip', () => {
     };
 
     beforeEach(() => {
-      resetReadUrlAllowlist();
-      resetSearchCache();
+      global.fetch = jest.fn(async () => ({}) as Response);
     });
 
     it('keeps the steps of a run that produced every result the talents return', async () => {
-      const access = searchAccess();
       const talents: Record<string, TalentEngine> = {
         calculate: new CalculateEngine(),
         datetime: new DatetimeEngine(),
         render_html: new RenderHtmlEngine(),
-        web_search: new WebSearchEngine(access),
-        read_url: new ReadUrlEngine(access),
+        web_search: fetchingTalent(),
         crashing: throwing('crashing'),
         missing: throwing('missing'),
       };
@@ -861,7 +797,6 @@ describe('chat export -> import round trip', () => {
               rawCall('x5', '', '{}'),
             ],
           },
-          {calls: [rawCall('r1', 'read_url', `{"url":"${pageUrl}"}`)]},
           {content: 'The rover landed.'},
         ]),
         talents,
@@ -872,10 +807,6 @@ describe('chat export -> import round trip', () => {
       expect(new Set(results)).toEqual(
         new Set(['text', 'html', 'error', 'search']),
       );
-      expect(steps[2].toolOutcomes![0].result).toMatchObject({
-        type: 'text',
-        links: [linkedUrl],
-      });
       expect(steps.every(s => !s.toolCalls?.some(c => !c.metrics))).toBe(true);
 
       expect(await exportAndImport(steps)).toEqual(

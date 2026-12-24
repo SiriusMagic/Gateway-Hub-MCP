@@ -4,10 +4,18 @@
  */
 
 import {mockModelStore} from '../__mocks__/stores/modelStore';
+import {abrirPermiso} from '../src/net/puerta';
+
+let cerrarRed: () => void;
 
 beforeEach(() => {
   mockModelStore.resetGenerationSlot();
+  // Las pruebas hablan con una red simulada, como si la persona hubiera pedido
+  // la descarga. La puerta cerrada se prueba en src/net/__tests__.
+  cerrarRed = abrirPermiso('buscar-modelos');
 });
+
+afterEach(() => cerrarRed());
 
 afterEach(() => {
   // Clear all timers to prevent memory leaks

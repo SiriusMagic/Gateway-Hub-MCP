@@ -3,11 +3,6 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "org.jetbrains.kotlin.kapt"
 apply plugin: "com.facebook.react"
 
-// Add the Google Services plugin dependency
-// This is used exclusively for sending benchmarks (with user consent) to Hugging Face Spaces via Firebase.
-// Firebase is used for App Check functionality, allowing unauthenticated users to submit their benchmark data securely.
-apply plugin: "com.google.gms.google-services"
-
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -83,15 +78,15 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.pocketpal"
+    namespace "com.zirakusa.arka"
     defaultConfig {
-        applicationId "com.pocketpalai"
+        applicationId "com.zirakusa.gatewayhub"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 163
-        versionName "1.25.1"
+        versionCode 90
+        versionName "2.0.0-a1"
         ndk {
-            abiFilters "arm64-v8a", "x86_64"
+            abiFilters "arm64-v8a"
         }
     }
     externalNativeBuild {
@@ -103,60 +98,13 @@ android {
             path file("src/main/jni/CMakeLists.txt")
         }
     }
-    signingConfigs {
-        debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-        }
-        release {
-            def releaseStorePassword = System.getenv("APP_RELEASE_STORE_PASSWORD")
-            def releaseKeyPassword = System.getenv("APP_RELEASE_KEY_PASSWORD")
-
-            if (releaseStorePassword && releaseKeyPassword) {
-                storeFile file("pocketpal-release-key.keystore")
-                storePassword releaseStorePassword
-                keyAlias "pocketpal_key_alias"
-                keyPassword releaseKeyPassword
-            }
-        }
-    }
     buildTypes {
-        debug {
-            signingConfig signingConfigs.debug
-            // RN dev menu + Metro-served JS. Mirrors BuildConfig.DEBUG but
-            // is independent of `debuggable`, so `releaseE2e` (which sets
-            // debuggable=true for `adb run-as`) can still pin to false.
-            buildConfigField "boolean", "USE_DEV_SUPPORT", "true"
-        }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            // Only use release signing config if credentials are available, otherwise use debug
-            if (signingConfigs.release.storeFile != null) {
-                signingConfig signingConfigs.release
-            } else {
-                // Fall back to debug signing for CI builds without credentials
-                signingConfig signingConfigs.debug
-                println "Warning: Release signing credentials not found, using debug keystore"
-            }
+            // La misma firma que Arka 1.x: la clave de depuración de este
+            // equipo (~/.android/debug.keystore), que nunca entra en git.
+            signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-            buildConfigField "boolean", "USE_DEV_SUPPORT", "false"
-        }
-        releaseE2e {
-            // E2E buildType: inherits 95% of release (Hermes, minify toggle,
-            // proguard rules), then overrides:
-            //   1. debuggable=true so `adb shell run-as com.pocketpalai.e2e`
-            //      works for the benchmark-matrix preseed workflow.
-            //   2. Debug signing — E2E builds are never shipped to stores.
-            //   3. matchingFallbacks so dependencies resolve to their release
-            //      variant (they don't publish a releaseE2e variant).
-            initWith release
-            debuggable true
-            signingConfig signingConfigs.debug
-            matchingFallbacks = ['release']
         }
     }
 
@@ -166,44 +114,6 @@ android {
             systemProperty "robolectric.conscryptMode", "OFF"
         }
     }
-
-    flavorDimensions "distribution"
-    productFlavors {
-        prod {
-            dimension "distribution"
-            // applicationId stays as defaultConfig: com.pocketpalai
-        }
-        e2e {
-            dimension "distribution"
-            applicationIdSuffix ".e2e"
-            // Effective applicationId: com.pocketpalai.e2e
-            // Separate sandbox; installs side-by-side with prod.
-        }
-    }
-
-    // Keep the variant matrix narrow: only prodDebug, prodRelease,
-    // e2eDebug, and e2eReleaseE2e are valid combinations.
-    //   - e2e + release  → unsigned E2E APK nobody asked for; drop it
-    //   - prod + releaseE2e → debuggable prod APK that would ship via the
-    //     prod applicationId; drop it
-    // Without this filter, a bare `./gradlew assembleRelease` or
-    // `assembleReleaseE2e` would build extra, confusing variants.
-    variantFilter { variant ->
-        def flavors = variant.flavors*.name
-        def buildType = variant.buildType.name
-        if (flavors.contains('e2e') && buildType == 'release') {
-            setIgnore(true)
-        }
-        if (flavors.contains('prod') && buildType == 'releaseE2e') {
-            setIgnore(true)
-        }
-    }
-}
-
-tasks.withType(com.facebook.react.tasks.BundleHermesCTask).configureEach {
-    inputs.property('plusStoreGate', providers.environmentVariable('PLUS_STORE_GATE').orElse(''))
-    inputs.property('e2eBuild', providers.environmentVariable('E2E_BUILD').orElse(''))
-    inputs.property('e2eSkipOnboarding', providers.environmentVariable('E2E_SKIP_ONBOARDING').orElse(''))
 }
 
 dependencies {
@@ -215,12 +125,6 @@ dependencies {
     } else {
         implementation jscFlavor
     }
-
-    // The Firebase Android BoM (Bill of Materials) lets you manage all your Firebase library versions 
-    // by specifying only one version — the BoM's version.
-    implementation platform('com.google.firebase:firebase-bom:34.4.0')
-    implementation 'com.google.firebase:firebase-appcheck-playintegrity'
-    implementation 'com.google.firebase:firebase-appcheck-debug'
 
     // Room dependencies for DownloadModule
     def room_version = "2.8.2"
@@ -249,19 +153,6 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("androidx.work:work-testing:2.10.5")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
-}
-
-// openiap-google's Compose helper (IapContext) is unreferenced; Gson is used by OpenIapModule.
-configurations.matching {
-    it.name.endsWith('CompileClasspath') || it.name.endsWith('RuntimeClasspath')
-}.configureEach {
-    exclude group: 'androidx.compose.ui'
-    exclude group: 'androidx.compose.runtime'
-}
-
-// react-native-tcp-socket needs BouncyCastle only for TLS servers; the local API server is plain TCP.
-configurations.matching { it.name.endsWith('RuntimeClasspath') }.configureEach {
-    exclude group: 'org.bouncycastle'
 }
 
 project.ext.vectoricons = [

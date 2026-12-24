@@ -48,7 +48,6 @@ describe('PalRepository.updatePal', () => {
       originalSystemPrompt: '',
       greeting: null,
       defaultModel: null,
-      rawPalshubGenerationSettings: null,
     });
 
     expect(mockFind).toHaveBeenCalledWith('local-1');

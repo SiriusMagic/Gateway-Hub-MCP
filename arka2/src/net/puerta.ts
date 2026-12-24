@@ -13,7 +13,7 @@
  * La parte nativa (`red/NetGate.kt`) repite la comprobación del destino en
  * cada redirección; el JavaScript no ve las redirecciones.
  */
-import {TurboModuleRegistry, type TurboModule} from 'react-native';
+import nativa from '../specs/NativeArkaNetGate';
 
 export type Motivo =
   | 'buscar-modelos'
@@ -28,16 +28,11 @@ export class RedCerradaError extends Error {
   }
 }
 
-interface ModuloPuerta extends TurboModule {
-  setOpen(open: boolean): void;
-}
-
 const HOSTS = new Set(['huggingface.co', 'hf.co']);
 const SUFIJOS = ['.huggingface.co', '.hf.co'];
 const METODOS = new Set(['GET', 'HEAD']);
 
 const permisos = new Map<symbol, Motivo>();
-const nativa = TurboModuleRegistry.get<ModuloPuerta>('ArkaNetGate');
 
 const avisarNativa = () => nativa?.setOpen(permisos.size > 0);
 

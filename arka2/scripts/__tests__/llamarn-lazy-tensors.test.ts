@@ -218,25 +218,6 @@ describe('the installed llama.rn lazy tensors', () => {
     expect(scan.pairs).toEqual(tablePairs());
   });
 
-  it('match LOAD_LAZY_MODE in the iOS Shortcut load', () => {
-    const wrapper = fs.readFileSync(
-      path.join(
-        APP_ROOT,
-        'ios',
-        'PocketPal',
-        'AppIntents',
-        'LlamaContextWrapper.mm',
-      ),
-      'utf-8',
-    );
-    const assignments = [
-      ...wrapper.matchAll(/\bcontextParams\.lazy_mode\s*=\s*\w+\s*;/g),
-    ].map(([assignment]) => assignment);
-    expect(assignments).toEqual([
-      `contextParams.lazy_mode = LLAMA_LAZY_MODE_${LOAD_LAZY_MODE.toUpperCase()};`,
-    ]);
-  });
-
   it('reach native: JSIParams.cpp reads lazy_mode into cparams', () => {
     const jsiParams = fs.readFileSync(
       path.join(LLAMA_RN, 'cpp', 'jsi', 'JSIParams.cpp'),

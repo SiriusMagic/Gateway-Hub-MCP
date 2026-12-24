@@ -1,6 +1,5 @@
 import {version as shippedVersion} from '../../../../package.json';
 import androidBundledRules from '../../../store/bundledDeviceRules/rules.android.json';
-import iosBundledRules from '../../../store/bundledDeviceRules/rules.ios.json';
 import {parseDeviceRules} from '../parse';
 import {Tier} from '../types';
 
@@ -22,7 +21,6 @@ const isGated = (value: Gateable | undefined): boolean =>
 
 describe.each([
   ['android', androidBundledRules],
-  ['ios', iosBundledRules],
 ] as const)('bundled %s rules', (_platform, raw) => {
   it('is a schema 2.0.0 document that keeps every candidate at the shipped app version', () => {
     const rules = parseDeviceRules(raw, shippedVersion);

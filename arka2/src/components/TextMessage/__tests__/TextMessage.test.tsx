@@ -33,9 +33,7 @@ describe('text message', () => {
           text: link,
         }}
         messageWidth={440}
-        onPreviewDataFetched={jest.fn}
         showName
-        usePreviewData
       />,
     );
     debug();
@@ -69,9 +67,7 @@ describe('text message', () => {
       <TextMessage
         message={{...derivedTextMessage, text: link}}
         messageWidth={440}
-        onPreviewDataFetched={jest.fn}
         showName={false}
-        usePreviewData
       />,
     );
     await waitFor(() => getByRole('image'));
@@ -95,7 +91,6 @@ describe('text message', () => {
         message={derivedTextMessage}
         messageWidth={440}
         showName={false}
-        usePreviewData={false}
         step={{content: echo}}
       />,
     );
@@ -106,7 +101,6 @@ describe('text message', () => {
         message={derivedTextMessage}
         messageWidth={440}
         showName={false}
-        usePreviewData={false}
         step={{content: echo, toolCalls: [call]}}
       />,
     );
@@ -128,7 +122,6 @@ describe('text message', () => {
           message={{...derivedTextMessage, author: assistant, text: 'Hi'}}
           messageWidth={440}
           showName={false}
-          usePreviewData={false}
         />,
       );
 
@@ -146,7 +139,6 @@ describe('text message', () => {
           message={{...derivedTextMessage, text: 'Hi'}}
           messageWidth={440}
           showName={false}
-          usePreviewData={false}
         />,
       );
 
@@ -164,7 +156,6 @@ describe('text message', () => {
           message={{...derivedTextMessage, author: assistant}}
           messageWidth={440}
           showName={false}
-          usePreviewData={false}
           step={{content: 'Step content'}}
         />,
       );
@@ -188,7 +179,6 @@ describe('text message', () => {
           }}
           messageWidth={440}
           showName={false}
-          usePreviewData={false}
         />,
       );
 
@@ -208,7 +198,6 @@ describe('text message', () => {
         message={{...derivedTextMessage, text: echo}}
         messageWidth={440}
         showName={false}
-        usePreviewData={false}
       />,
     );
     expect(queryByText(/web_search/)).not.toBeNull();
@@ -229,9 +218,7 @@ describe('text message', () => {
           text: email,
         }}
         messageWidth={440}
-        onPreviewDataFetched={jest.fn}
         showName
-        usePreviewData
       />,
     );
     await waitFor(() => getByText(email));
