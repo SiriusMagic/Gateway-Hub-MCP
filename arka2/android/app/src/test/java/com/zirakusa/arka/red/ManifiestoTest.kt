@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
+import com.zirakusa.arka.BuildConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,7 +23,7 @@ class ManifiestoTest {
     private val paquete = contexto.packageManager.getPackageInfo(
         contexto.packageName,
         PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES or
-            PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS,
+            PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS or PackageManager.GET_PERMISSIONS,
     )
 
     @Test
@@ -41,6 +43,31 @@ class ManifiestoTest {
             paquete.receivers.orEmpty().filter { it.exported && it.permission == null } +
             paquete.providers.orEmpty().filter { it.exported && it.readPermission == null })
         assertEquals(emptyList<String>(), abiertos.map { it.name })
+    }
+
+    /** La lista entera: una biblioteca nueva no puede traer un permiso sin que se note. */
+    @Test
+    fun estosPermisosYNingunoMas() {
+        val pedidos = paquete.requestedPermissions.orEmpty().toList() - (if (BuildConfig.DEBUG) SOLO_AL_DEPURAR else emptyList())
+        assertEquals((DE_LA_BASE + DE_LAS_ORDENES).sorted(), pedidos.sorted())
+    }
+
+    @Test
+    fun elCanalEntreAppsEsSoloParaLaMismaFirma() {
+        val propios = paquete.permissions.orEmpty()
+        assertEquals(
+            listOf(
+                "com.zirakusa.family.permission.ACT",
+                "com.zirakusa.family.permission.SUMMARY",
+                "com.zirakusa.gatewayhub.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+                "com.zirakusa.gatewayhub.permission.LINK",
+            ),
+            propios.map { it.name }.sorted(),
+        )
+        @Suppress("DEPRECATION")
+        propios.forEach {
+            assertEquals(it.name, PermissionInfo.PROTECTION_SIGNATURE, it.protectionLevel and PermissionInfo.PROTECTION_MASK_BASE)
+        }
     }
 
     @Test
@@ -70,5 +97,45 @@ class ManifiestoTest {
         val opciones = contexto.applicationInfo.flags
         assertEquals(0, opciones and ApplicationInfo.FLAG_ALLOW_BACKUP)
         assertEquals(0, opciones and ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC)
+    }
+
+    private companion object {
+        /** La app y sus bibliotecas. Los de almacenamiento no salen: solo se piden hasta Android 9. */
+        val DE_LA_BASE = listOf(
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.CAMERA",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            "android.permission.INTERNET",
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.RECORD_AUDIO",
+            "android.permission.RUN_USER_INITIATED_JOBS",
+            "android.permission.USE_BIOMETRIC",
+            "android.permission.USE_FINGERPRINT",
+            "android.permission.VIBRATE",
+            "android.permission.WAKE_LOCK",
+            "com.zirakusa.gatewayhub.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        )
+
+        /** Lo que Arka necesita para hacer órdenes. */
+        val DE_LAS_ORDENES = listOf(
+            "android.permission.ANSWER_PHONE_CALLS",
+            "android.permission.CALL_PHONE",
+            "android.permission.KILL_BACKGROUND_PROCESSES",
+            "android.permission.READ_CONTACTS",
+            "android.permission.WRITE_SETTINGS",
+            "com.android.alarm.permission.SET_ALARM",
+            "com.zirakusa.family.permission.ACT",
+            "com.zirakusa.family.permission.SUMMARY",
+            "com.zirakusa.gatewayhub.permission.LINK",
+        )
+
+        /** Los añade React Native solo al compilar para depurar; `analizar-apk.js` mira el APK publicado. */
+        val SOLO_AL_DEPURAR = listOf(
+            "android.permission.ACCESS_LOCAL_NETWORK",
+            "android.permission.SYSTEM_ALERT_WINDOW",
+        )
     }
 }

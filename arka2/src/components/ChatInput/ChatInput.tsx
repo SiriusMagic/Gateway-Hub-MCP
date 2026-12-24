@@ -260,10 +260,10 @@ export const ChatInput = observer(
     // Las órdenes de Arka no necesitan el modelo. Mientras se lee si lo es, un
     // segundo toque no la manda otra vez.
     const leyendoOrden = React.useRef(false);
-    const esOrdenSinModelo = async (text: string) => {
+    const esOrdenSinModelo = async (escrito: string) => {
       leyendoOrden.current = true;
       try {
-        return await esOrden({text, imageUris: selectedImages});
+        return await esOrden({text: escrito, imageUris: selectedImages});
       } finally {
         leyendoOrden.current = false;
       }

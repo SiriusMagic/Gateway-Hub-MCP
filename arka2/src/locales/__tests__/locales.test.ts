@@ -39,6 +39,7 @@ const EXPECTED_SECTIONS = [
   'downloadBanner',
   'voiceInput',
   'voiceMode',
+  'arka',
 ];
 
 const ALL_LANGUAGES: AvailableLanguage[] = [
