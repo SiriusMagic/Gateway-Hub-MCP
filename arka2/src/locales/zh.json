@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "草稿模型 GPU 层数",
     "speculativeDraftNGpuLayersDescription": "卸载到 GPU 的草稿模型层数。",
     "speculativeDraftCacheTypeInactiveDescription": "推测解码运行后即生效。",
-    "scanServerQr": "扫描服务器二维码",
-    "scanQrPermissionMessage": "允许访问摄像头来扫描服务器的二维码，也可以直接输入地址。",
-    "scanQrNotServer": "这不是服务器地址",
-    "scanQrUnavailable": "这里无法扫码，请手动输入服务器地址。",
-    "scanQrNotReady": "正在准备扫码，也可以直接输入地址。",
     "routerModels": {
       "cancel": "取消",
       "unloading": "正在卸载…",

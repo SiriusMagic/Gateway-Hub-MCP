@@ -1109,11 +1109,6 @@
     "speculativeDraftNGpuLayers": "Слои черновой модели на GPU",
     "speculativeDraftNGpuLayersDescription": "Количество слоёв черновой модели, переносимых на GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "Применяется при запуске спекулятивного декодирования.",
-    "scanServerQr": "Сканировать QR-код сервера",
-    "scanQrPermissionMessage": "Разрешите доступ к камере, чтобы отсканировать QR-код сервера. Адрес можно ввести и вручную.",
-    "scanQrNotServer": "Это не адрес сервера",
-    "scanQrUnavailable": "Сканирование невозможно. Введите вместо этого адрес сервера.",
-    "scanQrNotReady": "Сканер готовится к работе. Вы также можете ввести адрес.",
     "routerModels": {
       "cancel": "Отмена",
       "unloading": "Выгрузка…",

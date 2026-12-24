@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "Camadas de GPU do Rascunho",
     "speculativeDraftNGpuLayersDescription": "Número de camadas do modelo de rascunho a descarregar para a GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "Aplicado quando a decodificação especulativa estiver em execução.",
-    "scanServerQr": "Escanear QR code do servidor",
-    "scanQrPermissionMessage": "Permita o acesso à câmera para escanear o QR code de um servidor. Você também pode digitar o endereço.",
-    "scanQrNotServer": "Não é um endereço de servidor",
-    "scanQrUnavailable": "Não é possível escanear aqui. Digite o endereço do servidor.",
-    "scanQrNotReady": "O leitor está quase pronto. Você também pode digitar o endereço.",
     "routerModels": {
       "cancel": "Cancelar",
       "unloading": "Descarregando…",

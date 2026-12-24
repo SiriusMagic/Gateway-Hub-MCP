@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "Шари графічного процесора для чернетки",
     "speculativeDraftNGpuLayersDescription": "Кількість шарів моделі-чернетки, які буде перенесено на графічний процесор.",
     "speculativeDraftCacheTypeInactiveDescription": "Застосовується, щойно запрацює спекулятивне декодування.",
-    "scanServerQr": "Сканувати QR-код сервера",
-    "scanQrPermissionMessage": "Дозвольте доступ до камери, щоб сканувати QR-код сервера. Адресу також можна ввести вручну.",
-    "scanQrNotServer": "Це не адреса сервера",
-    "scanQrUnavailable": "Тут сканувати не вийде. Введіть адресу сервера вручну.",
-    "scanQrNotReady": "Сканер готується. Адресу також можна ввести вручну.",
     "routerModels": {
       "cancel": "Скасувати",
       "unloading": "Вивантаження…",

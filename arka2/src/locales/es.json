@@ -190,11 +190,6 @@
     "remoteModel": "Remoto",
     "remotePrivacyNotice": "Los mensajes enviados a servidores remotos salen de tu dispositivo. Conéctate solo a servidores de confianza.",
     "remoteIndicator": "Remoto",
-    "scanServerQr": "Escanear el código QR del servidor",
-    "scanQrPermissionMessage": "Permite el acceso a la cámara para escanear el código QR de un servidor. También puedes escribir la dirección.",
-    "scanQrNotServer": "No es una dirección de servidor",
-    "scanQrUnavailable": "Aquí no se puede escanear. Escribe la dirección del servidor.",
-    "scanQrNotReady": "El escáner se está preparando. También puedes escribir la dirección.",
     "routerModels": {
       "cancel": "Cancelar",
       "unloading": "Liberando…",

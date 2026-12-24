@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "لایه‌های GPU پیش‌نویس",
     "speculativeDraftNGpuLayersDescription": "تعداد لایه‌های مدل پیش‌نویس که روی GPU بارگذاری می‌شوند.",
     "speculativeDraftCacheTypeInactiveDescription": "به‌محض اجرای رمزگشایی گمانه‌زنانه اعمال می‌شود.",
-    "scanServerQr": "اسکن کد QR سرور",
-    "scanQrPermissionMessage": "برای اسکن کد QR سرور، به دوربین دسترسی بدهید. آدرس را هم می‌توانید دستی وارد کنید.",
-    "scanQrNotServer": "آدرس سرور نیست",
-    "scanQrUnavailable": "اینجا نمی‌شود اسکن کرد. آدرس سرور را دستی وارد کنید.",
-    "scanQrNotReady": "اسکنر در حال آماده‌شدن است. آدرس را هم می‌توانید دستی وارد کنید.",
     "routerModels": {
       "cancel": "لغو",
       "unloading": "در حال تخلیه…",

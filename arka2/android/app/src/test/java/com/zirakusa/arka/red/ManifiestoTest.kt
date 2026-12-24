@@ -44,6 +44,22 @@ class ManifiestoTest {
     }
 
     @Test
+    fun nadaDeGoogleArrancaSolo() {
+        val piezas = paquete.services.orEmpty() + paquete.receivers.orEmpty() + paquete.providers.orEmpty()
+        assertEquals(emptyList<String>(), piezas.map { it.name }.filter { it.startsWith("com.google.") })
+    }
+
+    /** El lector de códigos no está, pero la cámara tiene que cargar igual. */
+    @Test
+    fun laCamaraCargaSinElLectorDeCodigos() {
+        listOf("react.CameraView", "react.CameraViewManager", "react.CameraViewModule", "core.CameraSession").forEach {
+            val clase = Class.forName("com.mrousavy.camera.$it", true, javaClass.classLoader)
+            assertTrue(clase.declaredMethods.isNotEmpty())
+            assertTrue(clase.declaredConstructors.isNotEmpty())
+        }
+    }
+
+    @Test
     fun sinCopiasNiTextoClaro() {
         val opciones = contexto.applicationInfo.flags
         assertEquals(0, opciones and ApplicationInfo.FLAG_ALLOW_BACKUP)

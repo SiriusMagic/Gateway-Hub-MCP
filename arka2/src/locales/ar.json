@@ -181,11 +181,6 @@
     "retryConnection": "إعادة المحاولة",
     "enterUrlManually": "إدخال عنوان URL يدويًا",
     "manageServers": "إدارة الخوادم",
-    "scanServerQr": "امسح رمز QR للخادم",
-    "scanQrPermissionMessage": "اسمح للتطبيق باستخدام الكاميرا لمسح رمز QR الخاص بالخادم، أو أدخل عنوان الخادم يدويًا.",
-    "scanQrNotServer": "عنوان غير صالح للخادم",
-    "scanQrUnavailable": "لا يمكن المسح هنا. أدخل عنوان الخادم يدويًا.",
-    "scanQrNotReady": "يجري تجهيز الماسح الضوئي. يمكنك أيضًا إدخال العنوان يدويًا.",
     "routerModels": {
       "cancel": "إلغاء",
       "unloading": "جارٍ الإيقاف…",

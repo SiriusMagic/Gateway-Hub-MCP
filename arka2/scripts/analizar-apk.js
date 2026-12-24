@@ -55,6 +55,47 @@ function metodosDelDex(datos) {
 const PUERTOS_JAVA =
   /^Ljava(x)?\/.*(ServerSocket|DatagramSocket|MulticastSocket|DatagramChannel|HttpServer)\S*->|^Landroid\/net\/LocalServerSocket;->/;
 
+/**
+ * OkHttp nombra estos dos métodos en su código de cierre y de diagnóstico.
+ * Sin constructor, `bind` ni `accept` en el APK no hay puerto que abrir.
+ */
+const PUERTOS_JAVA_REVISADOS = [
+  'Ljava/net/DatagramSocket;->getLocalPort',
+  'Ljava/net/ServerSocket;->close',
+];
+
+/** Direcciones que están en el paquete de JavaScript y por qué. */
+const HOSTS_REVISADOS = {
+  // El único destino que la puerta deja pasar.
+  'huggingface.co': 'modelos y voces',
+  // Ejemplo de dirección en una pantalla cerrada hasta la etapa C.
+  '192.168.1.100': 'texto de ejemplo',
+  // Mensajes de error de las bibliotecas; nadie las abre.
+  'callstack.github.io': 'aviso de react-native-paper',
+  'dev.to': 'aviso de react-native-vision-camera',
+  'docs.expo.dev': 'aviso de una biblioteca',
+  'docs.swmansion.com': 'aviso de reanimated y worklets',
+  'fb.me': 'aviso de prop-types',
+  'mrousavy.com': 'aviso de react-native-vision-camera',
+  'npms.io': 'aviso de core-js',
+  'react.dev': 'aviso de React',
+  'reactnative.dev': 'aviso de React Native',
+  'reactnavigation.org': 'aviso de React Navigation',
+  // Textos de Licencias.
+  'codeberg.org': 'licencias',
+  'creativecommons.org': 'licencias',
+  'dojofoundation.org': 'licencias',
+  'dr.pogodin.studio': 'licencias',
+  'github.com': 'licencias y avisos de bibliotecas',
+  'js.foundation': 'licencias',
+  'kossnocorp.mit-license.org': 'licencias',
+  'mathiasbynens.be': 'licencias',
+  'scripts.sil.org': 'licencias',
+  'sindresorhus.com': 'licencias',
+  'underscorejs.org': 'licencias',
+  'www.apache.org': 'licencias',
+};
+
 const PUERTOS_NATIVOS = new Set(['bind', 'listen', 'accept', 'accept4']);
 
 const direcciones = datos =>
@@ -91,12 +132,29 @@ function analizar(apk) {
   };
 }
 
-module.exports = {analizar, metodosDelDex};
+/** Lo que el APK trae y nadie ha revisado. Vacío si todo está en orden. */
+function sinRevisar({puertosJava, puertosNativos, hosts}) {
+  return [
+    ...puertosJava.filter(m => !PUERTOS_JAVA_REVISADOS.includes(m)),
+    ...Object.entries(puertosNativos).map(
+      ([lib, usados]) => `${lib}: ${usados.join(', ')}`,
+    ),
+    ...hosts.filter(host => !Object.hasOwn(HOSTS_REVISADOS, host)),
+  ];
+}
+
+module.exports = {analizar, metodosDelDex, sinRevisar};
 
 if (require.main === module) {
   if (!process.argv[2]) {
     console.error('Uso: node scripts/analizar-apk.js <apk>');
     process.exit(2);
   }
-  console.log(JSON.stringify(analizar(process.argv[2]), null, 2));
+  const encontrado = analizar(process.argv[2]);
+  console.log(JSON.stringify(encontrado, null, 2));
+  const nuevo = sinRevisar(encontrado);
+  if (nuevo.length > 0) {
+    console.error(`Sin revisar:\n  ${nuevo.join('\n  ')}`);
+    process.exit(1);
+  }
 }

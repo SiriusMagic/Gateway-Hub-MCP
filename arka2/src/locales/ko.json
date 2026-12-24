@@ -1109,11 +1109,6 @@
     "speculativeDraftNGpuLayers": "드래프트 GPU 레이어",
     "speculativeDraftNGpuLayersDescription": "GPU로 오프로드할 드래프트 모델 레이어 수입니다.",
     "speculativeDraftCacheTypeInactiveDescription": "추측 디코딩이 실행되면 적용됩니다.",
-    "scanServerQr": "서버 QR 코드 스캔",
-    "scanQrPermissionMessage": "서버 QR 코드를 스캔하려면 카메라 접근 권한을 허용해 주세요. 주소를 직접 입력할 수도 있습니다.",
-    "scanQrNotServer": "서버 주소가 아닙니다",
-    "scanQrUnavailable": "여기서는 스캔할 수 없습니다. 서버 주소를 직접 입력해 주세요.",
-    "scanQrNotReady": "스캐너를 준비하는 중입니다. 주소를 직접 입력할 수도 있습니다.",
     "routerModels": {
       "cancel": "취소",
       "unloading": "언로드 중…",

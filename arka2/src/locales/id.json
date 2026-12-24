@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "Lapisan GPU Draf",
     "speculativeDraftNGpuLayersDescription": "Jumlah lapisan model draf yang dialihkan ke GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "Berlaku setelah decoding spekulatif berjalan.",
-    "scanServerQr": "Pindai kode QR server",
-    "scanQrPermissionMessage": "Izinkan akses kamera untuk memindai kode QR server. Anda juga bisa mengetik alamatnya.",
-    "scanQrNotServer": "Bukan alamat server",
-    "scanQrUnavailable": "Tidak bisa memindai di sini. Ketik saja alamat servernya.",
-    "scanQrNotReady": "Pemindai sedang disiapkan. Anda juga bisa mengetik alamatnya.",
     "routerModels": {
       "cancel": "Batal",
       "unloading": "Melepas…",

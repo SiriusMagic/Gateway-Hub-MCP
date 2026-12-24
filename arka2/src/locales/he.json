@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "שכבות GPU לטיוטה",
     "speculativeDraftNGpuLayersDescription": "מספר השכבות של מודל הטיוטה שיועברו ל-GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "ההגדרה תיכנס לתוקף כאשר פענוח ספקולטיבי יפעל.",
-    "scanServerQr": "סרוק קוד QR של השרת",
-    "scanQrPermissionMessage": "תן גישה למצלמה כדי לסרוק קוד QR של שרת. אפשר גם להזין את הכתובת.",
-    "scanQrNotServer": "זו לא כתובת של שרת",
-    "scanQrUnavailable": "אי אפשר לסרוק כאן. הזן את כתובת השרת ידנית.",
-    "scanQrNotReady": "הסורק מתכונן. אפשר גם להזין את הכתובת.",
     "routerModels": {
       "cancel": "ביטול",
       "unloading": "פורק…",

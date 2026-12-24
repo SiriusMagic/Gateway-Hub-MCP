@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "Lapisan GPU Draf",
     "speculativeDraftNGpuLayersDescription": "Bilangan lapisan model draf yang dimuatkan ke GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "Digunakan sebaik sahaja penyahkodan spekulatif berjalan.",
-    "scanServerQr": "Imbas kod QR pelayan",
-    "scanQrPermissionMessage": "Benarkan capaian kamera untuk mengimbas kod QR pelayan. Anda juga boleh taip alamatnya.",
-    "scanQrNotServer": "Bukan alamat pelayan",
-    "scanQrUnavailable": "Tidak dapat mengimbas di sini. Taip alamat pelayan.",
-    "scanQrNotReady": "Pengimbas sedang bersedia. Anda juga boleh taip alamatnya.",
     "routerModels": {
       "cancel": "Batal",
       "unloading": "Menyahmuat…",

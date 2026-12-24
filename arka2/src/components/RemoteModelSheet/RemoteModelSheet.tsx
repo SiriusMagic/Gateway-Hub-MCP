@@ -6,7 +6,7 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import {Alert, Keyboard, TouchableOpacity, View} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import {
   Text,
   Button,
@@ -19,9 +19,8 @@ import {
 import {Dropdown} from '../ui';
 import {observer} from 'mobx-react';
 import debounce from 'lodash/debounce';
-import {useCameraPermission} from 'react-native-vision-camera';
 
-import {ServerQRScanner, Sheet, TextInput} from '..';
+import {Sheet, TextInput} from '..';
 import {useTheme} from '../../hooks';
 import {routerStore, serverStore} from '../../store';
 import {L10nContext} from '../../utils';
@@ -88,9 +87,6 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
     // Errors
     const [urlError, setUrlError] = useState('');
 
-    const [isScannerOpen, setIsScannerOpen] = useState(false);
-    const {hasPermission, requestPermission} = useCameraPermission();
-
     // Keep apiKey in a ref so debounced function reads current value
     const apiKeyRef = useRef(apiKey);
     useEffect(() => {
@@ -119,7 +115,6 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
         setSelectedServerId(null);
         setIsSaving(false);
         setUrlError('');
-        setIsScannerOpen(false);
       }
     }, [isVisible]);
 
@@ -194,37 +189,6 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
       };
     }, [url, debouncedProbe, selectedServerId]);
 
-    const handleDismiss = useCallback(() => {
-      setIsScannerOpen(false);
-      onDismiss();
-    }, [onDismiss]);
-
-    const handleScanPress = useCallback(async () => {
-      let granted = hasPermission;
-      if (!granted) {
-        try {
-          granted = await requestPermission();
-        } catch {
-          granted = false;
-        }
-      }
-      if (!granted) {
-        Alert.alert(
-          l10n.camera.permissionTitle,
-          l10n.settings.scanQrPermissionMessage,
-        );
-        return;
-      }
-      Keyboard.dismiss();
-      setIsScannerOpen(true);
-    }, [hasPermission, requestPermission, l10n]);
-
-    const handleScanned = useCallback((value: string) => {
-      setUrl(value);
-      setUrlError('');
-      setIsScannerOpen(false);
-    }, []);
-
     // Re-probe on apiKey blur
     const handleApiKeyBlur = useCallback(() => {
       if (url.trim() && !selectedServerId) {
@@ -259,7 +223,6 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
       setAvailableModels([]);
       setSelectedModelId(null);
       setUrlError('');
-      setIsScannerOpen(false);
       try {
         const key = await serverStore.getApiKey(server.id);
         apiKeyRef.current = key || '';
@@ -320,7 +283,7 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
         // Fetch models for this server so serverModels is populated
         await serverStore.fetchModelsForServer(serverId);
         onModelAdded?.();
-        handleDismiss();
+        onDismiss();
       } finally {
         setIsSaving(false);
       }
@@ -333,7 +296,7 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
       timeoutSeconds,
       serverType,
       onModelAdded,
-      handleDismiss,
+      onDismiss,
     ]);
 
     const selectedServer = selectedServerId
@@ -401,7 +364,7 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
     return (
       <Sheet
         isVisible={isVisible}
-        onClose={handleDismiss}
+        onClose={onDismiss}
         title={l10n.settings.addRemoteModel}
         snapPoints={['80%']}>
         <Sheet.ScrollView contentContainerStyle={styles.container}>
@@ -501,12 +464,6 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
           {/* URL Input - only show when not using a known server chip */}
           {!selectedServerId && (
             <>
-              {isScannerOpen && (
-                <ServerQRScanner
-                  onScanned={handleScanned}
-                  onClose={() => setIsScannerOpen(false)}
-                />
-              )}
               <View style={styles.inputSpacing}>
                 <TextInput
                   testID="remote-url-input"
@@ -523,15 +480,6 @@ export const RemoteModelSheet: React.FC<RemoteModelSheetProps> = observer(
                   autoCorrect={false}
                   keyboardType="url"
                   error={!!urlError}
-                  right={
-                    <PaperTextInput.Icon
-                      testID="remote-url-scan"
-                      icon="qrcode-scan"
-                      accessibilityLabel={l10n.settings.scanServerQr}
-                      forceTextInputFocus={false}
-                      onPress={handleScanPress}
-                    />
-                  }
                 />
                 {urlError ? (
                   <Text style={styles.errorText}>{urlError}</Text>

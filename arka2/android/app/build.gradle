@@ -118,6 +118,19 @@ android {
     }
 }
 
+// Bibliotecas de Google que hablan solas y que Arka no usa:
+//  - installreferrer: react-native-device-info pregunta al arrancar a Google
+//    Play de dónde vino la instalación. Su código prevé que falte.
+//  - ML Kit, con Firebase y datatransport dentro (telemetría): solo lo llama el
+//    lector de códigos de react-native-vision-camera, que Arka no abre.
+configurations.configureEach {
+    exclude group: 'com.android.installreferrer'
+    exclude group: 'com.google.mlkit'
+    exclude group: 'com.google.firebase'
+    exclude group: 'com.google.android.datatransport'
+    exclude group: 'com.google.android.gms'
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")

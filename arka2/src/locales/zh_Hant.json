@@ -1109,11 +1109,6 @@
     "speculativeDraftNGpuLayers": "草稿 GPU 層數",
     "speculativeDraftNGpuLayersDescription": "要卸載到 GPU 的草稿模型層數。",
     "speculativeDraftCacheTypeInactiveDescription": "推測解碼啟動後即會套用。",
-    "scanServerQr": "掃描伺服器 QR Code",
-    "scanQrPermissionMessage": "允許使用攝影機權限來掃描伺服器的 QR Code。您也可以直接輸入位址。",
-    "scanQrNotServer": "這不是一個伺服器位址",
-    "scanQrUnavailable": "無法在此掃描。請改用文字輸入伺服器位址。",
-    "scanQrNotReady": "掃描器正在準備中。您也可以直接輸入位址。",
     "routerModels": {
       "cancel": "取消",
       "unloading": "卸載中…",

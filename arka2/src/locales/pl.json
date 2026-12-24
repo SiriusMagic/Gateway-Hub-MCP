@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "Warstwy GPU modelu roboczego",
     "speculativeDraftNGpuLayersDescription": "Liczba warstw modelu roboczego przenoszonych do GPU.",
     "speculativeDraftCacheTypeInactiveDescription": "Zacznie obowiązywać po uruchomieniu dekodowania spekulatywnego.",
-    "scanServerQr": "Skanuj kod QR serwera",
-    "scanQrPermissionMessage": "Zezwól na dostęp do aparatu, aby zeskanować kod QR serwera. Możesz też wpisać adres ręcznie.",
-    "scanQrNotServer": "To nie jest adres serwera",
-    "scanQrUnavailable": "Nie można tu skanować. Wpisz adres serwera ręcznie.",
-    "scanQrNotReady": "Skaner się przygotowuje. Możesz też wpisać adres ręcznie.",
     "routerModels": {
       "cancel": "Anuluj",
       "unloading": "Wyładowywanie…",

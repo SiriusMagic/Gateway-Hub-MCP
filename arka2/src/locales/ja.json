@@ -181,11 +181,6 @@
     "speculativeDraftNGpuLayers": "ドラフトのGPUレイヤー",
     "speculativeDraftNGpuLayersDescription": "GPUにオフロードするドラフトモデルのレイヤー数。",
     "speculativeDraftCacheTypeInactiveDescription": "投機的デコードが実行されると適用されます。",
-    "scanServerQr": "サーバーのQRコードをスキャン",
-    "scanQrPermissionMessage": "サーバーのQRコードをスキャンするには、カメラへのアクセスを許可してください。アドレスを入力することもできます。",
-    "scanQrNotServer": "サーバーのアドレスではありません",
-    "scanQrUnavailable": "ここではスキャンできません。サーバーのアドレスを入力してください。",
-    "scanQrNotReady": "スキャナーの準備中です。アドレスを入力することもできます。",
     "routerModels": {
       "cancel": "キャンセル",
       "unloading": "アンロード中…",
