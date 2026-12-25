@@ -5,8 +5,8 @@ para quien quiera montar su propio Worker de Cloudflare. No hay despliegue autom
 
 Qué es: un servidor MCP (`/mcp`) con un enlace por IA, permisos, límites y métricas, y un panel (`/admin`).
 **No es la dirección que pide «Salida a internet» de Arka**: esa página necesita un servidor compatible con OpenAI
-(`POST /v1/chat/completions`), y este Worker no tiene esa ruta. Puede servir, eso sí, como servidor MCP remoto en
-Arka › Servidores MCP (con «Salida a internet» encendida).
+(`POST /v1/chat/completions`), y este Worker no tiene esa ruta. Arka 2 tampoco tiene ya «Servidores MCP», así que
+este Worker solo lo usan otros clientes MCP.
 
 | Prefijo | App | Qué hace |
 |---|---|---|

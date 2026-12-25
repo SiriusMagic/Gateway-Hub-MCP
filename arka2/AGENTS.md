@@ -37,6 +37,9 @@ Lee antes `ARQUITECTURA.md`.
   rellena la caja. Lo que usan las apps de la familia pide `ACT` (`signature`) y
   comprueba la firma en cada llamada. `ManifiestoTest` tiene la lista exacta de
   componentes y permisos.
+- El panel del asistente solo lo abre Android. No añadas una actividad para
+  `ASSIST`: la abriría cualquier app. Una orden nueva pide un toque en el panel
+  mientras no esté en `ReglaDelPanel` como inofensiva.
 - No quites comprobaciones del canal entre apps: firma, `OriginRules`,
   `OutgoingCalls`.
 

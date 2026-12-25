@@ -4,6 +4,24 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.0.1-a1 (versionCode 98), de prueba
+
+- **Arka puede ser el asistente del teléfono.** De fábrica no lo es: se elige en
+  Android desde Ajustes › Arka › Asistente del teléfono. El gesto abre un panel de
+  voz desde abajo, sin abrir la app. Hace las mismas órdenes que el chat; lo demás
+  lo contesta el modelo si ya está cargado y, si no, se sigue en Arka.
+- Con el teléfono bloqueado no escucha, no obedece y no enseña nada. Bloquearlo a
+  mitad lo corta y borra lo pendiente.
+- Llamar, contestar, colgar, escribir a alguien, buscar en internet, guardar en
+  la memoria, borrar y compartir piden tocar «Sí» en el panel. De voz no vale.
+- No lee la pantalla ni hace capturas, no escucha de fondo y otra app no puede
+  abrirlo. Desde el panel no sale nada a tu Workflow. Sin permisos nuevos.
+- Usa el modelo de voz del dictado. Whisper se compila también en `:arka`, para no
+  esperar a la interfaz.
+
+Con pruebas automáticas. Whisper se probó en un ordenador; el panel, el gesto y
+el micrófono, en ningún teléfono todavía.
+
 ## 2.0.0 (versionCode 97)
 
 - El APK va comprimido: 89 MB en vez de 213. Android extrae las bibliotecas al
