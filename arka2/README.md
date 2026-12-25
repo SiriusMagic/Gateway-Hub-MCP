@@ -18,6 +18,8 @@ Parte de PocketPal 1.25.1 (MIT, commit `ae0e943`). Su aviso está en
   persona lo permite.
 - **Código** (2.1, de prueba): el modelo del teléfono escribe páginas web dentro de
   un proyecto, con vista previa sin internet.
+- **Revisar una app** (2.2, de prueba): qué puede hacer una app instalada o un APK, sin
+  abrirlo ni instalarlo.
 - **Ajustes › Arka**: apps conectadas, frases, memoria, salida a internet,
   tareas, seguridad y lo que viene de la versión anterior.
 - **Tu Workflow**: un servidor propio de la persona, apagado de fábrica.

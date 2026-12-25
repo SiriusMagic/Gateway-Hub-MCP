@@ -47,6 +47,10 @@ Lee antes `ARQUITECTURA.md`.
   importado le da órdenes. Nada de red, de otras apps ni de borrar sin preguntar.
   Lo hecho se cuenta comparando archivos, nunca por lo que dice el modelo.
 
+- Revisar una app: el APK es hostil. Un bucle que decida el archivo pasa por `Gasto`, y
+  un texto suyo por `limpio` antes de enseñarse. Al modelo no le llega ninguno.
+  Una regla nueva en `Poderes` dice «puede» y lleva su prueba.
+
 ## Trampas conocidas
 
 - Los relojes de JavaScript (`setTimeout`) se paran con Arka en segundo plano.

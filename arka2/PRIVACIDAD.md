@@ -40,6 +40,13 @@ Los proyectos y sus conversaciones están en el teléfono y los lee solo el mode
 teléfono, nunca tu Workflow. La página que se prueba no tiene internet. Un proyecto
 solo sale si guardas o compartes su ZIP.
 
+## Revisar una app
+
+Se hace en el teléfono y sin internet. El archivo elegido se copia mientras se mira y
+se borra al acabar. El informe no se guarda: se pierde al volver a la lista, y solo sale
+si lo copias o lo compartes. Las preguntas las contesta el modelo del teléfono, nunca tu
+Workflow.
+
 ## Otras apps
 
 - Solo las apps firmadas con la misma clave pueden pedirle textos o

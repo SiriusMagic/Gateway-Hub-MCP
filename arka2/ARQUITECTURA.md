@@ -83,6 +83,45 @@ ir a Arka.
 No hace: devolver los cambios a la carpeta importada (sale un ZIP), módulos de
 JavaScript entre archivos (`import`), ni pasar de página tocando un enlace.
 
+## Revisar una app
+
+Qué puede hacer una app instalada o un APK. Solo mira: no abre, no ejecuta, no cambia,
+no instala y no descompila. Tres partes:
+
+- **Los lectores** (`:arka`, `revisar/`), propios y sin Android: ZIP, manifiesto,
+  recursos (solo para el nombre y los valores por número), DEX (nombres de clase) y
+  firmas. El APK es hostil:
+  - Los tamaños que dice el archivo no mandan. Cada lector tiene un `Gasto` de tiempo y
+    de letras copiadas, así que miles de índices al mismo texto o una bomba acaban
+    igual. Lo que no cabe o está roto se apunta en `faltan`, se dice, y lo demás se
+    enseña.
+  - Lee como Android, no como las herramientas: los atributos por su número y no por su
+    nombre, un método de compresión desconocido como «sin comprimir». Así un truco para
+    despistar no esconde nada, y además se avisa.
+  - `Rastro` busca direcciones y claves en una pasada, sin expresiones regulares. De
+    las direcciones quita usuario, contraseña y lo que va tras «?»; de las claves solo
+    cuenta cuántas hay.
+- **El juicio** (`Poderes`, `Informe`): reglas de permiso o componente a frase. Dice
+  «puede», nunca «es».
+- **`Revisor`** lo une con Android. El archivo elegido se copia a la memoria temporal y
+  se borra al acabar. Android dice si la firma es buena y si es la de la instalada;
+  sin eso no se afirma. Lo que él vea y los lectores no, se añade.
+
+**Apps instaladas.** Las que Android deja ver con el `<queries>` de MAIN/LAUNCHER que ya
+estaba, más las de la familia. Una sin icono no sale en la lista, pero sí en «Quién
+manda ahora» si está activa: esos ajustes los puede leer cualquier app.
+
+**El modelo** recibe `paraElModelo`: frases de Arka, permisos que Arka conoce y números.
+Ni nombres, ni direcciones, ni clases: podrían ser órdenes disfrazadas.
+
+**Sin herramienta MCP, a propósito.** Enseñaría a otra app qué hay instalado y quién
+tiene la Accesibilidad, que es lo que le gustaría saber a quien quiere atacar. Hay
+órdenes, que solo abren la pantalla: «analiza un apk», «abre Rea», «qué puede hacer la
+app X». En el panel del asistente solo se ofrece ir a Arka.
+
+No mira: el código, el JavaScript ya compilado (Hermes), las bibliotecas nativas por
+dentro ni lo que la app descargue después.
+
 ## Red
 
 - Ningún puerto abierto.

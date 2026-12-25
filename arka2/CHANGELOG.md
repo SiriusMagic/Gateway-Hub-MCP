@@ -4,6 +4,31 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.2.0-a1 (versionCode 103), de prueba
+
+- **Revisar una app**, en el menú. Se elige un APK, APKS, APKM o XAPK, o una app
+  instalada, y dice en palabras qué puede hacer, con el permiso o componente que lo
+  prueba. Sin internet, sin abrirla y sin instalarla.
+- Avisa de combinaciones que dan que pensar (Accesibilidad y dibujar encima, leer
+  códigos y manejar la pantalla) sin acusar: «puede», y siempre dice que no ver
+  señales no quiere decir que sea segura.
+- **Quién manda en tu teléfono ahora**: qué apps tienen activa la Accesibilidad, la
+  lectura de notificaciones o la administración, y cuáles son el teclado y los SMS.
+- El detalle: firma (la comprueba Android) y si es la misma que la instalada, SHA-256,
+  permisos, componentes abiertos, bibliotecas, archivos, direcciones web y clases, con
+  buscador. El informe se copia o se comparte.
+- Se le puede preguntar al modelo del teléfono. Solo ve frases de Arka: ni el nombre
+  de la app ni nada escrito por quien la hizo.
+- Las claves que parezca haber dentro se cuentan, pero no se enseñan.
+- «Analiza un apk», «abre Rea» y «qué puede hacer la app WhatsApp» la abren desde el
+  chat. Lo que sigue al nombre es de la pregunta: «…y llama a Ana» no llama a nadie.
+- Sin permisos nuevos.
+
+Con pruebas automáticas y sin ver en un teléfono. Lo que leen los lectores (nombre,
+versión, permisos, componentes, firma y clases) coincide con aapt2, apksigner y
+dexdump en 37 APK de verdad, y 5.350 copias estropeadas al azar no los tiraron. No se ha
+medido cómo contesta el modelo.
+
 ## 2.1.0 (versionCode 102)
 
 La 2.1.0-a2 con el número definitivo. El propietario probó esa en su teléfono y dice que
