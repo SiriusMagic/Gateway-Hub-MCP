@@ -83,8 +83,6 @@ internal object Poderes {
         p("comprar", Peso.NORMAL, "Ofrecer compras dentro de la app.", "Offer in-app purchases.", "com.android.vending.BILLING"),
         p("anuncios", Peso.NORMAL, "Usar el número de publicidad del teléfono (suele ser para anuncios).", "Use the phone’s advertising ID (usually for ads).", "com.google.android.gms.permission.AD_ID"),
     )
-    /** Los nombres de permiso que Arka conoce: son los únicos que puede ver el modelo. */
-    val conocidos: Set<String> = reglas.flatMap { it.permisos }.toSet()
 
     /** [sdk]: el Android de este teléfono; un permiso que la app solo pide a otros más viejos no cuenta. */
     fun de(permisos: Collection<Manifiesto.Permiso>, componentes: Collection<Componente>, sdk: Int): List<Poder> {

@@ -4,7 +4,7 @@ Solo lo pendiente; lo hecho está en `CHANGELOG.md`.
 
 ## Siguiente
 
-- **Revisar una app (2.2, en prueba):** verla en un teléfono y medir cómo contesta el modelo. No mira el JavaScript compilado ni
+- **Revisar una app (2.2, en prueba):** verla en un teléfono. No mira el JavaScript compilado ni
   las bibliotecas nativas por dentro.
 - **Código:** devolver los cambios a la carpeta importada, `import` entre archivos de JavaScript y pasar de una página a otra
   tocando un enlace.

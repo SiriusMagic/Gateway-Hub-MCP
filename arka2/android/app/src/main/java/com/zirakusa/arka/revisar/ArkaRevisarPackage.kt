@@ -24,7 +24,6 @@ class ArkaRevisarModule(context: ReactApplicationContext) : NativeArkaRevisarSpe
     override fun parar() = revisor.parar()
     override fun lista(id: Double, cual: String, texto: String, desde: Double, promise: Promise) = da(promise) { lista(id.toInt(), cual, texto, desde.toInt()) }
     override fun texto(id: Double, promise: Promise) = da(promise) { texto(id.toInt()) }
-    override fun paraElModelo(id: Double, promise: Promise) = da(promise) { paraElModelo(id.toInt()) }
     override fun olvida(promise: Promise) = da(promise) { olvida() }
 
     override fun invalidate() { revisor.cerrar(); super.invalidate() }

@@ -23,7 +23,7 @@ internal class SegunAndroid(
     val activa: List<String> = emptyList(),
 )
 
-/** De [Revision] a la pantalla, a un texto para compartir y a lo poco que ve el modelo. */
+/** De [Revision] a la pantalla y a un texto para compartir. */
 internal class Informe(val r: Revision, val android: SegunAndroid, val archivo: String, val bytes: Long, val sha256: String, sdk: Int) {
     private val m = r.manifiesto
     val poderes = Poderes.de(r.permisos.values, r.componentes.values, sdk)
@@ -38,7 +38,7 @@ internal class Informe(val r: Revision, val android: SegunAndroid, val archivo: 
         if (m != null && !conIcono && Revision.Falta.MANIFIESTO !in r.faltan) add(t("No pone un icono para abrirla: puede ser un complemento, o una app que no quiere que la veas.", "It has no icon to open it: it may be an add-on, or an app that doesn’t want to be seen."))
         if (r.dentro.isNotEmpty()) add(t("Lleva dentro ${r.dentro.size} app(s) más en archivos APK.", "It carries ${r.dentro.size} more app(s) inside, as APK files."))
         if (r.firma?.certificados?.any { it.dePruebas } == true) add(t("Está firmada con una clave de pruebas, de las que crean las herramientas al programar. Una app de tienda no suele llevarla.", "It is signed with a debug key, the kind that programming tools create. Store apps don’t usually have one."))
-        if (r.firma != null && r.firma!!.esquemas.isEmpty()) add(t("No tiene firma: Android no la instalaría.", "It has no signature: Android would not install it."))
+        if (r.firma != null && r.firma!!.esquemas.isEmpty() && android.firmaBuena != true) add(t("No tiene firma: Android no la instalaría.", "It has no signature: Android would not install it."))
         else if (android.firmaBuena == false) add(t("Android no da por buena su firma: puede estar dañada o cambiada.", "Android does not accept its signature: it may be damaged or altered."))
         if (android.mismaFirma == false) add(t("La que tienes instalada con el mismo nombre de paquete la firmó otra persona.", "The one you have installed under the same package name was signed by someone else."))
         if (m?.depurable == true) add(t("Está en modo de pruebas (debuggable): se puede mirar por dentro con una computadora.", "It is in debug mode (debuggable): it can be inspected with a computer."))
@@ -121,23 +121,6 @@ internal class Informe(val r: Revision, val android: SegunAndroid, val archivo: 
         parte(t("Abierto a otras apps (${abiertos.size})", "Open to other apps (${abiertos.size})"), corta(abiertos.map { "${tipo(it)} ${it.nombre}" + if (it.permiso == null) "" else t(" (pide ", " (requires ") + it.permiso + ")" }, 100))
         parte(t("Direcciones web escritas dentro (${r.rastro.direcciones.size})", "Web addresses written inside (${r.rastro.direcciones.size})"), corta(r.rastro.direcciones.toList(), 200))
         parte(t("Contenido", "Contents"), listOf(t("Archivos: ${r.archivos.size}", "Files: ${r.archivos.size}"), t("Clases: ${r.cuantasClases}", "Classes: ${r.cuantasClases}"), t("Bibliotecas nativas: ${r.bibliotecas.size}", "Native libraries: ${r.bibliotecas.size}")))
-    }
-
-    /**
-     * Lo que ve el modelo del teléfono: frases de Arka, permisos que Arka conoce y números. Nada que haya escrito quien hizo
-     * la app (ni su nombre, ni direcciones, ni clases): podría ser una orden disfrazada.
-     */
-    fun paraElModelo(): String = buildString {
-        for (p in poderes) append("- ").append(p.frase).append(p.pruebas.filter { it in Poderes.conocidos }.takeIf { it.isNotEmpty() }?.joinToString(prefix = " [", postfix = "]") { it.substringAfterLast('.') }.orEmpty()).append('\n')
-        if (poderes.isEmpty()) append(t("- No declara ningún permiso ni función que Arka conozca.\n", "- It declares no permission or feature that Arka knows.\n"))
-        senales.forEach { append("- ").append(it.frase).append('\n') }
-        notas.forEach { append("- ").append(it).append('\n') }
-        android.activa.forEach { append("- ").append(t("Está activa ahora como: ", "Active right now as: ")).append(it).append('\n') }
-        faltas.forEach { append("- ").append(it).append('\n') }
-        append("- ").append(t("Pide ${r.permisos.size} permisos, tiene ${abiertos.size} partes abiertas a otras apps, ${r.cuantasClases} clases y ${r.rastro.direcciones.size} direcciones web escritas dentro.",
-            "It asks for ${r.permisos.size} permissions, has ${abiertos.size} parts open to other apps, ${r.cuantasClases} classes and ${r.rastro.direcciones.size} web addresses written inside.")).append('\n')
-        m?.let { append("- ").append(t("Hecha para Android API ${it.sdkDestino}.", "Targets Android API ${it.sdkDestino}.")).append('\n') }
-        append("- ").append(limite)
     }
 
     companion object {

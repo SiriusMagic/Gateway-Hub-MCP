@@ -2173,18 +2173,8 @@
       "share": "Share",
       "shareWhat": "The report only leaves Arka if you share it.",
       "copied": "Copied.",
-      "askTitle": "Ask the model",
-      "askWhat": "Your phone's model answers. It only sees what the app can do, not its name or its texts.",
-      "ask": "Your question",
-      "send": "Ask",
-      "explain": "Explain it simply",
-      "thinking": "Thinking…",
-      "modelNote": "The model can be wrong. What is above is what was read.",
-      "noAnswer": {
-        "SIN_MODELO": "Load a phone model first, in Models.",
-        "OCUPADO": "The model is busy. Wait for it to finish.",
-        "FALLO": "The model couldn't answer. The report may not fit in its memory."
-      },
+      "verdictTitle": "Is it a virus? Is it safe?",
+      "verdict": "Arka can’t know: it only sees what the app may ask for. If you don’t know this app or didn’t install it, don’t give it permissions or Accessibility, and don’t sign in to your bank on this phone until someone you trust has checked it. If money is already missing, call your bank first, from another phone.",
       "details": "Details",
       "facts": {
         "file": "File",

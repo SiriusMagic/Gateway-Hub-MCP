@@ -111,8 +111,9 @@ no instala y no descompila. Tres partes:
 estaba, más las de la familia. Una sin icono no sale en la lista, pero sí en «Quién
 manda ahora» si está activa: esos ajustes los puede leer cualquier app.
 
-**El modelo** recibe `paraElModelo`: frases de Arka, permisos que Arka conoce y números.
-Ni nombres, ni direcciones, ni clases: podrían ser órdenes disfrazadas.
+**Sin modelo, a propósito.** Se probó a preguntarle sobre el informe con Qwen3.5 2B:
+contestaba «no, no es un virus», y «no» a «¿lee mis códigos?» cuando el informe decía que
+sí. Las frases las escribe Arka, y a «¿es segura?» contesta un texto fijo.
 
 **Sin herramienta MCP, a propósito.** Enseñaría a otra app qué hay instalado y quién
 tiene la Accesibilidad, que es lo que le gustaría saber a quien quiere atacar. Hay

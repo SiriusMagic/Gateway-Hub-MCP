@@ -130,7 +130,6 @@ class Revisor internal constructor(private val context: Context, private val tal
     private fun el(id: Int) = informe?.takeIf { id == cual } ?: throw NoSeRevisa(NoSeRevisa.Motivo.OTRA)
     fun lista(id: Int, cual: String, texto: String, desde: Int): String = el(id).busca(cual, texto, desde).toString()
     fun texto(id: Int): String = el(id).texto()
-    fun paraElModelo(id: Int): String = el(id).paraElModelo()
     fun olvida(): Boolean { informe = null; return true }
 
     private fun idioma() = if (com.zirakusa.gatewayhub.Idioma.ingles) "en" else "es"
@@ -167,14 +166,15 @@ class Revisor internal constructor(private val context: Context, private val tal
         val info = info(FLAGS) { pm.getPackageArchiveInfo(f.path, it) } ?: return SegunAndroid(false, null)
         val antes = r.manifiesto?.paquete
         une(r, info, antes)
-        // Null: Android la rechaza. Si falla él, no se sabe.
+        // Sin respuesta, Android la rechaza. Si falla él, o contesta sin decir quién firmó, no se sabe.
         var fallo = false
-        val firmas = info(FIRMAS, { fallo = true }) { pm.getPackageArchiveInfo(f.path, it) }?.let(::firmas).orEmpty()
+        val dada = info(FIRMAS, { fallo = true }) { pm.getPackageArchiveInfo(f.path, it) }
+        val firmas = dada?.let(::firmas).orEmpty()
         // Lo que trae escrito el archivo se puede copiar de otra app; lo que vale es lo que comprobó Android.
         if (firmas.isNotEmpty()) r.firma = Firma(r.firma?.esquemas.orEmpty(), firmas)
         val puesta = info(FIRMAS) { pm.getPackageInfo(info.packageName, it) }
         val suyas = puesta?.let(::firmas).orEmpty().map { it.huella }
-        return SegunAndroid(true, if (fallo) null else firmas.isNotEmpty(), puesta?.let { limpio(it.versionName, 80) }, mismaFirma(firmas.map { it.huella }, suyas),
+        return SegunAndroid(true, firmaBuena(fallo, dada != null, firmas.size), puesta?.let { limpio(it.versionName, 80) }, mismaFirma(firmas.map { it.huella }, suyas),
             activa = if (puesta == null) emptyList() else papeles(info.packageName))
     }
 
@@ -192,8 +192,8 @@ class Revisor internal constructor(private val context: Context, private val tal
         i.providers.orEmpty().forEach { pon(Manifiesto.Tipo.PROVEEDOR, it, it.readPermission ?: it.writePermission) }
     }
     private fun firmas(i: PackageInfo): List<Firma.Certificado> {
-        val s = if (Build.VERSION.SDK_INT >= 28) i.signingInfo?.let { if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory }?.reversedArray()
-            else @Suppress("DEPRECATION") i.signatures
+        val s = (if (Build.VERSION.SDK_INT >= 28) i.signingInfo?.let { if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory }?.reversedArray() else null)
+            ?: @Suppress("DEPRECATION") i.signatures
         return s.orEmpty().map { Firma.certificado(it.toByteArray()) }
     }
     /** El archivo es hostil también para el lector de Android: lo que falle ahí no cierra Arka. */
@@ -206,11 +206,14 @@ class Revisor internal constructor(private val context: Context, private val tal
     }
 
     companion object {
+        /** Solo es «mala» si Android entendió el archivo y, al pedirle la firma, ya no lo dio. */
+        internal fun firmaBuena(fallo: Boolean, contesto: Boolean, cuantas: Int): Boolean? = if (fallo) null else if (!contesto) false else if (cuantas > 0) true else null
         /** [comprobadas]: las que Android dio por buenas en el archivo. Sin ellas no se afirma nada, ni que sí ni que no. */
         internal fun mismaFirma(comprobadas: List<String>, instalada: List<String>): Boolean? = if (comprobadas.isEmpty() || instalada.isEmpty()) null else comprobadas.any { it in instalada }
         /** El archivo más grande que se revisa. */
         const val MAX = 4L shl 30
         private const val FLAGS = PackageManager.GET_PERMISSIONS or PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS or PackageManager.MATCH_DISABLED_COMPONENTS
-        private val FIRMAS = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
+        /** Las dos marcas: Android 9 no mira la firma de un archivo si solo se le pide la nueva. */
+        @Suppress("DEPRECATION") private val FIRMAS = PackageManager.GET_SIGNATURES or if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else 0
     }
 }

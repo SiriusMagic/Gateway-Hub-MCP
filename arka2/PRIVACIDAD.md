@@ -44,8 +44,7 @@ solo sale si guardas o compartes su ZIP.
 
 Se hace en el teléfono y sin internet. El archivo elegido se copia mientras se mira y
 se borra al acabar. El informe no se guarda: se pierde al volver a la lista, y solo sale
-si lo copias o lo compartes. Las preguntas las contesta el modelo del teléfono, nunca tu
-Workflow.
+si lo copias o lo compartes.
 
 ## Otras apps
 

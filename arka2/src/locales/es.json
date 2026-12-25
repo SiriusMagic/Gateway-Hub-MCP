@@ -2173,18 +2173,8 @@
       "share": "Compartir",
       "shareWhat": "El informe sale de Arka solo si tú lo compartes.",
       "copied": "Copiado.",
-      "askTitle": "Preguntar al modelo",
-      "askWhat": "Contesta el modelo de tu teléfono. Solo ve lo que la app puede hacer, no su nombre ni sus textos.",
-      "ask": "Tu pregunta",
-      "send": "Preguntar",
-      "explain": "Explícamelo fácil",
-      "thinking": "Pensando…",
-      "modelNote": "El modelo se puede equivocar. Lo seguro es lo de arriba.",
-      "noAnswer": {
-        "SIN_MODELO": "Carga primero un modelo del teléfono, en Modelos.",
-        "OCUPADO": "El modelo está ocupado. Espera a que acabe.",
-        "FALLO": "El modelo no pudo contestar. Puede que el informe no quepa en su memoria."
-      },
+      "verdictTitle": "¿Es un virus? ¿Es segura?",
+      "verdict": "Arka no puede saberlo: solo ve lo que la app puede pedir. Si no la conoces o no la instalaste tú, no le des permisos ni Accesibilidad, y no entres a tu banco en este teléfono hasta que la mire alguien de confianza. Si ya te falta dinero, llama primero al banco desde otro teléfono.",
       "details": "Detalle",
       "facts": {
         "file": "Archivo",

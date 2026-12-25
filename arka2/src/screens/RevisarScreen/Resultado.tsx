@@ -3,19 +3,17 @@ import {ScrollView, View} from 'react-native';
 
 import Clipboard from '@react-native-clipboard/clipboard';
 import {observer} from 'mobx-react-lite';
-import {Button, List, Searchbar, Text, TextInput} from 'react-native-paper';
+import {Button, List, Searchbar, Text} from 'react-native-paper';
 import Share from 'react-native-share';
 
 import {
   revisar,
   type Hallado,
   type Lista,
-  type NoContesta,
   type Poder,
   type Revision,
 } from '../../arka/revisar';
 import {t} from '../../locales';
-import {uiStore} from '../../store';
 import {formatBytes, L10nContext} from '../../utils';
 import {Aviso, Tarjeta, useEstilos} from '../ArkaScreen/piezas';
 
@@ -127,78 +125,6 @@ const Larga: React.FC<{cual: Lista; titulo: string}> = ({cual, titulo}) => {
     </List.Accordion>
   );
 };
-
-/** Preguntar al modelo del teléfono. */
-const Preguntar: React.FC = observer(() => {
-  const textos = useContext(L10nContext).arka.inspect;
-  const estilos = useEstilos();
-  const [pregunta, setPregunta] = useState('');
-  const [no, setNo] = useState<NoContesta>();
-  const {charla, pensando} = revisar;
-  const enviar = async (que: string) => {
-    setNo(undefined);
-    setPregunta('');
-    setNo(await revisar.preguntar(que, uiStore.language !== 'es'));
-  };
-  return (
-    <Tarjeta titulo={textos.askTitle} testID="revisar-preguntar">
-      <Text variant="bodySmall" style={estilos.detalle}>
-        {textos.askWhat}
-      </Text>
-      <TextInput
-        mode="outlined"
-        label={textos.ask}
-        value={pregunta}
-        onChangeText={setPregunta}
-        maxLength={500}
-        multiline
-        testID="revisar-pregunta"
-      />
-      <View style={estilos.botones}>
-        {pensando ? (
-          <Button onPress={() => revisar.callar()} testID="revisar-callar">
-            {textos.stop}
-          </Button>
-        ) : (
-          <>
-            <Button
-              mode="contained"
-              disabled={!pregunta.trim()}
-              onPress={() => enviar(pregunta)}
-              testID="revisar-enviar">
-              {textos.send}
-            </Button>
-            <Button
-              onPress={() => enviar(textos.explain)}
-              testID="revisar-explica">
-              {textos.explain}
-            </Button>
-          </>
-        )}
-      </View>
-      {charla ? (
-        <>
-          <Text variant="labelMedium" style={estilos.detalle}>
-            {charla.pregunta}
-          </Text>
-          <Text selectable style={estilos.titulo} testID="revisar-respuesta">
-            {charla.respuesta || (pensando ? textos.thinking : '')}
-          </Text>
-          {charla.respuesta ? (
-            <Text variant="labelSmall" style={estilos.detalle}>
-              {textos.modelNote}
-            </Text>
-          ) : null}
-        </>
-      ) : null}
-      <Aviso
-        texto={no && textos.noAnswer[no]}
-        fallo
-        testID="revisar-no-contesta"
-      />
-    </Tarjeta>
-  );
-});
 
 /** Primero lo que puede hacer, en palabras; el detalle, después. */
 export const Resultado: React.FC<{r: Revision}> = observer(({r}) => {
@@ -330,7 +256,12 @@ export const Resultado: React.FC<{r: Revision}> = observer(({r}) => {
         </Text>
         <Aviso texto={aviso} testID="revisar-hecho" />
       </Tarjeta>
-      {r.paquete ? <Preguntar /> : null}
+      {/* No lo contesta el modelo: medido, decía «no, no es un virus». */}
+      {r.paquete ? (
+        <Tarjeta titulo={textos.verdictTitle} testID="revisar-veredicto">
+          <Text style={estilos.titulo}>{textos.verdict}</Text>
+        </Tarjeta>
+      ) : null}
       <Tarjeta titulo={textos.details}>
         {ficha
           .filter(([, v]) => v)

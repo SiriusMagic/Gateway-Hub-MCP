@@ -21,7 +21,6 @@ jest.mock('../../../specs/NativeArkaRevisar', () => ({
       'parar',
       'lista',
       'texto',
-      'paraElModelo',
       'olvida',
     ].map(n => [n, jest.fn()]),
   ),
@@ -146,6 +145,7 @@ it('elegir un archivo enseña primero lo que puede hacer', async () => {
   p.getByText(`${textos.granted} · READ_SMS`);
   p.getByText('It could send them elsewhere.');
   p.getByText('No warnings does not mean it is safe.');
+  p.getByText(textos.verdict);
   p.getByText(`v2 · ${textos.signedBad}`);
   await toca(p, 'revisar-copiar');
   expect(Clipboard.setString).toHaveBeenCalledWith('INFORME');
@@ -215,11 +215,4 @@ it('las listas largas se piden por trozos y con lo buscado', async () => {
   expect(nativa.lista).toHaveBeenLastCalledWith(1, 'clases', 'hal', 0);
   p.getByText('com.Hallada');
   expect(p.queryByText('com.C0')).toBeNull();
-});
-
-it('sin modelo cargado, la pregunta dice qué falta', async () => {
-  const p = await abrir();
-  await toca(p, 'revisar-elegir');
-  await toca(p, 'revisar-explica');
-  p.getByText(textos.noAnswer.SIN_MODELO);
 });

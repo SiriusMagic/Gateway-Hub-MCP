@@ -4,7 +4,7 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
-## 2.2.0-a1 (versionCode 103), de prueba
+## 2.2.0-a2 (versionCode 103), de prueba
 
 - **Revisar una app**, en el menú. Se elige un APK, APKS, APKM o XAPK, o una app
   instalada, y dice en palabras qué puede hacer, con el permiso o componente que lo
@@ -17,8 +17,7 @@ teléfono es lo que se sabía entonces.
 - El detalle: firma (la comprueba Android) y si es la misma que la instalada, SHA-256,
   permisos, componentes abiertos, bibliotecas, archivos, direcciones web y clases, con
   buscador. El informe se copia o se comparte.
-- Se le puede preguntar al modelo del teléfono. Solo ve frases de Arka: ni el nombre
-  de la app ni nada escrito por quien la hizo.
+- «¿Es un virus? ¿Es segura?»: dice que Arka no puede saberlo y qué hacer mientras.
 - Las claves que parezca haber dentro se cuentan, pero no se enseñan.
 - «Analiza un apk», «abre Rea» y «qué puede hacer la app WhatsApp» la abren desde el
   chat. Lo que sigue al nombre es de la pregunta: «…y llama a Ana» no llama a nadie.
@@ -26,8 +25,11 @@ teléfono es lo que se sabía entonces.
 
 Con pruebas automáticas y sin ver en un teléfono. Lo que leen los lectores (nombre,
 versión, permisos, componentes, firma y clases) coincide con aapt2, apksigner y
-dexdump en 37 APK de verdad, y 5.350 copias estropeadas al azar no los tiraron. No se ha
-medido cómo contesta el modelo.
+dexdump en 37 APK de verdad, y 5.350 copias estropeadas al azar no los tiraron.
+
+a2 quita las preguntas al modelo que tenía la a1: medido, el de 2B decía «no, no es un
+virus» y negaba cosas que el informe afirmaba. También deja de decir que una firma es
+mala cuando Android contesta sin decir quién firmó.
 
 ## 2.1.0 (versionCode 102)
 

@@ -25,7 +25,6 @@ export interface Spec extends TurboModule {
   /** El informe, para copiar o compartir. */
   texto(id: number): Promise<string>;
   /** Lo que ve el modelo: nada escrito por quien hizo la app. */
-  paraElModelo(id: number): Promise<string>;
   olvida(): Promise<boolean>;
 }
 

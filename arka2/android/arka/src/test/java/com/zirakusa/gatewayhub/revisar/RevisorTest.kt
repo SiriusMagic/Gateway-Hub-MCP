@@ -52,7 +52,7 @@ class RevisorTest {
         assertEquals(java.security.MessageDigest.getInstance("SHA-256").digest(Material.muestra()).joinToString("") { "%02x".format(it) }, o.getString("sha256"))
         assertFalse(taller.exists())
         val id = o.getInt("id")
-        assertEquals(2, JSONObject(r.lista(id, "clases", "", 0)).getInt("total")); assertTrue("com.ejemplo.linterna" in r.texto(id)); assertFalse("ejemplo" in r.paraElModelo(id))
+        assertEquals(2, JSONObject(r.lista(id, "clases", "", 0)).getInt("total")); assertTrue("com.ejemplo.linterna" in r.texto(id))
         // Otra revisión: la anterior ya no contesta, para no mezclar una app con otra.
         r.archivo(dado("no".toByteArray()), AtomicBoolean())
         assertEquals(NoSeRevisa.Motivo.OTRA, motivo { r.texto(id) })
@@ -97,6 +97,9 @@ class RevisorTest {
     }
 
     @Test fun laMismaFirmaSoloSiAndroidLaComprobo() {
+        // Android contestó sin decir quién firmó: no se sabe, que no es lo mismo que «mala».
+        assertEquals(null, Revisor.firmaBuena(false, true, 0)); assertEquals(null, Revisor.firmaBuena(true, false, 0))
+        assertEquals(false, Revisor.firmaBuena(false, false, 0)); assertEquals(true, Revisor.firmaBuena(false, true, 1))
         assertEquals(null, Revisor.mismaFirma(emptyList(), listOf("a"))); assertEquals(null, Revisor.mismaFirma(listOf("a"), emptyList()))
         assertEquals(true, Revisor.mismaFirma(listOf("b", "a"), listOf("a"))); assertEquals(false, Revisor.mismaFirma(listOf("b"), listOf("a")))
     }
