@@ -83,7 +83,8 @@ class FrasesYConteoTest {
         assertEquals("Tomacorriente: 1, Foco: 1. Total: 2.", o.di("¿cuántos van?").texto)
         // Lo que no se cuenta: una orden sigue siéndolo y una pregunta va al modelo. El conteo sigue.
         assertEquals(Estado.HECHO, o.di("dime la hora").estado)
-        for (t in listOf("¿qué es un tomacorriente?", "explícame la ley de Ohm", "gracias", "escribe un correo para el cliente")) assertFalse(t, o.entiende(t, "a"))
+        for (t in listOf("¿qué es un tomacorriente?", "explícame la ley de Ohm", "gracias", "escribe un correo para el cliente", "hola", "ayúdame con la tarea", "Luis vive en Quito", "me puedes ayudar", "te quiero", "para", "sigue")) assertFalse(t, o.entiende(t, "a"))
+        assertEquals("Interruptor de tres vías: 1", o.di("interruptor de tres vías").texto); o.di("quita un interruptor de tres vías")
         assertFalse(o.entiende("dos focos", "b"))   // en otro chat no se cuenta
         assertEquals("Foco: 3", o.di("dos focos").texto)
         assertEquals("Guardado en Notas. Tomacorriente: 1, Foco: 3. Total: 4.", o.di("termina").texto)

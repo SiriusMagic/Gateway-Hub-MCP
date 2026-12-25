@@ -27,7 +27,7 @@ internal class Conteo(val chat: String, titulo: String, private val reloj: () ->
             TallyOrder.Finish, TallyOrder.Cancel, TallyOrder.Undo -> true
             is TallyOrder.Read -> o.item == null || esta(o.item)
             is TallyOrder.Remove -> o.item == null || esta(o.item)
-            is TallyOrder.Add -> '?' !in dicho && !pideAlgo.containsMatchIn(t) && t !in cortesia && o.items.all { it.first.split(' ').size <= 5 }
+            is TallyOrder.Add -> t.isNotBlank() && '?' !in dicho && !pideAlgo.containsMatchIn(t) && !seHabla.containsMatchIn(t) && t !in cortesia && o.items.all { esCosa(it.first) }
         }
     }
 
@@ -57,6 +57,8 @@ internal class Conteo(val chat: String, titulo: String, private val reloj: () ->
         return Dicho("Guardado en Notas. $resumen", Estado.HECHO, "Notas")
     }
 
+    /** «Interruptor de tres vías» es una cosa; cuatro palabras sueltas suelen ser una frase. */
+    private fun esCosa(nombre: String) = nombre.split(' ').let { p -> p.size <= 3 || p.size <= 5 && p.any { it in setOf("de", "con", "para") } } || esta(nombre)
     private fun orden(dicho: String) = TallyWords.order(dicho, lista.lines.map { it.key })
     private fun esta(cosa: String) = TallyWords.key(cosa).let { k -> lista.lines.any { it.key == k } }
     private fun Tallied.texto() = "$label: $n"
@@ -69,6 +71,7 @@ internal class Conteo(val chat: String, titulo: String, private val reloj: () ->
         private val pideAlgo = Regex("^(?:por favor |oye |arka |mocos )*(?:que|quien|como|cuando|donde|por que|cual|dime|di|dame|explica\\w*|escribe\\w*|traduce\\w*|resume\\w*|corrige\\w*|haz\\w*|busca\\w*|" +
             "pon\\w{0,3}|abre\\w*|cierra\\w*|llama\\w*|marca|manda\\w*|envia\\w*|enciende|prende|apaga|sube\\w*|baja\\w*|pausa|sigue|reproduce|toca|anota\\w*|apunta\\w*|recuerda\\w*|crea\\w*|borra\\w*|" +
             "calcula\\w*|cuentame|necesito|quiero|puedes|podrias|tengo|es|esta|hay|creo|vamos|nuevo conteo|conteo|modo)\\b")
-        private val cortesia = setOf("hola", "gracias", "muchas gracias", "ok", "okay", "vale", "si", "no", "buenas", "buenos dias", "buenas tardes", "buenas noches", "perfecto", "adios", "bien", "claro")
+        private val seHabla = Regex("\\b(?:me|te|se|nos|le|les|yo|tu|soy|eres|somos|son|estoy|estas|estan|era|fue|vivo|vive|puede\\w*|quiero|quieres|sabes|ayuda\\w*)\\b")
+        private val cortesia = setOf("hola", "gracias", "muchas gracias", "ok", "okay", "vale", "si", "no", "buenas", "buenos dias", "buenas tardes", "buenas noches", "perfecto", "para", "alto", "sigue", "continua", "espera", "adios", "bien", "claro")
     }
 }

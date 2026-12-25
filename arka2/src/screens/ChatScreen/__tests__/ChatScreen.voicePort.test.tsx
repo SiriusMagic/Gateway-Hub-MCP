@@ -1,7 +1,9 @@
 import React from 'react';
 
 import {render} from '../../../../jest/test-utils';
+import type {PaginaDeArka} from '../../../arka/ordenes';
 import {chatSessionStore, palStore} from '../../../store';
+import {ROUTES} from '../../../utils/navigationConstants';
 
 import {ChatScreen} from '../ChatScreen';
 
@@ -13,12 +15,23 @@ let mockPort: {
   stop: () => void;
 };
 
+let mockAbrir: (pagina: PaginaDeArka) => void;
+const mockNavigate = jest.fn();
+
+jest.mock('@react-navigation/native', () => {
+  const real = jest.requireActual('@react-navigation/native');
+  return {
+    ...real,
+    useNavigation: () => ({...real.useNavigation(), navigate: mockNavigate}),
+  };
+});
+
 jest.mock('../../../hooks', () => ({
   ...jest.requireActual('../../../hooks'),
-  useChatSession: () => ({
-    handleSendPress: mockSend,
-    handleStopPress: mockStop,
-  }),
+  useChatSession: (...args: any[]) => {
+    mockAbrir = args[3];
+    return {handleSendPress: mockSend, handleStopPress: mockStop};
+  },
   useVoiceMode: ({port}: {port: typeof mockPort}) => {
     mockPort = port;
     return {
@@ -60,6 +73,18 @@ describe('ChatScreen voice turn port', () => {
       {text: 'What is the capital of France?', type: 'text'},
       {spoken: true, onTurnCreated},
     );
+  });
+
+  it.each([
+    ['prueba', [ROUTES.BENCHMARK]],
+    ['modelos', [ROUTES.MODELS]],
+    ['memoria', [ROUTES.ARKA, {pagina: 'memoria'}]],
+    ['seguridad', [ROUTES.ARKA, {pagina: 'seguridad'}]],
+    ['tareas', [ROUTES.ARKA, {pagina: 'tareas'}]],
+  ] as const)('una orden abre la página «%s»', (pagina, destino) => {
+    renderScreen();
+    mockAbrir(pagina);
+    expect(mockNavigate.mock.calls).toEqual([destino]);
   });
 
   it('stops a spoken turn with the chat Stop', () => {

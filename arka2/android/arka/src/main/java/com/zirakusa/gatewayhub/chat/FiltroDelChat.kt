@@ -98,6 +98,9 @@ internal object FiltroDelChat {
             Action.AGENDA -> solo(t, AGENDA)
             Action.TODAY -> solo(t, DIA) && t !in setOf("haz un resumen", "dame un resumen", "resumen", "haz resumen")
             Action.NOTE -> !notaDeOtraCosa.containsMatchIn(t) && !Regex("^(?:escribe|haz|crea|genera) (?:me )?una nota (?:de|sobre) |\\b(?:este texto|del texto|ideas principales|lo que te|lo que me|lo anterior|lo que dij)").containsMatchIn(t)
+            // «Vamos a contar una historia», «memoriza este poema»: es para el modelo.
+            Action.COUNT -> !Regex("\\b(?:historias?|cuentos?|chistes?|anecdotas?|secretos?|algo|mentiras?|que|hasta|elecciones|palabras|letras)\\b").containsMatchIn(t)
+            Action.REMEMBER -> !Regex("^(?:oye |por favor )?memoriza (?:este|esta|esto|estos|estas|ese|esa|eso|lo|el siguiente|la siguiente|los siguientes|las siguientes)\\b").containsMatchIn(t)
             Action.TOOL -> herramienta(t, n, c, herramientas)
             else -> true
         }
