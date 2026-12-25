@@ -32,7 +32,8 @@ module.exports = {
     '**/__tests__/**/*.test.[jt]s?(x)',
     '**/?(*.)+(spec|test).[jt]s?(x)',
   ],
-  testPathIgnorePatterns: ['/node_modules/'],
+  // .cxx: el código de llama.cpp que descarga CMake trae sus propias pruebas.
+  testPathIgnorePatterns: ['/node_modules/', '/\\.cxx/'],
   moduleNameMapper: {
     '^react-native-paper$': '<rootDir>/node_modules/react-native-paper/src',
     '@react-native-async-storage/async-storage':
