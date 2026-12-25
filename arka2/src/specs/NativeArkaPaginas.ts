@@ -16,6 +16,10 @@ export interface Spec extends TurboModule {
   ordenes(): Promise<string>;
   ensenar(texto: string, intento: string): Promise<string>;
   noEsOrden(texto: string): Promise<string>;
+  seguridad(): Promise<string>;
+  borrarCierres(): Promise<boolean>;
+  puertos(completo: boolean): Promise<string>;
+  dejarDeMirar(): void;
   olvidarFrase(intento: string, texto: string): Promise<string>;
 }
 

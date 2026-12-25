@@ -6,6 +6,7 @@ import com.zirakusa.gatewayhub.assistant.agent.AgentStore
 import com.zirakusa.gatewayhub.assistant.agent.MemoryRules
 import com.zirakusa.gatewayhub.chat.Frases
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import java.util.concurrent.RejectedExecutionException
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,12 +15,25 @@ import org.json.JSONObject
 class PaginasDeArka(context: Context) {
     private val hilo = Executors.newSingleThreadExecutor { Thread(it, "arka-paginas").apply { isDaemon = true } }
     private val app = context.applicationContext
+    /** Mirar todos los puertos tarda: en su hilo, y se deja a medias al salir. */
+    private val hiloDePuertos = Executors.newSingleThreadExecutor { Thread(it, "arka-puertos").apply { isDaemon = true } }
+    private var mirando: Future<*>? = null
     private val conectadas by lazy { AppsConectadas(app) }
+    private val seguridad by lazy { Seguridad(app) }
 
     fun <T> en(hacer: PaginasDeArka.() -> T, fin: (Result<T>) -> Unit) {
         try { hilo.execute { fin(runCatching { hacer() }) } } catch (e: RejectedExecutionException) { fin(Result.failure(e)) }
     }
-    fun cerrar() { hilo.shutdown() }
+    fun cerrar() { hilo.shutdown(); hiloDePuertos.shutdownNow() }
+
+    /** Mirar otra vez deja a medias lo anterior. */
+    @Synchronized fun puertos(completo: Boolean, fin: (Result<String>) -> Unit) {
+        dejarDeMirar()
+        try { mirando = hiloDePuertos.submit { fin(runCatching { Seguridad(app).puertos(completo).toString() }) } } catch (e: RejectedExecutionException) { fin(Result.failure(e)) }
+    }
+    @Synchronized fun dejarDeMirar() { mirando?.cancel(true); mirando = null }
+    fun seguridad(): String = seguridad.resumen().toString()
+    fun borrarCierres(): Boolean { seguridad.borrarCierres(); return true }
 
     fun apps(): String = conectadas.lista().toString()
     fun conectar(paquete: String, si: Boolean): String = conectadas.conectar(paquete, si)?.toString() ?: "{}"

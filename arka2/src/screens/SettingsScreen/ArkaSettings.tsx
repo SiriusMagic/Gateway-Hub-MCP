@@ -77,6 +77,11 @@ export const ArkaSettings: React.FC = observer(() => {
           {enlace('frases', l10n.arka.phrases.title, l10n.arka.phrases.link)}
           {enlace('memoria', l10n.arka.memory.title, l10n.arka.memory.link)}
           {enlace('salida', l10n.arka.exit.title, l10n.arka.exit.link)}
+          {enlace(
+            'seguridad',
+            l10n.arka.security.title,
+            l10n.arka.security.link,
+          )}
         </View>
       </Card.Content>
     </Card>

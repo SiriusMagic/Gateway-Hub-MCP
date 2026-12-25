@@ -54,6 +54,42 @@ export type Frases = {
 };
 export type OrdenPosible = {intento: string; nombre: string; app: string};
 
+export type Riesgo = 'OK' | 'WATCH' | 'HIGH';
+export type Puerto = {
+  puerto: number;
+  nombre: string;
+  riesgo: Riesgo;
+  protocolo: string;
+  /** Lo dijo el puerto; si no, es el habitual. */
+  anunciado: boolean;
+};
+export type Seguridad = {
+  apps: Array<{
+    paquete: string;
+    nombre: string;
+    riesgo: Riesgo;
+    entradas: Array<{tipo: string; donde: string}>;
+    permisos: string[];
+    avisos: Array<{codigo: string; detalle: string}>;
+  }>;
+  accesos: {
+    total: number;
+    rechazados: number;
+    rechazadosHoy: number;
+    alarma: boolean;
+    sospechosos: Array<{de: string; veces: number}>;
+    ultimos: Array<{
+      app: string;
+      cuando: number;
+      de: string;
+      que: string;
+      motivo: string;
+      rechazado: boolean;
+    }>;
+  };
+  cierres: Array<{cuando: number; error: string; informe: string}>;
+};
+
 const leer = async <T>(texto: Promise<string> | undefined): Promise<T> => {
   if (!texto) {
     throw new Error('Arka no está en este teléfono');
@@ -96,3 +132,12 @@ export const noEsOrden = (texto: string) =>
 /** Sin `intento`, una de las que no son órdenes. */
 export const olvidarFrase = (texto: string, intento = '') =>
   leer<Frases>(nativa?.olvidarFrase(intento, texto));
+
+export const seguridad = () => leer<Seguridad>(nativa?.seguridad());
+export const borrarCierres = async () => {
+  await nativa?.borrarCierres();
+};
+/** Solo mira este teléfono (127.0.0.1); con `completo`, los 65 535. */
+export const puertos = (completo: boolean) =>
+  leer<Puerto[]>(nativa?.puertos(completo));
+export const dejarDeMirar = () => nativa?.dejarDeMirar();

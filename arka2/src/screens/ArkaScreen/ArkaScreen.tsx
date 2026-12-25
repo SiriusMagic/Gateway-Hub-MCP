@@ -19,6 +19,7 @@ import {AppsPage} from './AppsPage';
 import {FrasesPage} from './FrasesPage';
 import {MemoriaPage} from './MemoriaPage';
 import {SalidaPage} from './SalidaPage';
+import {SeguridadPage} from './SeguridadPage';
 
 /** Las páginas que se abren desde Ajustes › Arka. */
 export const PAGINAS = {
@@ -32,6 +33,10 @@ export const PAGINAS = {
     titulo: (l: Translations) => l.arka.memory.title,
   },
   salida: {Pagina: SalidaPage, titulo: (l: Translations) => l.arka.exit.title},
+  seguridad: {
+    Pagina: SeguridadPage,
+    titulo: (l: Translations) => l.arka.security.title,
+  },
 };
 
 export type PaginaDeAjustes = keyof typeof PAGINAS;

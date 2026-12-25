@@ -28,6 +28,13 @@ class ArkaPaginasModule(context: ReactApplicationContext) : NativeArkaPaginasSpe
     override fun noEsOrden(texto: String, promise: Promise) = da(promise) { noEsOrden(texto) }
     override fun olvidarFrase(intento: String, texto: String, promise: Promise) = da(promise) { olvidarFrase(intento, texto) }
 
+    override fun seguridad(promise: Promise) = da(promise) { seguridad() }
+    override fun borrarCierres(promise: Promise) = da(promise) { borrarCierres() }
+    override fun puertos(completo: Boolean, promise: Promise) = paginas.puertos(completo) { r ->
+        r.fold(promise::resolve) { promise.reject("ARKA", it.javaClass.simpleName) }
+    }
+    override fun dejarDeMirar() = paginas.dejarDeMirar()
+
     override fun invalidate() {
         paginas.cerrar()
         super.invalidate()

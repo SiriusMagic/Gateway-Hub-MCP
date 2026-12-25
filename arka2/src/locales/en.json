@@ -1823,6 +1823,73 @@
         "VACIO": "Write something.",
         "YA_ESTA": "That was already saved."
       }
+    },
+    "security": {
+      "title": "Security",
+      "link": "Open ports, family apps and who tried to get in.",
+      "intro": "Arka only looks and changes nothing. Everything stays on this phone.",
+      "ok": "All in order.",
+      "watch": "Some things need a look.",
+      "looking": "Looking…",
+      "risk": {
+        "OK": "Fine",
+        "WATCH": "Check",
+        "HIGH": "Danger"
+      },
+      "ports": "Open ports",
+      "portsHint": "Arka knocks on this phone's own ports (127.0.0.1) and sends nothing. From here it can't tell whether one also answers on your Wi-Fi.",
+      "quick": "Check known ones",
+      "full": "Check all",
+      "stop": "Stop",
+      "portsNone": "None open.",
+      "portUnknown": "From another app or the system. Android doesn't say which.",
+      "protocolHeard": "Protocol: {{name}} (announced by the port)",
+      "protocolUsual": "Usual protocol: {{name}}",
+      "portsFailed": "The ports couldn't be fully checked.",
+      "exit": "Internet access",
+      "exitOff": "Off: the chat stays on the phone.",
+      "exitOn": "On: only to {{server}}.",
+      "apps": "Family apps",
+      "appsHint": "How each one can be reached, according to Android. Arka opens nothing inside them.",
+      "noEntries": "No open ways in.",
+      "entries": {
+        "LOCAL_PORT": "Local port: {{where}}",
+        "HUB_LINK": "Channel with Arka, family signature only",
+        "SUMMARY": "Summary for Inicio, family signature only",
+        "OPEN_COMPONENT": "Open to other apps: {{where}}"
+      },
+      "permissions": "Granted permissions: {{list}}",
+      "issues": {
+        "OTHER_SIGNATURE": "It has another signature: it isn't from the family.",
+        "PORT_ON_NETWORK": "Port {{detail}} answers on your network. Update the app.",
+        "CLEARTEXT": "It allows unencrypted connections.",
+        "DEBUGGABLE": "It is a debug build.",
+        "BACKUP": "It allows backups of its data.",
+        "OPEN_PROVIDER": "Any app can read its data: {{detail}}."
+      },
+      "access": "Access",
+      "accessCalm": "No suspicious attempts.",
+      "accessAlarm": "Someone is trying to get in without permission.",
+      "accessCount": "Requests: {{n}}. Refused: {{refused}} ({{today}} today).",
+      "accessNone": "The apps haven't recorded any access.",
+      "suspect": "{{who}}: {{n}} refusals",
+      "unknown": "This phone",
+      "reasons": {
+        "OK": "accepted",
+        "IPC_OFF": "connection off",
+        "WRONG_TOKEN": "invalid session",
+        "HUB_ONLY": "not allowed",
+        "TOO_MANY": "too many",
+        "TOO_BIG": "too big",
+        "ERROR": "error"
+      },
+      "crashes": "Arka crashes",
+      "crashesNone": "Arka hasn't recorded any crash.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "clear": "Clear",
+      "readFailed": "This part couldn't be read.",
+      "refresh": "Refresh"
     }
   }
 }

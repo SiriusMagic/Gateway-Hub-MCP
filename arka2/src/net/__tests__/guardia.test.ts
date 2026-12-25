@@ -117,6 +117,23 @@ describe('red', () => {
     expect(preparar).toBeLessThan(app.indexOf('PuertaUrl.instalar()'));
   });
 
+  it('el lector de puertos solo conoce 127.0.0.1 y nadie abre un puerto', () => {
+    const lector = sinComentarios(
+      leer(
+        'android/arka/src/main/java/com/zirakusa/gatewayhub/assistant/security/PortScanner.kt',
+      ),
+    );
+    expect(lector.match(/InetSocketAddress\([^)]*\)/g)).toEqual([
+      'InetSocketAddress(ESTE_TELEFONO, port)',
+      'InetSocketAddress(ESTE_TELEFONO, port)',
+    ]);
+    expect(lector).toContain(
+      'InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))',
+    );
+    expect(lector).not.toMatch(/getOutputStream|NetworkInterface|getByName/);
+    expect(conPatron(nativo, /ServerSocket|DatagramSocket/)).toEqual([]);
+  });
+
   it('la clave de la salida no pasa por JavaScript', () => {
     expect(
       conPatron(js, /Authorization|Bearer/i).filter(r => /arka/i.test(r)),
@@ -144,6 +161,8 @@ const NATIVO_CON_RED = [
   'android/app/src/main/java/com/zirakusa/arka/red/NetGate.kt',
   'android/app/src/main/java/com/zirakusa/arka/red/PuertaUrl.kt',
   // «Salida a internet»: el servidor de la persona, apagada de fábrica.
+  // «Seguridad»: mira qué puertos hay abiertos en 127.0.0.1 y no envía nada.
+  'android/arka/src/main/java/com/zirakusa/gatewayhub/assistant/security/PortScanner.kt',
   'android/arka/src/main/java/com/zirakusa/gatewayhub/data/NetGate.kt',
 ];
 

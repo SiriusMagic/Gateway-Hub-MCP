@@ -6,6 +6,8 @@ import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.assistant.Catalog
 import com.zirakusa.gatewayhub.assistant.ChannelErrors
 import com.zirakusa.gatewayhub.assistant.Prefs
+import com.zirakusa.gatewayhub.assistant.security.AccessEntry
+import com.zirakusa.gatewayhub.assistant.security.AccessLogs
 import com.zirakusa.gatewayhub.data.LocalApp
 import com.zirakusa.gatewayhub.data.PackageScanner
 import kotlinx.coroutines.Dispatchers
@@ -100,6 +102,17 @@ internal class PhoneMcp(private val context: Context) {
         val state = ChannelState.of(runCatching { ask(app, if (on) "connect" else "disconnect") }.getOrNull())
         app.linkAuthority?.let { IpcClient.record(context, it, if (on) "connect" else "disconnect", state.on == on) }
         state
+    }
+
+    /**
+     * «Puertos y accesos»: each family app's record of who reached its IPC channel (asked signed, and its signature checked
+     * when it signs); apps that keep none, or whose strict channel is off, are left out.
+     */
+    suspend fun accessLogs(): List<AccessEntry> = withContext(Dispatchers.IO) {
+        family().flatMap { app ->
+            val text = runCatching { IpcClient.accessLog(context, app.linkAuthority!!)?.takeIf { it.getString("error") == null }?.getString("log") }.getOrNull()
+            AccessLogs.parse(app.label, text)
+        }.sortedByDescending { it.at }
     }
 
     /** «Conexión IPC en todas»: switches those it can. The ones only the person can switch on are told apart, not asked. */

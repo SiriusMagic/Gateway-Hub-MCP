@@ -46,6 +46,7 @@ const val MODELOS = "modelos"
 /** Las de Arka, en Ajustes. */
 const val MEMORIA = "memoria"
 const val SALIDA = "salida"
+const val SEGURIDAD = "seguridad"
 
 /**
  * Las órdenes escritas o dichas en el chat. Solo recibe texto de la persona: lo que escribe el modelo nunca llega aquí.
@@ -195,7 +196,7 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
                 else -> Estado.HECHO
             },
             pide = pide,
-            pagina = PAGINAS[t.command["page"]].takeIf { say == Say.OPEN_PAGE },
+            pagina = if (say == Say.SECURITY) SEGURIDAD else PAGINAS[t.command["page"]].takeIf { say == Say.OPEN_PAGE },
             reemplaza = reemplaza,
         )
         falta = false
@@ -206,7 +207,6 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
 
     /** Lo que Arka 1.1.2 hacía en una pantalla que aquí todavía no está: se dice, nunca como hecho. */
     private fun todavia(t: Turn): String? = when (t.command.action) {
-        Action.SECURITY -> "La revisión de seguridad"
         Action.ARKA_PAGE -> when (t.command["page"]) {
             in PAGINAS -> null
             ArkaOrders.Page.TASKS.name -> "La página de tareas programadas"

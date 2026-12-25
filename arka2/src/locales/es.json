@@ -1823,6 +1823,73 @@
         "VACIO": "Escribe algo.",
         "YA_ESTA": "Eso ya estaba guardado."
       }
+    },
+    "security": {
+      "title": "Seguridad",
+      "link": "Puertos abiertos, apps de la familia y quién intentó entrar.",
+      "intro": "Arka solo mira y no cambia nada. Todo queda en este teléfono.",
+      "ok": "Todo en orden.",
+      "watch": "Hay cosas que revisar.",
+      "looking": "Mirando…",
+      "risk": {
+        "OK": "Bien",
+        "WATCH": "Revisar",
+        "HIGH": "Peligro"
+      },
+      "ports": "Puertos abiertos",
+      "portsHint": "Arka toca los puertos de este mismo teléfono (127.0.0.1), sin enviar nada. Desde aquí no puede saber si uno responde también en tu Wi-Fi.",
+      "quick": "Mirar los conocidos",
+      "full": "Mirar todos",
+      "stop": "Parar",
+      "portsNone": "Ninguno abierto.",
+      "portUnknown": "De otra app o del sistema. Android no permite saber cuál.",
+      "protocolHeard": "Protocolo: {{name}} (lo anunció el puerto)",
+      "protocolUsual": "Protocolo habitual: {{name}}",
+      "portsFailed": "No se pudo terminar de mirar los puertos.",
+      "exit": "Salida a internet",
+      "exitOff": "Apagada: el chat no sale del teléfono.",
+      "exitOn": "Encendida: solo a {{server}}.",
+      "apps": "Apps de la familia",
+      "appsHint": "Por dónde se puede llegar a cada una, según Android. Arka no abre nada dentro.",
+      "noEntries": "Sin entradas abiertas.",
+      "entries": {
+        "LOCAL_PORT": "Puerto local: {{where}}",
+        "HUB_LINK": "Canal con Arka, solo con la firma de la familia",
+        "SUMMARY": "Resumen para Inicio, solo con la firma de la familia",
+        "OPEN_COMPONENT": "Abierto a otras apps: {{where}}"
+      },
+      "permissions": "Permisos concedidos: {{list}}",
+      "issues": {
+        "OTHER_SIGNATURE": "Tiene otra firma: no es de la familia.",
+        "PORT_ON_NETWORK": "El puerto {{detail}} responde en tu red. Actualiza la app.",
+        "CLEARTEXT": "Permite conexiones sin cifrar.",
+        "DEBUGGABLE": "Es una versión de depuración.",
+        "BACKUP": "Permite copias de seguridad de sus datos.",
+        "OPEN_PROVIDER": "Cualquier app puede leer sus datos: {{detail}}."
+      },
+      "access": "Accesos",
+      "accessCalm": "Sin intentos sospechosos.",
+      "accessAlarm": "Alguien intenta entrar sin permiso.",
+      "accessCount": "Peticiones: {{n}}. Rechazadas: {{refused}} ({{today}} hoy).",
+      "accessNone": "Las apps no han anotado ningún acceso.",
+      "suspect": "{{who}}: {{n}} rechazos",
+      "unknown": "Este teléfono",
+      "reasons": {
+        "OK": "aceptada",
+        "IPC_OFF": "conexión apagada",
+        "WRONG_TOKEN": "sesión no válida",
+        "HUB_ONLY": "sin permiso",
+        "TOO_MANY": "demasiadas",
+        "TOO_BIG": "demasiado grande",
+        "ERROR": "error"
+      },
+      "crashes": "Cierres de Arka",
+      "crashesNone": "Arka no ha anotado ningún cierre.",
+      "copy": "Copiar",
+      "copied": "Copiado.",
+      "clear": "Borrar",
+      "readFailed": "No se pudo leer esta parte.",
+      "refresh": "Actualizar"
     }
   }
 }
