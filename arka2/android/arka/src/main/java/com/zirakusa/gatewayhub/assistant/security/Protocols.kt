@@ -1,5 +1,7 @@
 package com.zirakusa.gatewayhub.assistant.security
 
+import com.zirakusa.gatewayhub.Idioma.t
+
 /**
  * Which protocol an open port speaks, from what the server says first after the connection opens (its banner). Arka never
  * sends anything: protocols that wait for the client (http, TLS…) stay unknown, and the port's usual name is shown. Pure.
@@ -35,7 +37,7 @@ object Protocols {
     fun usual(port: Int): String? = when (port) {
         22, 8022 -> "SSH"; 21 -> "FTP"; 23 -> "Telnet"; 53 -> "DNS"; 80, 3000, 5000, 8000, 8080, 8081, 8888, 9000 -> "HTTP"
         443 -> "HTTPS (TLS)"; 139, 445 -> "SMB"; 1080 -> "SOCKS"; 1883 -> "MQTT"; 1900 -> "UPnP (SSDP)"; 5900 -> "VNC"
-        3389 -> "RDP"; 5555, 5037 -> "ADB"; 7000 -> "AirPlay"; 8765, 8766 -> "HTTP · JSON-RPC (MCP)"; 11434, 1234 -> "HTTP (API de IA)"
+        3389 -> "RDP"; 5555, 5037 -> "ADB"; 7000 -> "AirPlay"; 8765, 8766 -> "HTTP · JSON-RPC (MCP)"; 11434, 1234 -> t("HTTP (API de IA)", "HTTP (AI API)")
         else -> null
     }
 }

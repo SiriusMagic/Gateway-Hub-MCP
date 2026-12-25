@@ -10,7 +10,6 @@ import {
   resolveTokens,
   resolveTypographyForLocale,
 } from '../theme/tokens';
-import {type AvailableLanguage} from '../locales';
 
 // Note: the previous `AppTheme` enum ({Light, Dark, X1}) is gone. x1 was
 // dead code (UIStore.colorScheme has been typed `'light' | 'dark'` for
@@ -102,7 +101,7 @@ export const buildTheme = ({
   language,
 }: {
   mode: Mode;
-  language: AvailableLanguage;
+  language: string;
 }): Theme => {
   const baseTheme = mode === 'dark' ? MD3DarkTheme : PaperLightTheme;
   const tokens = resolveTokens(mode);

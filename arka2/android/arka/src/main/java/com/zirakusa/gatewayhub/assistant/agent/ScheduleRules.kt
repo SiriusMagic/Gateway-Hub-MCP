@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.assistant.agent
 
+import com.zirakusa.gatewayhub.Idioma.t
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -90,8 +91,10 @@ object ScheduleRules {
 
     /** What the model is asked: the person's prompt, with the date so «hoy» means something. */
     fun question(task: ScheduledTask, now: ZonedDateTime) =
-        "Tarea programada «${task.title}» (${now.toLocalDate()} ${"%02d:%02d".format(task.hour, task.minute)}). " +
-            "Responde en texto; no tienes herramientas: no digas que enviaste, archivaste, llamaste o cambiaste algo.\n\n${task.prompt}"
+        "%02d:%02d".format(task.hour, task.minute).let { hora ->
+            t("Tarea programada «${task.title}» (${now.toLocalDate()} $hora). Responde en texto; no tienes herramientas: no digas que enviaste, archivaste, llamaste o cambiaste algo.",
+                "Scheduled task “${task.title}” (${now.toLocalDate()} $hora). Answer in text; you have no tools: don’t say you sent, archived, called or changed anything.")
+        } + "\n\n${task.prompt}"
 
     fun toJson(tasks: List<ScheduledTask>): String = JSONObject().put("version", 1).put("tasks", JSONArray(tasks.take(MAX_TASKS).map {
         JSONObject().put("id", it.id).put("title", it.title).put("prompt", it.prompt).put("hour", it.hour).put("minute", it.minute)

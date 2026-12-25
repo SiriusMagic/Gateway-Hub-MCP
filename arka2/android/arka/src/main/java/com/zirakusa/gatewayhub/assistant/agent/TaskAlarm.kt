@@ -18,6 +18,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.zirakusa.gatewayhub.Idioma
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.data.ExitRules
 import com.zirakusa.gatewayhub.data.InternetExit
@@ -65,7 +66,7 @@ object TaskAlarm {
         // Without the permission (asked on the Tareas page) the answer stays on that page only.
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.tasks_channel), NotificationManager.IMPORTANCE_DEFAULT))
+            NotificationChannel(CHANNEL, Idioma.textos(context).getString(R.string.tasks_channel), NotificationManager.IMPORTANCE_DEFAULT))
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             PendingIntent.getActivity(context, id.toInt(), it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
@@ -114,7 +115,7 @@ class TaskJob : JobService() {
                 val body = Salida.peticion(JSONArray().put(JSONObject().put("role", "user").put("content", ScheduleRules.question(task, now))).toString())
                 val answer = runCatching {
                     ExitRules.content(InternetExit.chat(context, body, parado)) ?: throw InternetExit.Failed(InternetExit.Failure.FORMAT)
-                }.getOrElse { if (parado()) return else context.getString(why(it)) }
+                }.getOrElse { if (parado()) return else Idioma.textos(context).getString(why(it)) }
                 // The person deleted it, turned it off or changed it while it was being asked: its answer is not shown.
                 if (store.tasks.none { it == task }) continue
                 store.ran(task.id, System.currentTimeMillis(), answer)

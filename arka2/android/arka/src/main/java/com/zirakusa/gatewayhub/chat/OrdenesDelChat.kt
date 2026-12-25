@@ -1,6 +1,8 @@
 package com.zirakusa.gatewayhub.chat
 
 import android.content.res.Resources
+import com.zirakusa.gatewayhub.Idioma
+import com.zirakusa.gatewayhub.Idioma.t
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.assistant.Action
 import com.zirakusa.gatewayhub.assistant.AndroidHands
@@ -24,7 +26,6 @@ import com.zirakusa.gatewayhub.assistant.ToolStatus
 import com.zirakusa.gatewayhub.assistant.Turn
 import com.zirakusa.gatewayhub.assistant.WakeName
 import com.zirakusa.gatewayhub.assistant.Words
-import java.util.Locale
 import java.util.UUID
 import org.json.JSONObject
 
@@ -56,7 +57,7 @@ const val TAREAS = "tareas"
  * Una pregunta («¿Llamo a Ana?») vive en un solo chat, un minuto, y se olvida si la persona cambia de chat o le habla al
  * modelo: un «sí» dirigido a otro no hace nada. Se usa desde un solo hilo.
  */
-class OrdenesDelChat internal constructor(manos: Hands, private val textos: Resources, private val reloj: () -> Long = System::currentTimeMillis,
+class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka: cambia si la persona lo cambia. */ internal var textos: Resources, private val reloj: () -> Long = System::currentTimeMillis,
     /** «Permitir MCP local»: sin él, las cuentas y conversiones las contesta el modelo. */
     private val mcp: () -> Boolean = { true },
     /** Si el teléfono tiene un icono con ese nombre ([AndroidHands.hasApp]). */
@@ -129,7 +130,7 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
         musica = null
         val aviso = Reply(Say.NOT_PLAYING, listOf(m.app ?: "Stone"))
         estado.late(aviso)
-        return m.copy(texto = Talk.text(aviso, textos, ES), estado = Estado.FALLO, reemplaza = m.id)
+        return m.copy(texto = Talk.text(aviso, textos, Idioma.locale), estado = Estado.FALLO, reemplaza = m.id)
     }
 
     private fun recoge(hacer: () -> Unit): List<Respuesta> {
@@ -186,7 +187,7 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
         if (say == Say.COUNTING) conteo = Conteo(chat.orEmpty(), t.command["title"].orEmpty(), reloj, manos::saveNote)
         val r = Respuesta(
             id = UUID.randomUUID().toString(),
-            texto = sinHacer ?: if (say == Say.COUNTING) Conteo.EMPIEZA else Talk.text(t.reply, textos, ES),
+            texto = sinHacer ?: if (say == Say.COUNTING) Conteo.EMPIEZA else Talk.text(t.reply, textos, Idioma.locale),
             app = if (sinHacer != null || say == Say.COUNTING) null else t.app?.name ?: t.command["player"]?.let { OutsidePlayers.Player.valueOf(it).label },
             estado = when {
                 sinHacer != null -> Estado.FALLO
@@ -210,9 +211,9 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
     private fun todavia(t: Turn): String? = when (t.command.action) {
         Action.ARKA_PAGE -> when (t.command["page"]) {
             in PAGINAS -> null
-            ArkaOrders.Page.SKILLS.name -> "La página de habilidades"
-            ArkaOrders.Page.SERVERS.name -> "La página de servidores MCP"
-            else -> "Esa página"
+            ArkaOrders.Page.SKILLS.name -> t("La página de habilidades", "The skills page")
+            ArkaOrders.Page.SERVERS.name -> t("La página de servidores MCP", "The MCP servers page")
+            else -> t("Esa página", "That page")
         }
         else -> null
     }?.let { textos.getString(R.string.arka2_not_yet, it) }
@@ -220,9 +221,6 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
     companion object {
         /** Más largo que esto no es una orden: es algo para el modelo. */
         const val MAX_LETRAS = 200
-        /** Los textos de Arka están en español, con cualquier idioma del teléfono. */
-        private val ES: Locale = Locale.forLanguageTag("es")
-
         private val PREGUNTAS = setOf(Say.CONFIRM, Say.CONFIRM_CALL, Say.CONFIRM_SPEAKER_CALL, Say.ASK_CALL_CONTACT)
         /** Se abrió el marcador o el mensaje escrito: falta «Llamar» o «Enviar». */
         private val FALTA_UN_TOQUE = setOf(Say.CALLING, Say.MESSAGING)

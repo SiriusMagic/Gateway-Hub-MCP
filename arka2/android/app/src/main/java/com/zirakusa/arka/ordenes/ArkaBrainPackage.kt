@@ -31,6 +31,8 @@ class ArkaBrainModule(context: ReactApplicationContext) : NativeArkaBrainSpec(co
 
     override fun ponerMcpLocal(encendido: Boolean) { hilo.mcpLocal = encendido }
 
+    override fun idioma(codigo: String) = hilo.idioma(codigo)
+
     override fun invalidate() {
         hilo.cerrar()
         super.invalidate()

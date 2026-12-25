@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+
 import _ from 'lodash';
 import dayjs from 'dayjs';
 
@@ -7,6 +10,7 @@ import {
   supportedLanguages,
   languageDisplayNames,
   _testGetCacheKeys,
+  idiomaDe,
   initLocale,
 } from '../index';
 import enData from '../en.json';
@@ -42,25 +46,7 @@ const EXPECTED_SECTIONS = [
   'arka',
 ];
 
-const ALL_LANGUAGES: AvailableLanguage[] = [
-  'en',
-  'ar',
-  'es',
-  'fa',
-  'he',
-  'id',
-  'ja',
-  'ko',
-  'ms',
-  'pl',
-  'pt',
-  'pt_BR',
-  'ru',
-  'uk',
-  'vi',
-  'zh',
-  'zh_Hant',
-];
+const ALL_LANGUAGES: AvailableLanguage[] = ['en', 'es'];
 
 const NON_EN_LANGUAGES = ALL_LANGUAGES.filter(l => l !== 'en');
 
@@ -200,39 +186,7 @@ describe('exports', () => {
 
   it('languageDisplayNames contains expected values', () => {
     expect(languageDisplayNames.en).toBe('English (EN)');
-    expect(languageDisplayNames.ar).toBe(
-      '\u0627\u0644\u0639\u0631\u0628\u064A\u0629 (AR)',
-    );
     expect(languageDisplayNames.es).toBe('Español (ES)');
-    expect(languageDisplayNames.fa).toBe('\u0641\u0627\u0631\u0633\u06CC (FA)');
-    expect(languageDisplayNames.he).toBe('\u05E2\u05D1\u05E8\u05D9\u05EA (HE)');
-    expect(languageDisplayNames.id).toBe('Indonesia (ID)');
-    expect(languageDisplayNames.ja).toBe('\u65E5\u672C\u8A9E (JA)');
-    expect(languageDisplayNames.ko).toBe('\uD55C\uAD6D\uC5B4 (KO)');
-    expect(languageDisplayNames.ms).toBe('Melayu (MS)');
-    expect(languageDisplayNames.pl).toBe('Polski (PL)');
-    expect(languageDisplayNames.pt).toBe('Português (PT)');
-    expect(languageDisplayNames.pt_BR).toBe('Português (PT_BR)');
-    expect(languageDisplayNames.ru).toBe(
-      '\u0420\u0443\u0441\u0441\u043A\u0438\u0439 (RU)',
-    );
-    expect(languageDisplayNames.uk).toBe(
-      '\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430 (UK)',
-    );
-    expect(languageDisplayNames.vi).toBe('Tiếng Việt (VI)');
-    expect(languageDisplayNames.zh).toBe('\u4E2D\u6587 (ZH)');
-    expect(languageDisplayNames.zh_Hant).toBe(
-      '\u7E41\u9AD4\u4E2D\u6587 (ZH_HANT)',
-    );
-  });
-
-  it('resolves pt and pt_BR to different translations', () => {
-    // European vs Brazilian Portuguese are separate locales, and their
-    // Settings header strings happen to be identical — so a wiring mistake
-    // that pointed both at one JSON would not show up on screen.
-    expect(l10n.pt.settings.useMmapDescription).not.toBe(
-      l10n.pt_BR.settings.useMmapDescription,
-    );
   });
 
   it('languageDisplayNames has exactly the same keys as supportedLanguages', () => {
@@ -405,12 +359,86 @@ describe('initLocale', () => {
     dayjs.locale('en');
   });
 
-  it('formats dates in Arabic when the app language is ar', () => {
-    initLocale('ar');
+  it('formats dates in Spanish when the app language is es', () => {
+    initLocale('es');
 
-    expect(dayjs.locale()).toBe('ar');
-    expect(dayjs('2026-01-15').format('MMMM')).toBe(
-      '\u064A\u0646\u0627\u064A\u0631',
-    );
+    expect(dayjs.locale()).toBe('es');
+    expect(dayjs('2026-01-15').format('MMMM')).toBe('enero');
+  });
+});
+
+describe('idiomaDe', () => {
+  it.each(['es', 'es_ES', 'es-MX', 'es_419', 'es_US_#Latn', 'ES'])(
+    '%s es español',
+    codigo => expect(idiomaDe(codigo)).toBe('es'),
+  );
+  it.each([
+    'en',
+    'en_GB',
+    'pt_BR',
+    'ja',
+    'zh_Hant',
+    'ca_ES',
+    'est',
+    'xx',
+    '',
+    undefined,
+  ])('%s pasa a inglés', codigo => expect(idiomaDe(codigo)).toBe('en'));
+});
+
+// El inglés tapa lo que falte en español, así que en pantalla no se nota: se
+// miran los archivos tal como están escritos.
+describe('los dos idiomas están completos', () => {
+  const RAIZ = path.join(__dirname, '../../..');
+  const huecos = (texto: string, forma: RegExp) =>
+    (texto.match(forma) ?? []).sort();
+  const compara = (
+    en: Record<string, string>,
+    es: Record<string, string>,
+    forma: RegExp,
+  ) => {
+    expect(Object.keys(es).sort()).toEqual(Object.keys(en).sort());
+    for (const [clave, texto] of Object.entries(en)) {
+      expect([clave, texto.trim() !== '', es[clave].trim() !== '']).toEqual([
+        clave,
+        true,
+        true,
+      ]);
+      expect([clave, huecos(es[clave], forma)]).toEqual([
+        clave,
+        huecos(texto, forma),
+      ]);
+    }
+  };
+
+  it('la interfaz (en.json y es.json)', () => {
+    const plano = (o: object, antes = ''): Record<string, string> =>
+      Object.assign(
+        {},
+        ...Object.entries(o).map(([k, v]) =>
+          typeof v === 'object' ? plano(v, `${antes}${k}.`) : {[antes + k]: v},
+        ),
+      );
+    const en = plano(enData);
+    expect(Object.keys(en).length).toBeGreaterThan(1500);
+    compara(en, plano(require('../es.json')), /\{\{\w+\}\}/g);
+  });
+
+  it.each(['app', 'arka'])('Android (:%s, los dos strings.xml)', modulo => {
+    const lee = (carpeta: string) => {
+      const xml = fs.readFileSync(
+        path.join(
+          RAIZ,
+          `android/${modulo}/src/main/res/${carpeta}/strings.xml`,
+        ),
+        'utf-8',
+      );
+      const textos = [
+        ...xml.matchAll(/<string name="(\w+)"([^>]*)>([\s\S]*?)<\/string>/g),
+      ].filter(m => !m[2].includes('translatable="false"'));
+      expect(textos.length).toBeGreaterThan(4);
+      return Object.fromEntries(textos.map(m => [m[1], m[3]]));
+    };
+    compara(lee('values'), lee('values-es'), /%(?:\d\$)?[sd]/g);
   });
 });

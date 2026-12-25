@@ -213,7 +213,7 @@ function verifyHeadlineGlyphCoverage() {
     /const languageRegistry = \{([\s\S]*?)\n\} as const;/,
   );
   const exemptBlock = typographySrc.match(
-    /NON_LATIN_LOCALES: ReadonlyArray<AvailableLanguage> = \[([\s\S]*?)\];/,
+    /NON_LATIN_LOCALES: ReadonlyArray<string> = \[([\s\S]*?)\];/,
   );
   if (!registryBlock || !exemptBlock) {
     console.error(

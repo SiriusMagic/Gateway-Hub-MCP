@@ -41,6 +41,9 @@ export const hayOrdenes = (): boolean => !!nativa && uiStore.ordenesEnChat;
 /** Lo que estuviera a medias («¿Llamo a Ana?») deja de esperar respuesta. */
 export const olvidarOrdenes = (): void => nativa?.olvidar();
 
+/** El idioma en que contesta Arka. Las órdenes se entienden en español. */
+export const ponerIdioma = (codigo: string): void => nativa?.idioma(codigo);
+
 const chatActual = () => chatSessionStore.activeSessionId ?? '';
 
 /** Si este texto de la persona es una orden. Ante cualquier fallo, no lo es. */

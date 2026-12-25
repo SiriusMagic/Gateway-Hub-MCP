@@ -22,6 +22,7 @@ import {
 
 import {contarMigracion, migracionStore} from './src/arka/migracion';
 import {prestarMotor} from './src/arka/motor';
+import {ponerIdioma} from './src/arka/ordenes';
 import {avisarDelBorrado, salidaStore} from './src/arka/salida';
 import {asrStore, ttsStore, uiStore} from './src/store';
 import {useTheme} from './src/hooks';
@@ -87,10 +88,12 @@ const App = observer(() => {
   const styles = createStyles(theme);
   const currentL10n = l10n[uiStore.language];
 
-  // Initialize locale with the current language
+  // Las fechas y lo que contesta Arka, en el idioma elegido, también al cambiarlo.
+  const idioma = uiStore.language;
   React.useEffect(() => {
-    initLocale(uiStore.language);
-  }, []);
+    initLocale(idioma);
+    ponerIdioma(idioma);
+  }, [idioma]);
 
   // Initialize TTS store (memory gate + AppState/session listeners).
   // Fire-and-forget: `init()` is idempotent and swallows its own errors.

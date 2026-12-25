@@ -29,6 +29,17 @@ function getValueAtPath(obj, keyPath) {
   return keyPath.split('.').reduce((o, k) => o && o[k], obj);
 }
 
+function reportEmpty(lang, data, keys) {
+  const empty = keys.filter(k => {
+    const value = getValueAtPath(data, k);
+    return typeof value !== 'string' || !value.trim();
+  });
+  if (empty.length > 0) {
+    console.error(`${lang}.json: empty text at ${empty.join(', ')}`);
+  }
+  return empty.length;
+}
+
 let errors = 0;
 
 // 1. Validate JSON parsing
@@ -43,6 +54,7 @@ try {
 
 const enKeys = getKeys(en);
 console.log(`en.json: ${enKeys.length} keys`);
+errors += reportEmpty('en', en, enKeys);
 
 // Read integrated languages from locales/index.ts languageRegistry.
 // Falls back to auto-discovery if index.ts is missing or unparseable.
@@ -81,13 +93,23 @@ for (const lang of langFiles) {
 
   const langKeys = getKeys(langData);
 
-  // 2. Check missing keys (warnings, not errors - fallback handles them)
+  // 2. Arka se ofrece completa en cada idioma: una clave de menos saldría en
+  // inglés sin avisar, y una de más es de algo que ya no existe.
   const missingKeys = enKeys.filter(k => !langKeys.includes(k));
   if (missingKeys.length > 0) {
-    console.warn(
-      `${lang}.json: ${missingKeys.length} missing keys (will fall back to English)`,
+    console.error(
+      `${lang}.json: ${missingKeys.length} missing keys: ${missingKeys.slice(0, 20).join(', ')}`,
     );
+    errors++;
   }
+  const extraKeys = langKeys.filter(k => !enKeys.includes(k));
+  if (extraKeys.length > 0) {
+    console.error(
+      `${lang}.json: ${extraKeys.length} keys not in en.json: ${extraKeys.slice(0, 20).join(', ')}`,
+    );
+    errors++;
+  }
+  errors += reportEmpty(lang, langData, langKeys);
 
   // 3. Check placeholder consistency (errors - mismatched placeholders are bugs)
   for (const key of langKeys) {

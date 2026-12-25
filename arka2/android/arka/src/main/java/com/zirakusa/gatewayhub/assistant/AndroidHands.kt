@@ -15,6 +15,7 @@ import android.provider.MediaStore
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.zirakusa.gatewayhub.Idioma.t
 
 /**
  * The assistant's hands on Android. It speaks to the family apps with Android's standard orders (the same any assistant
@@ -289,7 +290,7 @@ class AndroidHands(context: Context, private val memoria: Memoria? = null) : Han
         val task = try {
             tracedCalls.submit<org.json.JSONObject?> { exchange() }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
-            throw Hands.ToolError("PROVIDER_BUSY", "Stone aún está atendiendo otra petición. Revisa su reproductor.")
+            throw Hands.ToolError("PROVIDER_BUSY", t("Stone aún está atendiendo otra petición. Revisa su reproductor.", "Stone is still handling another request. Check its player."))
         }
         return try {
             task.get(5, java.util.concurrent.TimeUnit.SECONDS)
@@ -314,7 +315,7 @@ class AndroidHands(context: Context, private val memoria: Memoria? = null) : Han
                 if (method == "tools/call") put("params", org.json.JSONObject().put("name", name).put("arguments", args))
             }.toString()
         val answer = try { com.zirakusa.gatewayhub.assistant.local.IpcClient.tool(this.app, "$p.hublink", request, com.zirakusa.gatewayhub.assistant.local.IpcOrigin.VOICE) }
-            catch (_: SecurityException) { throw Hands.ToolError("NO_PERMISSION", "Reinstala Arka después de la app.") }
+            catch (_: SecurityException) { throw Hands.ToolError("NO_PERMISSION", t("Reinstala Arka después de la app.", "Reinstall Arka after the app.")) }
             catch (_: IllegalArgumentException) { return null } ?: return null
         when (answer.getString("error")) {
             null -> Unit

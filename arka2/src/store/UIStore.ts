@@ -5,9 +5,11 @@ import {makeAutoObservable, runInAction} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   l10n,
+  idiomaDe,
   supportedLanguages as localesSupportedLanguages,
   type AvailableLanguage,
 } from '../locales';
+import {getPhoneLocale} from '../services/tts/engines/system/phoneLocale';
 import {ErrorState} from '../utils/errors';
 import {
   INITIAL_ONBOARDING_STATE,
@@ -41,8 +43,8 @@ export class UIStore {
   colorScheme: 'light' | 'dark' =
     Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
 
-  // Current selected language (Spanish by default)
-  _language: AvailableLanguage = 'es';
+  // El del teléfono hasta que la persona elija otro.
+  _language: AvailableLanguage = idiomaDe(getPhoneLocale());
 
   // List of supported languages (derived from locales registry)
   get supportedLanguages(): readonly AvailableLanguage[] {
@@ -155,9 +157,8 @@ export class UIStore {
     });
   }
   get language() {
-    // If the language is not in l10n, return 'en'
-    // This can happen when the app removes a language from l10n
-    return this._language in l10n ? this._language : 'en';
+    // Lo guardado puede ser un idioma que ya no se ofrece.
+    return idiomaDe(this._language);
   }
 
   get l10n() {

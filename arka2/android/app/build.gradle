@@ -85,8 +85,8 @@ android {
         // El de Arka 1.x. Las bibliotecas siguen en el de PocketPal (24).
         minSdkVersion 26
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 94
-        versionName "2.0.0-a5"
+        versionCode 95
+        versionName "2.0.0-a6"
         ndk {
             abiFilters "arm64-v8a"
         }
@@ -108,6 +108,11 @@ android {
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
+    }
+
+    androidResources {
+        // Solo los dos idiomas de Arka: los textos de las bibliotecas en otros no entran en el APK.
+        localeFilters += ["en", "es"]
     }
 
     testOptions {

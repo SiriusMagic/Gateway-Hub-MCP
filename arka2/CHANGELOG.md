@@ -3,7 +3,22 @@
 Versiones internas, sin publicar. Probadas con pruebas automáticas; **ninguna
 comprobada en un teléfono**.
 
-## 2.0.0-a5 (versionCode 94)
+## 2.0.0-a6 (versionCode 95)
+
+- **Español e inglés, completos.** También lo que contesta Arka, las tareas, las
+  transcripciones, las descargas y lo que viene de 1.1.2. Quien tenía otro idioma
+  pasa a inglés; el español de cualquier país, a español. Los demás ya no se
+  ofrecen ni ocupan sitio en el APK.
+- En inglés, las órdenes se siguen dando en español. La interfaz lo dice.
+- **Borrar el archivo de chats antiguo**, en De tu Arka anterior: solo cuando la
+  copia ha terminado, y tras decir cuántos chats se copiaron y cuántos salieron
+  dañados.
+- Sin elegir idioma, Arka usa el del teléfono. Antes empezaba siempre en español.
+- Arreglado: las fechas no cambiaban de idioma hasta volver a abrir Arka.
+
+Sin probar en un teléfono: el cambio de idioma y borrar un archivo de chats real.
+
+## 2.0.0-a5 (94)
 
 - **Tus chats de 1.1.2 pasan al historial.** Se copian una vez; el archivo
   antiguo no se toca. Repetir un mensaje antiguo nunca da una orden. Los chats en

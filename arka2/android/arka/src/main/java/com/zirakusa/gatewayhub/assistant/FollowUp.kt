@@ -1,5 +1,7 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.Dos
+import com.zirakusa.gatewayhub.Idioma.t
 import org.json.JSONObject
 
 /**
@@ -13,12 +15,12 @@ internal object FollowUp {
     const val WINDOW_MS = 5 * 60_000L
     /** At most this many notes go into one. */
     const val MAX_JOIN = 20
-    const val JOINED_TITLE = "Notas juntas"
+    val JOINED_TITLE get() = t("Notas juntas", "Joined notes")
 
     /** How a list's items are read ([read] with [id]) and joined into one ([join]). */
-    class Kind(val list: String, val noun: String, val read: String, val id: String, val join: String? = null)
+    class Kind(val list: String, val noun: Dos, val read: String, val id: String, val join: String? = null)
 
-    private val notes = Kind("notes", "notas", "notes_get", "id", "notes_create")
+    private val notes = Kind("notes", Dos("notas", "notes"), "notes_get", "id", "notes_create")
     private val kinds = mapOf("notes_list" to notes, "notes_search" to notes)
 
     /** A list read out: its app, what it holds and when. */

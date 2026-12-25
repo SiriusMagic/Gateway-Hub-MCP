@@ -1,5 +1,7 @@
 package com.zirakusa.gatewayhub.assistant.security
 
+import com.zirakusa.gatewayhub.Idioma.t
+
 /**
  * «Apps y protocolos»: for each app of the family on the phone (and Arka itself), by which ways it can be reached and how
  * well it keeps them shut. Pure; [AppInspector] reads the facts from Android and the port scan adds the ports.
@@ -18,17 +20,19 @@ enum class Channel(val protocol: String) {
 }
 
 /** Permissions worth knowing an app holds, granted right now. */
-/** [label]: as the screen and Lucía say it (Arka is in Spanish). */
-enum class Sensitive(val label: String, val permissions: Set<String>) {
-    CAMERA("cámara", setOf("android.permission.CAMERA")),
-    MICROPHONE("micrófono", setOf("android.permission.RECORD_AUDIO")),
-    LOCATION("ubicación", setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION")),
-    CONTACTS("contactos", setOf("android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS")),
-    CALLS("llamadas", setOf("android.permission.READ_CALL_LOG", "android.permission.CALL_PHONE", "android.permission.ANSWER_PHONE_CALLS")),
-    SMS("SMS", setOf("android.permission.READ_SMS", "android.permission.SEND_SMS", "android.permission.RECEIVE_SMS")),
-    FILES("archivos", setOf("android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO",
+/** [label]: as the screen and Lucía say it. */
+enum class Sensitive(private val es: String, private val en: String, val permissions: Set<String>) {
+    CAMERA("cámara", "camera", setOf("android.permission.CAMERA")),
+    MICROPHONE("micrófono", "microphone", setOf("android.permission.RECORD_AUDIO")),
+    LOCATION("ubicación", "location", setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION")),
+    CONTACTS("contactos", "contacts", setOf("android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS")),
+    CALLS("llamadas", "calls", setOf("android.permission.READ_CALL_LOG", "android.permission.CALL_PHONE", "android.permission.ANSWER_PHONE_CALLS")),
+    SMS("SMS", "SMS", setOf("android.permission.READ_SMS", "android.permission.SEND_SMS", "android.permission.RECEIVE_SMS")),
+    FILES("archivos", "files", setOf("android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_AUDIO", "android.permission.MANAGE_EXTERNAL_STORAGE")),
     ;
+
+    val label get() = t(es, en)
 
     companion object {
         fun of(granted: Collection<String>): Set<Sensitive> = entries.filter { s -> s.permissions.any { it in granted } }.toSet()

@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.chat
 
+import com.zirakusa.gatewayhub.Idioma.t
 import com.zirakusa.gatewayhub.assistant.Tallied
 import com.zirakusa.gatewayhub.assistant.Tally
 import com.zirakusa.gatewayhub.assistant.TallyOrder
@@ -38,23 +39,23 @@ internal class Conteo(val chat: String, titulo: String, private val reloj: () ->
         val lineas = r.lines.joinToString(", ") { it.texto() }
         return when (r.kind) {
             Tally.Kind.ADDED, Tally.Kind.REMOVED -> hecho(lineas)
-            Tally.Kind.UNDONE -> hecho("Deshecho. $lineas")
-            Tally.Kind.READ -> hecho(if (lista.lines.isEmpty()) "Aún no hay nada contado." else if (r.lines.size > 1) "$lineas. Total: ${lista.total}." else lineas)
-            Tally.Kind.NOT_FOUND, Tally.Kind.NOTHING -> Dicho("Eso no está en la lista.", Estado.FALLO)
-            Tally.Kind.CANCEL -> { acabado = true; hecho(if (antes.isEmpty()) "Conteo terminado sin guardar." else "Conteo descartado, sin guardar. Llevabas: ${antes.joinToString(", ") { it.texto() }}.") }
+            Tally.Kind.UNDONE -> hecho(t("Deshecho. $lineas", "Undone. $lineas"))
+            Tally.Kind.READ -> hecho(if (lista.lines.isEmpty()) t("Aún no hay nada contado.", "Nothing has been counted yet.") else if (r.lines.size > 1) "$lineas. Total: ${lista.total}." else lineas)
+            Tally.Kind.NOT_FOUND, Tally.Kind.NOTHING -> Dicho(t("Eso no está en la lista.", "That is not on the list."), Estado.FALLO)
+            Tally.Kind.CANCEL -> { acabado = true; hecho(if (antes.isEmpty()) t("Conteo terminado sin guardar.", "Count ended without saving.") else t("Conteo descartado, sin guardar. Llevabas: ${antes.joinToString(", ") { it.texto() }}.", "Count discarded, not saved. You had: ${antes.joinToString(", ") { it.texto() }}.")) }
             Tally.Kind.FINISH -> termina(antes)
         }
     }
 
     private fun termina(lineas: List<Tallied>): Dicho {
-        if (lineas.isEmpty()) { acabado = true; return hecho("Conteo terminado: no había nada contado.") }
+        if (lineas.isEmpty()) { acabado = true; return hecho(t("Conteo terminado: no había nada contado.", "Count ended: nothing had been counted.")) }
         val resumen = "${lineas.joinToString(", ") { it.texto() }}. Total: ${lista.total}."
-        val nota = guardar(if (titulo.isBlank()) "Conteo" else "Conteo: $titulo", lista.table("Punto", "Cantidad", "Total"), "Conteos")
+        val nota = guardar(if (titulo.isBlank()) t("Conteo", "Count") else t("Conteo: $titulo", "Count: $titulo"), lista.table(t("Punto", "Item"), t("Cantidad", "Quantity"), "Total"), "Conteos")
             // Sigue abierto: se puede instalar o abrir Notas y decir otra vez «termina».
-            ?: return Dicho("No pude guardarlo en Notas (instálala o actualízala). El conteo sigue abierto. $resumen", Estado.FALLO, "Notas")
+            ?: return Dicho(t("No pude guardarlo en Notas (instálala o actualízala). El conteo sigue abierto. $resumen", "I couldn’t save it in Notas (install or update it). The count is still open. $resumen"), Estado.FALLO, "Notas")
         check(nota > 0)
         acabado = true
-        return Dicho("Guardado en Notas. $resumen", Estado.HECHO, "Notas")
+        return Dicho(t("Guardado en Notas. $resumen", "Saved in Notas. $resumen"), Estado.HECHO, "Notas")
     }
 
     /** «Interruptor de tres vías» es una cosa; cuatro palabras sueltas suelen ser una frase. */
@@ -66,7 +67,8 @@ internal class Conteo(val chat: String, titulo: String, private val reloj: () ->
 
     companion object {
         const val DURA_MS = 60 * 60_000L
-        const val EMPIEZA = "Dime lo que cuentas: «foco», «dos tomacorrientes», «quita uno», «cuántos van». Con «termina» lo guardo en Notas."
+        val EMPIEZA get() = t("Dime lo que cuentas: «foco», «dos tomacorrientes», «quita uno», «cuántos van». Con «termina» lo guardo en Notas.",
+            "Tell me what you count, in Spanish: “foco”, “dos tomacorrientes”, “quita uno”, “cuántos van”. With “termina” I save it in Notas.")
         /** Empieza por un verbo o una pregunta: es una orden o algo para el modelo, no una cosa que contar. */
         private val pideAlgo = Regex("^(?:por favor |oye |arka |mocos )*(?:que|quien|como|cuando|donde|por que|cual|dime|di|dame|explica\\w*|escribe\\w*|traduce\\w*|resume\\w*|corrige\\w*|haz\\w*|busca\\w*|" +
             "pon\\w{0,3}|abre\\w*|cierra\\w*|llama\\w*|marca|manda\\w*|envia\\w*|enciende|prende|apaga|sube\\w*|baja\\w*|pausa|sigue|reproduce|toca|anota\\w*|apunta\\w*|recuerda\\w*|crea\\w*|borra\\w*|" +

@@ -24,6 +24,8 @@ export type EstadoDeMigracion = {
   /** Chats copiados y los que no se leyeron enteros. */
   chats: number;
   danados: number;
+  /** Lo que ocupa el archivo de chats antiguo. Solo con la copia terminada. */
+  antiguo?: number;
   traidos: string[];
   pendientes: Array<Fichero & {tipo: string}>;
   sobran: Sobra[];
@@ -142,6 +144,17 @@ class MigracionStore {
     await this.traerModelos();
   }
 
+  /**
+   * El archivo de chats antiguo, con la confirmación de la persona. Android se
+   * niega si la copia no ha terminado.
+   */
+  async borrarChats(): Promise<void> {
+    if (nativa && !(await nativa.borrarChats())) {
+      throw new Error('CHATS');
+    }
+    await this.cargar();
+  }
+
   /** Solo desde la página, con la confirmación de la persona. */
   async borrar(id: string): Promise<void> {
     if (nativa) {
@@ -167,6 +180,9 @@ export const contarMigracion = (l10n: Translations): void => {
   const partes = [
     estado.chats ? t(textos.chats, {n: String(estado.chats)}) : '',
     estado.danados ? t(textos.damaged, {n: String(estado.danados)}) : '',
+    estado.antiguo
+      ? t(textos.oldFile, {size: formatBytes(estado.antiguo)})
+      : '',
     estado.traidos.length
       ? t(textos.models, {names: estado.traidos.join(', ')})
       : '',

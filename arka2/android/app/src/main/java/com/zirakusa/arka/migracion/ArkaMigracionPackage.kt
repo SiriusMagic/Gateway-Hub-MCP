@@ -21,6 +21,7 @@ class ArkaMigracionModule(context: ReactApplicationContext) : NativeArkaMigracio
     override fun devolver(id: String, promise: Promise) = da(promise) { devolver(id) }
     override fun reintentar(id: String, promise: Promise) = da(promise) { reintentar(id) }
     override fun borrar(id: String, promise: Promise) = da(promise) { borrar(id) }
+    override fun borrarChats(promise: Promise) = da(promise) { borrarChats() }
     override fun avisoVisto(promise: Promise) = da(promise) { avisoVisto() }
 
     override fun invalidate() {

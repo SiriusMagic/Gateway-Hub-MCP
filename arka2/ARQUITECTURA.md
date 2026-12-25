@@ -60,6 +60,18 @@ minutos. Se suelta antes si Android avisa de poca memoria. El reloj es de Androi
 (`motor/SoltarLuego.kt`), sin servicio ni permiso: si Android congela o cierra
 Arka, puede no llegar a tiempo; cerrada, ya no ocupa memoria.
 
+## Idiomas
+
+La interfaz elige (`uiStore.language`, `idiomaDe`) y se lo dice a Kotlin
+(`Idioma.poner`), que lo guarda: una tarea, una transcripción o una descarga
+escriben con la interfaz cerrada. Las respuestas llevan los dos textos juntos,
+`t("español", "inglés")`; los avisos usan `Idioma.textos(contexto)`, no los del
+teléfono. `values/` es inglés y `values-es/` español. `SkillWords.kt` tiene en
+inglés las preguntas y los nombres de cada orden.
+
+Las órdenes se entienden solo en español. Los textos para Notas siguen el
+idioma que pide Notas.
+
 ## Lo que deja Arka 1.1.2
 
 `android/arka/.../migracion/`, `src/arka/chatsAntiguos.ts` y
@@ -68,7 +80,8 @@ Arka, puede no llegar a tiempo; cerrada, ya no ocupa memoria.
 **Chats.** Se copian una vez, antes de leer el historial. Cada uno entra entero
 en una sola escritura, con un identificador fijo: tras un corte se sigue sin
 repetir ninguno. De un fichero dañado se salva lo que se entienda. `chats.json`
-no se toca.
+solo se borra desde De tu Arka anterior, con confirmación y con la copia
+terminada: `Migracion.borrarChats` se niega antes.
 
 **Modelos.** Uno a uno:
 
@@ -83,7 +96,7 @@ persona lo toca y lo confirma.
 
 | Dato de 1.1.2                                                 | Dónde                                                              | En Arka 2                                                                                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chats                                                         | `chats.json`                                                       | Copiados al historial. El original se queda                                                                                                        |
+| Chats                                                         | `chats.json`                                                       | Copiados al historial. El original se queda hasta que la persona lo borra                                                                          |
 | Modelos de chat                                               | `lucia-models/*.gguf`, `hugging-face/`                             | Movidos a `models/local/`                                                                                                                          |
 | Whisper Turbo Q5 y Small Q8                                   | `lucia-models/voice/`                                              | Movidos a `asr/`                                                                                                                                   |
 | Whisper Turbo Q8 y Large, Cohere, otros de voz                | `lucia-models/voice/`                                              | Se quedan; se enseñan y se pueden borrar                                                                                                           |

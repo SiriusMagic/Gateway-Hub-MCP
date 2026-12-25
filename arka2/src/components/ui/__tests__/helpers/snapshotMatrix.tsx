@@ -27,7 +27,6 @@ import {PaperProvider} from 'react-native-paper';
 import {render} from '@testing-library/react-native';
 
 import {themeFixtures} from '../../../../../jest/fixtures/theme';
-import type {AvailableLanguage} from '../../../../locales';
 
 export type DSState = 'default' | 'disabled';
 export type DSMode = 'light' | 'dark';
@@ -37,7 +36,7 @@ export type SnapshotCellProps<V extends string, S extends string> = {
   size: S;
   state: DSState;
   mode: DSMode;
-  language: AvailableLanguage;
+  language: string;
   value?: boolean;
 };
 
@@ -49,7 +48,7 @@ export type SnapshotMatrixAxes<V extends string, S extends string> = {
   /** Defaults to ['light','dark']. */
   modes?: readonly DSMode[];
   /** Non-Latin font-fallback canary languages. Empty = no canary. Typical: ['fa']. */
-  langs?: readonly AvailableLanguage[];
+  langs?: readonly string[];
   /**
    * Variant used for the font-fallback canary. Falls back to variants[0]
    * when absent. Caller SHOULD set this when variants[0] is non-interactive
@@ -67,7 +66,7 @@ export type SnapshotRenderFactory<V extends string, S extends string> = (
 
 const DEFAULT_STATES: readonly DSState[] = ['default', 'disabled'] as const;
 const DEFAULT_MODES: readonly DSMode[] = ['light', 'dark'] as const;
-const DEFAULT_LANG: AvailableLanguage = 'en';
+const DEFAULT_LANG: string = 'en';
 
 const renderCell = <V extends string, S extends string>(
   factory: SnapshotRenderFactory<V, S>,

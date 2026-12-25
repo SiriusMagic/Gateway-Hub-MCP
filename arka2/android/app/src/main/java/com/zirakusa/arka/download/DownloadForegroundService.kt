@@ -14,6 +14,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.ServiceCompat
 import com.zirakusa.arka.R
 import com.zirakusa.arka.download.ForegroundRunBook.Shown
+import com.zirakusa.gatewayhub.Idioma
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -70,7 +71,7 @@ class DownloadForegroundService : Service() {
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
             .apply { setReferenceCounted(false) }
-        book = ForegroundRunBook(entries, port, getString(R.string.download_channel_name))
+        book = ForegroundRunBook(entries, port, Idioma.textos(this).getString(R.string.download_channel_name))
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

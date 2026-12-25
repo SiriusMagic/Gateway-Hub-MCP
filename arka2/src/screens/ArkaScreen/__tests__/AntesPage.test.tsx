@@ -9,7 +9,12 @@ import {AntesPage} from '../AntesPage';
 
 jest.mock('../../../specs/NativeArkaMigracion', () => ({
   __esModule: true,
-  default: {estado: jest.fn(), borrar: jest.fn(), reintentar: jest.fn()},
+  default: {
+    estado: jest.fn(),
+    borrar: jest.fn(),
+    borrarChats: jest.fn(),
+    reintentar: jest.fn(),
+  },
 }));
 const nativa = nativaReal as unknown as Record<string, jest.Mock>;
 const textos = l10n.en.arka.before;
@@ -67,4 +72,34 @@ it('sin nada de antes, lo dice; si no se puede leer, también', async () => {
   migracionStore.estado = undefined;
   nativa.estado.mockRejectedValue(new Error('x'));
   await render(<AntesPage />).findByText(textos.failed);
+});
+
+it('los chats antiguos: solo con la copia terminada y tras decir qué se copió', async () => {
+  // La copia a medias: Android dice 0 y no hay botón.
+  nativa.estado.mockResolvedValue(con({antiguo: 0, sobran}));
+  const antes = render(<AntesPage />);
+  await antes.findByText(textos.leftTitle);
+  expect(antes.queryByTestId('antes-borrar-chats')).toBeNull();
+  antes.unmount();
+
+  migracionStore.estado = undefined;
+  nativa.estado.mockResolvedValue(con({chats: 7, danados: 2, antiguo: 5e6}));
+  nativa.borrarChats.mockResolvedValue(true);
+  const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  alerta.mockClear();
+  const p = render(<AntesPage />);
+  fireEvent.press(await p.findByTestId('antes-borrar-chats'));
+  expect(nativa.borrarChats).not.toHaveBeenCalled();
+  const [titulo, cuerpo, botones] = alerta.mock.calls[0];
+  expect(titulo).toBe(textos.oldFileAsk);
+  expect(cuerpo).toContain('Chats copied: 7.');
+  expect(cuerpo).toContain('could not be read in full: 2.');
+  expect(cuerpo).toContain('will be lost');
+  expect(botones![0].style).toBe('cancel');
+
+  nativa.estado.mockResolvedValue(con({chats: 7, danados: 2, antiguo: 0}));
+  await act(async () => botones![1].onPress?.());
+  expect(nativa.borrarChats).toHaveBeenCalledTimes(1);
+  expect(p.queryByTestId('antes-borrar-chats')).toBeNull();
+  p.getByText('Chats copied: 7.');
 });

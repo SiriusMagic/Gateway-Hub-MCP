@@ -50,7 +50,7 @@ describe('ErrorSnackbar', () => {
     expect(getByTestId('icon-key-alert')).toBeTruthy();
 
     // The message comes from the app language, which starts in Spanish
-    expect(getByText(l10n.es.errors.hfAuthenticationError)).toBeTruthy();
+    expect(getByText(l10n.en.errors.hfAuthenticationError)).toBeTruthy();
 
     // Check that the "Add Token" action is available for HF auth errors
     const addTokenButton = getByText(l10n.en.common.addToken);

@@ -6,8 +6,6 @@
  *   - Headline falls back to Inter for non-Latin locales.
  *   - JetBrains Mono is locale-agnostic (no swap for code blocks).
  */
-import type {AvailableLanguage} from '../../../locales';
-
 import {
   FONT_FAMILIES,
   NON_LATIN_LOCALES,
@@ -50,7 +48,7 @@ describe('typography tokens', () => {
     // pt / pt_BR are load-bearing here: Portuguese diacritics are all Latin-1
     // and covered by the bundled Fraunces subset, so these locales must NOT
     // fall back to Inter the way pl does.
-    const latinLocales: AvailableLanguage[] = ['en', 'id', 'ms', 'pt', 'pt_BR'];
+    const latinLocales = ['en', 'es', 'id', 'ms', 'pt', 'pt_BR'];
 
     it.each(latinLocales)(
       'headlineH1 in %s resolves to Fraunces-Medium at 36 / 50',
@@ -108,7 +106,7 @@ describe('typography tokens', () => {
       expect(resolved.fontFamily).toBe(FONT_FAMILIES.JETBRAINS_MONO_REGULAR);
     });
 
-    it.each(['en', ...NON_LATIN_LOCALES] as AvailableLanguage[])(
+    it.each(['en', ...NON_LATIN_LOCALES])(
       'bodyM (Inter) in %s is unchanged',
       locale => {
         const resolved = typographyForLocale('bodyM', locale);

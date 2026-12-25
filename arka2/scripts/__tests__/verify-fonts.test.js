@@ -142,12 +142,18 @@ describe('verify-fonts.js', () => {
   it('fails when a Fraunces-rendered locale needs glyphs the subset lacks', () => {
     // Drop 'pl' from NON_LATIN_LOCALES. Polish is Latin script but needs
     // Latin Extended-A, which the bundled Fraunces subset does not carry,
-    // so headlines would render with missing glyphs.
+    // so headlines would render with missing glyphs. Arka no ofrece polaco:
+    // aquí se registra para comprobar que el aviso saltaría.
     const src = fs.readFileSync(TYPOGRAPHY_PATH, 'utf-8');
     const withoutPl = src.replace(/^\s*'pl',\n/m, '');
     expect(withoutPl).not.toBe(src);
     const result = runWithOverrides({
-      files: {'src/theme/tokens/typography.ts': withoutPl},
+      files: {
+        'src/theme/tokens/typography.ts': withoutPl,
+        'src/locales/index.ts': fs
+          .readFileSync(path.join(LOCALES_DIR, 'index.ts'), 'utf-8')
+          .replace('  es: {', "  pl: {displayName: 'Polski (PL)'},\n  es: {"),
+      },
     });
     expect(result.exitCode).not.toBe(0);
     expect(result.output).toContain('not in the bundled Fraunces subset');
@@ -160,7 +166,7 @@ describe('verify-fonts.js', () => {
     // quietly skipping coverage.
     const src = fs.readFileSync(TYPOGRAPHY_PATH, 'utf-8');
     const mangled = src.replace(
-      'NON_LATIN_LOCALES: ReadonlyArray<AvailableLanguage> = [',
+      'NON_LATIN_LOCALES: ReadonlyArray<string> = [',
       'NON_LATIN_LOCALES = [',
     );
     expect(mangled).not.toBe(src);

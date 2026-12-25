@@ -5,6 +5,8 @@ import {TurboModuleRegistry} from 'react-native';
 export interface Spec extends TurboModule {
   chats(desde: number): Promise<string>;
   chatsHechos(copiados: number, danados: number): Promise<boolean>;
+  /** Borra `chats.json`; falso si la copia no ha terminado o no se pudo. */
+  borrarChats(): Promise<boolean>;
   estado(): Promise<string>;
   mover(id: string, versionDeVoz: number): Promise<string>;
   registrado(id: string): Promise<boolean>;

@@ -973,12 +973,7 @@
         "total": "Total: ",
         "usage": "Usage: "
       },
-      "byteSizes": [
-        "Bytes",
-        "KB",
-        "MB",
-        "GB"
-      ]
+      "byteSizes": ["Bytes", "KB", "MB", "GB"]
     },
     "chatView": {
       "menuItems": {
@@ -1269,7 +1264,7 @@
         "tokensPerSecond": "t/s"
       },
       "actions": {
-        "deleteButton": " "
+        "deleteButton": "Delete"
       }
     },
     "deviceInfoCard": {
@@ -1652,7 +1647,7 @@
     "permission": "A permission is missing.",
     "failed": "Not completed.",
     "error": "Arka could not do it.",
-    "placeholder": "Give an order, or load a model to chat",
+    "placeholder": "Give an order in Spanish, or load a model to chat",
     "settingsTitle": "Arka",
     "chatOrders": "Orders in the chat",
     "chatOrdersDescription": "What you write goes through Arka first, on the phone. If it is an order («pon una alarma a las 7»), it does it without the model. Orders are in Spanish.",
@@ -1780,7 +1775,7 @@
     "phrases": {
       "title": "Phrases",
       "link": "Teach Arka your phrases and tell it what is not an order.",
-      "intro": "If you say something your own way, teach it which order it is. It only learns what you teach here, and nothing leaves the phone.",
+      "intro": "If you say something your own way, teach it which order it is. Orders are in Spanish, and so are the ones you teach. It only learns what you teach here, and nothing leaves the phone.",
       "teach": "Teach a phrase",
       "phrase": "What you say",
       "what": "What it should do",
@@ -1809,7 +1804,7 @@
     "memory": {
       "title": "Memory",
       "link": "What Arka remembers about you and tells the phone's model.",
-      "intro": "It only keeps what you write here or say with “recuerda que…”. It stays on this phone and is not sent to your Workflow.",
+      "intro": "It only keeps what you write here or say with “recuerda que…” (in Spanish). It stays on this phone and is not sent to your Workflow.",
       "switch": "Use memory in the chat",
       "switchDetail": "The phone's model gets these facts in every conversation.",
       "add": "Add",
@@ -1953,9 +1948,9 @@
     "before": {
       "title": "From your previous Arka",
       "link": "The chats and models you had in version 1.1.2, and what still takes up space.",
-      "intro": "Your chats were copied to the history; the old file is untouched. Models this version understands are checked and moved. Nothing else is deleted by itself.",
+      "intro": "Your chats were copied to the history. Models this version understands are checked and moved. Nothing else is deleted by itself.",
       "chats": "Chats copied: {{n}}.",
-      "damaged": "Chats that could not be read in full: {{n}}. The old file is still on the phone.",
+      "damaged": "Chats that could not be read in full: {{n}}.",
       "models": "Models you can already use: {{names}}.",
       "left": "Files this version does not use: {{n}}. They take up {{size}} and are not deleted by themselves.",
       "where": "See them in Settings › Arka › From your previous Arka.",
@@ -1980,7 +1975,12 @@
       "cancel": "Cancel",
       "linkedTitle": "Linked from another folder",
       "linked": "They are still in your folder: Arka does not move or delete them. To use one, add it from Models; it is copied, so it will take up its size again.",
-      "failed": "It could not be done. Your files are still where they were."
+      "failed": "It could not be done. Your files are still where they were.",
+      "oldFile": "The old chats file is still on the phone and takes up {{size}}. The copied chats do not need it.",
+      "oldFileDelete": "Delete the old file",
+      "oldFileAsk": "Delete the old chats file?",
+      "oldFileDamaged": "Chats that could not be read in full: {{n}}. What could not be read is only in that file and will be lost.",
+      "oldFileWhat": "The copied chats stay in the history. This cannot be undone."
     }
   }
 }

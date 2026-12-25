@@ -31,6 +31,8 @@ export interface Spec extends TurboModule {
   olvidar(): void;
   mcpLocal(): Promise<boolean>;
   ponerMcpLocal(encendido: boolean): void;
+  /** El idioma elegido en Arka («es» | «en»): el de lo que contesta. */
+  idioma(codigo: string): void;
   /** Una respuesta anterior resultó no ser verdad: la música no empezó a sonar. */
   readonly onCorreccion: CodegenTypes.EventEmitter<RespuestaArka>;
 }

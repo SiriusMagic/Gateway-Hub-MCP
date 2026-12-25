@@ -3,6 +3,7 @@ package com.zirakusa.gatewayhub.migracion
 import android.content.res.Resources
 import android.util.JsonReader
 import android.util.JsonToken
+import com.zirakusa.gatewayhub.Idioma.t
 import com.zirakusa.gatewayhub.assistant.Catalog
 import com.zirakusa.gatewayhub.assistant.Reply
 import com.zirakusa.gatewayhub.assistant.Say
@@ -30,7 +31,8 @@ internal object ChatsAntiguos {
     private val QUITADOS = setOf("SCREEN_OFF", "SCREENSHOT")
     private val DEL_MODELO = setOf("LOCAL_MODEL", "API")
 
-    const val AJENO = "⚠ En este chat contestó un servidor que añadiste en la versión anterior de Arka. Lo que dice puede venir de fuera de este teléfono."
+    val AJENO get() = t("⚠ En este chat contestó un servidor que añadiste en la versión anterior de Arka. Lo que dice puede venir de fuera de este teléfono.",
+        "⚠ A server you added in the previous version of Arka answered in this chat. What it says may come from outside this phone.")
 
     /** Recuerda si lo que falló fue leer el fichero, y no lo que hay escrito en él. */
     private class Disco(de: InputStream) : FilterInputStream(de) {
@@ -145,7 +147,7 @@ internal object ChatsAntiguos {
         val delModelo = texto(t["source"]) in DEL_MODELO && texto(t["say"]) == Say.GENERATED.name
         val adjuntos = textos(t["attachments"])
         val dicho = listOfNotNull(texto(t["asked"]) ?: texto(t["heard"]),
-            adjuntos.takeIf { it.isNotEmpty() }?.joinToString(prefix = "[Adjuntos: ", postfix = "]")).joinToString("\n")
+            adjuntos.takeIf { it.isNotEmpty() }?.joinToString(prefix = t("[Adjuntos: ", "[Attachments: "), postfix = "]")).joinToString("\n")
         if (dicho.isNotEmpty()) mensajes.put(JSONObject().put("de", "persona").put("texto", dicho).put("deArka", !delModelo).put("voz", t["voice"] == true))
         val respuesta = respuesta(t, res)
         val razona = texto(t["reasoning"])
@@ -158,7 +160,7 @@ internal object ChatsAntiguos {
     /** Lo que se leía en 1.1.2; si esa respuesta ya no existe, sus datos tal cual. */
     private fun respuesta(t: Map<*, *>, res: Resources): String {
         val say = texto(t["say"]) ?: ""
-        if (say in QUITADOS) return "Hecho."
+        if (say in QUITADOS) return t("Hecho.", "Done.")
         val args = textos(t["args"]); val lineas = textos(t["lines"])
         return runCatching {
             Talk.text(Reply(Say.valueOf(CAMBIADOS[say] ?: say), args, lineas, texto(t["volume"])?.toIntOrNull()), res)

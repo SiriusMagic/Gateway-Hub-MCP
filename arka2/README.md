@@ -1,6 +1,6 @@
 # Arka 2.0 (en construcción)
 
-Versión interna 2.0.0-a5: compila y pasa sus pruebas automáticas, pero **no se
+Versión interna 2.0.0-a6: compila y pasa sus pruebas automáticas, pero **no se
 ha comprobado en un teléfono** y no está lista para publicarse. La aplicación
 publicada sigue siendo `../android` (1.1.2).
 
@@ -23,8 +23,20 @@ Parte de PocketPal 1.25.1 (MIT, commit `ae0e943`). Su aviso está en
   rápidos, atajos del icono, textos para Notas y transcripciones para Grabadora.
 - **Al actualizar desde 1.1.2**: copia los chats y trae los modelos que entiende.
 
-La interfaz está completa en español y en inglés. En los demás idiomas, lo
-propio de Arka sale en inglés.
+## Idiomas
+
+Español e inglés, los dos completos: interfaz, avisos y respuestas de Arka. Sin
+haber elegido, sale el del teléfono: español si es español de cualquier país; si
+no, inglés. Los otros idiomas de PocketPal siguen en `src/locales/`, pero no se
+ofrecen ni entran en el APK.
+
+En inglés:
+
+- Las órdenes se dan en español, y también «sí» y «no». La interfaz lo dice.
+- Lo que devuelve una app de la familia (títulos, avisos suyos) sale tal como lo
+  manda.
+- Los nombres de los atajos del icono y del botón «Hablar con Arka» los pone
+  Android: siguen el idioma del teléfono, no el elegido en Arka.
 
 ## Documentos
 

@@ -1,6 +1,7 @@
 package com.zirakusa.gatewayhub.chat
 
 import android.content.Context
+import com.zirakusa.gatewayhub.Idioma
 import com.zirakusa.gatewayhub.assistant.HumanRules
 import com.zirakusa.gatewayhub.assistant.IntentDataset
 import com.zirakusa.gatewayhub.assistant.LearnedRules
@@ -51,7 +52,7 @@ internal class Frases(context: Context, private val reloj: () -> Long = System::
 
     fun json(): JSONObject = JSONObject().put("ensenadas", JSONArray().also { a ->
         for (r in reglas.rules.asReversed()) for (v in r.variants) a.put(JSONObject().put("texto", v).put("intento", r.intentId)
-            .put("orden", r.canonicalPhrase).put("app", ToolChoices.all.firstOrNull { it.intent == r.intentId }?.app.orEmpty()))
+            .apply { val c = ToolChoices.all.firstOrNull { it.intent == r.intentId }; put("orden", if (Idioma.ingles && c != null) c.label else r.canonicalPhrase).put("app", c?.app.orEmpty()) })
     }).put("charla", JSONArray(charla))
 
     private fun guarda(nuevas: LearnedRules): String? { if (!escribe(LearnedRules.FILE, nuevas.toJson())) return NO_SE_GUARDO; reglas = nuevas; return null }

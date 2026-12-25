@@ -1,5 +1,7 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.Dos
+import com.zirakusa.gatewayhub.Idioma.t
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -26,16 +28,16 @@ internal object ToolStatus {
 
     /** What is still missing, never as if it were done. [app]: its name (null: from the [tool]'s prefix). */
     fun waitingText(app: String?, tool: String, r: JSONObject): String {
-        if (tool.startsWith("walkie_")) return "Falta que lo confirmes en el walkie."
-        val where = app ?: when (tool.substringBefore('_')) { "sms" -> "SMS"; "phone" -> "Teléfono"; "contacts" -> "Contactos"; "calendar" -> "Calendario"; "files" -> "Filem"; else -> "la app" }
-        if (!proposed(r)) return "Falta que lo confirmes en $where."
-        val what = (r.opt("needs_confirmation") as? JSONArray)?.let { a -> (0 until a.length()).mapNotNull { WHAT[a.optString(it)] } }.orEmpty()
-        return (if (tool == "sms_send_request") "El mensaje no se ha enviado: falta que lo aceptes en $where."
-            else if (what.isNotEmpty()) "Falta que lo aceptes en $where (${what.joinToString(" y ")}): todavía no está hecho."
-            else "Todavía no está hecho: falta que lo aceptes en $where.") +
-            if (r.opt("emergency") == true) " Es un número de emergencias: si es urgente, llama." else ""
+        if (tool.startsWith("walkie_")) return t("Falta que lo confirmes en el walkie.", "You still have to confirm it in the walkie.")
+        val where = app ?: when (tool.substringBefore('_')) { "sms" -> "SMS"; "phone" -> t("Teléfono", "Phone"); "contacts" -> t("Contactos", "Contacts"); "calendar" -> t("Calendario", "Calendar"); "files" -> "Filem"; else -> t("la app", "the app") }
+        if (!proposed(r)) return t("Falta que lo confirmes en $where.", "You still have to confirm it in $where.")
+        val what = (r.opt("needs_confirmation") as? JSONArray)?.let { a -> (0 until a.length()).mapNotNull { WHAT[a.optString(it)]?.toString() } }.orEmpty()
+        return (if (tool == "sms_send_request") t("El mensaje no se ha enviado: falta que lo aceptes en $where.", "The message has not been sent: you still have to accept it in $where.")
+            else if (what.isNotEmpty()) t("Falta que lo aceptes en $where (${what.joinToString(" y ")}): todavía no está hecho.", "You still have to accept it in $where (${what.joinToString(" and ")}): it is not done yet.")
+            else t("Todavía no está hecho: falta que lo aceptes en $where.", "It is not done yet: you still have to accept it in $where.")) +
+            if (r.opt("emergency") == true) t(" Es un número de emergencias: si es urgente, llama.", " It is an emergency number: if it is urgent, call.") else ""
     }
-    private val WHAT = mapOf("archived" to "archivar", "muted" to "silenciar")
+    private val WHAT = mapOf("archived" to Dos("archivar", "archive"), "muted" to Dos("silenciar", "mute"))
 
     /** An answer as a model gets it: one still waiting says so in plain words, or the model would tell it as done. */
     fun forModel(app: String, tool: String, r: JSONObject): JSONObject = if (!isWaiting(r)) r else
@@ -48,31 +50,31 @@ internal object ToolStatus {
     fun errorText(app: FamilyApp, code: String): String? = when (app.id) {
         // Herramientas (level_*) and Brújula (compass_*) refuse in English and never about people.
         "nivel" -> when (code) {
-            "BAD_ARGUMENT" -> "con esas medidas no se puede; revísalas."
-            "IMPOSSIBLE" -> "con esos números no sale; revísalos."
-            "NOT_FOUND" -> "eso ya no está guardado."
+            "BAD_ARGUMENT" -> t("con esas medidas no se puede; revísalas.", "those measurements don’t work; check them.")
+            "IMPOSSIBLE" -> t("con esos números no sale; revísalos.", "those numbers don’t work out; check them.")
+            "NOT_FOUND" -> t("eso ya no está guardado.", "that is no longer saved.")
             else -> ChannelErrors.text(app.name, code)
         }
         "brujula" -> when (code) {
-            "NO_SENSOR" -> "este teléfono no tiene el sensor que hace falta."
-            "NO_READING" -> "el sensor no respondió; prueba otra vez en un momento."
-            "NOT_FOUND" -> "no encuentro ese punto guardado."
+            "NO_SENSOR" -> t("este teléfono no tiene el sensor que hace falta.", "this phone doesn’t have the sensor it needs.")
+            "NO_READING" -> t("el sensor no respondió; prueba otra vez en un momento.", "the sensor didn’t answer; try again in a moment.")
+            "NOT_FOUND" -> t("no encuentro ese punto guardado.", "I can’t find that saved point.")
             else -> ChannelErrors.text(app.name, code)
         }
         else -> familyText(app, code)
     }
 
     private fun familyText(app: FamilyApp, code: String): String? = when (code) {
-        "NOT_VERIFIED" -> "Ese teléfono todavía no ha demostrado que es el mismo de antes."
-        "BUSY" -> if (app.id == "walkie") "Ya hay una llamada en curso o esperando en el walkie: cuélgala primero."
-            else "${app.name} está ocupada con otra petición."
-        "CANNOT_CALL" -> "Esa persona no puede recibir llamadas del walkie ahora (versión antigua, o solo acepta a sus favoritos o a nadie)."
-        "RADIO_OFF" -> "El walkie está apagado: enciéndelo primero."
-        "NOBODY_NEAR" -> "No hay nadie conectado en el walkie."
-        "NOT_FOUND" -> "No encuentro a esa persona en ${app.name}."
-        "AMBIGUOUS" -> "Hay varias personas con ese nombre en ${app.name}: di el nombre completo."
-        "NO_CALL" -> "No hay ninguna llamada del walkie."
-        "NOTHING_SAVED" -> "No hay nada guardado en el walkie."
+        "NOT_VERIFIED" -> t("Ese teléfono todavía no ha demostrado que es el mismo de antes.", "That phone hasn’t proved yet that it is the same one as before.")
+        "BUSY" -> if (app.id == "walkie") t("Ya hay una llamada en curso o esperando en el walkie: cuélgala primero.", "There is already a call going on or waiting in the walkie: hang it up first.")
+            else t("${app.name} está ocupada con otra petición.", "${app.name} is busy with another request.")
+        "CANNOT_CALL" -> t("Esa persona no puede recibir llamadas del walkie ahora (versión antigua, o solo acepta a sus favoritos o a nadie).", "That person can’t get walkie calls now (old version, or they only accept their favorites or nobody).")
+        "RADIO_OFF" -> t("El walkie está apagado: enciéndelo primero.", "The walkie is off: turn it on first.")
+        "NOBODY_NEAR" -> t("No hay nadie conectado en el walkie.", "Nobody is connected in the walkie.")
+        "NOT_FOUND" -> t("No encuentro a esa persona en ${app.name}.", "I can’t find that person in ${app.name}.")
+        "AMBIGUOUS" -> t("Hay varias personas con ese nombre en ${app.name}: di el nombre completo.", "There are several people with that name in ${app.name}: say the full name.")
+        "NO_CALL" -> t("No hay ninguna llamada del walkie.", "There is no walkie call.")
+        "NOTHING_SAVED" -> t("No hay nada guardado en el walkie.", "Nothing is saved in the walkie.")
         else -> ChannelErrors.text(app.name, code)
     }
 }

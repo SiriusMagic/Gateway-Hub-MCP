@@ -11,6 +11,7 @@ object Arranque {
     fun preparar(context: Context) {
         // Los cierres se anotan solo en el teléfono y los enseña «Seguridad».
         CrashLog.install(context)
+        Idioma.preparar(context)
         NetGate.preparar()
         CredentialWipe.ensure(context)
         // Forzar la detención borra la alarma de las tareas: se vuelve a poner al abrir.

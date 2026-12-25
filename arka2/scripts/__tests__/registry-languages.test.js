@@ -15,24 +15,7 @@ const INDEX_PATH = path.join(
 describe('extractRegistryLanguages', () => {
   it('extracts every wired non-en locale from the real index.ts', () => {
     const source = fs.readFileSync(INDEX_PATH, 'utf-8');
-    expect(extractRegistryLanguages(source)).toEqual([
-      'ar',
-      'es',
-      'fa',
-      'he',
-      'id',
-      'ja',
-      'ko',
-      'ms',
-      'pl',
-      'pt',
-      'pt_BR',
-      'ru',
-      'uk',
-      'vi',
-      'zh',
-      'zh_Hant',
-    ]);
+    expect(extractRegistryLanguages(source)).toEqual(['es']);
   });
 
   it('filters en out of the extracted keys', () => {

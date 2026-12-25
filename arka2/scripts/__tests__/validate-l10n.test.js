@@ -102,9 +102,9 @@ describe('validate-l10n.js', () => {
     expect(result.output).toMatch(/en\.json: \d+ keys/);
   });
 
-  it('fails on invalid JSON in ja.json', () => {
+  it('fails on invalid JSON in es.json', () => {
     const result = runWithLocales({
-      'ja.json': '{ invalid json content',
+      'es.json': '{ invalid json content',
     });
     expect(result.exitCode).not.toBe(0);
     expect(result.output).toContain('INVALID JSON');
@@ -118,13 +118,24 @@ describe('validate-l10n.js', () => {
     expect(result.output).toContain('INVALID JSON');
   });
 
-  it('warns about missing keys in translation files', () => {
-    const result = runWithLocales({
-      'ja.json': JSON.stringify({common: {cancel: 'test'}}),
-    });
-    // Missing keys are warnings, not errors -- script should still pass
-    expect(result.exitCode).toBe(0);
-    expect(result.output).toContain('missing keys');
+  it.each(['en', 'es'])('fails when a single text is missing in %s', lang => {
+    const data = JSON.parse(
+      fs.readFileSync(path.join(LOCALES_DIR, `${lang}.json`), 'utf-8'),
+    );
+    delete data.arka.before.title;
+    const result = runWithLocales({[`${lang}.json`]: JSON.stringify(data)});
+    expect(result.exitCode).not.toBe(0);
+    expect(result.output).toContain('arka.before.title');
+  });
+
+  it.each(['en', 'es'])('fails when a text is empty in %s', lang => {
+    const data = JSON.parse(
+      fs.readFileSync(path.join(LOCALES_DIR, `${lang}.json`), 'utf-8'),
+    );
+    data.common.cancel = ' ';
+    const result = runWithLocales({[`${lang}.json`]: JSON.stringify(data)});
+    expect(result.exitCode).not.toBe(0);
+    expect(result.output).toContain('empty text at common.cancel');
   });
 
   it('fails on placeholder mismatch', () => {
@@ -190,7 +201,7 @@ describe('validate-l10n.js', () => {
     expect(result.exitCode).toBe(0);
     expect(result.output).toContain('index.ts');
     expect(result.output).toContain('falling back to auto-discovery');
-    expect(result.output).toContain('ja.json: valid JSON');
+    expect(result.output).toContain('es.json: valid JSON');
   });
 
   it('does not validate en.json as a non-en language file', () => {

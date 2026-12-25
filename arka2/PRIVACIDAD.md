@@ -36,6 +36,11 @@ reproductor) depende de ellas.
 ## Al actualizar desde 1.1.2
 
 La copia de los chats y la mudanza de los modelos se hacen dentro del teléfono,
-sin internet. `chats.json` sigue ahí después de copiarlo: borrar un chat en Arka 2
-no lo quita de ese fichero antiguo. Desaparece al desinstalar Arka o borrar sus
-datos.
+sin internet. El archivo antiguo, `chats.json`, sigue ahí después de copiarlo:
+borrar un chat en Arka 2 no lo quita de ese archivo.
+
+Para quitarlo: Ajustes › Arka › De tu Arka anterior › Borrar el archivo antiguo.
+Solo aparece cuando la copia ha terminado. Antes de borrar dice cuántos chats se
+copiaron y cuántos no se leyeron enteros; lo que no se leyó solo está ahí y se
+pierde. Los chats copiados se quedan en el historial. También desaparece al
+desinstalar Arka o borrar sus datos.

@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.Idioma.t
 import java.time.LocalDateTime
 
 /** A person found in the phone's contacts. */
@@ -209,7 +210,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             Action.BRIGHTNESS -> try { hands.setBrightness(last.before) } catch (_: Hands.NeedWriteSettings) { false }
             else -> hands.torch(last.before == 1)
         }
-        return if (ok) Reply(Say.UNDONE, listOf(last.what.name, "${last.before}")) to true else Reply(Say.FAILED, listOf(when (last.what) { Action.VOLUME -> "Volumen"; Action.BRIGHTNESS -> "Brillo"; else -> "Linterna" })) to false
+        return if (ok) Reply(Say.UNDONE, listOf(last.what.name, "${last.before}")) to true else Reply(Say.FAILED, listOf(when (last.what) { Action.VOLUME -> t("Volumen", "Volume"); Action.BRIGHTNESS -> t("Brillo", "Brightness"); else -> t("Linterna", "Flashlight") })) to false
     }
 
     private fun change(c: Command): Int? {
@@ -221,7 +222,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
         val found = try { hands.tool(app, "library_search", org.json.JSONObject().put("query", query).put("kind", "audio").put("limit", MusicPick.MAX)) }
             catch (_: Exception) { return null } ?: return null
         val pick = MusicPick.pick(query, found.optJSONArray("results"))
-            ?: return Reply(Say.TOOL_RESULT, listOf("No encontré «$query» en tu biblioteca de Stone.")) to false
+            ?: return Reply(Say.TOOL_RESULT, listOf(t("No encontré «$query» en tu biblioteca de Stone.", "I didn’t find “$query” in your Stone library."))) to false
         val played = try { hands.tool(app, "player_play_songs", org.json.JSONObject().put("songIds", pick.ids.joinToString(","))) }
             catch (_: Exception) { return null } ?: return null
         return if (played.optJSONObject("error") != null) null else Reply(Say.TOOL_RESULT, listOf(MusicPick.say(pick, query))) to true
@@ -272,7 +273,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                 val before = hands.volume()
                 if (hands.setVolume(v)) { remember(Action.VOLUME, before); Reply(Say.VOLUME_SET, listOfNotNull("$v", c["target"])) to true } else null
             }
-                ?: (Reply(Say.FAILED, listOf("Volumen")) to false)
+                ?: (Reply(Say.FAILED, listOf(t("Volumen", "Volume"))) to false)
             // Android's own call handling: works whatever the phone app is.
             Action.ANSWER, Action.HANG_UP -> try {
                 val ok = if (c.action == Action.ANSWER) hands.answerCall() else hands.endCall()
@@ -293,7 +294,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                     ?: Brightness.Change.Step(c["brightness_step"] == "up")
                 val before = hands.brightness()
                 val v = Brightness.apply(change, before)
-                if (hands.setBrightness(v).also { if (it) remember(Action.BRIGHTNESS, before) }) Reply(Say.BRIGHTNESS_SET, listOf("$v")) to true else Reply(Say.FAILED, listOf("Brillo")) to false
+                if (hands.setBrightness(v).also { if (it) remember(Action.BRIGHTNESS, before) }) Reply(Say.BRIGHTNESS_SET, listOf("$v")) to true else Reply(Say.FAILED, listOf(t("Brillo", "Brightness"))) to false
             } catch (_: Hands.NeedWriteSettings) { Reply(Say.NEED_WRITE_SETTINGS) to false }
             // The screen opens «Puertos» (AssistantActivity): the scan runs there, off the main thread, and nothing leaves.
             Action.SECURITY -> Reply(Say.SECURITY) to true
@@ -349,14 +350,14 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
                     items.firstOrNull { Words.normalize(it.optString(l.field)) == wanted } ?: items.firstOrNull { wanted.isNotEmpty() && Words.normalize(it.optString(l.field)).contains(wanted) }
                         ?: items.firstOrNull().takeIf { l.first }
                 if (found == null || !found.has(l.id) || found.isNull(l.id) || found.optString(l.id).isBlank())
-                    return Reply(Say.TOOL_ERROR, listOf(app.name, if (l.list.isEmpty()) "No está sonando nada." else "No encuentro «${args[l.said] ?: "eso"}».")) to false
+                    return Reply(Say.TOOL_ERROR, listOf(app.name, if (l.list.isEmpty()) t("No está sonando nada.", "Nothing is playing.") else t("No encuentro «${args[l.said] ?: "eso"}».", "I can’t find “${args[l.said] ?: "that"}”."))) to false
                 sent.remove(l.said); sent.put(l.arg, found.get(l.id).toString().let { v -> if (found.get(l.id) is Number) found.get(l.id) else v })
                 args[if (i == 0) "found" else "found2"] = found.optString(l.field).ifBlank { args[l.said]?.toString().orEmpty() }
             }
             sent.keys().asSequence().toList().filter { it.startsWith("_") }.forEach(sent::remove)
             if (skill?.confirm != null) {
                 pending = Pending(app, skill.tool, clock() + CONFIRM_MS) { run(app, skill.tool, skill, sent, args) }
-                return Reply(Say.CONFIRM, listOf(fill(skill.confirm, args))) to true
+                return Reply(Say.CONFIRM, listOf(SkillWords.fill(skill.confirm, args))) to true
             }
             run(app, name, skill, sent, args)
         } catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(app.name)) to false
@@ -370,14 +371,14 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
     private fun run(app: FamilyApp, name: String, skill: Skill?, sent: org.json.JSONObject, said: Map<String, Any?>): Pair<Reply, Boolean> {
         // The photo by voice is an order to Cámara, not a tool: it opens with a countdown the user sees and can stop.
         if ((skill?.call ?: name) == FamilySkills.CAPTURE)
-            return if (hands.capture(sent.optBoolean("selfie"))) Reply(Say.TOOL_RESULT, listOf(fill(skill?.done.orEmpty(), said))) to true
+            return if (hands.capture(sent.optBoolean("selfie"))) Reply(Say.TOOL_RESULT, listOf(SkillWords.fill(skill?.done.orEmpty(), said))) to true
                 else Reply(Say.TOOL_OLD, listOf(app.name)) to false
         val r = hands.tool(app, skill?.call ?: name, sent) ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
         if (skill?.needs != null && !r.has(skill.needs)) return Reply(Say.TOOL_OLD, listOf(app.name)) to false
         // Not done yet: the person still has to confirm it on the app ([ToolStatus]); never its «hecho».
         if (ToolStatus.isWaiting(r)) return Reply(Say.TOOL_RESULT, listOf(ToolStatus.waitingText(app.name, name, r))) to true
         FollowUp.shown(app, skill?.call ?: name, r, clock())?.let { shown = it }
-        val text = skill?.done?.let { fill(it, said) } ?: Speech.say(skill?.call ?: name, r, hands.now().toLocalDate(), org.json.JSONObject(said.filterValues { it != null }))
+        val text = skill?.done?.let { SkillWords.fill(it, said) } ?: Speech.say(skill?.call ?: name, r, hands.now().toLocalDate(), org.json.JSONObject(said.filterValues { it != null }))
         return Reply(Say.TOOL_RESULT, listOf(text)) to true
     }
 
@@ -420,7 +421,7 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             }
             val items = s.items.take(FollowUp.MAX_JOIN)
             pending = Pending(app, s.kind.join!!, clock() + CONFIRM_MS) { join(app, s, items) }
-            Reply(Say.CONFIRM, listOf("¿Junto las ${items.size} ${s.kind.noun} en una nueva? Las originales se quedan como están.")) to true
+            Reply(Say.CONFIRM, listOf(t("¿Junto las ${items.size} ${s.kind.noun} en una nueva? Las originales se quedan como están.", "Join the ${items.size} ${s.kind.noun} into a new one? The originals stay as they are."))) to true
         } catch (_: Hands.ToolOff) { Reply(Say.TOOL_OFF, listOf(app.name)) to false
         } catch (e: Hands.ToolError) { refused(app, e) }
     }
@@ -431,13 +432,13 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             try { hands.tool(app, s.kind.read, org.json.JSONObject().put(s.kind.id, item.get(s.kind.id)))?.let { it.optJSONObject("note") ?: it } }
             catch (_: Hands.ToolError) { null }                                                    // locked or gone: left out
         }
-        if (whole.isEmpty()) return Reply(Say.TOOL_ERROR, listOf(app.name, "No pude leer esas notas.")) to false
+        if (whole.isEmpty()) return Reply(Say.TOOL_ERROR, listOf(app.name, t("No pude leer esas notas.", "I couldn’t read those notes."))) to false
         val made = hands.tool(app, s.kind.join!!, org.json.JSONObject().put("title", FollowUp.JOINED_TITLE).put("body", FollowUp.joined(whole)))
             ?: return Reply(Say.TOOL_OLD, listOf(app.name)) to false
         shown = null
         if (ToolStatus.isWaiting(made)) return Reply(Say.TOOL_RESULT, listOf(ToolStatus.waitingText(app.name, s.kind.join, made))) to true
         val title = made.optString("title").ifBlank { FollowUp.JOINED_TITLE }
-        return Reply(Say.TOOL_RESULT, listOf("Listo: junté ${whole.size} notas en «$title». Las originales siguen ahí.")) to true
+        return Reply(Say.TOOL_RESULT, listOf(t("Listo: junté ${whole.size} notas en «$title». Las originales siguen ahí.", "Done: I joined ${whole.size} notes into “$title”. The originals are still there."))) to true
     }
 
     private val outgoingCalls = OutgoingCalls(hands, clock)

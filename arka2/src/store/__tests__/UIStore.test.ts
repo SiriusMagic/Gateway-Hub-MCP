@@ -64,8 +64,8 @@ describe('UIStore', () => {
     });
 
     it('should set language correctly', () => {
-      uiStore.setLanguage('ja');
-      expect(uiStore.language).toBe('ja');
+      uiStore.setLanguage('es');
+      expect(uiStore.language).toBe('es');
     });
 
     it('should fall back to en for unknown language', () => {
@@ -76,8 +76,8 @@ describe('UIStore', () => {
     });
 
     it('should return correct l10n translations for selected language', () => {
-      uiStore.setLanguage('ja');
-      expect(uiStore.l10n).toBe(l10n.ja);
+      uiStore.setLanguage('es');
+      expect(uiStore.l10n).toBe(l10n.es);
     });
 
     it('should return en translations when language is en', () => {
@@ -89,6 +89,34 @@ describe('UIStore', () => {
       // @ts-ignore - Testing invalid input
       uiStore._language = 'xx';
       expect(uiStore.l10n).toBe(l10n.en);
+    });
+
+    // Lo que tenía guardado quien eligió uno de los que ya no se ofrecen.
+    it.each(['ja', 'pt_BR', 'zh_Hant', 'ca'])('%s guardado: inglés', codigo => {
+      // @ts-ignore - ya no es un idioma de Arka
+      uiStore._language = codigo;
+      expect(uiStore.language).toBe('en');
+      expect(uiStore.l10n).toBe(l10n.en);
+    });
+
+    it.each([
+      ['es_MX', 'es'],
+      ['es_419', 'es'],
+      ['fr_FR', 'en'],
+      ['en_US', 'en'],
+      ['', 'en'],
+    ])('sin haber elegido, con el teléfono en «%s»: %s', (telefono, idioma) => {
+      jest.isolateModules(() => {
+        const {I18nManager} = require('react-native');
+        jest.spyOn(I18nManager, 'getConstants').mockReturnValue({
+          isRTL: false,
+          doLeftAndRightSwapInRTL: true,
+          localeIdentifier: telefono,
+        });
+        const {Platform} = require('react-native');
+        Platform.OS = 'android';
+        expect(new (require('../UIStore').UIStore)().language).toBe(idioma);
+      });
     });
 
     it('supportedLanguages getter returns from locales registry', () => {

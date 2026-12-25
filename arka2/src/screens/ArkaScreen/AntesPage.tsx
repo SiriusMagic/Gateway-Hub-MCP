@@ -48,13 +48,35 @@ export const AntesPage: React.FC = observer(() => {
       ],
     );
 
+  const borrarChats = () =>
+    Alert.alert(
+      textos.oldFileAsk,
+      [
+        t(textos.chats, {n: String(chats)}),
+        danados ? t(textos.oldFileDamaged, {n: String(danados)}) : '',
+        textos.oldFileWhat,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
+      [
+        {text: textos.cancel, style: 'cancel'},
+        {
+          text: textos.delete,
+          style: 'destructive',
+          onPress: () => hacer(migracionStore.borrarChats()),
+        },
+      ],
+    );
+
   if (!estado) {
     return <Aviso fallo texto={fallo ? textos.failed : undefined} />;
   }
-  const {chats, danados, traidos, pendientes, sobran, enlazados} = estado;
+  const {chats, danados, traidos, pendientes, sobran, enlazados, antiguo} =
+    estado;
   const nada =
     !chats &&
     !danados &&
+    !antiguo &&
     ![traidos, pendientes, sobran, enlazados].some(l => l.length);
 
   return (
@@ -88,6 +110,16 @@ export const AntesPage: React.FC = observer(() => {
               </View>
             </>
           ) : null}
+        </Tarjeta>
+      ) : null}
+      {antiguo ? (
+        <Tarjeta testID="antes-chats">
+          <Text>{t(textos.oldFile, {size: formatBytes(antiguo)})}</Text>
+          <View style={estilos.botones}>
+            <Button compact onPress={borrarChats} testID="antes-borrar-chats">
+              {textos.oldFileDelete}
+            </Button>
+          </View>
         </Tarjeta>
       ) : null}
       {sobran.length ? (

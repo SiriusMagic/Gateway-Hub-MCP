@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.Idioma.t
 import java.util.UUID
 import org.json.JSONObject
 
@@ -69,9 +70,9 @@ internal object StoneOrder {
         if (status in setOf("playing", "partial") && track.isNotBlank() && steps.optJSONObject("play")?.optString("code") == "OK") {
             val volume = steps.optJSONObject("volume")
             val message = buildString {
-                append("Reproduciendo «$track».")
-                if (volume?.optString("code") == "OK") append(" Volumen al " + volume.optInt("actual") + " %.")
-                if (status == "partial") append(" Stone no pudo aplicar el ecualizador.")
+                append(t("Reproduciendo «$track».", "Playing “$track”."))
+                if (volume?.optString("code") == "OK") append(t(" Volumen al ", " Volume at ") + volume.optInt("actual") + t(" %.", "%."))
+                if (status == "partial") append(t(" Stone no pudo aplicar el ecualizador.", " Stone couldn’t apply the equalizer."))
             }
             return finish(code, message, result, ok = status == "playing")
         }
@@ -81,11 +82,11 @@ internal object StoneOrder {
                 val choices = (0 until (matches?.length() ?: 0)).mapNotNull { matches?.optJSONObject(it) }
                     .mapIndexed { index, it -> (index + 1).toString() + ". " + it.optString("title") + " (" + it.optString("artist") + ")" }
                     .joinToString("\n")
-                "Encontré varias pistas. Di «opción» y el número de la pista.\n$choices"
+                t("Encontré varias pistas. Di «opción» y el número de la pista.\n$choices", "I found several tracks. Say “opción” and the track’s number.\n$choices")
             }
-            "TRACK_NOT_FOUND" -> "No encontré «$title» en Stone."
-            "VOLUME_REJECTED" -> "Stone no pudo ajustar el volumen."
-            "PLAYBACK_FAILED" -> "Stone no pudo reproducir «$title»."
+            "TRACK_NOT_FOUND" -> t("No encontré «$title» en Stone.", "I didn’t find “$title” in Stone.")
+            "VOLUME_REJECTED" -> t("Stone no pudo ajustar el volumen.", "Stone couldn’t change the volume.")
+            "PLAYBACK_FAILED" -> t("Stone no pudo reproducir «$title».", "Stone couldn’t play “$title”.")
             else -> advice(if (code == "OK") "RESULT_UNCONFIRMED" else code)
         }
         return finish(if (code == "OK") "RESULT_UNCONFIRMED" else code, message, result)
@@ -100,14 +101,14 @@ internal object StoneOrder {
     }
 
     fun advice(code: String, fallback: String = "") = when (code) {
-        "RESULT_UNCONFIRMED", "PLAYBACK_UNCONFIRMED" -> "Resultado sin confirmar. Revisa el reproductor de Stone."
-        "HUB_LOCAL_DISABLED" -> "Activa «Permitir MCP local» en Arka."
-        "LOCAL_DISABLED" -> "Activa «Permitir MCP local» en Stone."
-        "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> "Usa versiones de Arka y Stone firmadas por el mismo desarrollador."
-        "TOOL_UNAVAILABLE" -> "Actualiza Stone a una versión que admita reproducir por título."
-        "APP_MISSING" -> "Instala Stone para reproducir por título."
-        "STONE_OFFLINE", "NOT_READY", "STONE_UNREACHABLE", "PROVIDER_UNAVAILABLE", "PLAYER_NOT_READY" -> "Abre Stone y prueba la conexión."
-        "OK" -> "Stone respondió correctamente."
-        else -> ChannelErrors.text("Stone", code)?.let { "Stone: $it" } ?: fallback.ifBlank { "Revisa el estado de MCP en Stone." }
+        "RESULT_UNCONFIRMED", "PLAYBACK_UNCONFIRMED" -> t("Resultado sin confirmar. Revisa el reproductor de Stone.", "Result not confirmed. Check Stone’s player.")
+        "HUB_LOCAL_DISABLED" -> t("Activa «Permitir MCP local» en Arka.", "Turn on “Allow local MCP” in Arka.")
+        "LOCAL_DISABLED" -> t("Activa «Permitir MCP local» en Stone.", "Turn on “Permitir MCP local” in Stone.")
+        "NO_PERMISSION", "NOT_SAME_DEVELOPER" -> t("Usa versiones de Arka y Stone firmadas por el mismo desarrollador.", "Use versions of Arka and Stone signed by the same developer.")
+        "TOOL_UNAVAILABLE" -> t("Actualiza Stone a una versión que admita reproducir por título.", "Update Stone to a version that can play by title.")
+        "APP_MISSING" -> t("Instala Stone para reproducir por título.", "Install Stone to play by title.")
+        "STONE_OFFLINE", "NOT_READY", "STONE_UNREACHABLE", "PROVIDER_UNAVAILABLE", "PLAYER_NOT_READY" -> t("Abre Stone y prueba la conexión.", "Open Stone and test the connection.")
+        "OK" -> t("Stone respondió correctamente.", "Stone answered correctly.")
+        else -> ChannelErrors.text("Stone", code)?.let { "Stone: $it" } ?: fallback.ifBlank { t("Revisa el estado de MCP en Stone.", "Check the MCP status in Stone.") }
     }
 }

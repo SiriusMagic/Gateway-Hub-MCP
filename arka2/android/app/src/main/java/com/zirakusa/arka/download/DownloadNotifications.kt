@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import androidx.annotation.RequiresApi
 import com.zirakusa.arka.R
+import com.zirakusa.gatewayhub.Idioma
 
 @RequiresApi(34)
 class DownloadNotifications(private val context: Context) {
@@ -21,7 +22,7 @@ class DownloadNotifications(private val context: Context) {
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    context.getString(R.string.download_channel_name),
+                    Idioma.textos(context).getString(R.string.download_channel_name),
                     NotificationManager.IMPORTANCE_LOW,
                 )
             )

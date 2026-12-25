@@ -16,7 +16,6 @@
  *     (PostScript name on iOS, filename sans .ttf on Android). Enforced
  *     by scripts/verify-fonts.js + CI.
  */
-import {type AvailableLanguage} from '../../locales';
 
 import {TokenTypography, TypographyStyle} from './types';
 
@@ -56,8 +55,11 @@ export const FONT_FAMILIES = {
  * The membership test is glyph coverage, not script family; check a new
  * locale's characters against the bundled TTFs before omitting it here.
  * Portuguese needs only Latin-1 (ã õ ç á é í ó ú â ê ô à) and is covered.
+ *
+ * Arka solo ofrece español e inglés, que no están aquí. La lista se queda
+ * por los JSON que siguen en `src/locales/`.
  */
-export const NON_LATIN_LOCALES: ReadonlyArray<AvailableLanguage> = [
+export const NON_LATIN_LOCALES: ReadonlyArray<string> = [
   'ar',
   'fa',
   'he',
@@ -71,7 +73,7 @@ export const NON_LATIN_LOCALES: ReadonlyArray<AvailableLanguage> = [
   'zh_Hant',
 ];
 
-const isNonLatinLocale = (locale: AvailableLanguage): boolean =>
+const isNonLatinLocale = (locale: string): boolean =>
   NON_LATIN_LOCALES.includes(locale);
 
 /**
@@ -201,7 +203,7 @@ export const typography: TokenTypography = {
  */
 export function typographyForLocale(
   style: keyof TokenTypography,
-  locale: AvailableLanguage,
+  locale: string,
 ): TypographyStyle {
   const base = typography[style];
   if (!isNonLatinLocale(locale)) {
@@ -231,9 +233,7 @@ export function typographyForLocale(
  * Build a locale-aware typography binding by running every key through
  * `typographyForLocale`. Used by the theme builder.
  */
-export function resolveTypographyForLocale(
-  locale: AvailableLanguage,
-): TokenTypography {
+export function resolveTypographyForLocale(locale: string): TokenTypography {
   return (Object.keys(typography) as Array<keyof TokenTypography>).reduce(
     (acc, key) => {
       acc[key] = typographyForLocale(key, locale);

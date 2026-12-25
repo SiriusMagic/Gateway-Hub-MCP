@@ -12,6 +12,16 @@ Lee antes `ARQUITECTURA.md`.
 - Los documentos cuentan solo lo hecho y probado. Lo no probado en un teléfono
   se dice.
 
+## Textos
+
+- Todo texto que ve la persona va en español e inglés, en el mismo cambio. En la
+  interfaz, `es.json` y `en.json`; en Kotlin, `t("es", "en")` o `Dos("es", "en")`
+  de `Idioma.kt`; en avisos, `values/` (inglés) y `values-es/`, leídos con
+  `Idioma.textos(contexto)`.
+- Una orden nueva necesita su pregunta, su respuesta y su nombre en inglés en
+  `SkillWords.kt`.
+- Falta uno y fallan `TextosTest`, `locales.test.ts` y `validate-l10n.js`.
+
 ## Seguridad
 
 - Todo lo que sale a internet pasa por `src/net/`, `red/NetGate.kt` o, para tu

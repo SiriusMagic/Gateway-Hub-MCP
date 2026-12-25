@@ -6,6 +6,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.zirakusa.arka.R
+import com.zirakusa.gatewayhub.Idioma
 
 /** «Hablar con Arka» en los ajustes rápidos. Con el teléfono bloqueado, primero hay que desbloquearlo. */
 class HablarTile : TileService() {
@@ -13,8 +14,8 @@ class HablarTile : TileService() {
         super.onStartListening()
         val boton = qsTile ?: return
         boton.state = Tile.STATE_INACTIVE
-        boton.label = getString(R.string.atajo_hablar_largo)
-        if (Build.VERSION.SDK_INT >= 29) boton.subtitle = getString(R.string.boton_hablar_detalle)
+        boton.label = Idioma.textos(this).getString(R.string.atajo_hablar_largo)
+        if (Build.VERSION.SDK_INT >= 29) boton.subtitle = Idioma.textos(this).getString(R.string.boton_hablar_detalle)
         boton.updateTile()
     }
 

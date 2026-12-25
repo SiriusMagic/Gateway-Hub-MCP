@@ -942,12 +942,7 @@
         "total": "Total: ",
         "usage": "Uso: "
       },
-      "byteSizes": [
-        "Bytes",
-        "KB",
-        "MB",
-        "GB"
-      ]
+      "byteSizes": ["Bytes", "KB", "MB", "GB"]
     },
     "chatView": {
       "menuItems": {
@@ -1269,7 +1264,7 @@
         "tokensPerSecond": "t/s"
       },
       "actions": {
-        "deleteButton": " "
+        "deleteButton": "Borrar"
       }
     },
     "deviceInfoCard": {
@@ -1953,9 +1948,9 @@
     "before": {
       "title": "De tu Arka anterior",
       "link": "Los chats y modelos que tenías en la versión 1.1.2, y lo que sigue ocupando sitio.",
-      "intro": "Tus chats se copiaron al historial; el archivo antiguo sigue intacto. Los modelos que esta versión entiende se comprueban y se mueven. Nada más se borra solo.",
+      "intro": "Tus chats se copiaron al historial. Los modelos que esta versión entiende se comprueban y se mueven. Nada más se borra solo.",
       "chats": "Chats copiados: {{n}}.",
-      "damaged": "Chats que no se pudieron leer enteros: {{n}}. El archivo antiguo sigue en el teléfono.",
+      "damaged": "Chats que no se pudieron leer enteros: {{n}}.",
       "models": "Modelos que ya puedes usar: {{names}}.",
       "left": "Archivos que esta versión no usa: {{n}}. Ocupan {{size}} y no se borran solos.",
       "where": "Lo verás en Ajustes › Arka › De tu Arka anterior.",
@@ -1980,7 +1975,12 @@
       "cancel": "Cancelar",
       "linkedTitle": "Enlazados desde otra carpeta",
       "linked": "Siguen en tu carpeta: Arka no los mueve ni los borra. Para usar uno, añádelo desde Modelos; se copia, así que ocupará otra vez su tamaño.",
-      "failed": "No se pudo hacer. Tus archivos siguen donde estaban."
+      "failed": "No se pudo hacer. Tus archivos siguen donde estaban.",
+      "oldFile": "El archivo de chats antiguo sigue en el teléfono y ocupa {{size}}. Los chats copiados no lo necesitan.",
+      "oldFileDelete": "Borrar el archivo antiguo",
+      "oldFileAsk": "¿Borrar el archivo de chats antiguo?",
+      "oldFileDamaged": "Chats que no se pudieron leer enteros: {{n}}. Lo que no se leyó solo está en ese archivo y se perderá.",
+      "oldFileWhat": "Los chats copiados siguen en el historial. No se puede deshacer."
     }
   }
 }

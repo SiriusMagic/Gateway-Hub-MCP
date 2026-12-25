@@ -24,6 +24,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.zirakusa.gatewayhub.Idioma
 import com.zirakusa.gatewayhub.R
 import com.zirakusa.gatewayhub.data.CredentialWipe
 import com.zirakusa.gatewayhub.data.Familia
@@ -282,10 +283,10 @@ class TranscribeService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java)?.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.transcribe_channel), NotificationManager.IMPORTANCE_LOW))
+            NotificationChannel(CHANNEL, Idioma.textos(this).getString(R.string.transcribe_channel), NotificationManager.IMPORTANCE_LOW))
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE) }
         return NotificationCompat.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(getString(R.string.transcribe_working)).setContentIntent(open).setOngoing(true).setSilent(true).build()
+            .setContentTitle(Idioma.textos(this).getString(R.string.transcribe_working)).setContentIntent(open).setOngoing(true).setSilent(true).build()
     }
 
     companion object {

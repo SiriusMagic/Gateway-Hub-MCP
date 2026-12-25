@@ -1406,9 +1406,9 @@ describe('TTSStore', () => {
       const {played} = await startPlaying(store);
       expect(mockHoldSpeechService).toHaveBeenCalledTimes(1);
       expect(mockHoldSpeechService).toHaveBeenCalledWith({
-        title: 'Arka está hablando',
-        stopLabel: 'Detener',
-        channelName: 'Voz',
+        title: 'Arka is speaking',
+        stopLabel: 'Stop',
+        channelName: 'Speech',
       });
       expect(mockReleaseSpeechService).not.toHaveBeenCalled();
 

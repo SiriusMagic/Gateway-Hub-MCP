@@ -1,5 +1,7 @@
 package com.zirakusa.gatewayhub.assistant.security
 
+import com.zirakusa.gatewayhub.Idioma.t
+
 import org.json.JSONObject
 
 /**
@@ -13,7 +15,9 @@ enum class Exposure { PHONE_ONLY, NETWORK }
 enum class Risk { OK, WATCH, HIGH }
 
 /** What a well-known port usually is. [family]: one of ours, which must stay inside the phone. */
-data class KnownPort(val port: Int, val name: String, val family: Boolean = false)
+data class KnownPort(val port: Int, private val es: String, private val en: String = es, val family: Boolean = false) {
+    val name get() = t(es, en)
+}
 
 /** [heard]: the protocol the port announced itself with ([Protocols.identify]), null when it said nothing. */
 data class PortFinding(val port: Int, val exposure: Exposure, val known: KnownPort?, val heard: String? = null) {
@@ -31,15 +35,15 @@ data class PortFinding(val port: Int, val exposure: Exposure, val known: KnownPo
 
 object Ports {
     val KNOWN = listOf(
-        KnownPort(8765, "Stone antiguo (antes de 1.8.0) · Modo MCP", family = true), KnownPort(8766, "Stone Video antiguo (antes de 0.8.0) · Modo MCP", family = true),
-        KnownPort(5555, "ADB por Wi‑Fi (depuración)"), KnownPort(5037, "Servidor ADB"), KnownPort(22, "SSH"), KnownPort(8022, "SSH (Termux)"),
+        KnownPort(8765, "Stone antiguo (antes de 1.8.0) · Modo MCP", "Old Stone (before 1.8.0) · MCP mode", family = true), KnownPort(8766, "Stone Video antiguo (antes de 0.8.0) · Modo MCP", "Old Stone Video (before 0.8.0) · MCP mode", family = true),
+        KnownPort(5555, "ADB por Wi‑Fi (depuración)", "ADB over Wi‑Fi (debugging)"), KnownPort(5037, "Servidor ADB", "ADB server"), KnownPort(22, "SSH"), KnownPort(8022, "SSH (Termux)"),
         KnownPort(21, "FTP"), KnownPort(23, "Telnet"), KnownPort(80, "Web (http)"), KnownPort(443, "Web (https)"),
-        KnownPort(139, "Compartir archivos (NetBIOS)"), KnownPort(445, "Compartir archivos (SMB)"), KnownPort(53, "DNS"),
-        KnownPort(1080, "Proxy SOCKS"), KnownPort(1883, "MQTT"), KnownPort(3000, "Servidor de desarrollo"),
-        KnownPort(5000, "Servidor web"), KnownPort(8000, "Servidor web"), KnownPort(8080, "Servidor web / llama.cpp"),
-        KnownPort(8081, "Servidor web"), KnownPort(8888, "Servidor web"), KnownPort(9000, "Servidor web"),
-        KnownPort(11434, "Ollama"), KnownPort(1234, "LM Studio"), KnownPort(5900, "Escritorio remoto (VNC)"),
-        KnownPort(3389, "Escritorio remoto (RDP)"), KnownPort(1900, "UPnP"), KnownPort(7000, "AirPlay"),
+        KnownPort(139, "Compartir archivos (NetBIOS)", "File sharing (NetBIOS)"), KnownPort(445, "Compartir archivos (SMB)", "File sharing (SMB)"), KnownPort(53, "DNS"),
+        KnownPort(1080, "Proxy SOCKS", "SOCKS proxy"), KnownPort(1883, "MQTT"), KnownPort(3000, "Servidor de desarrollo", "Development server"),
+        KnownPort(5000, "Servidor web", "Web server"), KnownPort(8000, "Servidor web", "Web server"), KnownPort(8080, "Servidor web / llama.cpp", "Web server / llama.cpp"),
+        KnownPort(8081, "Servidor web", "Web server"), KnownPort(8888, "Servidor web", "Web server"), KnownPort(9000, "Servidor web", "Web server"),
+        KnownPort(11434, "Ollama"), KnownPort(1234, "LM Studio"), KnownPort(5900, "Escritorio remoto (VNC)", "Remote desktop (VNC)"),
+        KnownPort(3389, "Escritorio remoto (RDP)", "Remote desktop (RDP)"), KnownPort(1900, "UPnP"), KnownPort(7000, "AirPlay"),
     )
     /** Open to the network, these let someone in (debugging, remote shells, unencrypted logins, shared files). */
     val DANGEROUS = setOf(5555, 5037, 22, 8022, 21, 23, 139, 445, 5900, 3389)

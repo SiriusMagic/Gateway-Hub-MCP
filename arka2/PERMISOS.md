@@ -36,5 +36,5 @@ firmadas con la misma clave. Android añade además
 
 ## Cambios
 
-2.0.0-a5 no añade ni quita ninguno respecto a a4. Traer los datos de 1.1.2 y
-mantener el modelo al salir no necesitan permisos.
+2.0.0-a6 no añade ni quita ninguno respecto a a5. Los idiomas y borrar el archivo
+de chats antiguo no necesitan permisos.

@@ -18,6 +18,7 @@ jest.mock('../../specs/NativeArkaMigracion', () => ({
       'devolver',
       'reintentar',
       'borrar',
+      'borrarChats',
       'avisoVisto',
     ].map(n => [n, jest.fn()]),
   ),
@@ -154,4 +155,14 @@ it('lo cuenta al terminar, una vez, y nunca borra solo', async () => {
   botones?.[0].onPress?.();
   expect(nativa.avisoVisto).toHaveBeenCalled();
   expect(nativa.borrar).not.toHaveBeenCalled();
+});
+
+it('el archivo de chats antiguo: si Android se niega, falla y sigue ahí', async () => {
+  nativa.estado.mockResolvedValue(JSON.stringify({chats: 0, antiguo: 0}));
+  nativa.borrarChats.mockResolvedValue(false);
+  await expect(migracionStore.borrarChats()).rejects.toThrow();
+  expect(nativa.estado).not.toHaveBeenCalled();
+  nativa.borrarChats.mockResolvedValue(true);
+  await migracionStore.borrarChats();
+  expect(nativa.estado).toHaveBeenCalled();
 });

@@ -5,6 +5,7 @@ import android.app.job.JobService
 import android.util.Log
 import androidx.annotation.RequiresApi
 import com.zirakusa.arka.R
+import com.zirakusa.gatewayhub.Idioma
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,7 +43,7 @@ class DownloadJobService : JobService() {
                 JOB_END_NOTIFICATION_POLICY_REMOVE,
             )
         }
-        post(getString(R.string.download_channel_name), 0, 0)
+        post(Idioma.textos(this).getString(R.string.download_channel_name), 0, 0)
 
         val entry = Running(DownloadRuns.process.register(downloadId))
         running[params.jobId] = entry

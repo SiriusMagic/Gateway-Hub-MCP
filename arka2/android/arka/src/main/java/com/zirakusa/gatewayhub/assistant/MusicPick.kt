@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.assistant
 
+import com.zirakusa.gatewayhub.Idioma.t
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -28,6 +29,6 @@ object MusicPick {
 
     /** «Suena «Alone», de Marshmello.» or «Pongo 12 canciones de «soda stereo».» */
     fun say(p: Pick, query: String): String =
-        if (p.exact || p.ids.size == 1) "Suena «${p.title}»" + (if (p.artist.isNotEmpty()) ", de ${p.artist}." else ".")
-        else "Pongo ${p.ids.size} canciones de «$query», empezando por «${p.title}»."
+        if (p.exact || p.ids.size == 1) t("Suena «${p.title}»", "Playing “${p.title}”") + (if (p.artist.isNotEmpty()) t(", de ${p.artist}.", ", by ${p.artist}.") else ".")
+        else t("Pongo ${p.ids.size} canciones de «$query», empezando por «${p.title}».", "Playing ${p.ids.size} songs by “$query”, starting with “${p.title}”.")
 }
