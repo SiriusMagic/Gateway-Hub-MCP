@@ -7,13 +7,13 @@ Stone, Notas o Reloj, si se lo permites. No tiene cuentas, anuncios ni estadíst
 
 ## Descarga
 
-[Arka 2.0.0](arka2/android/Arka-2.0.0.apk) (versionCode 97, 89 MB). Android 8 o posterior, **solo teléfonos de 64 bits
+[Arka 2.0.1](arka2/android/Arka-2.0.1.apk) (versionCode 100, 91 MB). Android 8 o posterior, **solo teléfonos de 64 bits
 (arm64-v8a)**. Se instala encima de 1.1.2: mismo paquete `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256
 `63c0404f…f09df986cd`).
 
 Antes de actualizar:
 
-- **Ocupa bastante más que 1.1.2:** la descarga pasa de 12 a 89 MB y, ya instalada, son unos 270 MB. Los modelos se
+- **Ocupa bastante más que 1.1.2:** la descarga pasa de 12 a 91 MB y, ya instalada, son unos 270 MB. Los modelos se
   descargan aparte; cada uno ocupa de cientos de MB a varios GB.
 - **No hay vuelta atrás sin desinstalar.** Para regresar a 1.1.2 hay que desinstalar Arka, y eso borra sus datos.
 - **Tus chats de 1.1.2 se copian** al historial, y los modelos que Arka 2 entiende se aprovechan sin descargarlos otra vez.
@@ -29,6 +29,8 @@ El propietario la probó en su teléfono y dice que todo funciona. Cambios: [`CH
 - **Órdenes por voz o texto, en español:** música, notas, tareas, alarmas, llamadas, mensajes, fotos, archivos, cálculo,
   clima, obra, brújula y más. Lo que borra o cambia algo importante pregunta antes. La interfaz y las respuestas están en
   español e inglés; las órdenes se dan en español.
+- **Asistente del teléfono (opcional):** si la eliges en los ajustes de Android, el gesto del asistente abre un panel de voz
+  desde abajo. Con el teléfono bloqueado no hace nada; llamar, escribir a alguien o borrar se confirma tocando «Sí».
 - **Voz sin conexión:** Whisper o Cohere Transcribe, que se descargan desde la app y se comprueban.
 - **Tu Workflow (opcional, apagado de fábrica):** un servidor tuyo compatible con OpenAI, por `https`, para el chat y las
   tareas programadas.

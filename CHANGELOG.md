@@ -1,3 +1,19 @@
+## 2.0.1 (versionCode 100)
+
+- **Asistente del teléfono, si tú la eliges:** en Ajustes › Arka › Asistente del teléfono. El gesto abre un panel de
+  voz desde abajo, con las mismas órdenes que el chat. De fábrica está apagado.
+- **Ocupa unos 270 MB instalada:** más los modelos que descargues. Solo teléfonos de 64 bits.
+- **Bloqueado no hace nada:** ni escucha, ni obedece, ni enseña respuestas. Tampoco lee tu pantalla.
+- Llamar, escribir o borrar se confirma tocando: en el panel, un «sí» de voz no basta.
+- **Chat con un modelo en el teléfono:** la gran novedad de 2.0. Viene con todo lo de esa versión, aquí abajo.
+- «Sí, apaga la alarma de las 7» ponía una alarma. Ahora abre Reloj.
+- «Manda un mensaje a Ana que diga ya voy» escribe «ya voy», no «diga ya voy».
+
+Sin permisos nuevos. Mientras Arka sea el asistente, alguna app que dicta con el reconocedor de voz del teléfono puede decir que
+no está disponible; vuelve al quitar Arka como asistente.
+
+El propietario probó en su teléfono la versión de prueba 2.0.1-a2 y la aprobó. Esta solo cambia el número de versión.
+
 ## 2.0.0 (versionCode 97)
 
 - **Chat con un modelo dentro del teléfono:** lo descargas una vez y contesta sin internet. Con compañeros (Pals), modo de

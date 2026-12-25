@@ -4,6 +4,11 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.0.1 (versionCode 100)
+
+La 2.0.1-a2 con el número definitivo. El propietario probó esa en su teléfono y la
+aprobó.
+
 ## 2.0.1-a2 (versionCode 99), de prueba
 
 - Las preguntas del panel ya no dicen «Di «sí» o «no»»: allí solo vale tocar. Las
