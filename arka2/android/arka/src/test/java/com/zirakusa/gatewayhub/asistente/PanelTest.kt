@@ -110,6 +110,14 @@ class PanelTest {
         abre(); v = di("abre código"); assertEquals(1, destinos.size); panel.tocaSeguir(); assertEquals(Destino.Pagina("codigo"), destinos.last())
     }
 
+    /** Tampoco se revisan apps desde aquí. */
+    @Test fun revisarSoloSeOfrece() {
+        abre(); var v = di("qué puede hacer la app Banco y llama a Ana")
+        assertTrue(v.respuesta, "Seguir en Arka" in v.respuesta); assertEquals(Fase.QUIETO, v.fase); assertTrue(destinos.isEmpty())
+        panel.tocaSeguir(); assertEquals(Destino.Dicho("qué puede hacer la app Banco y llama a Ana"), destinos.last())
+        abre(); v = di("analiza un apk"); assertEquals(1, destinos.size); panel.tocaSeguir(); assertEquals(Destino.Pagina("revisar"), destinos.last())
+    }
+
     @Test fun contarNoEmpiezaAqui() { abre(); val v = di("vamos a contar tablas"); assertTrue(v.respuesta, v.fallo && "todavía" in v.respuesta) }
 
     // ── Con consecuencias: un toque ──

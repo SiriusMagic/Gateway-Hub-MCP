@@ -115,6 +115,8 @@ describe('ChatScreen voice turn port', () => {
     ['tareas', [ROUTES.ARKA, {pagina: 'tareas'}]],
     ['codigo', [ROUTES.CODIGO]],
     ['codigo_nuevo', [ROUTES.CODIGO, {pide: 'haz una página web'}]],
+    ['revisar', [ROUTES.REVISAR]],
+    ['revisar_app', [ROUTES.REVISAR, {dicho: 'haz una página web'}]],
   ] as const)('una orden abre la página «%s»', (pagina, destino) => {
     render(
       <NavigationContext.Provider

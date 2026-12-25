@@ -95,6 +95,10 @@ export const ChatScreen: React.FC = observer(() => {
           return navigation?.navigate(ROUTES.CODIGO);
         case 'codigo_nuevo':
           return navigation?.navigate(ROUTES.CODIGO, {pide: dicho});
+        case 'revisar':
+          return navigation?.navigate(ROUTES.REVISAR);
+        case 'revisar_app':
+          return navigation?.navigate(ROUTES.REVISAR, {dicho});
         default:
           return navigation?.navigate(ROUTES.ARKA, {pagina});
       }

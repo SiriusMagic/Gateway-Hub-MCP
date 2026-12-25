@@ -18,8 +18,8 @@ import type {MessageType} from '../utils/types';
 const ESPERA_MAXIMA_MS = 3000;
 
 /**
- * `prueba`, `modelos` y las de Código son pantallas suyas; las demás, de Ajustes
- * › Arka. `codigo_nuevo` lleva escrito lo que se dijo.
+ * `prueba`, `modelos`, las de Código y las de revisar apps son pantallas suyas;
+ * las demás, de Ajustes › Arka. `codigo_nuevo` y `revisar_app` llevan lo dicho.
  */
 export const PAGINAS_DE_ARKA = [
   'prueba',
@@ -31,6 +31,8 @@ export const PAGINAS_DE_ARKA = [
   'asistente',
   'codigo',
   'codigo_nuevo',
+  'revisar',
+  'revisar_app',
 ] as const;
 export type PaginaDeArka = (typeof PAGINAS_DE_ARKA)[number];
 

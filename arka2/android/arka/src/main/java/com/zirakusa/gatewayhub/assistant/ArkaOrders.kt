@@ -6,10 +6,11 @@ package com.zirakusa.gatewayhub.assistant
  * «servidores MCP» their pages, «salida a internet» its settings. They only open a page: every change there is the
  * person's (no order, tool or model can turn the exit on, or read or delete a key).
  * «Abre Código» opens the projects; «hazme una página web que…» opens them with those words written, not sent.
+ * «Analiza un apk» opens «Revisar una app»; «qué puede hacer la app WhatsApp» opens it on that app. It only looks.
  * Pure; [t] is the normalized text ([Words.normalize]).
  */
 internal object ArkaOrders {
-    enum class Page { BENCH, MODEL_SETTINGS, MEMORY, TASKS, SKILLS, SERVERS, EXIT, CODE, CODE_NEW }
+    enum class Page { BENCH, MODEL_SETTINGS, MEMORY, TASKS, SKILLS, SERVERS, EXIT, CODE, CODE_NEW, REVIEW, REVIEW_APP }
 
     private const val OPEN = "(?:(?:abre|abrir|abreme|muestra|muestrame|ensename|ve a|ir a|llevame a|entra a|entra en|ver)(?: el| la| los| las| mis| mi| tu| tus)? )?"
     private const val MODEL = "(?: del modelo| del modelo local| de la ia| de la ia local)"
@@ -32,6 +33,28 @@ internal object ArkaOrders {
     /** «Hazme una página web con un reloj y pon una alarma a las 7»: todo lo que sigue es de la página, nunca otra orden. */
     fun newPage(raw: String) = newCode.matches(Words.normalize(raw))
 
+    private const val LOOK = "(?:quiero )?(?:analiza|analizar|analizame|revisa|revisar|revisame|inspecciona|inspeccionar|examina|examinar)"
+    private const val CAN = "que (?:puede|pueden) hacer|que permisos (?:tiene|pide|usa|necesita)"
+    private val review = Regex("^$OPEN(?:rea|rea ligero|revisar(?: una| la)? app|revisar apps|revisar aplicaciones|revision de apps)$|" +
+        "^$LOOK(?: un| una| este| esta| ese| esa| el| la)? (?:apk|apks|xapk|apkm|app|aplicacion)$|^(?:$CAN) (?:un|una|este|esta|ese|esa|el|la) (?:apk|app|aplicacion)$")
+    private val reviewApp = Regex("^(?:($CAN)|$LOOK) (?:la|el) (?:app|aplicacion)(?: de| del| llamada)? (?!para |que )(.+)$")
+    private val nameEnds = Regex(" (?:y|e|o|si|para|cuando|porque|que) ")
+
+    /**
+     * The app in «qué puede hacer la app WhatsApp»: as said, and up to the first «y…» in case the name ends there. Empty:
+     * it is not that order. What follows the name is part of the question («… y si llama a mi mamá»), never another order.
+     */
+    fun reviewed(raw: String): List<String> {
+        fun name(t: String) = reviewApp.find(Words.normalize(t))?.groups?.get(2)?.value
+        val whole = name(raw) ?: return emptyList()
+        return listOfNotNull(whole, whole.split(nameEnds, 2)[0], name(raw.split(',', ';', ':', limit = 2)[0])?.split(nameEnds, 2)?.get(0)).distinct()
+    }
+    /** «Qué puede hacer la app…» asks about an app even if it isn't installed; «analiza la aplicación…» may be about anything. */
+    fun asksWhatAppCan(raw: String) = reviewApp.find(Words.normalize(raw))?.groups?.get(1) != null
+
+    /** From here on, everything said belongs to this order. */
+    fun takesTheRest(raw: String) = newPage(raw) || reviewed(raw).isNotEmpty()
+
     fun page(t: String): Page? = when {
         bench.matches(t) -> Page.BENCH
         modelSettings.matches(t) -> Page.MODEL_SETTINGS
@@ -42,6 +65,8 @@ internal object ArkaOrders {
         exit.matches(t) -> Page.EXIT
         code.matches(t) -> Page.CODE
         newCode.matches(t) -> Page.CODE_NEW
+        review.matches(t) -> Page.REVIEW
+        reviewApp.matches(t) -> Page.REVIEW_APP
         else -> null
     }
 

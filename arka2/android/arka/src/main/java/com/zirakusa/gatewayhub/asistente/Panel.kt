@@ -3,6 +3,8 @@ package com.zirakusa.gatewayhub.asistente
 import com.zirakusa.gatewayhub.Idioma.t
 import com.zirakusa.gatewayhub.chat.CODIGO
 import com.zirakusa.gatewayhub.chat.CODIGO_NUEVO
+import com.zirakusa.gatewayhub.chat.REVISAR
+import com.zirakusa.gatewayhub.chat.REVISAR_APP
 import com.zirakusa.gatewayhub.chat.Estado
 import com.zirakusa.gatewayhub.chat.Respuesta
 import java.util.concurrent.atomic.AtomicInteger
@@ -167,6 +169,9 @@ class Panel(private val candado: Candado, private val ordenes: Ordenes, private 
         if (pagina == CODIGO || pagina == CODIGO_NUEVO) return pon(vista.copy(fase = Fase.QUIETO, fallo = false,
             respuesta = t("Eso se hace en Código, dentro de Arka. Toca «Seguir en Arka».", "That is done in Code, inside Arka. Tap “Continue in Arka”."),
             destino = if (pagina == CODIGO) Destino.Pagina(CODIGO) else Destino.Dicho(vista.dicho)))
+        if (pagina == REVISAR || pagina == REVISAR_APP) return pon(vista.copy(fase = Fase.QUIETO, fallo = false,
+            respuesta = t("Las apps se revisan dentro de Arka. Toca «Seguir en Arka».", "Apps are inspected inside Arka. Tap “Continue in Arka”."),
+            destino = if (pagina == REVISAR) Destino.Pagina(REVISAR) else Destino.Dicho(vista.dicho)))
         if (pagina != null) return sigue(Destino.Pagina(pagina))
         ultima = fin
         val falta = filas.any { it.estado == Estado.PERMISO }

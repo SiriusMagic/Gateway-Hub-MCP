@@ -99,3 +99,7 @@ Deshaz el último cambio de etiquetas
 abre Código
 Hazme una página web que calcule la pintura de una pared
 Haz una página en html con un reloj
+Analiza un APK
+Abre Rea
+¿Qué puede hacer la app WhatsApp?
+¿Qué permisos tiene la app Facebook?

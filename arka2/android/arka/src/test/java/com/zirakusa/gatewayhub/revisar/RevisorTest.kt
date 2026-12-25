@@ -81,6 +81,7 @@ class RevisorTest {
         instala("com.whatsapp", "WhatsApp"); instala("com.ejemplo.a", "Árbol\u202E")
         assertEquals(listOf("Árbol", "WhatsApp"), JSONArray(r.apps()).let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("nombre") } }.filter { it in setOf("Árbol", "WhatsApp") })
         assertEquals("com.whatsapp", r.busca("guasap")); assertEquals("com.whatsapp", r.busca("la app de WhatsApp")); assertEquals("", r.busca("cosa que no está"))
+        assertEquals("com.whatsapp", r.busca("¿Qué puede hacer la app WhatsApp y llama a Ana?")); assertEquals("com.whatsapp", r.busca("enciende la linterna y analiza la app WhatsApp"))
     }
 
     @Test fun quienMandaAhora() {

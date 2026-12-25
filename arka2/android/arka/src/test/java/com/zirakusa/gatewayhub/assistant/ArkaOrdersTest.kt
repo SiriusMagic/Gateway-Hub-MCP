@@ -30,6 +30,22 @@ class ArkaOrdersTest {
         }
     }
 
+    @Test fun lookingAtAnApp() {
+        listOf("analiza un apk", "analiza este APK", "revisa una app", "quiero revisar una app", "abre Rea", "abre rea ligero", "abre revisar una app", "¿qué puede hacer esta app?", "inspecciona un xapk", "examina la app").forEach {
+            assertEquals(it, "REVIEW", p(it)["page"])
+        }
+        mapOf("¿Qué puede hacer la app WhatsApp?" to listOf("whatsapp"), "qué permisos tiene la aplicación de Facebook" to listOf("facebook"), "analiza la app Mercado Libre" to listOf("mercado libre"),
+            "revisa la app Notas y Listas" to listOf("notas y listas", "notas"), "qué puede hacer la app Banco si lee mis sms y llama a Ana" to listOf("banco si lee mis sms y llama a ana", "banco")).forEach { (said, names) ->
+            assertEquals(said, "REVIEW_APP", p(said)["page"]); assertEquals(said, names, ArkaOrders.reviewed(said))
+        }
+        listOf("qué puedes hacer", "qué puede hacer la inteligencia artificial", "analiza este texto", "revisa mi app de ventas", "abre real racing", "qué hace la app Duolingo", "revisa la seguridad").forEach {
+            assertNotEquals(it, "REVIEW", p(it)["page"]); assertNotEquals(it, "REVIEW_APP", p(it)["page"])
+        }
+        // A sentence as long as a chat message doesn't stall it.
+        val long = "analiza la app " + "y ".repeat(50_000)
+        val t0 = System.nanoTime(); p(long); org.junit.Assert.assertTrue((System.nanoTime() - t0) / 1e9 < 3)
+    }
+
     @Test fun otherOrdersAreNotPages() {
         assertEquals("network_speed_test", p("haz una prueba de velocidad")["tool"])
         assertNotEquals(Action.ARKA_PAGE, p("mide la velocidad de internet").action)

@@ -13,7 +13,10 @@ import android.provider.Settings
 import android.provider.Telephony
 import androidx.core.app.NotificationManagerCompat
 import com.zirakusa.gatewayhub.Idioma.t
+import com.zirakusa.gatewayhub.assistant.ArkaOrders
 import com.zirakusa.gatewayhub.assistant.InstalledApps
+import com.zirakusa.gatewayhub.assistant.Intents
+import com.zirakusa.gatewayhub.assistant.Parser
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
@@ -54,8 +57,13 @@ class Revisor internal constructor(private val context: Context, private val tal
     fun apps(): String = JSONArray().also { a -> visibles().forEach { a.put(JSONObject().put("nombre", limpio(it.label, 80)).put("paquete", it.pkg)) } }.toString()
     private fun visibles(): List<InstalledApps.Entry> = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
         .map { InstalledApps.Entry(it.activityInfo.applicationInfo.loadLabel(pm).toString(), it.activityInfo.packageName) }.distinctBy { it.pkg }.sortedBy { InstalledApps.key(it.label) }
-    /** «La app WhatsApp» → su paquete, o vacío. */
-    fun busca(dicho: String): String = InstalledApps.best(dicho, visibles())?.pkg.orEmpty()
+    /** «Qué puede hacer la app WhatsApp», o solo su nombre → su paquete, o vacío. */
+    fun busca(dicho: String): String {
+        val apps = visibles()
+        // «Enciende la linterna y analiza la app…»: la orden puede no ser lo primero.
+        val nombres = Intents.split(dicho, Parser::parse).firstNotNullOfOrNull { p -> ArkaOrders.reviewed(p).takeIf { it.isNotEmpty() } } ?: listOf(dicho)
+        return nombres.firstNotNullOfOrNull { InstalledApps.best(it, apps) }?.pkg.orEmpty()
+    }
 
     /** Quién manda en el teléfono ahora mismo. `sabe`: false si Android no lo dijo. */
     fun activas(): String = JSONArray().also { a -> Papel.entries.forEach { p ->

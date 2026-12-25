@@ -24,6 +24,8 @@ object Parser {
     fun parse(raw: String, today: java.time.LocalDate = java.time.LocalDate.now()): Command {
         // Before any other rule: «hazme una página web con un vídeo de YouTube» only opens Código.
         if (ArkaOrders.newPage(raw)) return Command(Action.ARKA_PAGE, mapOf("page" to ArkaOrders.Page.CODE_NEW.name), origin = Origin.PERSON)
+        // «Qué puede hacer la app Spotify» only looks at it.
+        if (ArkaOrders.reviewed(raw).isNotEmpty()) return Command(Action.ARKA_PAGE, mapOf("page" to ArkaOrders.Page.REVIEW_APP.name), origin = Origin.PERSON)
         val parsed = basic(raw, today)
         val recognized = parsed.copy(slots = parsed.slots.mapValues { (k, v) -> if (k in freeText) keepCase(v, Words.original(raw, v) ?: v) else v })
         // «… en Spotify / YouTube»: the order is that app's, never Stone's ([OutsidePlayers]).

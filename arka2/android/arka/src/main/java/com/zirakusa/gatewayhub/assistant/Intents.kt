@@ -41,16 +41,16 @@ object Intents {
     /** Only split text arguments when their boundaries are known. */
     fun split(text: String, parse: (String) -> Command): List<String> {
         val whole = clean(text)
-        if (ArkaOrders.newPage(whole)) return listOf(whole)
+        if (ArkaOrders.takesTheRest(whole)) return listOf(whole)
         if (whole.length > 400 || QuickOrders.webQuery(whole) != null) return listOf(whole)
         val first = parse(whole)
         // A message's text goes to someone else: always whole. A note may end where a clear order begins.
         if (first.action == Action.MESSAGE && first["text"] != null) return listOf(whole)
         if (first.action == Action.NOTE) return freeText(whole, parse)
-        // «Enciende la linterna y hazme una página web con…»: from the page on, it is all the page's.
+        // «Enciende la linterna y hazme una página web con…»: from the page on, it is all the page's. The same for an app to look at.
         for (j in joints.findAll(whole)) {
             val rest = clean(whole.substring(j.range.last + 1))
-            if (!ArkaOrders.newPage(rest)) continue
+            if (!ArkaOrders.takesTheRest(rest)) continue
             val before = split(whole.substring(0, j.range.first), parse)
             return if (before.all { complete(parse(it)) }) before + rest else listOf(whole)
         }

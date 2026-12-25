@@ -59,6 +59,26 @@ class OrdenesDelChatTest {
         assertEquals(listOf("torch true"), manos.done)
     }
 
+    /** Lo que va detrás de la app que se mira es de la pregunta: ni llama, ni escribe, ni pone nada. */
+    @Test fun loQueSigueALaAppNoSonOrdenes() {
+        for (t in listOf("qué puede hacer la app WhatsApp y llama a Ana", "qué permisos tiene la app Banco y pon una alarma a las 7", "analiza la app WhatsApp y manda un mensaje a Luis: hola",
+            "revisa la aplicación WhatsApp, sube el volumen al 80 y anota comprar pan", "qué puede hacer la app Spotify y pon música", "qué puede hacer la app YouTube")) {
+            assertEquals(t, listOf(REVISAR_APP), nuevas().atender(t, false, "a").map { it.pagina })
+        }
+        assertTrue(manos.done.toString(), manos.done.isEmpty()); assertTrue(manos.notes.isEmpty())
+        assertEquals(listOf(null, REVISAR_APP), nuevas().atender("enciende la linterna y qué puede hacer la app WhatsApp y llama a Ana", false, "a").map { it.pagina })
+        assertEquals(listOf("torch true"), manos.done)
+        // «Analiza un apk» está completa: lo de detrás es otra orden, como con «abre código».
+        assertEquals(listOf(REVISAR, null), nuevas().atender("analiza un apk y apaga la linterna", false, "a").map { it.pagina })
+    }
+
+    @Test fun revisarSoloSiHablaDeUnaApp() {
+        fun es(t: String, vararg hay: String) = FiltroDelChat.esOrden(t, com.zirakusa.gatewayhub.assistant.Parser.parse(t), tieneApp = { n -> n in hay })
+        assertTrue(es("analiza la app WhatsApp", "whatsapp")); assertTrue(es("analiza la app WhatsApp y dime si es segura", "whatsapp"))
+        assertFalse(es("analiza la aplicación de la ley de aguas")); assertFalse(es("analiza la app WhatsApp"))
+        assertTrue(es("qué puede hacer la app Banco Falso")); assertFalse(es("qué puede hacer la app para que mis clientes compren más cosas"))
+    }
+
     @Test fun unaAlarma() {
         val r = nuevas().atender("Pon una alarma a las 7", false, "a").single()
         assertEquals(Estado.HECHO, r.estado); assertEquals("Reloj", r.app); assertEquals("Alarma a las 7:00.", r.texto); assertNull(r.pide)

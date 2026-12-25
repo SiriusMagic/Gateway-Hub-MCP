@@ -1,6 +1,7 @@
 package com.zirakusa.gatewayhub.chat
 
 import com.zirakusa.gatewayhub.assistant.Action
+import com.zirakusa.gatewayhub.assistant.ArkaOrders
 import com.zirakusa.gatewayhub.assistant.Catalog
 import com.zirakusa.gatewayhub.assistant.Command
 import com.zirakusa.gatewayhub.assistant.MediaKey
@@ -87,7 +88,9 @@ internal object FiltroDelChat {
         if (c.action in setOf(Action.UNKNOWN, Action.CHAT, Action.PHONE_MCP)) return false
         if (c["follow"] != null || c.action == Action.UNDO) return true
         // «Abre código», «haz una página en html»: aquí esas palabras no son de un texto. Solo abren Código.
-        if (c["page"] == "CODE" || c["page"] == "CODE_NEW") return true
+        if (c["page"] == "CODE" || c["page"] == "CODE_NEW" || c["page"] == "REVIEW") return true
+        // «Analiza la aplicación de la ley» no habla de ninguna app: eso es para el modelo.
+        if (c["page"] == "REVIEW_APP") return ArkaOrders.reviewed(dicho).let { r -> r.any(tieneApp) || ArkaOrders.asksWhatAppCan(dicho) && r.any { it.split(' ').size <= 3 } }
         // «¿Por qué no suena esta canción?» es una frase fija para Stone; los demás «por qué» son del modelo.
         if (c["tool"] != "stone_troubleshoot" && pideTexto.containsMatchIn(t)) return false
         // El texto de un mensaje o de una nota es de la persona: puede hablar de poemas o de código.

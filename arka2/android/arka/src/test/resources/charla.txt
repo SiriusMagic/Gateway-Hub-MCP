@@ -268,3 +268,7 @@ cuántas letras tiene murciélago
 ¿Cómo hago una página web?
 Escribe una página sobre el mar
 Explícame este código html
+Analiza la aplicación de la ley en este caso
+Revisa la app que estoy programando y dime qué mejorar
+¿Qué puede hacer una app por mi negocio?
+¿Qué permisos necesito para abrir un restaurante?
