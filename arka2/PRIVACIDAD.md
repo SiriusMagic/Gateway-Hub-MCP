@@ -9,7 +9,8 @@ Los chats, la memoria, los proyectos de Código, las frases enseñadas, las tare
 últimos cierres. Está en el espacio privado de Arka y fuera de las copias de
 seguridad de Android. Al desinstalar se borra.
 
-La clave de tu Workflow se cifra con el almacén de claves de Android.
+La clave de tu Workflow y la del teléfono servidor se cifran con el almacén de claves
+de Android.
 
 ## Qué sale del teléfono
 
@@ -19,9 +20,14 @@ La clave de tu Workflow se cifra con el almacén de claves de Android.
   recibe la conversación visible de ese chat y las instrucciones del Pal. Un chat
   copiado de 1.1.2 cuenta igual. No recibe los otros chats, la memoria, las
   órdenes que hizo Arka ni las imágenes.
+- **Teléfono servidor**: solo si lo emparejas y lo eliges. Ese teléfono recibe lo que
+  se ve en el chat y las instrucciones del Pal y, en Código, los archivos que lea el
+  modelo. Va cifrado por tu Wi-Fi, sin pasar por internet, y solo al teléfono del QR,
+  que no lo guarda ni lo registra. No recibe la memoria, los otros chats ni las
+  imágenes. Aquí no se tapa nada: es un teléfono tuyo.
 - **Tareas**: solo mandan su pregunta a tu Workflow, a la hora que pusiste.
 
-Antes de salir se tapan los códigos, claves, frases de recuperación, tarjetas y
+Antes de salir hacia tu Workflow se tapan los códigos, claves, frases de recuperación, tarjetas y
 cuentas que Arka reconoce. Va por patrones: alguno puede pasar.
 
 Lo que hacen por su cuenta otras apps que Arka abre (una búsqueda web, un
@@ -32,12 +38,12 @@ reproductor) depende de ellas.
 Solo si la persona elige Arka en Android. Escucha desde el gesto hasta la primera
 pausa, y el sonido no se guarda. Rechaza lo que Android le ofrece de la pantalla:
 ni texto ni capturas. Bloqueado no hace nada. Lo que se dice en el panel no va a
-tu Workflow ni al historial de chats.
+tu Workflow, al teléfono servidor ni al historial de chats.
 
 ## Código
 
 Los proyectos y sus conversaciones están en el teléfono y los lee solo el modelo del
-teléfono, nunca tu Workflow. La página que se prueba no tiene internet. Un proyecto
+teléfono, o el del teléfono servidor si lo elegiste; nunca tu Workflow. La página que se prueba no tiene internet. Un proyecto
 solo sale si guardas o compartes su ZIP.
 
 ## Revisar una app

@@ -4,6 +4,22 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.0-a1 (versionCode 105), de prueba
+
+- **Teléfono servidor**, en Ajustes. Otro teléfono tuyo con Arka Servidor 1.0.0-a1
+  ejecuta el modelo y Arka lo usa por la Wi-Fi de casa, cifrado. Se empareja escaneando
+  su QR o pegando el código, y tocando «Dejar entrar» en el otro.
+- Sale en el selector de modelos como «Modelo de <nombre>». El chat dice siempre cuándo
+  contesta el otro teléfono.
+- Si no contesta, se dice y se ofrece el modelo de aquí. Nunca cambia solo.
+- Código también puede usarlo, si su contexto llega a 8.192.
+- «Usa el teléfono servidor», «deja de usar el teléfono servidor» y «abre teléfono
+  servidor».
+- Arka sigue sin abrir ningún puerto y sin permisos nuevos.
+
+Sin probar entre dos teléfonos: la Wi-Fi real, el Keystore dentro del cifrado, la
+cámara leyendo el QR y la velocidad. Falta Wi-Fi Direct.
+
 ## 2.2.0 (versionCode 104)
 
 La 2.2.0-a2 con el número definitivo. El propietario la recibió y dio el visto bueno para

@@ -26,10 +26,11 @@ Lee antes `ARQUITECTURA.md`.
 ## Seguridad
 
 - Todo lo que sale a internet pasa por `src/net/`, `red/NetGate.kt` o, para tu
-  Workflow, `data/InternetExit.kt`. `src/net/__tests__/guardia.test.ts` falla si
+  Workflow, `data/InternetExit.kt`. Al teléfono servidor solo se llama desde
+  `telefonoservidor/cliente`. `src/net/__tests__/guardia.test.ts` falla si
   no. Nada abre un puerto.
 - Solo el texto de la persona llega a Arka como orden; nunca el del modelo, el
-  de tu Workflow ni el de otra app. Lo que viene de fuera o de un chat antiguo
+  de tu Workflow, el del teléfono servidor ni el de otra app. Lo que viene de fuera o de un chat antiguo
   lleva `metadata.soloModelo`.
 - Lo que falta por confirmar (`espera`) nunca se muestra como hecho.
 - El modelo no ve las órdenes que resolvió Arka (`MODELO_VE_ORDENES`).
@@ -46,6 +47,10 @@ Lee antes `ARQUITECTURA.md`.
 - El agente de Código no recibe herramientas nuevas sin pensar qué pasa si un archivo
   importado le da órdenes. Nada de red, de otras apps ni de borrar sin preguntar.
   Lo hecho se cuenta comparando archivos, nunca por lo que dice el modelo.
+
+- Teléfono servidor: su token, su huella y su dirección no pasan a JavaScript. Lo que
+  contesta es texto no fiable. Si falla, no se cambia de modelo sin que la persona toque.
+  El protocolo se cambia en las dos copias (aquí y en `servidor/`).
 
 - Revisar una app: el APK es hostil. Un bucle que decida el archivo pasa por `Gasto`, y
   un texto suyo por `limpio` antes de enseñarse. Al modelo no le llega ninguno.

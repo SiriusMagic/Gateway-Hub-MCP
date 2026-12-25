@@ -9,8 +9,8 @@ Arka no abre ningún puerto. El que escucha es esta app, y solo mientras la enci
 ## Cómo se usa
 
 1. En el teléfono viejo: elige un modelo (se descarga de Hugging Face o se toma de un archivo) y toca **Encender**.
-2. Toca **Añadir un teléfono**: sale un QR que vale una vez y dos minutos. También se puede copiar el código.
-3. En Arka: Ajustes › Arka › Teléfono servidor, y escanea o pega.
+2. Toca **Emparejar un teléfono**: sale un QR que vale una vez y dos minutos. También se puede copiar el código.
+3. En Arka: Ajustes › Teléfono servidor, y escanea o pega.
 4. En el teléfono viejo aparece «¿Dejar entrar a…?». Toca que sí.
 
 Desde entonces, en el selector de modelos de Arka sale «Modelo de <nombre>». Mientras contesta el otro teléfono, el chat lo

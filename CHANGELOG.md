@@ -1,3 +1,14 @@
+## 2.3.0-a1 (versionCode 105), de prueba
+
+- **Teléfono servidor:** un teléfono viejo ejecuta el modelo y Arka lo usa por tu Wi-Fi.
+- **Se empareja con un QR:** y un toque en el otro teléfono.
+- **Arka sigue sin puertos:** escucha la otra app, Arka Servidor.
+- **Sabes quién contesta:** el chat lo dice y nunca cambia solo.
+- Necesita Arka Servidor 1.0.0-a1 en el otro teléfono (`servidor/`). Sale en el selector de modelos; Código también lo usa.
+- «Usa el teléfono servidor» y «deja de usar el teléfono servidor», desde el chat.
+
+Sin permisos nuevos. No se ha probado entre dos teléfonos, y todavía no usa Wi-Fi Direct. Sin publicar.
+
 ## 2.2.0 (versionCode 104)
 
 - **Revisar una app:** dice en palabras qué puede hacer una app instalada o un APK, APKS, APKM o XAPK, sin abrirla.

@@ -4,7 +4,8 @@ Solo lo pendiente; lo hecho está en `CHANGELOG.md`.
 
 ## Siguiente
 
-- **Arka Servidor:** otra app para que un teléfono viejo preste su modelo a Arka por Wi-Fi. Arka seguirá sin puertos.
+- **Arka Servidor:** hecha la primera entrega (1.0.0-a1 y Arka 2.3.0-a1, Wi-Fi de casa), sin probar entre dos teléfonos. Falta
+  Wi-Fi Direct, para usarlo sin una Wi-Fi común.
 - **Revisar una app:** no mira el JavaScript compilado ni las bibliotecas nativas por dentro.
 - **Código:** devolver los cambios a la carpeta importada, `import` entre archivos de JavaScript y pasar de una página a otra
   tocando un enlace.

@@ -11,6 +11,7 @@ gateway-hub-mcp/
 │   ├── android/Arka-*.apk  # El APK publicado (fichero normal de git, no LFS)
 │   ├── patches/            # Cambios a bibliotecas (patch-package)
 │   └── scripts/            # Licencias, textos y análisis del APK
+├── servidor/               # Arka Servidor, OTRA app: un teléfono viejo presta su modelo por la Wi-Fi → servidor/ARQUITECTURA.md
 ├── worker/                 # EJEMPLO opcional (Cloudflare Worker, MCP): Arka no lo usa y no se publica solo
 │   ├── src/                # Notas y utilidades por MCP, agentes, panel /admin → worker/README.md y worker/MODULES.md
 │   └── test/
@@ -20,9 +21,10 @@ gateway-hub-mcp/
 ## Reglas
 
 1. **Una sola puerta de red.** `src/net/` y `red/NetGate.kt` solo dejan leer de Hugging Face, por HTTPS y tras una acción de
-   la persona. La salida a internet (`data/InternetExit.kt`) es la única que envía contenido, a la dirección que puso la
-   persona y si la encendió. Nada de direcciones fijas de un proveedor de IA.
-2. **Ningún puerto abierto.** Las apps de la familia hablan con Arka por un canal firmado (`FAMILIA.md` §3), nunca por un
+   la persona. La salida a internet (`data/InternetExit.kt`) es la única que envía contenido a internet, a la dirección que
+   puso la persona y si la encendió. Al teléfono servidor se llega solo por la Wi-Fi, con la huella y el token de su QR. Nada de direcciones fijas de un proveedor de IA.
+2. **Arka no abre ningún puerto.** El único puerto es de Arka Servidor, otra app, mientras la persona lo tiene encendido y
+   solo en su Wi-Fi. Las apps de la familia hablan con Arka por un canal firmado (`FAMILIA.md` §3), nunca por un
    puerto, un relay ni el Worker. `scripts/analizar-apk.js` lo busca en el APK compilado.
 3. **Lo que se puede abrir desde fuera** está en la lista de `ManifiestoTest`, cada cosa con su permiso de firma o del
    sistema; añadir algo exige cambiar esa prueba y decir quién lo llama.

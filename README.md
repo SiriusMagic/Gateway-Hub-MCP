@@ -57,6 +57,8 @@ Más en [`arka2/PRIVACIDAD.md`](arka2/PRIVACIDAD.md) y [`arka2/PERMISOS.md`](ark
 
 ## Carpetas
 
+- **`servidor/`**: Arka Servidor, otra app, de prueba y sin publicar: un teléfono viejo presta su modelo a Arka por la Wi-Fi.
+  [`servidor/README.md`](servidor/README.md).
 - **`arka2/`**: Arka 2, la app. Cómo compilarla y probarla: [`arka2/README.md`](arka2/README.md).
 - **`worker/`**: un Worker de Cloudflare **de ejemplo y opcional**. Arka no lo usa ni lo necesita, y no se publica solo.
 

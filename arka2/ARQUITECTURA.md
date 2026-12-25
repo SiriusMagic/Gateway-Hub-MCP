@@ -19,7 +19,8 @@ misma firma que 1.1.2.
 1. La persona escribe o habla. `src/arka/ordenes.ts` pregunta a Arka si es una
    orden (3 segundos como mucho; si no contesta, no lo es).
 2. Si lo es, Arka la hace y contesta. No interviene ningún modelo.
-3. Si no lo es, contesta el modelo elegido: uno del teléfono o tu Workflow.
+3. Si no lo es, contesta el modelo elegido: uno del teléfono, el del teléfono
+   servidor o tu Workflow.
 
 Lo que lleva `soloModelo` se salta el paso 1: lo compartido desde otra app, lo
 que la persona marcó como «no era una orden» y los mensajes copiados de 1.1.2.
@@ -40,7 +41,7 @@ lo que Android ata. No usa React Native, así que se abre sin esperarlo.
 - **Voz** (`OidoDelTelefono`, `voz/`). El modelo que se eligió para dictar, con su
   propia copia de Whisper (`arka_whisper.cpp`, sobre las fuentes de whisper.rn) o
   Cohere. Se suelta de la memoria a los 30 segundos de cerrar.
-- **Modelo.** Solo el del teléfono y solo si está cargado (`MotorDeArka.pide`).
+- **Modelo.** Solo el de este teléfono y solo si está cargado (`MotorDeArka.pide`).
 - **`SinDictado`.** Android no acepta un asistente sin reconocedor de voz, y mientras
   Arka lo sea lo usa para las apps que piden el del teléfono. Contesta que no, sin
   micrófono: esas apps pueden decir que el dictado no está disponible.
@@ -72,7 +73,8 @@ Un agente que escribe páginas web dentro de un proyecto. Tres partes:
   `VistaAislada`. Allí `localStorage` es de mentira y no se guarda.
 
 El modelo es el del chat, prestado como a Notas: si la persona escribe en el chat,
-el agente se para. Necesita 8.192 de contexto. Nunca usa tu Workflow.
+el agente se para. Necesita 8.192 de contexto. Puede ser el del teléfono servidor, si
+llega a ese contexto. Nunca usa tu Workflow.
 
 **Sin herramienta MCP, a propósito.** Pedirlo desde fuera sería dejar que otra app
 escribiera programas y los viera correr en Arka, y el trabajo dura minutos con la
@@ -82,6 +84,40 @@ ir a Arka.
 
 No hace: devolver los cambios a la carpeta importada (sale un ZIP), módulos de
 JavaScript entre archivos (`import`), ni pasar de página tocando un enlace.
+
+## Teléfono servidor
+
+Otro teléfono de la persona, con la app Arka Servidor (`servidor/`), ejecuta el modelo y
+Arka lo usa por la Wi-Fi de casa. **Arka solo llama; el puerto es de la otra app.** El
+protocolo, sus límites y sus ataques están en `servidor/ARQUITECTURA.md`.
+
+- **`telefonoservidor/`** (`:arka`): el protocolo y el cliente, sin Android. `Tramas` y
+  `CodigoDeEmparejar` son la misma copia que en el servidor, y una prueba las compara.
+- **`servidor/TelefonoServidor`**: guarda a quién llamar. El token está cerrado en el
+  Keystore y JavaScript no puede pedirlo, ni la huella ni la dirección. Llama siempre por
+  la red Wi-Fi, aunque haya datos o VPN, y solo a una dirección privada. Durante el saludo
+  compara la huella del certificado con la del QR; si no es, no envía nada.
+- **`src/arka/servidor.ts`**: un motor más de `completionEngines`, y «Modelo de <nombre>»
+  en el selector. El QR se lee en `:app` (`LectorDeQr`, cámara y ZXing), sin pasar por
+  JavaScript, y su pantalla no se puede capturar.
+- **Cambiar de modelo lo hace la persona.** Si el otro no contesta, se dice y se ofrece el
+  de aquí; no se cambia solo ni se va a internet. Cada respuesta del otro teléfono lo
+  lleva escrito.
+- **Lo que contesta es texto no fiable**, como lo de cualquier modelo: no llega a las
+  órdenes, y las herramientas las ejecuta Arka con sus preguntas.
+
+Quién lo usa: el chat y Código. No lo usan el panel del asistente, las tareas ni las apps
+que piden prestado el modelo (Notas, Grabadora): esas piden «el de este teléfono».
+
+No se tapan códigos ni claves como al salir a internet: es un teléfono de la persona, lo
+aceptó con un toque en cada uno, y tapar trozos rompería los archivos de Código.
+
+**Sin herramienta MCP, a propósito.** Otra app podría decidir a qué teléfono va el chat.
+Hay órdenes: «usa el teléfono servidor», «deja de usar el teléfono servidor» y «abre
+teléfono servidor». Usar y dejar solo valen dichas dentro de Arka; en el panel del
+asistente se ofrece ir a Arka, y desde otra app no hacen nada.
+
+Todavía no hay Wi-Fi Direct: Arka reconoce ese QR y dice que no lo usa.
 
 ## Revisar una app
 
@@ -125,13 +161,16 @@ dentro ni lo que la app descargue después.
 
 ## Red
 
-- Ningún puerto abierto.
+- Ningún puerto abierto. El teléfono servidor escucha en su app, no en esta.
 - Dos puertas, una en `src/net/` y otra en `android/app/.../red/`, dejan leer
   solo de Hugging Face y sus servidores de descarga, por HTTPS, y solo tras una
   acción de la persona. La nativa comprueba cada redirección. En la compilación
   de desarrollo no se instala, porque Metro la necesita abierta.
-- La salida a internet (`data/InternetExit.kt`) es la única que envía contenido:
-  a la dirección que puso la persona, si la encendió.
+- La salida a internet (`data/InternetExit.kt`) es la única que envía contenido a
+  internet: a la dirección que puso la persona, si la encendió.
+- El teléfono servidor (`telefonoservidor/cliente`) es la única otra salida, y no
+  va a internet: por la Wi-Fi, a la dirección privada y a la huella del QR.
+  `ExitRoutesTest` y `guardia.test.ts` fallan si aparece otra.
 - La vista previa de páginas HTML es propia (`:arka`, `vista/`). La CSP no cubre
   ni los formularios POST en Android ni WebRTC ni `dns-prefetch`, así que va en
   capas: la página en un marco `sandbox` sin origen; CSP en los dos documentos;
