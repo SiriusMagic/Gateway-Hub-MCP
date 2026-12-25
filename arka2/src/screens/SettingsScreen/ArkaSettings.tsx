@@ -1,11 +1,16 @@
-import React, {useContext} from 'react';
-import {View} from 'react-native';
+import React, {useContext, useEffect, useState} from 'react';
+import {AppState, View} from 'react-native';
 
 import {useNavigation, type NavigationProp} from '@react-navigation/native';
 import type {ParamListBase} from '@react-navigation/native';
 import {observer} from 'mobx-react-lite';
 import {Card, List, Switch, Text} from 'react-native-paper';
 
+import {
+  abrirAjustesDelAsistente,
+  estadoDelAsistente,
+  hayAsistente,
+} from '../../arka/asistente';
 import {Divider} from '../../components';
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
@@ -22,6 +27,22 @@ export const ArkaSettings: React.FC = observer(() => {
   const l10n = useContext(L10nContext);
   const styles = createStyles(useTheme());
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
+
+  const [esAsistente, setEsAsistente] = useState(false);
+  useEffect(() => {
+    const leer = () => {
+      estadoDelAsistente().then(e => e && setEsAsistente(e.elegida));
+    };
+    leer();
+    // Se elige en una página de Android: al volver puede haber cambiado.
+    const vuelve = AppState.addEventListener('change', s => {
+      if (s === 'active') {
+        leer();
+      }
+    });
+    return () => vuelve.remove();
+  }, []);
+  const {assistant} = l10n.arka;
 
   const fila = (
     titulo: string,
@@ -73,6 +94,25 @@ export const ArkaSettings: React.FC = observer(() => {
             'arka-ordenes-switch',
           )}
           <Divider />
+          {hayAsistente() ? (
+            <>
+              <List.Item
+                title={assistant.row}
+                description={esAsistente ? assistant.rowOn : assistant.rowOff}
+                descriptionNumberOfLines={3}
+                right={flecha}
+                style={styles.enlace}
+                testID="arka-asistente"
+                onPress={async () => {
+                  // Sin esa página en este teléfono, la nuestra dice dónde buscar.
+                  if (!(await abrirAjustesDelAsistente())) {
+                    navigation.navigate(ROUTES.ARKA, {pagina: 'asistente'});
+                  }
+                }}
+              />
+              {enlace('asistente', assistant.title, assistant.link)}
+            </>
+          ) : null}
           {enlace('apps', l10n.arka.apps.title, l10n.arka.apps.link)}
           {enlace('frases', l10n.arka.phrases.title, l10n.arka.phrases.link)}
           {enlace('memoria', l10n.arka.memory.title, l10n.arka.memory.link)}

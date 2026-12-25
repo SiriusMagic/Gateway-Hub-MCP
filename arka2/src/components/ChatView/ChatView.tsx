@@ -442,7 +442,13 @@ export const ChatView = observer(
     const vozAbierta = voiceModeStore.isOpen;
     React.useEffect(() => {
       // Con el modo voz abierto no hay caja que rellenar.
-      if (!pendiente || !isFocused || vozAbierta) {
+      // Las páginas las abre `ChatScreen`.
+      if (
+        !pendiente ||
+        pendiente.tipo === 'pagina' ||
+        !isFocused ||
+        vozAbierta
+      ) {
         return;
       }
       // En un chat nuevo. El efecto de arriba pone antes su borrador en la caja.
@@ -464,6 +470,10 @@ export const ChatView = observer(
             }
           })
           .catch(() => {});
+      } else if (pendiente.tipo === 'dicho') {
+        // Lo que la persona le dijo al panel del asistente. Lo envía ella.
+        const {texto} = pendiente;
+        setInputText(prev => [prev, texto].filter(Boolean).join('\n\n'));
       } else if (pendiente.tipo === 'compartido') {
         // Solo rellena la caja, detrás de lo que hubiera. Lo envía la persona.
         const {texto, imagenes, cortado, sinLeer} = pendiente;

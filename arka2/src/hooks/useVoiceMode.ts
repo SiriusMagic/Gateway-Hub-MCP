@@ -10,6 +10,7 @@ import {
   type AudioInterruptionProps,
 } from '@pocketpalai/react-native-speech';
 
+import {alAbrirElPanel} from '../arka/asistente';
 import {
   ASR_BITS_PER_SAMPLE,
   ASR_CHANNELS,
@@ -626,6 +627,8 @@ export function useVoiceMode({
     const interruptions = onAudioInterruption(event =>
       controller.onAudioInterruption(event),
     );
+    // El asistente del teléfono, encima de Arka: un solo micrófono.
+    const dejarElPanel = alAbrirElPanel(() => controller.exit('assistant'));
     let appState = AppState.currentState;
     const subscription = AppState.addEventListener(
       'change',
@@ -660,6 +663,7 @@ export function useVoiceMode({
     );
     return () => {
       interruptions.remove();
+      dejarElPanel();
       subscription.remove();
       disposeChatWatch();
       controller.dispose();

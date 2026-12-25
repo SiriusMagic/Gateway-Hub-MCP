@@ -1985,6 +1985,34 @@
       "oldFileAsk": "Delete the old chats file?",
       "oldFileDamaged": "Chats that could not be read in full: {{n}}. What could not be read is only in that file and will be lost.",
       "oldFileWhat": "The copied chats stay in the history. This cannot be undone."
+    },
+    "assistant": {
+      "title": "How the assistant works",
+      "link": "What it can do, what it never does, and what it needs.",
+      "row": "Phone assistant",
+      "rowOn": "Arka is your assistant. Tap to change it in Android.",
+      "rowOff": "Arka is not your assistant. Tap to choose it in Android, under “Digital assistant app”.",
+      "isOn": "Arka is this phone’s assistant",
+      "isOff": "Arka is not this phone’s assistant",
+      "gesture": "Your phone decides the gesture. On most, swipe in from a bottom corner or hold the power button. You can see it or change it in the phone’s settings, under gestures or the power button.",
+      "choose": "Choose Arka in Android",
+      "change": "Change or remove it",
+      "noSettings": "This phone didn’t open that page. Look for “Digital assistant app” in its settings.",
+      "needsTitle": "What it needs",
+      "micOk": "Microphone: allowed.",
+      "micMissing": "Microphone: Arka doesn’t have permission.",
+      "micAllow": "Allow microphone",
+      "voiceOk": "Voice model: ready. It is the same one as in the chat.",
+      "voiceMissing": "Voice model: missing. Without it, Arka can’t understand what you say.",
+      "voiceDownload": "Download ({{size}} MB)",
+      "voiceFailed": "The download failed. Try again.",
+      "doesTitle": "What it does",
+      "does": "A panel opens from the bottom and listens until you pause. It does the same orders as the chat, in Spanish. If it isn’t an order, the chat’s model answers, but only if it is already loaded; otherwise you can continue in Arka.\n\nCalls, messages, deleting and anything that leaves the phone ask first, and only a tap on Yes counts. That way a video or a web page can’t say it for you.",
+      "limitsTitle": "What it never does",
+      "limits": "With the phone locked it does nothing: it doesn’t listen, obey or show earlier texts.\n\nIt doesn’t listen in the background or have a wake word. It doesn’t read your screen or take screenshots. Other apps can’t open it. From the panel nothing goes to your Workflow.",
+      "sideTitle": "Good to know",
+      "side": "While Arka is the assistant, an app that dictates with the phone’s own recognizer may say it isn’t available: Arka doesn’t listen for other apps. Keyboards with their own dictation keep working.",
+      "took": "The panel took {{ms}} ms to open last time."
     }
   }
 }

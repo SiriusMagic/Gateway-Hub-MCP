@@ -7,6 +7,7 @@ import DeviceInfo from 'react-native-device-info';
 import {onAudioInterruption} from '@pocketpalai/react-native-speech';
 import {check} from 'react-native-permissions';
 
+import {alAbrirElPanel} from '../../arka/asistente';
 import {modelsList} from '../../../jest/fixtures/models';
 import {
   ASR_CHUNK_BYTES,
@@ -39,6 +40,9 @@ import type {VoiceTurnEvents, VoiceTurnOutcome} from '../../services/voice';
 
 import {useVoiceMode} from '../useVoiceMode';
 
+jest.mock('../../arka/asistente', () => ({
+  alAbrirElPanel: jest.fn(() => () => {}),
+}));
 jest.mock('../../services/tts/voiceFiles', () => ({
   hasVoiceFile: jest.fn(),
   ensureVoiceFile: jest.fn(),
@@ -1854,6 +1858,16 @@ describe('useVoiceMode', () => {
       expect(AudioRecord.init).toHaveBeenCalledTimes(1);
       expect(voiceModeStore.phase).toBe('listening');
     });
+  });
+
+  it('el panel del asistente encima de Arka apaga el modo voz', async () => {
+    const {enter} = renderVoiceMode();
+    await enter();
+    expect(voiceModeStore.phase).toBe('listening');
+    const {calls} = (alAbrirElPanel as jest.Mock).mock;
+    await act(async () => calls[calls.length - 1][0]());
+    expect(AudioRecord.stop).toHaveBeenCalled();
+    expect(voiceModeStore.phase).not.toBe('listening');
   });
 
   describe('audio interruptions', () => {

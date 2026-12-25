@@ -8,11 +8,15 @@ import android.os.Bundle
 import android.os.SystemClock
 import com.zirakusa.arka.MainActivity
 
-/** A qué se puede llegar desde fuera de la interfaz. No hay más destinos: ninguna página ni ninguna orden. */
+/** A qué se puede llegar desde fuera de la interfaz. No hay más destinos, y ninguno hace una orden. */
 sealed interface Entrada {
     /** El modo voz, con el micrófono. Solo desde el botón rápido o el atajo del icono. */
     data object Hablar : Entrada
     data object ChatNuevo : Entrada
+    /** Lo que la persona le dijo al panel del asistente: a la caja del chat, sin enviar. */
+    data class Dicho(val texto: String) : Entrada
+    /** Una página de Arka. Solo desde el panel del asistente. */
+    data class Pagina(val pagina: String) : Entrada
     /** Lo compartido desde otra app. [cortado]: no cabía entero; [sinLeer]: archivos que no se tomaron. */
     data class Compartido(val texto: String, val archivos: List<Uri>, val cortado: Boolean, val sinLeer: Int) : Entrada
 }

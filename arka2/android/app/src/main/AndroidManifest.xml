@@ -91,6 +91,31 @@
             </intent-filter>
         </service>
 
+        <!-- Arka como asistente del teléfono. Android exige que los tres servicios sean visibles para el sistema. A los dos
+             primeros solo los puede atar el sistema (BIND_VOICE_INTERACTION es suyo). No hay ninguna actividad para ASSIST:
+             esa la podría abrir cualquier app. -->
+        <service
+            android:name=".asistente.ArkaAsistente"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <meta-data android:name="android.voice_interaction" android:resource="@xml/asistente" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".asistente.SesionesDelAsistente"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        <!-- Obligatorio, pero no reconoce nada: siempre contesta que no y no abre el micrófono. Sin intent-filter, para que
+             no salga en ninguna lista. En Android 8 a 11 lo ata directamente la app que dicta; con un permiso solo del sistema
+             esa app se cerraría, así que pide el del micrófono, que toda app que dicta ya tiene. -->
+        <service
+            android:name=".asistente.SinDictado"
+            android:exported="true"
+            android:permission="android.permission.RECORD_AUDIO" />
+
         <service
             android:name="com.zirakusa.arka.download.DownloadJobService"
             android:permission="android.permission.BIND_JOB_SERVICE"

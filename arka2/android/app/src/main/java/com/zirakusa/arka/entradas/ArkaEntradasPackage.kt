@@ -22,6 +22,8 @@ class ArkaEntradasModule(context: ReactApplicationContext) : NativeArkaEntradasS
         when (val e = Entradas.toma()) {
             Entrada.Hablar -> promise.da("hablar")
             Entrada.ChatNuevo -> promise.da("nuevo")
+            is Entrada.Dicho -> promise.da("dicho", Compartir.Leido(e.texto, emptyList(), false, 0))
+            is Entrada.Pagina -> promise.da("pagina", Compartir.Leido(e.pagina, emptyList(), false, 0))
             is Entrada.Compartido -> Compartir.lee(reactApplicationContext, e) { promise.da("compartido", it) }
             null -> promise.da("")
         }

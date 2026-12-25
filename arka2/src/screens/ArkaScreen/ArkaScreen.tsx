@@ -17,6 +17,7 @@ import type {Translations} from '../../locales/types';
 import {useEstilos} from './piezas';
 import {AntesPage} from './AntesPage';
 import {AppsPage} from './AppsPage';
+import {AsistentePage} from './AsistentePage';
 import {FrasesPage} from './FrasesPage';
 import {MemoriaPage} from './MemoriaPage';
 import {SalidaPage} from './SalidaPage';
@@ -30,6 +31,10 @@ export const PAGINAS = {
     titulo: (l: Translations) => l.arka.before.title,
   },
   apps: {Pagina: AppsPage, titulo: (l: Translations) => l.arka.apps.title},
+  asistente: {
+    Pagina: AsistentePage,
+    titulo: (l: Translations) => l.arka.assistant.title,
+  },
   frases: {
     Pagina: FrasesPage,
     titulo: (l: Translations) => l.arka.phrases.title,

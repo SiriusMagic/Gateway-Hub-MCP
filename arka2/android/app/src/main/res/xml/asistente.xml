@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Con el teléfono bloqueado Android no lo ofrece como asistente de voz. `supportsAssist` solo dice que atiende el gesto:
+     lo que hay en pantalla se rechaza en `ArkaAsistente`. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.zirakusa.arka.asistente.SesionesDelAsistente"
+    android:recognitionService="com.zirakusa.arka.asistente.SinDictado"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false"
+    android:supportsLocalInteraction="false" />

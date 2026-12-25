@@ -91,6 +91,29 @@ describe('ChatView: entradas de fuera', () => {
     expect(enviar).not.toHaveBeenCalled();
   });
 
+  it('lo dicho al panel del asistente va a la caja, sin enviarse', async () => {
+    const u = monta();
+    await llega({tipo: 'dicho', texto: 'explícame la fotosíntesis'});
+    expect(u.getByTestId('chat-input').props.value).toBe(
+      'explícame la fotosíntesis',
+    );
+    expect(enviar).not.toHaveBeenCalled();
+    expect(voz).not.toHaveBeenCalled();
+    // Es de la persona: al enviarlo puede ser una orden.
+    expect(chatSessionStore.marcarSoloModelo).not.toHaveBeenCalledWith(
+      null,
+      true,
+    );
+    expect(entradas.pendiente).toBeUndefined();
+  });
+
+  it('las páginas no las atiende la caja', async () => {
+    const u = monta();
+    await llega({tipo: 'pagina', texto: 'memoria'});
+    expect(u.getByTestId('chat-input').props.value).toBe('');
+    expect(entradas.pendiente?.tipo).toBe('pagina');
+  });
+
   describe('«Compartir con»', () => {
     const caja = (u: ReturnType<typeof monta>) => u.getByTestId('chat-input');
 

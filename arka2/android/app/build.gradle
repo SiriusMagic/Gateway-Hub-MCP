@@ -88,8 +88,8 @@ android {
         // El de Arka 1.x. Las bibliotecas siguen en el de PocketPal (24).
         minSdkVersion 26
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 97
-        versionName "2.0.0"
+        versionCode 98
+        versionName "2.0.1-a1"
         ndk {
             abiFilters "arm64-v8a"
         }

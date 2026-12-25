@@ -18,13 +18,16 @@ import type {MessageType} from '../utils/types';
 const ESPERA_MAXIMA_MS = 3000;
 
 /** `prueba` y `modelos` son pantallas suyas; las demás, de Ajustes › Arka. */
-export type PaginaDeArka =
-  | 'prueba'
-  | 'modelos'
-  | 'memoria'
-  | 'salida'
-  | 'seguridad'
-  | 'tareas';
+export const PAGINAS_DE_ARKA = [
+  'prueba',
+  'modelos',
+  'memoria',
+  'salida',
+  'seguridad',
+  'tareas',
+  'asistente',
+] as const;
+export type PaginaDeArka = (typeof PAGINAS_DE_ARKA)[number];
 
 interface Opciones {
   porVoz?: boolean;
