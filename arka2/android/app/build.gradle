@@ -52,6 +52,9 @@ react {
     //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
     // hermesFlags = ["-O", "-output-source-map"]
 
+    // El JavaScript va comprimido en el APK: Arka lo descomprime en memoria al abrirse.
+    enableBundleCompression = true
+
     /* Autolinking */
     autolinkLibrariesWithApp()
 }
@@ -85,8 +88,8 @@ android {
         // El de Arka 1.x. Las bibliotecas siguen en el de PocketPal (24).
         minSdkVersion 26
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 96
-        versionName "2.0.0-a7"
+        versionCode 97
+        versionName "2.0.0"
         ndk {
             abiFilters "arm64-v8a"
         }
@@ -113,6 +116,12 @@ android {
     androidResources {
         // Solo los dos idiomas de Arka: los textos de las bibliotecas en otros no entran en el APK.
         localeFilters += ["en", "es"]
+    }
+
+    packaging {
+        // Las bibliotecas van comprimidas y Android las extrae al instalar. El APK baja a menos de la mitad (GitHub no
+        // acepta ficheros de 100 MB); a cambio, instalada ocupa más.
+        jniLibs { useLegacyPackaging = true }
     }
 
     testOptions {
