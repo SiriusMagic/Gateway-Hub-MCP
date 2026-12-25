@@ -9,6 +9,8 @@ local.properties
 *.iml
 *.hprof
 *.apk
+# El publicado, sí (.gitattributes de la raíz: sin LFS).
+!android/Arka-*.apk
 *.aab
 *.keystore
 *.jks

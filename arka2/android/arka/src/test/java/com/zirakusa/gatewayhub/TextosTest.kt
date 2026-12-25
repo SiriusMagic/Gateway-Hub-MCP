@@ -93,7 +93,8 @@ class TextosTest {
             "compass_turn" to """{"phase":"paused","degrees":370,"turns":1,"side":"right","affected_by_metal":true}""", "player_state" to """{"playing":true,"title":"Alone","artist":"Marshmello"}""",
             "sms_send_request" to """{"proposed":true}""", "calendar_event_create" to """{"pending":true}""")
         Idioma.en(true)
-        for ((herramienta, json) in casos) {
+        for ((herramienta, json) in casos + listOf("library_formats" to """{"formats":[{"format":"mp3","count":2},{"format":"unknown","count":1}],"convertedOriginalsNotListed":1}""",
+            "stone_troubleshoot" to """{"key":"NOT_PLAYABLE","cause":"x"}""")) {
             val dicho = Speech.say(herramienta, JSONObject(json), hoy)
             assertFalse("$herramienta: $dicho", pareceEspanol(dicho))
         }

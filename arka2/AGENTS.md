@@ -19,7 +19,8 @@ Lee antes `ARQUITECTURA.md`.
   de `Idioma.kt`; en avisos, `values/` (inglés) y `values-es/`, leídos con
   `Idioma.textos(contexto)`.
 - Una orden nueva necesita su pregunta, su respuesta y su nombre en inglés en
-  `SkillWords.kt`.
+  `SkillWords.kt`, un ejemplo en `Examples.kt` y su sitio en `SkillEffects` (si lee
+  o si cambia algo).
 - Falta uno y fallan `TextosTest`, `locales.test.ts` y `validate-l10n.js`.
 
 ## Seguridad
@@ -36,6 +37,9 @@ Lee antes `ARQUITECTURA.md`.
   rellena la caja. Lo que usan las apps de la familia pide `ACT` (`signature`) y
   comprueba la firma en cada llamada. `ManifiestoTest` tiene la lista exacta de
   componentes y permisos.
+- El panel del asistente solo lo abre Android. No añadas una actividad para
+  `ASSIST`: la abriría cualquier app. Una orden nueva pide un toque en el panel
+  mientras no esté en `ReglaDelPanel` como inofensiva.
 - No quites comprobaciones del canal entre apps: firma, `OriginRules`,
   `OutgoingCalls`.
 
@@ -49,3 +53,6 @@ Lee antes `ARQUITECTURA.md`.
   `= undefined`.
 - Los ficheros de 1.1.2 no se borran ni se cambian de formato sin que la persona
   lo pida.
+- Las bibliotecas nativas van comprimidas en el APK: nada puede cargarlas desde
+  dentro de él. `System.loadLibrary` y SoLoader las buscan donde Android las
+  extrajo (`BibliotecasTest`).

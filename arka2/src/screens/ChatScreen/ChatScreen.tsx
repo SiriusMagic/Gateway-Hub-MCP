@@ -17,7 +17,11 @@ import {
 import {PalSheet} from '../../components/PalsSheets';
 
 import {entradas} from '../../arka/entradas';
-import {hayOrdenes, type PaginaDeArka} from '../../arka/ordenes';
+import {
+  hayOrdenes,
+  PAGINAS_DE_ARKA,
+  type PaginaDeArka,
+} from '../../arka/ordenes';
 import {useChatSession, useVoiceMode} from '../../hooks';
 import {Pal} from '../../types/pal';
 
@@ -98,9 +102,20 @@ export const ChatScreen: React.FC = observer(() => {
   // El botón rápido, los atajos y «Compartir con» acaban siempre en el chat,
   // que los atiende en cuanto se ve (`ChatView`).
   React.useEffect(() => entradas.escuchar(), []);
-  const hayEntrada = !!entradas.pendiente;
+  const {pendiente} = entradas;
+  const hayEntrada = !!pendiente;
+  const paginaPedida =
+    pendiente?.tipo === 'pagina' ? pendiente.texto : undefined;
   React.useEffect(() => {
     if (!hayEntrada) {
+      return;
+    }
+    // Del panel del asistente: una página de Arka, y nada más.
+    if (paginaPedida !== undefined) {
+      entradas.atender();
+      if (PAGINAS_DE_ARKA.includes(paginaPedida as PaginaDeArka)) {
+        abrirPagina(paginaPedida as PaginaDeArka);
+      }
       return;
     }
     if (isVideoPal) {
@@ -108,7 +123,7 @@ export const ChatScreen: React.FC = observer(() => {
       chatSessionStore.setActivePal(undefined).catch(() => {});
     }
     navigation?.navigate(ROUTES.CHAT);
-  }, [hayEntrada, isVideoPal, navigation]);
+  }, [hayEntrada, paginaPedida, abrirPagina, isVideoPal, navigation]);
 
   const {handleSendPress, handleStopPress} = useChatSession(
     currentMessageInfo,

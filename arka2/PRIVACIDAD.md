@@ -27,6 +27,13 @@ cuentas que Arka reconoce. Va por patrones: alguno puede pasar.
 Lo que hacen por su cuenta otras apps que Arka abre (una búsqueda web, un
 reproductor) depende de ellas.
 
+## El asistente del teléfono
+
+Solo si la persona elige Arka en Android. Escucha desde el gesto hasta la primera
+pausa, y el sonido no se guarda. Rechaza lo que Android le ofrece de la pantalla:
+ni texto ni capturas. Bloqueado no hace nada. Lo que se dice en el panel no va a
+tu Workflow ni al historial de chats.
+
 ## Otras apps
 
 - Solo las apps firmadas con la misma clave pueden pedirle textos o

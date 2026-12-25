@@ -144,4 +144,18 @@
     <string name="tasks_exit_key">Tu Workflow no aceptó la clave.</string>
     <string name="tasks_exit_balance">Tu Workflow dice que no hay saldo.</string>
     <string name="tasks_exit_failed">Tu Workflow no contestó o contestó algo que no se entiende.</string>
+    <!-- El panel del asistente. -->
+    <string name="panel_bloqueado">Desbloquea el teléfono</string>
+    <string name="panel_dicho">«%1$s»</string>
+    <string name="panel_si">Sí</string>
+    <string name="panel_no">No</string>
+    <string name="panel_seguir">Seguir en Arka</string>
+    <string name="panel_cerrar">Cerrar</string>
+    <string name="panel_hablar">Hablar</string>
+    <string name="panel_ya">Ya terminé</string>
+    <string name="panel_toca">Toca para hablar</string>
+    <string name="panel_escucho">Te escucho…</string>
+    <string name="panel_escribo">Escribiendo lo que dijiste…</string>
+    <string name="panel_pienso">Un momento…</string>
+    <string name="panel_responde">Toca Sí o No. Aquí la voz no vale.</string>
 </resources>

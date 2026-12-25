@@ -21,6 +21,7 @@ import {
 } from 'react-native-gesture-handler';
 
 import {contarMigracion, migracionStore} from './src/arka/migracion';
+import {seguirLaVoz} from './src/arka/asistente';
 import {prestarMotor} from './src/arka/motor';
 import {ponerIdioma} from './src/arka/ordenes';
 import {avisarDelBorrado, salidaStore} from './src/arka/salida';
@@ -113,7 +114,12 @@ const App = observer(() => {
       .traerModelos()
       .then(() => contarMigracion(uiStore.l10n))
       .catch(() => {});
-    return prestarMotor();
+    const devolver = prestarMotor();
+    const dejarDeSeguir = seguirLaVoz();
+    return () => {
+      devolver();
+      dejarDeSeguir();
+    };
   }, []);
 
   return (

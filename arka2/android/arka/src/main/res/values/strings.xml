@@ -138,4 +138,18 @@
     <string name="tasks_exit_key">Your Workflow did not accept the key.</string>
     <string name="tasks_exit_balance">Your Workflow says there is no balance.</string>
     <string name="tasks_exit_failed">Your Workflow did not answer, or answered something that can’t be understood.</string>
+    <!-- El panel del asistente. -->
+    <string name="panel_bloqueado">Unlock the phone</string>
+    <string name="panel_dicho">“%1$s”</string>
+    <string name="panel_si">Yes</string>
+    <string name="panel_no">No</string>
+    <string name="panel_seguir">Continue in Arka</string>
+    <string name="panel_cerrar">Close</string>
+    <string name="panel_hablar">Talk</string>
+    <string name="panel_ya">I’m done</string>
+    <string name="panel_toca">Tap to talk</string>
+    <string name="panel_escucho">Listening…</string>
+    <string name="panel_escribo">Writing what you said…</string>
+    <string name="panel_pienso">One moment…</string>
+    <string name="panel_responde">Tap Yes or No. Your voice doesn’t count here.</string>
 </resources>

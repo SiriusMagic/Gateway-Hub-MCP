@@ -46,6 +46,28 @@ class ManifiestoTest {
         assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", paquete.services.orEmpty().single { it.name.endsWith("HablarTile") }.permission)
     }
 
+    /**
+     * El asistente: solo el sistema ata el panel, y nada más responde a ASSIST. Lo tercero que Android obliga a exportar
+     * pide el permiso del micrófono y no reconoce nada (`AsistenteTest`).
+     */
+    @Test
+    fun elAsistenteSoloLoAtaElSistema() {
+        val piezas = paquete.services.orEmpty().filter { ".asistente." in it.name }.associate { it.name.substringAfterLast('.') to it.permission }
+        assertEquals(
+            mapOf(
+                "ArkaAsistente" to "android.permission.BIND_VOICE_INTERACTION",
+                "SesionesDelAsistente" to "android.permission.BIND_VOICE_INTERACTION",
+                "SinDictado" to "android.permission.RECORD_AUDIO",
+            ),
+            piezas,
+        )
+        val pm = contexto.packageManager
+        for (a in listOf(Intent.ACTION_ASSIST, Intent.ACTION_VOICE_COMMAND, Intent.ACTION_SEARCH_LONG_PRESS, "android.intent.action.VOICE_ASSIST", "android.speech.action.VOICE_SEARCH_HANDS_FREE"))
+            assertTrue(a, pm.queryIntentActivities(Intent(a).setPackage(contexto.packageName), 0).isEmpty())
+        assertTrue("no sale en la lista de reconocedores", pm.queryIntentServices(Intent("android.speech.RecognitionService").setPackage(contexto.packageName), 0).isEmpty())
+        assertTrue(paquete.activities.orEmpty().none { ".asistente." in it.name } && paquete.receivers.orEmpty().none { ".asistente." in it.name })
+    }
+
     @Test
     fun loDemasExportadoExigeUnPermisoDeAndroid() {
         val abiertos = (paquete.services.orEmpty().filter { it.exported && it.permission == null } +

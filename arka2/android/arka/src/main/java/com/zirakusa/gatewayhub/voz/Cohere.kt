@@ -37,7 +37,10 @@ class Cohere internal constructor(private val decoder: File, private val encoder
 
     /** `[[inicio, fin, texto]…]`, en ms; null si se paró. [pcm16]: 16 kHz mono, 16 bits, el byte bajo primero. */
     fun transcribir(pcm16: ByteArray, idioma: String, parar: AtomicBoolean): JSONArray? {
-        val pcm = FloatArray(pcm16.size / 2) { ((pcm16[2 * it].toInt() and 0xff) or (pcm16[2 * it + 1].toInt() shl 8)) / 32768f }
+        return transcribir(FloatArray(pcm16.size / 2) { ((pcm16[2 * it].toInt() and 0xff) or (pcm16[2 * it + 1].toInt() shl 8)) / 32768f }, idioma, parar)
+    }
+
+    fun transcribir(pcm: FloatArray, idioma: String, parar: AtomicBoolean): JSONArray? {
         val salida = JSONArray()
         for ((de, a) in trozos(pcm)) if (!trozo(pcm, de, a, idioma, parar, salida, partir = 2)) return null
         return salida
@@ -81,13 +84,16 @@ class Cohere internal constructor(private val decoder: File, private val encoder
             val sabidas = maximas.filter { it > 0 }
             return (if (sabidas.isEmpty()) nucleos / 2 else sabidas.count { it >= sabidas.max() * 3 / 4 }).coerceIn(1, 4)
         }
-    }
 
-    private object Nativo : Motor {
-        private val hilos by lazy {
+        /** Los de este teléfono. */
+        val nucleos by lazy {
             val n = Runtime.getRuntime().availableProcessors()
             hilos((0 until n).map { i -> runCatching { File("/sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq").readText().trim().toLong() }.getOrDefault(0) }, n)
         }
+    }
+
+    private object Nativo : Motor {
+        private val hilos get() = nucleos
         @Volatile private var usado = false
         override fun carga(decoder: String, encoder: String): Boolean { usado = true; return NativeCohere.load(decoder, encoder, hilos) }
         override fun escribe(decoder: String, encoder: String, pcm: FloatArray, idioma: String, parar: AtomicBoolean): Dicho? {

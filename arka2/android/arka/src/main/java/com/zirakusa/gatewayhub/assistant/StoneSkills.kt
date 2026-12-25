@@ -10,6 +10,8 @@ import com.zirakusa.gatewayhub.assistant.Skills.whole
  * What deletes or edits asks first. «Esta canción» is the one playing (looked up with player_state). Pure.
  */
 object StoneSkills {
+    /** The formats Stone lists by name (LibraryFormats), as said. */
+    private const val FORMATS = "mp3|flac|m4a|aac|ogg|opus|wav|wma|alac|aiff|amr|mmpt2|mmpt5|mp4|mkv|webm|avi|mov|3gp"
     private const val SONG = "(?:la )?cancion"
     /** The song playing, for «esta canción». */
     private val CURRENT = Lookup("player_state", "", "title", "_now", "songId", "songId")
@@ -67,6 +69,19 @@ object StoneSkills {
         Skill("library_browse", "stone", "Artistas, álbumes…") { s, _ ->
             r("(?:mis|que|cuales son mis) (${keyOf(browse)})(?: tengo)?").find(s.t)?.let { Args().put("kind", browse.getValue(it.groupValues[1])) }
         },
+        // Stone 2.0. «¿Cuántos MP3 tengo?» asks the same tool; the format is only for the answer.
+        Skill("library_formats", "stone", "Formatos de mi música") { s, _ ->
+            if (r("(?:que|cuales son los|cuales) formatos (?:de (?:musica|archivos?|canciones|audio) )?(?:hay|tengo|tiene|son)(?: en)?(?: (?:mi musica|mi biblioteca|stone|mis canciones))?" +
+                    "|(?:en )?que formatos? (?:esta|estan) (?:mi musica|mis canciones)").matches(s.t)) Args()
+            else r("cuant[oa]s (?:canciones |archivos |pistas )?(?:en |de )?($FORMATS)s? (?:tengo|hay)(?: en (?:mi musica|mi biblioteca|stone))?").find(s.t)?.let { Args().put("_format", it.groupValues[1]) }
+        },
+        Skill("stone_troubleshoot", "stone", "Por qué no suena", needs = "cause",
+            read = fixed({ Args().put("code", "NOT_PLAYABLE") }, "por que no (?:suena|se oye|se escucha|se reproduce) (?:esta|la) cancion", "por que (?:esta|la) cancion no (?:suena|se oye|se escucha|se reproduce)")),
+        // Stone asks on its own screen, then for the file, and again before adding: none of that can be done from here.
+        Skill("backup_import_lite", "stone", "Traer de Stone Lite",
+            confirm = "¿Traigo tus listas de Stone Lite? Abre Stone: ahí te pide permiso y la copia que guardaste en Stone Lite. Solo añade, no quita nada.",
+            done = "En Stone se abrió el selector de archivos: elige la copia de Stone Lite y confirma. Todavía no se ha añadido nada.",
+            read = whole("(?:trae|traeme|importa|pasa|recupera) (?:todas )?(?:mis listas|mis favoritas|mi musica|mis cosas|todo|lo que tenia)(?: que tenia)? (?:de|desde|en) (?:la app )?stone lite(?: a stone)?")),
         Skill("library_rescan", "stone", "Buscar música nueva", done = "Buscando música nueva en el teléfono.",
             read = whole("busca (?:musica|canciones) nuevas?", "actualiza (?:la biblioteca|mi musica|la musica)")),
         Skill("library_sort", "stone", "Ordenar", done = "Canciones ordenadas por {_by}.") { s, _ ->
@@ -110,7 +125,7 @@ object StoneSkills {
             }
         },
         Skill("metadata_undo", "stone", "Deshacer edición", confirm = "¿Deshago el último cambio de etiquetas?", done = "Cambio deshecho.",
-            read = whole("deshaz (?:el ultimo cambio|la ultima edicion|lo que cambiaste)(?: de (?:la cancion|las etiquetas))?")),
+            read = whole("deshaz (?:el ultimo cambio|la ultima edicion|lo que cambiaste)(?: de (?:la cancion|(?:las )?etiquetas))?")),
         // Sound, picture and look.
         Skill("equalizer_set_enabled", "stone", "Ecualizador sí/no", done = "Ecualizador {_how}.") { s, _ ->
             when {

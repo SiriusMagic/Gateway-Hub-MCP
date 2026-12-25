@@ -13,6 +13,7 @@ import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.facebook.react.modules.network.OkHttpClientProvider
+import com.zirakusa.arka.asistente.ArkaAsistentePackage
 import com.zirakusa.arka.download.DownloadPackage
 import com.zirakusa.arka.entradas.ArkaEntradasPackage
 import com.zirakusa.arka.migracion.ArkaMigracionPackage
@@ -50,6 +51,7 @@ class MainApplication : Application(), ReactApplication {
               add(ArkaMigracionPackage())
               add(ArkaVistaPackage())
               add(ArkaCoherePackage())
+              add(ArkaAsistentePackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

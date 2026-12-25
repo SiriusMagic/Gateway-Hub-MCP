@@ -1,7 +1,52 @@
 # Arka 2: cambios
 
-Versiones internas, sin publicar. Probadas con pruebas automáticas; **ninguna
-comprobada en un teléfono**.
+Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
+detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
+teléfono es lo que se sabía entonces.
+
+## 2.0.1 (versionCode 100)
+
+La 2.0.1-a2 con el número definitivo. El propietario probó esa en su teléfono y la
+aprobó.
+
+## 2.0.1-a2 (versionCode 99), de prueba
+
+- Las preguntas del panel ya no dicen «Di «sí» o «no»»: allí solo vale tocar. Las
+  de la alarma y las del walkie-talkie se entienden mejor.
+- «Sí, apaga la alarma de las 7» ponía una alarma a las 7. Ahora abre Reloj.
+- «Manda un mensaje a Ana que diga ya voy» escribe «ya voy», no «diga ya voy».
+
+## 2.0.1-a1 (versionCode 98), de prueba
+
+- **Arka puede ser el asistente del teléfono.** De fábrica no lo es: se elige en
+  Android desde Ajustes › Arka › Asistente del teléfono. El gesto abre un panel de
+  voz desde abajo, sin abrir la app. Hace las mismas órdenes que el chat; lo demás
+  lo contesta el modelo si ya está cargado y, si no, se sigue en Arka.
+- Con el teléfono bloqueado no escucha, no obedece y no enseña nada. Bloquearlo a
+  mitad lo corta y borra lo pendiente.
+- Llamar, contestar, colgar, escribir a alguien, buscar en internet, guardar en
+  la memoria, borrar y compartir piden tocar «Sí» en el panel. De voz no vale.
+- No lee la pantalla ni hace capturas, no escucha de fondo y otra app no puede
+  abrirlo. Desde el panel no sale nada a tu Workflow. Sin permisos nuevos.
+- Usa el modelo de voz del dictado. Whisper se compila también en `:arka`, para no
+  esperar a la interfaz.
+
+Con pruebas automáticas. Whisper se probó en un ordenador; el panel, el gesto y
+el micrófono, en ningún teléfono todavía.
+
+## 2.0.0 (versionCode 97)
+
+- El APK va comprimido: 89 MB en vez de 213. Android extrae las bibliotecas al
+  instalar, y Arka descomprime el JavaScript en memoria al abrirse.
+- Cinco frases para Stone 2.0: `library_formats` («¿Qué formatos hay en mi
+  música?», «¿Cuántos MP3 tengo?»), `backup_import_lite` («Trae mis listas de Stone
+  Lite»), `metadata_undo` («Deshaz el último cambio de etiquetas») y
+  `stone_troubleshoot` («¿Por qué no suena esta canción?»).
+- Con Stone cerrada, o si no apruebas algo en ella, Arka lo dice en tu idioma.
+
+El propietario probó la versión anterior en su teléfono y dice que todo funciona.
+El APK comprimido y las frases nuevas tienen pruebas automáticas; en un teléfono,
+no.
 
 ## 2.0.0-a7 (versionCode 96)
 

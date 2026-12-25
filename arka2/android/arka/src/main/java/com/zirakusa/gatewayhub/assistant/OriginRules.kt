@@ -82,7 +82,7 @@ internal object SkillEffects {
         "gallery_recent", "gallery_search", "gallery_stats", "launcher_apps", "launcher_cards", "launcher_dock", "launcher_today",
         "level_area", "level_build_calc", "level_distance", "level_emt_bend", "level_emt_route", "level_emt_routes", "level_materials",
         "level_measurements", "level_plan", "level_project", "level_projects", "level_reading", "level_room", "library_browse", "library_favorites",
-        "library_hidden_list", "library_stats", "network_channel_health", "network_latency", "network_motion",
+        "library_formats", "library_hidden_list", "library_stats", "stone_troubleshoot", "network_channel_health", "network_latency", "network_motion",
         "network_signal", "network_speed_history", "network_status", "network_wifi_nearby", "notes_folders", "notes_get", "notes_list",
         "notes_search", "phone_calls", "phone_missed", "player_queue", "player_state", "playlist_list", "playlist_songs", "qr_history",
         "rec_get", "rec_list", "rec_transcript", "sms_messages", "sms_search", "sms_threads", "sms_unread", "tasks_list",
@@ -90,7 +90,7 @@ internal object SkillEffects {
         "weather_forecast", "weather_now", "weather_places", "weather_search",
     )
     val WRITES = setOf(
-        "appearance_set_accent", "appearance_set_theme", "calc_cable_profile_save", "calc_history_clear", "calendar_event_create",
+        "appearance_set_accent", "appearance_set_theme", "backup_import_lite", "calc_cable_profile_save", "calc_history_clear", "calendar_event_create",
         "calendar_event_delete", "calendar_event_move", "camera_capture", "camera_flash", "camera_settings_set", "camera_timer", "clock_alarm_delete",
         "clock_alarm_enable", "compass_route", "compass_route_between", "compass_route_to", "contacts_create", "contacts_favorite",
         "equalizer_set_enabled", "equalizer_set_preset", "files_create_folder", "files_rename", "files_trash", "folders_create",

@@ -14,6 +14,7 @@ import com.zirakusa.gatewayhub.assistant.Command
 import com.zirakusa.gatewayhub.assistant.Confirmation
 import com.zirakusa.gatewayhub.assistant.Conversation
 import com.zirakusa.gatewayhub.assistant.FamilyApp
+import com.zirakusa.gatewayhub.assistant.Guardia
 import com.zirakusa.gatewayhub.assistant.Hands
 import com.zirakusa.gatewayhub.assistant.Intents
 import com.zirakusa.gatewayhub.assistant.OutsidePlayers
@@ -40,7 +41,11 @@ enum class Estado { HECHO, ESPERA, PREGUNTA, PERMISO, FALLO }
  * [pagina]: la página de la app que hay que abrir ([PRUEBA], [MODELOS], [MEMORIA]…). [reemplaza]: la respuesta anterior que corrige.
  */
 data class Respuesta(val id: String, val texto: String, val app: String?, val estado: Estado, val pide: String? = null,
-    val pagina: String? = null, val reemplaza: String? = null)
+    val pagina: String? = null, val reemplaza: String? = null,
+    /** Una pregunta de sí o no (y no «¿a quién?»). */
+    val siONo: Boolean = false,
+    /** Se abrió otra app: el panel del asistente se quita de delante. */
+    val abre: Boolean = false)
 
 const val PRUEBA = "prueba"
 const val MODELOS = "modelos"
@@ -63,7 +68,9 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
     /** Si el teléfono tiene un icono con ese nombre ([AndroidHands.hasApp]). */
     private val tieneApp: (String) -> Boolean = { false },
     /** Lo que la persona le corrigió a Arka; null: nada. */
-    private val frases: Frases? = null) {
+    private val frases: Frases? = null,
+    /** El panel del asistente. Con ella, lo dicho nunca vale de «sí»: solo [contestar], que es un toque. */
+    private val guardia: Guardia? = null) {
     /** Las manos, apuntando si alguna herramienta contestó «falta que lo confirmen». */
     private inner class Manos(private val m: Hands) : Hands by m {
         override fun tool(app: FamilyApp, name: String, args: JSONObject) = m.tool(app, name, args).also(::mira)
@@ -87,7 +94,7 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
 
     /** Nada de lo anterior cuenta ya: ni preguntas, ni listas, ni cambios que deshacer. */
     fun olvidar() {
-        brain = Brain(manos, reloj)
+        brain = Brain(manos, guardia, reloj)
         estado = AssistantState(brain).also { it.onTurn = ::anota }
         preguntaHasta = 0L
         ultima = null
@@ -98,6 +105,7 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
     /** Si [texto] es para Arka. Lo que no lo es va al modelo, y entonces se olvida lo que estuviera a medias. */
     fun entiende(texto: String, enChat: String): Boolean {
         entra(enChat)
+        if (guardia != null && (brain.asking || brain.askingToCall)) olvidar()
         return (cuenta(texto) || esOrden(texto)).also { if (!it) olvidar() }
     }
 
@@ -106,6 +114,12 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
         if (!entiende(texto, enChat)) return emptyList()
         if (cuenta(texto)) return conteo!!.oye(texto).let { d -> listOf(Respuesta(UUID.randomUUID().toString(), d.texto, d.app, d.estado)) }
         return recoge { estado.send(ensenada(sinNombre(texto)) ?: FiltroDelChat.sinQueDiga(FiltroDelChat.aLaMemoria(texto)), porVoz) }
+    }
+
+    /** La persona tocó «Sí» o «No». Vacío si ya no hay pregunta o pasó su minuto. */
+    fun contestar(si: Boolean, enChat: String): List<Respuesta> {
+        if (chat != enChat || !(brain.askingToCall || brain.asking && reloj() <= preguntaHasta)) return emptyList()
+        return recoge { estado.send(if (si) "si" else "no", false) }
     }
 
     private fun cuenta(texto: String): Boolean {
@@ -184,10 +198,15 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
         if (say == Say.CONFIRM) preguntaHasta = reloj() + Brain.CONFIRM_MS
         val pide = PIDE[say]
         val sinHacer = todavia(t)
-        if (say == Say.COUNTING) conteo = Conteo(chat.orEmpty(), t.command["title"].orEmpty(), reloj, manos::saveNote)
+        if (say == Say.COUNTING && guardia == null) conteo = Conteo(chat.orEmpty(), t.command["title"].orEmpty(), reloj, manos::saveNote)
         val r = Respuesta(
             id = UUID.randomUUID().toString(),
-            texto = sinHacer ?: if (say == Say.COUNTING) Conteo.EMPIEZA else Talk.text(t.reply, textos, Idioma.locale),
+            texto = sinHacer ?: when {
+                say == Say.COUNTING -> Conteo.EMPIEZA
+                // En el panel se contesta tocando: sin «Di «sí» o «no»».
+                say == Say.CONFIRM && guardia != null -> t.reply.args[0]
+                else -> Talk.text(t.reply, textos, Idioma.locale)
+            },
             app = if (sinHacer != null || say == Say.COUNTING) null else t.app?.name ?: t.command["player"]?.let { OutsidePlayers.Player.valueOf(it).label },
             estado = when {
                 sinHacer != null -> Estado.FALLO
@@ -200,6 +219,8 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
             pide = pide,
             pagina = if (say == Say.SECURITY) SEGURIDAD else PAGINAS[t.command["page"]].takeIf { say == Say.OPEN_PAGE },
             reemplaza = reemplaza,
+            siONo = say == Say.CONFIRM || t.reply.asksToCall,
+            abre = t.ok && (say in ABREN || t.command.action in setOf(Action.PHOTO, Action.SCAN, Action.SPEED)),
         )
         falta = false
         salidas += r
@@ -215,6 +236,8 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
             ArkaOrders.Page.SERVERS.name -> t("La página de servidores MCP", "The MCP servers page")
             else -> t("Esa página", "That page")
         }
+        // El conteo vive en un chat: al cerrar el panel se perdería.
+        Action.COUNT -> if (guardia == null) null else t("Contar desde aquí", "Counting from here")
         else -> null
     }?.let { textos.getString(R.string.arka2_not_yet, it) }
 
@@ -224,6 +247,7 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
         private val PREGUNTAS = setOf(Say.CONFIRM, Say.CONFIRM_CALL, Say.CONFIRM_SPEAKER_CALL, Say.ASK_CALL_CONTACT)
         /** Se abrió el marcador o el mensaje escrito: falta «Llamar» o «Enviar». */
         private val FALTA_UN_TOQUE = setOf(Say.CALLING, Say.MESSAGING)
+        private val ABREN = setOf(Say.OPENING, Say.CALLING, Say.MESSAGING, Say.CALL_STARTED, Say.PLAYING_IN, Say.PLAYING_QUERY_IN, Say.SEARCHING_IN, Say.WEB_OPENED)
         private val MUSICA = setOf(Action.PLAY_MUSIC, Action.PLAY_RECOMMENDED, Action.MEDIA)
         const val AJUSTE_BRILLO = "android.permission.WRITE_SETTINGS"
         private val PIDE = mapOf(

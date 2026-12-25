@@ -1985,6 +1985,34 @@
       "oldFileAsk": "¿Borrar el archivo de chats antiguo?",
       "oldFileDamaged": "Chats que no se pudieron leer enteros: {{n}}. Lo que no se leyó solo está en ese archivo y se perderá.",
       "oldFileWhat": "Los chats copiados siguen en el historial. No se puede deshacer."
+    },
+    "assistant": {
+      "title": "Cómo funciona el asistente",
+      "link": "Qué puede hacer, qué no hace nunca y qué necesita.",
+      "row": "Asistente del teléfono",
+      "rowOn": "Arka es tu asistente. Toca para cambiarlo en Android.",
+      "rowOff": "Arka no es tu asistente. Toca para elegirla en Android, en «App de asistente digital».",
+      "isOn": "Arka es el asistente de este teléfono",
+      "isOff": "Arka no es el asistente de este teléfono",
+      "gesture": "El gesto lo decide tu teléfono. En la mayoría es deslizar desde una esquina de abajo o mantener el botón de encendido. Se ve y se cambia en los ajustes del teléfono, en gestos o en el botón de encendido.",
+      "choose": "Elegir Arka en Android",
+      "change": "Cambiar o quitar",
+      "noSettings": "Este teléfono no abrió esa página. Busca «App de asistente digital» en sus ajustes.",
+      "needsTitle": "Lo que necesita",
+      "micOk": "Micrófono: permitido.",
+      "micMissing": "Micrófono: Arka no tiene permiso.",
+      "micAllow": "Permitir el micrófono",
+      "voiceOk": "Modelo de voz: listo. Es el mismo que el del chat.",
+      "voiceMissing": "Modelo de voz: falta. Sin él, Arka no entiende lo que dices.",
+      "voiceDownload": "Descargar ({{size}} MB)",
+      "voiceFailed": "La descarga falló. Prueba otra vez.",
+      "doesTitle": "Qué hace",
+      "does": "Se abre un panel desde abajo y escucha hasta que haces una pausa. Hace las mismas órdenes que el chat, en español. Si no es una orden, contesta el modelo del chat, pero solo si ya está cargado; si no, puedes seguir en Arka.\n\nLlamar, escribir a alguien, borrar y todo lo que sale del teléfono pregunta antes, y solo vale tocar Sí. Así un vídeo o una web no pueden decirlo por ti.",
+      "limitsTitle": "Lo que no hace nunca",
+      "limits": "Con el teléfono bloqueado no hace nada: ni escucha, ni obedece, ni enseña textos de antes.\n\nNo escucha de fondo ni tiene palabra para despertarla. No lee tu pantalla ni hace capturas. Otras apps no pueden abrirla. Desde el panel no sale nada a tu Workflow.",
+      "sideTitle": "Conviene saberlo",
+      "side": "Mientras Arka sea el asistente, alguna app que dicte con el reconocedor del teléfono puede decir que no está disponible: Arka no escucha para otras apps. Los teclados con su propio dictado siguen igual.",
+      "took": "La última vez el panel tardó {{ms}} ms en abrirse."
     }
   }
 }

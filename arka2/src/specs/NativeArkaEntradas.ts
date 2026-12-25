@@ -2,9 +2,12 @@ import type {CodegenTypes, TurboModule} from 'react-native';
 import {TurboModuleRegistry} from 'react-native';
 
 export type EntradaDeFuera = {
-  /** hablar | nuevo | compartido, o vacío si no hay nada. */
+  /** hablar | nuevo | compartido | dicho | pagina, o vacío si no hay nada. */
   tipo: string;
-  /** Lo compartido desde otra app. No es de la persona: nunca se lee como orden. */
+  /**
+   * Lo compartido desde otra app (no es de la persona: nunca se lee como orden),
+   * lo que ella dijo en el panel del asistente, o el nombre de la página.
+   */
   texto: string;
   /** Copias que hizo Arka (`file://`). */
   imagenes: string[];

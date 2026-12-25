@@ -24,6 +24,30 @@ misma firma que 1.1.2.
 Lo que lleva `soloModelo` se salta el paso 1: lo compartido desde otra app, lo
 que la persona marcó como «no era una orden» y los mensajes copiados de 1.1.2.
 
+## El asistente del teléfono
+
+`android/arka/.../asistente/` tiene el panel y sus reglas; `android/app/.../asistente/`,
+lo que Android ata. No usa React Native, así que se abre sin esperarlo.
+
+- **Quién lo abre** (`QuienAbre`). `Activity.showAssist` deja a cualquier app pedir
+  el asistente con datos. Android lo marca: a esas no se les enseña, y los datos no
+  se leen nunca. Si no se sabe quién fue, se ve, pero el micrófono espera a un toque.
+- **Bloqueo** (`Panel`, `Guardia`). Se mira al abrir, al escuchar, antes de cada
+  orden y de cada «sí», y antes de enseñar algo. Cada apertura es un turno: lo que
+  llega de uno anterior se tira.
+- **Confirmar** (`ReglaDelPanel`). Lo que no está en la lista de inofensivo pide un
+  toque; una herramienta nueva, también. Hablar con una pregunta abierta la olvida.
+- **Voz** (`OidoDelTelefono`, `voz/`). El modelo que se eligió para dictar, con su
+  propia copia de Whisper (`arka_whisper.cpp`, sobre las fuentes de whisper.rn) o
+  Cohere. Se suelta de la memoria a los 30 segundos de cerrar.
+- **Modelo.** Solo el del teléfono y solo si está cargado (`MotorDeArka.pide`).
+- **`SinDictado`.** Android no acepta un asistente sin reconocedor de voz, y mientras
+  Arka lo sea lo usa para las apps que piden el del teléfono. Contesta que no, sin
+  micrófono: esas apps pueden decir que el dictado no está disponible.
+
+No hay herramienta para abrirlo ni ponerlo a escuchar desde otra app: sería justo
+lo que se quiere impedir.
+
 ## Red
 
 - Ningún puerto abierto.

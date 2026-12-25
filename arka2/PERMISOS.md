@@ -6,7 +6,7 @@
 
 | Permiso                                           | Para qué                                                  |
 | ------------------------------------------------- | --------------------------------------------------------- |
-| `RECORD_AUDIO`                                    | Hablar con Arka                                           |
+| `RECORD_AUDIO`                                    | Hablar con Arka, también en el panel del asistente        |
 | `CAMERA`                                          | Fotos para un modelo que ve imágenes                      |
 | `POST_NOTIFICATIONS`                              | Descargas, lectura en voz alta y respuestas de las tareas |
 | `READ_CONTACTS`, `CALL_PHONE`                     | «Llama a Ana»                                             |
@@ -34,7 +34,19 @@
 firmadas con la misma clave. Android añade además
 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, interno de Arka.
 
+## El asistente
+
+Ser el asistente no es un permiso de Arka: lo elige la persona en Android. Sus
+servicios exigen a quien los llame:
+
+| Servicio                                | Exige                                      |
+| --------------------------------------- | ------------------------------------------ |
+| `ArkaAsistente`, `SesionesDelAsistente` | `BIND_VOICE_INTERACTION`: solo el sistema  |
+| `SinDictado`                            | `RECORD_AUDIO`: no reconoce ni oye a nadie |
+
 ## Cambios
+
+2.0.1 no pide ninguno nuevo.
 
 2.0.0-a6 no añade ni quita ninguno respecto a a5. Los idiomas y borrar el archivo
 de chats antiguo no necesitan permisos.
