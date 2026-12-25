@@ -121,6 +121,7 @@ class Llamada(private val red: SocketFactory, private val conectarMs: Int = 6_00
     }
 
     /** Solo vale el certificado que tiene la huella del QR. Quién lo firma y qué nombre lleva no importa: es de uno mismo. */
+    @Suppress("CustomX509TrustManager") // es más estricto que el de Android: un solo certificado
     private class Fijada(private val huella: ByteArray) : X509TrustManager {
         @Volatile var vista = false
         @Volatile var otra = false

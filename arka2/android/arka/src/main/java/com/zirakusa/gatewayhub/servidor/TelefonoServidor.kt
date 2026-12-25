@@ -1,5 +1,6 @@
 package com.zirakusa.gatewayhub.servidor
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -134,6 +135,7 @@ class TelefonoServidor internal constructor(context: Context, private val wifi: 
         private fun uno(nombre: String): ExecutorService = Executors.newSingleThreadExecutor { Thread(it, nombre).apply { isDaemon = true } }
 
         /** La Wi-Fi y solo la Wi-Fi: ni datos móviles ni VPN. Null si no hay. */
+        @SuppressLint("MissingPermission") // ACCESS_NETWORK_STATE está en el manifiesto de `:app`
         private fun porLaWifi(c: Context): SocketFactory? {
             val cm = c.getSystemService(ConnectivityManager::class.java)
             @Suppress("DEPRECATION") // La otra manera es quedarse escuchando los cambios de red todo el tiempo.
