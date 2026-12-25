@@ -2433,6 +2433,21 @@ describe('chatSessionStore', () => {
       expect(chatSessionStore.getDraft('session1')).toBe('');
     });
 
+    it('la marca de «solo al modelo» es de cada caja y se va con ella', () => {
+      chatSessionStore.activeSessionId = null;
+      chatSessionStore.marcarSoloModelo(null, true);
+      expect(chatSessionStore.cajaSoloModelo).toBe(true);
+      chatSessionStore.activeSessionId = 'session1';
+      expect(chatSessionStore.cajaSoloModelo).toBe(false);
+      chatSessionStore.marcarSoloModelo('session1', true);
+      chatSessionStore.clearDraft('session1');
+      expect(chatSessionStore.cajaSoloModelo).toBe(false);
+      chatSessionStore.activeSessionId = null;
+      expect(chatSessionStore.cajaSoloModelo).toBe(true);
+      chatSessionStore.marcarSoloModelo(null, false);
+      expect(chatSessionStore.cajaSoloModelo).toBe(false);
+    });
+
     it('does not store empty/whitespace-only drafts', () => {
       chatSessionStore.saveDraft('session1', '   ');
       expect(chatSessionStore.sessionDrafts.has('session1')).toBe(false);

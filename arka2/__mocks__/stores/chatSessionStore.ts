@@ -44,6 +44,8 @@ export const mockChatSessionStore = {
   saveDraft: jest.fn(),
   getDraft: jest.fn().mockReturnValue(''),
   clearDraft: jest.fn(),
+  marcarSoloModelo: jest.fn(),
+  cajaSoloModelo: false,
   restoreUnsentText: jest.fn(),
   // Selection mode state
   isSelectionMode: false,

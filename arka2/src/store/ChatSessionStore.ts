@@ -100,6 +100,8 @@ class ChatSessionStore {
   migrationComplete: boolean = false;
   // Draft autosave: ephemeral map of sessionId → unsent input text
   sessionDrafts: Map<string, string> = new Map();
+  /** Cajas cuyo texto vino de otra app: va al modelo, nunca a Arka como orden. */
+  draftsSoloModelo: Set<string> = new Set();
   // Selection mode state
   isSelectionMode: boolean = false;
   selectedSessionIds: Set<string> = new Set();
@@ -332,7 +334,7 @@ class ChatSessionStore {
 
       runInAction(() => {
         this.sessions = this.sessions.filter(session => session.id !== id);
-        this.sessionDrafts.delete(id);
+        this.clearDraft(id);
         this.dismissedBannerVariants = new Set();
       });
     } catch (error) {
@@ -1407,7 +1409,7 @@ class ChatSessionStore {
 
       // Update local state and exit selection mode
       runInAction(() => {
-        idsToDelete.forEach(deletedId => this.sessionDrafts.delete(deletedId));
+        idsToDelete.forEach(deletedId => this.clearDraft(deletedId));
         this.sessions = this.sessions.filter(
           session => !idsToDelete.includes(session.id),
         );
@@ -1449,6 +1451,23 @@ class ChatSessionStore {
 
   clearDraft(sessionId: string) {
     this.sessionDrafts.delete(sessionId);
+    this.draftsSoloModelo.delete(sessionId);
+  }
+
+  /** Lo escrito en la caja de ese chat (null: uno nuevo) no puede ser una orden. */
+  marcarSoloModelo(sessionId: string | null, si: boolean) {
+    const key = sessionId ?? NEW_CHAT_DRAFT_KEY;
+    if (si) {
+      this.draftsSoloModelo.add(key);
+    } else {
+      this.draftsSoloModelo.delete(key);
+    }
+  }
+
+  get cajaSoloModelo(): boolean {
+    return this.draftsSoloModelo.has(
+      this.activeSessionId ?? NEW_CHAT_DRAFT_KEY,
+    );
   }
 
   restoreUnsentText(sessionId: string | null, text: string) {

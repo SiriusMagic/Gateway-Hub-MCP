@@ -1770,6 +1770,11 @@
       "copied": "Copiado: «{{text}}». Pégalo en el chat.",
       "copyHint": "Toca una frase para copiarla."
     },
+    "shared": {
+      "hint": "Viene de otra app: irá al modelo, nunca como orden. Nada se envía hasta que toques Enviar.",
+      "cut": "El texto era muy largo: solo cabe el principio.",
+      "unread": "Algún archivo no se pudo leer."
+    },
     "phrases": {
       "title": "Frases",
       "link": "Enseña a Arka tus frases y dile qué no es una orden.",

@@ -27,11 +27,11 @@ class ManifiestoTest {
     )
 
     @Test
-    fun soloSeAbreDesdeElIcono() {
+    fun soloSeAbreDesdeElIconoOAlCompartir() {
         assertEquals("com.zirakusa.gatewayhub", contexto.packageName)
         assertEquals(
-            listOf("com.zirakusa.arka.MainActivity"),
-            paquete.activities.orEmpty().filter { it.exported }.map { it.name },
+            listOf("com.zirakusa.arka.MainActivity", "com.zirakusa.arka.entradas.CompartirActivity"),
+            paquete.activities.orEmpty().filter { it.exported }.map { it.name }.sorted(),
         )
         val enlace = Intent(Intent.ACTION_VIEW, Uri.parse("pocketpal://hub/run")).setPackage(contexto.packageName)
         assertTrue(contexto.packageManager.queryIntentActivities(enlace, 0).isEmpty())

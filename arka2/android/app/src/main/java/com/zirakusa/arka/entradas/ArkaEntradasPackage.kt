@@ -19,15 +19,21 @@ class ArkaEntradasModule(context: ReactApplicationContext) : NativeArkaEntradasS
     }
 
     override fun tomar(promise: Promise) {
-        val e = Entradas.toma()
-        promise.resolve(Arguments.createMap().apply {
-            putString("tipo", when (e) {
-                Entrada.Hablar -> "hablar"
-                Entrada.ChatNuevo -> "nuevo"
-                null -> ""
-            })
-        })
+        when (val e = Entradas.toma()) {
+            Entrada.Hablar -> promise.da("hablar")
+            Entrada.ChatNuevo -> promise.da("nuevo")
+            is Entrada.Compartido -> Compartir.lee(reactApplicationContext, e) { promise.da("compartido", it) }
+            null -> promise.da("")
+        }
     }
+
+    private fun Promise.da(tipo: String, l: Compartir.Leido? = null) = resolve(Arguments.createMap().apply {
+        putString("tipo", tipo)
+        putString("texto", l?.texto.orEmpty())
+        putArray("imagenes", Arguments.createArray().apply { l?.imagenes?.forEach(::pushString) })
+        putBoolean("cortado", l?.cortado == true)
+        putDouble("sinLeer", (l?.sinLeer ?: 0).toDouble())
+    })
 
     override fun invalidate() {
         if (Entradas.aviso === avisa) Entradas.aviso = null

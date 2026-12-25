@@ -14,7 +14,7 @@ import dayjs from 'dayjs';
 import {when} from 'mobx';
 import {observer} from 'mobx-react';
 import calendar from 'dayjs/plugin/calendar';
-import {Snackbar} from 'react-native-paper';
+import {Snackbar, Text} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -123,6 +123,9 @@ type SubMenuItem = {
 
 /** Lo que espera «Hablar» a que acabe de cargarse el modelo. */
 const ESPERA_AL_MODELO_MS = 60_000;
+
+/** Como en Android (`Compartir.MAX_TEXTO`). */
+const MAX_COMPARTIDO = 20_000;
 
 const prependText = (first: string, rest: string) =>
   rest ? `${first}\n${rest}` : first;
@@ -436,8 +439,10 @@ export const ChatView = observer(
 
     // ============ ENTRADAS DE FUERA ============
     const {pendiente} = entradas;
+    const vozAbierta = voiceModeStore.isOpen;
     React.useEffect(() => {
-      if (!pendiente || !isFocused) {
+      // Con el modo voz abierto no hay caja que rellenar.
+      if (!pendiente || !isFocused || vozAbierta) {
         return;
       }
       // En un chat nuevo. El efecto de arriba pone antes su borrador en la caja.
@@ -459,9 +464,26 @@ export const ChatView = observer(
             }
           })
           .catch(() => {});
+      } else if (pendiente.tipo === 'compartido') {
+        // Solo rellena la caja, detrás de lo que hubiera. Lo envía la persona.
+        const {texto, imagenes, cortado, sinLeer} = pendiente;
+        const sobra =
+          inputTextRef.current.length + texto.length > MAX_COMPARTIDO;
+        chatSessionStore.marcarSoloModelo(null, true);
+        setInputText(prev =>
+          [prev, texto].filter(Boolean).join('\n\n').slice(0, MAX_COMPARTIDO),
+        );
+        setInputImages(prev => [...prev, ...imagenes]);
+        const avisos = [
+          ...(cortado || sobra ? [l10n.arka.shared.cut] : []),
+          ...(sinLeer > 0 ? [l10n.arka.shared.unread] : []),
+        ];
+        if (avisos.length > 0) {
+          setReloadSnackbar({message: avisos.join(' '), indefinite: false});
+        }
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps -- MobX observer makes activeSessionId reactive
-    }, [pendiente, isFocused, chatSessionStore.activeSessionId]);
+    }, [pendiente, isFocused, vozAbierta, chatSessionStore.activeSessionId]);
 
     // ============ ACTIVE PAL MODEL INITIALIZATION ============
     // Initialize model context when active pal changes.
@@ -594,6 +616,9 @@ export const ChatView = observer(
           return;
         }
         if (sessionId === chatSessionStore.activeSessionId) {
+          if (message.metadata?.soloModelo) {
+            chatSessionStore.marcarSoloModelo(sessionId, true);
+          }
           setInputText(prev => prependText(message.text, prev));
           setInputImages(prev => [...(message.imageUris ?? []), ...prev]);
         } else {
@@ -601,6 +626,9 @@ export const ChatView = observer(
             sessionId,
             prependText(message.text, chatSessionStore.getDraft(sessionId)),
           );
+          if (message.metadata?.soloModelo) {
+            chatSessionStore.marcarSoloModelo(sessionId, true);
+          }
         }
       },
       [],
@@ -628,11 +656,22 @@ export const ChatView = observer(
       [onSendPress, restoreUndone],
     );
 
+    // Vaciar la caja borra también que lo de dentro vino de otra app.
+    const escribe = React.useCallback((texto: string) => {
+      if (!texto) {
+        chatSessionStore.marcarSoloModelo(
+          chatSessionStore.activeSessionId,
+          false,
+        );
+      }
+      setInputText(texto);
+    }, []);
+
     const handleCancelEdit = React.useCallback(() => {
-      setInputText('');
+      escribe('');
       setInputImages([]);
       chatSessionStore.exitEditMode();
-    }, []);
+    }, [escribe]);
 
     // Voice-input seam: append a transcript to the current composer text.
     // Reuses the prop-driven external-write mechanism of `initialInputText`
@@ -1272,6 +1311,14 @@ export const ChatView = observer(
                 onNewChat={() => chatSessionStore.resetActiveSession()}
                 onIncreaseContext={() => setIncreaseSheetOpen(true)}
               />
+              {chatSessionStore.cajaSoloModelo && (
+                <Text
+                  testID="aviso-compartido"
+                  variant="bodySmall"
+                  style={styles.avisoCompartido}>
+                  {l10n.arka.shared.hint}
+                </Text>
+              )}
               {onVoiceModePress && voiceModeStore.isOpen ? (
                 <VoiceBar />
               ) : (
@@ -1308,7 +1355,7 @@ export const ChatView = observer(
                       ...textInputProps,
                       ...(!composerShowsPromptText && {
                         value: inputText,
-                        onChangeText: setInputText,
+                        onChangeText: escribe,
                       }),
                     },
                   }}

@@ -719,6 +719,16 @@ export const useChatSession = (
     await addMessage(systemRow(text, metadata));
   };
 
+  const devolverALaCaja = (
+    sessionId: string | null,
+    message: MessageType.PartialText,
+  ) => {
+    chatSessionStore.restoreUnsentText(sessionId, message.text);
+    if (message.metadata?.soloModelo) {
+      chatSessionStore.marcarSoloModelo(sessionId, true);
+    }
+  };
+
   const handleSendPress = async (
     message: MessageType.PartialText,
     opts: SendOptions = {},
@@ -731,7 +741,7 @@ export const useChatSession = (
         chatSessionStore.activeSessionId !== sentFrom ||
         stopsBeforeLease.current !== stopsAtSend
       ) {
-        chatSessionStore.restoreUnsentText(sentFrom, message.text);
+        devolverALaCaja(sentFrom, message);
         return;
       }
       await atenderOrden(message, {
@@ -749,7 +759,7 @@ export const useChatSession = (
     chatSessionStore.setIsStopping(false);
     if (chatSessionStore.activeSessionId !== sentFrom) {
       lease?.end();
-      chatSessionStore.restoreUnsentText(sentFrom, message.text);
+      devolverALaCaja(sentFrom, message);
       return;
     }
     if (!lease) {
@@ -841,6 +851,7 @@ export const useChatSession = (
         copyable: true,
         multimodal: hasImages,
         ...(opts.spoken ? {spoken: true} : {}),
+        ...(message.metadata?.soloModelo ? {soloModelo: true} : {}),
       },
     };
     const wasUntitled =

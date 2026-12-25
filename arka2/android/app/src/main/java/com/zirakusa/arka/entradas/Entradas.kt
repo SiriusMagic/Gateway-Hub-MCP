@@ -3,6 +3,7 @@ package com.zirakusa.arka.entradas
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import com.zirakusa.arka.MainActivity
@@ -12,6 +13,8 @@ sealed interface Entrada {
     /** El modo voz, con el micrófono. Solo desde el botón rápido o el atajo del icono. */
     data object Hablar : Entrada
     data object ChatNuevo : Entrada
+    /** Lo compartido desde otra app. [cortado]: no cabía entero; [sinLeer]: archivos que no se tomaron. */
+    data class Compartido(val texto: String, val archivos: List<Uri>, val cortado: Boolean, val sinLeer: Int) : Entrada
 }
 
 /**
@@ -21,6 +24,8 @@ sealed interface Entrada {
 object Entradas {
     /** Tanto como tarda en abrirse Arka: un micrófono pedido hace rato no se enciende. */
     const val CADUCA_MS = 60_000L
+    /** Lo compartido no hace nada por sí solo: espera más, por si es la primera vez que se abre Arka. */
+    const val COMPARTIDO_CADUCA_MS = 600_000L
 
     private var pendiente: Pair<Entrada, Long>? = null
     /** La interfaz, si está abierta. */
@@ -36,7 +41,7 @@ object Entradas {
     fun toma(): Entrada? = synchronized(this) {
         val (e, cuando) = pendiente ?: return null
         pendiente = null
-        e.takeIf { SystemClock.elapsedRealtime() - cuando <= CADUCA_MS }
+        e.takeIf { SystemClock.elapsedRealtime() - cuando <= if (e is Entrada.Compartido) COMPARTIDO_CADUCA_MS else CADUCA_MS }
     }
 
     /** Arka como la abre su icono: la que ya hay, sin nada dentro. */

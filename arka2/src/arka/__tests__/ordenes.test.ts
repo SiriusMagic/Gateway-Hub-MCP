@@ -166,6 +166,39 @@ describe('órdenes de Arka en el chat', () => {
     expect(modelStore.acquireGeneration).toHaveBeenCalledTimes(2);
   });
 
+  it('lo compartido desde otra app conserva su marca al guardarse y al volver a la caja', async () => {
+    const compartido = {metadata: {soloModelo: true}};
+    modelStore.context = {id: 1} as any;
+    (modelStore.acquireGeneration as jest.Mock).mockResolvedValueOnce({
+      engine: {completion: async () => ({text: 'x', content: 'x'})},
+      signal: new AbortController().signal,
+      abort: jest.fn(),
+      end: jest.fn(),
+    });
+    try {
+      await mandar(montar(), 'llama a Ana', compartido);
+    } finally {
+      modelStore.context = undefined;
+    }
+    const [guardado] = tienda.addMessageToCurrentSession.mock.calls[0];
+    expect(guardado.text).toBe('llama a Ana');
+    expect(guardado.metadata.soloModelo).toBe(true);
+
+    // La persona cambia de chat mientras espera al modelo.
+    const antes = chatSessionStore.activeSessionId;
+    (modelStore.acquireGeneration as jest.Mock).mockImplementationOnce(
+      async () => {
+        chatSessionStore.activeSessionId = 'otro';
+        return {end: jest.fn()};
+      },
+    );
+    await mandar(montar(), 'llama a Ana', compartido);
+    chatSessionStore.activeSessionId = antes;
+    expect(tienda.restoreUnsentText).toHaveBeenCalledWith(antes, 'llama a Ana');
+    expect(tienda.marcarSoloModelo).toHaveBeenCalledWith(antes, true);
+    expect(nativa.entiende).not.toHaveBeenCalled();
+  });
+
   it('si Arka falla o tarda al leer la orden, va al modelo', async () => {
     const avisos = jest.spyOn(console, 'warn').mockImplementation(() => {});
     nativa.entiende.mockRejectedValueOnce(new Error('roto'));

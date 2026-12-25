@@ -54,6 +54,12 @@ export const useMessageActions = ({
 
       // Enter edit mode and set input text and images
       chatSessionStore.enterEditMode(message.id);
+      if (message.metadata?.soloModelo) {
+        chatSessionStore.marcarSoloModelo(
+          chatSessionStore.activeSessionId,
+          true,
+        );
+      }
       setInputText?.(message.text);
       setInputImages?.(message.imageUris || []);
     },
@@ -66,7 +72,11 @@ export const useMessageActions = ({
         return;
       }
       // Al elegir un modelo para algo que contestó Arka, contesta el modelo.
-      const extra = soloModelo ? {metadata: {soloModelo: true}} : {};
+      // Lo que se compartió desde otra app tampoco se vuelve una orden al repetirlo.
+      const conSuMarca = (dicho: MessageType.Text) =>
+        soloModelo || dicho.metadata?.soloModelo
+          ? {metadata: {soloModelo: true}}
+          : {};
 
       // If it's the user's message (only Text rows can be authored by
       // the user), resubmit it.
@@ -82,7 +92,7 @@ export const useMessageActions = ({
             relatedImages && relatedImages.length > 0
               ? relatedImages
               : undefined,
-          ...extra,
+          ...conSuMarca(message),
         });
         return;
       }
@@ -109,7 +119,7 @@ export const useMessageActions = ({
             relatedImages && relatedImages.length > 0
               ? relatedImages
               : undefined,
-          ...extra,
+          ...conSuMarca(previousMessage),
         });
       }
     },

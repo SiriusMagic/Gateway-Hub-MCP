@@ -58,6 +58,24 @@
             android:noHistory="true"
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!-- «Compartir con» Arka: exportada sin permiso, porque comparte cualquier app. Solo rellena la caja del chat. -->
+        <activity
+            android:name=".entradas.CompartirActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+        </activity>
+
         <!-- «Hablar con Arka» en los ajustes rápidos. Solo el sistema tiene ese permiso. -->
         <service
             android:name=".entradas.HablarTile"

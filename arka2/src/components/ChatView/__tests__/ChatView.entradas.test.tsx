@@ -2,15 +2,24 @@ import {AppState} from 'react-native';
 import {runInAction} from 'mobx';
 
 import {user} from '../../../../jest/fixtures';
-import {act, render} from '../../../../jest/test-utils';
+import {act, fireEvent, render} from '../../../../jest/test-utils';
 import {entradas} from '../../../arka/entradas';
+import {l10n} from '../../../locales';
 import {chatSessionStore, modelStore} from '../../../store';
+import type {EntradaDeFuera} from '../../../specs/NativeArkaEntradas';
 import {ChatView} from '../ChatView';
 
-const llega = (entrada: NonNullable<typeof entradas.pendiente>) =>
+const llega = (entrada: Partial<EntradaDeFuera>) =>
   act(async () => {
     runInAction(() => {
-      entradas.pendiente = entrada;
+      entradas.pendiente = {
+        tipo: 'compartido',
+        texto: '',
+        imagenes: [],
+        cortado: false,
+        sinLeer: 0,
+        ...entrada,
+      };
     });
   });
 
@@ -80,5 +89,73 @@ describe('ChatView: entradas de fuera', () => {
     expect(entradas.pendiente).toBeUndefined();
     expect(voz).not.toHaveBeenCalled();
     expect(enviar).not.toHaveBeenCalled();
+  });
+
+  describe('«Compartir con»', () => {
+    const caja = (u: ReturnType<typeof monta>) => u.getByTestId('chat-input');
+
+    it('rellena la caja y no envía nada', async () => {
+      const u = monta();
+      await llega({texto: 'llama a Ana'});
+      expect(caja(u).props.value).toBe('llama a Ana');
+      expect(chatSessionStore.marcarSoloModelo).toHaveBeenLastCalledWith(
+        null,
+        true,
+      );
+      expect(enviar).not.toHaveBeenCalled();
+      expect(voz).not.toHaveBeenCalled();
+    });
+
+    it('va detrás de lo que la persona ya había escrito, y con un límite', async () => {
+      const u = monta();
+      fireEvent.changeText(caja(u), 'mío');
+      await llega({texto: 'ajeno'});
+      expect(caja(u).props.value).toBe('mío\n\najeno');
+      for (let i = 0; i < 5; i++) {
+        await llega({texto: 'x'.repeat(20_000)});
+      }
+      expect(caja(u).props.value).toHaveLength(20_000);
+      expect(caja(u).props.value.startsWith('mío\n\najeno')).toBe(true);
+      expect(u.getByText(l10n.en.arka.shared.cut)).toBeTruthy();
+    });
+
+    it('vaciar la caja quita la marca; escribir encima, no', async () => {
+      const u = monta();
+      await llega({texto: 'pon música'});
+      jest.mocked(chatSessionStore.marcarSoloModelo).mockClear();
+      fireEvent.changeText(caja(u), 'pon música de Queen');
+      expect(chatSessionStore.marcarSoloModelo).not.toHaveBeenCalled();
+      fireEvent.changeText(caja(u), '');
+      expect(chatSessionStore.marcarSoloModelo).toHaveBeenCalledWith(
+        null,
+        false,
+      );
+    });
+
+    it('con la caja marcada, se avisa y el mensaje va solo al modelo', async () => {
+      (chatSessionStore as any).cajaSoloModelo = true;
+      runInAction(() => {
+        modelStore.activeModelId = modelStore.models[0].id;
+      });
+      try {
+        const u = monta();
+        await llega({texto: 'pon música'});
+        expect(u.getByTestId('aviso-compartido')).toBeTruthy();
+        await act(async () => {
+          fireEvent.press(u.getByTestId('send-button'));
+        });
+        expect(enviar).toHaveBeenCalledWith(
+          expect.objectContaining({
+            text: 'pon música',
+            metadata: {soloModelo: true},
+          }),
+        );
+      } finally {
+        (chatSessionStore as any).cajaSoloModelo = false;
+        runInAction(() => {
+          modelStore.activeModelId = undefined;
+        });
+      }
+    });
   });
 });

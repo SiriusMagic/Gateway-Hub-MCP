@@ -10,6 +10,7 @@ import {useMessageActions} from '../useMessageActions';
 
 import {noEsOrden} from '../../arka/paginas';
 import {chatSessionStore, modelStore} from '../../store';
+import type {MessageType} from '../../utils/types';
 
 jest.mock('../../arka/paginas', () => ({noEsOrden: jest.fn()}));
 jest.mock('@react-native-clipboard/clipboard', () => ({
@@ -227,6 +228,42 @@ describe('useMessageActions', () => {
           text: 'pon música',
           metadata: {soloModelo: true},
         }),
+      );
+    });
+
+    it('lo compartido desde otra app sigue sin ser una orden al repetirlo o editarlo', async () => {
+      const compartido: MessageType.Text = {
+        type: 'text',
+        id: 'c',
+        text: 'llama a Ana',
+        author: user,
+        createdAt: 0,
+        metadata: {soloModelo: true},
+      };
+      const {result} = renderHook(() =>
+        useMessageActions({
+          user,
+          messages: [{...deArka[0], id: 'r'}, compartido],
+          handleSendPress: mockHandleSendPress,
+        }),
+      );
+      for (const cual of [compartido, {...deArka[0], id: 'r'}]) {
+        await act(async () => {
+          await result.current.handleTryAgain(cual as MessageType.Text);
+        });
+        expect(mockHandleSendPress).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            text: 'llama a Ana',
+            metadata: {soloModelo: true},
+          }),
+        );
+      }
+      await act(async () => {
+        await result.current.handleEdit(compartido);
+      });
+      expect(chatSessionStore.marcarSoloModelo).toHaveBeenCalledWith(
+        chatSessionStore.activeSessionId,
+        true,
       );
     });
 

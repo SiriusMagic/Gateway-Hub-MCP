@@ -1770,6 +1770,11 @@
       "copied": "Copied: “{{text}}”. Paste it in the chat.",
       "copyHint": "Tap a phrase to copy it. Arka's orders are in Spanish."
     },
+    "shared": {
+      "hint": "This came from another app: it goes to the model, never as an order. Nothing is sent until you tap Send.",
+      "cut": "The text was too long: only the beginning fits.",
+      "unread": "Some files could not be read."
+    },
     "phrases": {
       "title": "Phrases",
       "link": "Teach Arka your phrases and tell it what is not an order.",

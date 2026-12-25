@@ -101,6 +101,11 @@ export const createStyles = ({theme}: {theme: Theme}) =>
       borderTopWidth: 1,
       borderBottomWidth: 1,
     },
+    avisoCompartido: {
+      color: theme.colors.onSurfaceVariant,
+      paddingHorizontal: 20,
+      paddingTop: 8,
+    },
     bannerText: {
       fontSize: 12,
       lineHeight: 17,

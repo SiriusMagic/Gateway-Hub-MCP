@@ -260,10 +260,18 @@ export const ChatInput = observer(
     // Las órdenes de Arka no necesitan el modelo. Mientras se lee si lo es, un
     // segundo toque no la manda otra vez.
     const leyendoOrden = React.useRef(false);
+    // Lo compartido desde otra app no es una orden, aunque lo parezca.
+    const metadata = chatSessionStore.cajaSoloModelo
+      ? {soloModelo: true}
+      : undefined;
     const esOrdenSinModelo = async (escrito: string) => {
       leyendoOrden.current = true;
       try {
-        return await esOrden({text: escrito, imageUris: selectedImages});
+        return await esOrden({
+          text: escrito,
+          imageUris: selectedImages,
+          metadata,
+        });
       } finally {
         leyendoOrden.current = false;
       }
@@ -295,6 +303,7 @@ export const ChatInput = observer(
           text: trimmedValue,
           type: 'text',
           imageUris: selectedImages.length > 0 ? selectedImages : undefined,
+          ...(metadata ? {metadata} : {}),
         });
         setText('');
         // Clear selected images after sending
