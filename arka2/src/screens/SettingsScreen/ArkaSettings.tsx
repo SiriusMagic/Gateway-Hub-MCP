@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext} from 'react';
 import {View} from 'react-native';
 
 import {useNavigation, type NavigationProp} from '@react-navigation/native';
@@ -6,7 +6,6 @@ import type {ParamListBase} from '@react-navigation/native';
 import {observer} from 'mobx-react-lite';
 import {Card, List, Switch, Text} from 'react-native-paper';
 
-import {mcpLocal, ponerMcpLocal} from '../../arka/ordenes';
 import {Divider} from '../../components';
 import {useTheme} from '../../hooks';
 import {uiStore} from '../../store';
@@ -18,22 +17,11 @@ import {createStyles} from './styles';
 
 const flecha = (props: object) => <List.Icon {...props} icon="chevron-right" />;
 
-/** Ajustes › Arka: las órdenes en el chat y «Permitir MCP local». */
+/** Ajustes › Arka: las órdenes en el chat y las páginas de Arka. */
 export const ArkaSettings: React.FC = observer(() => {
   const l10n = useContext(L10nContext);
   const styles = createStyles(useTheme());
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const [mcp, setMcp] = useState(false);
-
-  useEffect(() => {
-    let vivo = true;
-    mcpLocal()
-      .then(v => vivo && setMcp(v))
-      .catch(e => console.warn('[arka] ajuste de MCP:', e));
-    return () => {
-      vivo = false;
-    };
-  }, []);
 
   const fila = (
     titulo: string,
@@ -85,17 +73,7 @@ export const ArkaSettings: React.FC = observer(() => {
             'arka-ordenes-switch',
           )}
           <Divider />
-          {fila(
-            l10n.arka.localMcp,
-            l10n.arka.localMcpDescription,
-            mcp,
-            v => {
-              setMcp(v);
-              ponerMcpLocal(v);
-            },
-            'arka-mcp-switch',
-          )}
-          <Divider />
+          {enlace('apps', l10n.arka.apps.title, l10n.arka.apps.link)}
           {enlace('salida', l10n.arka.exit.title, l10n.arka.exit.link)}
         </View>
       </Card.Content>

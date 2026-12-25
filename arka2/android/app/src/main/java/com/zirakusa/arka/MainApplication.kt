@@ -15,6 +15,7 @@ import com.facebook.soloader.SoLoader
 import com.facebook.react.modules.network.OkHttpClientProvider
 import com.zirakusa.arka.download.DownloadPackage
 import com.zirakusa.arka.ordenes.ArkaBrainPackage
+import com.zirakusa.arka.paginas.ArkaPaginasPackage
 import com.zirakusa.arka.red.ArkaNetGatePackage
 import com.zirakusa.arka.red.NetGate
 import com.zirakusa.arka.red.PuertaUrl
@@ -38,6 +39,7 @@ class MainApplication : Application(), ReactApplication {
               add(ArkaNetGatePackage())
               add(ArkaBrainPackage())
               add(ArkaSalidaPackage())
+              add(ArkaPaginasPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

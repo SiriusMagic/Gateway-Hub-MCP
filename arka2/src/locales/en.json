@@ -1716,6 +1716,59 @@
         "KEY": "That key is empty or has spaces or invalid characters.",
         "KEYSTORE": "The phone could not encrypt the key. It was not saved."
       }
+    },
+    "apps": {
+      "title": "Connected apps",
+      "link": "The family's apps on this phone and what you can ask them.",
+      "refresh": "Refresh",
+      "reading": "Asking the apps…",
+      "none": "There is no app of the family on this phone.",
+      "readFailed": "The apps could not be read.",
+      "count": "Connections on: {{on}} of {{all}}.",
+      "allOn": "Turn on the missing ones",
+      "allOff": "Turn all off",
+      "allDone": "On now: {{apps}}.",
+      "allDoneOff": "Turned off: {{apps}}.",
+      "person": "Only you can turn these on, inside each app:",
+      "silent": "No answer from: {{apps}}.",
+      "channel": "Connection with Arka",
+      "until": "On until {{date}}.",
+      "onNoEnd": "On, with no end date.",
+      "leftDays": "{{n}} days left.",
+      "leftDay": "1 day left.",
+      "leftHours": "{{n}} hours left.",
+      "leftSoon": "Less than an hour left.",
+      "days": "Allowed for {{n}} days.",
+      "off": "Off.",
+      "where": "Turn it on in {{where}}.",
+      "whereDefault": "Turn it on in {{app}} › Settings.",
+      "why": {
+        "NEVER": "Off: you have never turned it on.",
+        "PERSON": "Off: you turned it off in the app.",
+        "ARKA": "Turned off from Arka.",
+        "EXPIRED": "Off: the time you gave it ran out.",
+        "CLOCK": "Off for safety: the phone's clock changed.",
+        "UPDATED": "Off: the app was updated and now only you can turn it on."
+      },
+      "status": {
+        "READY": "Available.",
+        "LISTED": "Available.",
+        "OFF": "Check “Allow local MCP” here and in the app's settings.",
+        "SIGNATURE": "It has another signature: Arka does not talk to it.",
+        "DECLARED": "Compatible, but it could not be checked.",
+        "UNAVAILABLE": "No answer. Open it and try again.",
+        "MISSING": "Not on this phone.",
+        "IPC_OFF": "Its connection with Arka is off.",
+        "OUTDATED": "Update it: this version can't sign and Arka does not talk to it unsigned."
+      },
+      "open": "Open",
+      "openChannel": "Turn on in {{app}}",
+      "openFailed": "It could not be opened.",
+      "examples": "What to ask it",
+      "tools": "Tools ({{n}})",
+      "hide": "Hide",
+      "copied": "Copied: “{{text}}”. Paste it in the chat.",
+      "copyHint": "Tap a phrase to copy it. Arka's orders are in Spanish."
     }
   }
 }

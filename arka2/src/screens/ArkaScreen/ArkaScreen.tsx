@@ -15,10 +15,12 @@ import {ROUTES} from '../../utils/navigationConstants';
 import type {Translations} from '../../locales/types';
 
 import {useEstilos} from './piezas';
+import {AppsPage} from './AppsPage';
 import {SalidaPage} from './SalidaPage';
 
 /** Las páginas que se abren desde Ajustes › Arka. */
 export const PAGINAS = {
+  apps: {Pagina: AppsPage, titulo: (l: Translations) => l.arka.apps.title},
   salida: {Pagina: SalidaPage, titulo: (l: Translations) => l.arka.exit.title},
 };
 

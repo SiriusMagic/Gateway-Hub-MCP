@@ -1716,6 +1716,59 @@
         "KEY": "Esa clave está vacía o tiene espacios o caracteres no válidos.",
         "KEYSTORE": "El teléfono no pudo cifrar la clave. No se guardó."
       }
+    },
+    "apps": {
+      "title": "Apps conectadas",
+      "link": "Las apps de la familia en este teléfono y qué se les puede pedir.",
+      "refresh": "Actualizar",
+      "reading": "Preguntando a las apps…",
+      "none": "No hay ninguna app de la familia en este teléfono.",
+      "readFailed": "No se pudieron leer las apps.",
+      "count": "Conexiones encendidas: {{on}} de {{all}}.",
+      "allOn": "Encender las que faltan",
+      "allOff": "Apagar todas",
+      "allDone": "Encendidas ahora: {{apps}}.",
+      "allDoneOff": "Apagadas: {{apps}}.",
+      "person": "Estas solo puedes encenderlas tú, dentro de cada app:",
+      "silent": "No respondieron: {{apps}}.",
+      "channel": "Conexión con Arka",
+      "until": "Encendida hasta el {{date}}.",
+      "onNoEnd": "Encendida, sin fecha de fin.",
+      "leftDays": "Quedan {{n}} días.",
+      "leftDay": "Queda 1 día.",
+      "leftHours": "Quedan {{n}} horas.",
+      "leftSoon": "Queda menos de una hora.",
+      "days": "Permiso de {{n}} días.",
+      "off": "Apagada.",
+      "where": "Se enciende en {{where}}.",
+      "whereDefault": "Se enciende en {{app}} › Ajustes.",
+      "why": {
+        "NEVER": "Apagada: nunca la has encendido.",
+        "PERSON": "Apagada: la apagaste tú en la app.",
+        "ARKA": "Apagada desde Arka.",
+        "EXPIRED": "Apagada: se acabó el tiempo que le diste.",
+        "CLOCK": "Apagada por seguridad: cambió la hora del teléfono.",
+        "UPDATED": "Apagada: la app se actualizó y ahora solo tú puedes encenderla."
+      },
+      "status": {
+        "READY": "Disponible.",
+        "LISTED": "Disponible.",
+        "OFF": "Comprueba «Permitir MCP local» aquí y en los ajustes de la app.",
+        "SIGNATURE": "Tiene otra firma: Arka no le habla.",
+        "DECLARED": "Compatible, pero no se pudo comprobar.",
+        "UNAVAILABLE": "No respondió. Ábrela y vuelve a intentarlo.",
+        "MISSING": "No está en este teléfono.",
+        "IPC_OFF": "Su conexión con Arka está apagada.",
+        "OUTDATED": "Actualízala: esta versión no sabe firmar y Arka no le habla sin firma."
+      },
+      "open": "Abrir",
+      "openChannel": "Encender en {{app}}",
+      "openFailed": "No se pudo abrir.",
+      "examples": "Qué pedirle",
+      "tools": "Herramientas ({{n}})",
+      "hide": "Ocultar",
+      "copied": "Copiado: «{{text}}». Pégalo en el chat.",
+      "copyHint": "Toca una frase para copiarla."
     }
   }
 }
