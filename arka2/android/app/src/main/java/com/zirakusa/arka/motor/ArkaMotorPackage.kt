@@ -12,6 +12,7 @@ import com.zirakusa.gatewayhub.assistant.asr.TranscribeService
 import com.zirakusa.gatewayhub.motor.MotorDeArka
 import com.zirakusa.gatewayhub.motor.MotorDeArka.Motivo
 import com.zirakusa.gatewayhub.motor.MotorDeArka.Pedido
+import java.util.concurrent.ConcurrentHashMap
 
 /** Lleva a la interfaz lo que piden las apps de la familia y trae lo que contesta su modelo. */
 class ArkaMotorModule(context: ReactApplicationContext) : NativeArkaMotorSpec(context), MotorDeArka.Interfaz {
@@ -37,7 +38,17 @@ class ArkaMotorModule(context: ReactApplicationContext) : NativeArkaMotorSpec(co
     override fun rechazar(id: String, motivo: String) =
         MotorDeArka.rechaza(id, Motivo.entries.firstOrNull { it.name == motivo } ?: Motivo.FALLO)
 
+    /** Uno por cada cosa cargada: «modelo» y «voz». */
+    private val soltar = ConcurrentHashMap<String, SoltarLuego>()
+    override fun avisarLuego(que: String, ms: Double) = soltar.computeIfAbsent(que) {
+        SoltarLuego(reactApplicationContext.applicationContext) { motivo ->
+            emitOnSoltar(Arguments.createMap().apply { putString("que", que); putString("motivo", motivo) })
+        }
+    }.empieza(ms.toLong())
+    override fun noAvisar(que: String) { soltar[que]?.deja() }
+
     override fun invalidate() {
+        soltar.values.forEach(SoltarLuego::deja)
         MotorDeArka.cierra(this)
         super.invalidate()
     }

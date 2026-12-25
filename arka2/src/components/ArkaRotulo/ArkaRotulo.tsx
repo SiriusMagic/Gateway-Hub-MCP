@@ -14,7 +14,8 @@ export const ArkaNombre: React.FC<{message: MessageType.Any}> = ({message}) => {
   const l10n = useContext(L10nContext);
   const estilos = crear(useTheme());
   const arka = datosDeArka(message);
-  if (!arka?.estado) {
+  // La fila de la persona no lleva ninguno de los dos.
+  if (!arka?.estado && !arka?.id) {
     return null;
   }
   return (

@@ -218,6 +218,21 @@ export class ASRStore {
     });
   }
 
+  /** Un modelo de voz que llegó de otra forma (el de Arka 1.1.2) ya está en su sitio. */
+  async tierInstalled(tier: AsrTier): Promise<boolean> {
+    await this.reconciled;
+    if (!(await whisperAsrEngine.isInstalled(tier))) {
+      return false;
+    }
+    runInAction(() => {
+      this.downloadStates[tier] = 'ready';
+      if (!this.isSelectedTierReady) {
+        this.setSelectedTier(tier);
+      }
+    });
+    return true;
+  }
+
   private async readInstalledTiers(): Promise<AsrTier[]> {
     const installed = await Promise.all(
       ASR_TIER_ORDER.map(async tier => {

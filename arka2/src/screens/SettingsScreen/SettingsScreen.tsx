@@ -1003,6 +1003,24 @@ export const SettingsScreen: React.FC = observer(() => {
                     }
                   />
                 </View>
+                {hayArka() && modelStore.useAutoRelease ? (
+                  <View style={styles.switchContainer}>
+                    <View style={styles.textContainer}>
+                      <Text variant="titleMedium" style={styles.textLabel}>
+                        {l10n.settings.keepModel}
+                      </Text>
+                      <Text variant="labelSmall" style={styles.textDescription}>
+                        {l10n.settings.keepModelDescription}
+                      </Text>
+                    </View>
+                    <Switch
+                      testID="mantener-modelo-switch"
+                      accessibilityLabel={l10n.settings.keepModel}
+                      value={modelStore.mantenerAlSalir}
+                      onValueChange={modelStore.updateMantenerAlSalir}
+                    />
+                  </View>
+                ) : null}
                 <Divider />
 
                 {/* Auto Navigate to Chat */}

@@ -122,6 +122,7 @@ import {
   createContextInitParams,
   createDefaultContextInitParams,
 } from '../utils/contextInitParamsVersions';
+import nativeMotor from '../specs/NativeArkaMotor';
 import NativeHardwareInfo from '../specs/NativeHardwareInfo';
 import {defaultFlashAttnType} from '../utils/flashAttnCompatibility';
 import {
@@ -253,6 +254,11 @@ const readTensorTailBytes = async (
   }
 };
 
+/** «Mantener el modelo unos minutos al salir». El texto del ajuste dice 5. */
+export const MANTENER_MS = 5 * 60_000;
+/** Si justo entonces escribe para otra app, se mira otra vez. */
+const MANTENER_OCUPADO_MS = 30_000;
+
 class ModelStore {
   models: Model[] = [];
   version: number | undefined = undefined; // Persisted version
@@ -271,6 +277,8 @@ class ModelStore {
 
   appState: AppStateStatus = AppState.currentState as AppStateStatus;
   useAutoRelease: boolean = true;
+  /** Al salir, el modelo sigue cargado `MANTENER_MS` y luego se suelta. */
+  mantenerAlSalir: boolean = false;
   // UI loading state - true during model load/release transitions
   isContextLoading: boolean = false;
   loadingModel: Model | undefined = undefined;
@@ -350,11 +358,22 @@ class ModelStore {
   // every launch (see drainPendingProjectionCleanup).
   pendingProjectionCleanupIds: string[] = [];
 
+  private listaLeida: () => void = () => {};
+  /** La lista guardada ya se leyó y se repasó: se puede añadir a ella. */
+  readonly conLista = new Promise<void>(listo => {
+    this.listaLeida = listo;
+  });
+
   constructor() {
     makeAutoObservable<
       ModelStore,
-      'postCompletionProbeFor' | 'generationSlot' | 'isReleasingContext'
+      | 'postCompletionProbeFor'
+      | 'generationSlot'
+      | 'isReleasingContext'
+      | 'listaLeida'
     >(this, {
+      conLista: false,
+      listaLeida: false,
       postCompletionProbeFor: false,
       generationSlot: false,
       isReleasingContext: false,
@@ -377,6 +396,7 @@ class ModelStore {
         'deviceTier',
         'rulesVersion',
         'useAutoRelease',
+        'mantenerAlSalir',
         'contextInitParams',
         'lastUsedModelId',
         'wasAutoReleased',
@@ -388,7 +408,7 @@ class ModelStore {
       storage: AsyncStorage,
     }).then(async () => {
       await this.initializeThreadCount();
-      this.initializeStore();
+      this.initializeStore().then(this.listaLeida, this.listaLeida);
     });
 
     this.setupAppStateListener();
@@ -1266,6 +1286,11 @@ class ModelStore {
 
   setupAppStateListener = () => {
     AppState.addEventListener('change', this.handleAppStateChange);
+    nativeMotor?.onSoltar(({que, motivo}) => {
+      if (que === 'modelo') {
+        this.soltarPorAviso(motivo);
+      }
+    });
   };
 
   // Auto-release management methods
@@ -1338,6 +1363,46 @@ class ModelStore {
     }
   };
 
+  /**
+   * Al ir a segundo plano. Un modelo remoto no se suelta: no hay nada cargado, y
+   * releaseContext() lo dejaría sin forma de volver.
+   */
+  private soltarAlSalir = async () => {
+    if (
+      !this.isAutoReleaseEnabled ||
+      !this.activeModelId ||
+      this.activeModel?.origin === ModelOrigin.REMOTE
+    ) {
+      return;
+    }
+    if (this.mantenerAlSalir && nativeMotor) {
+      nativeMotor.avisarLuego('modelo', MANTENER_MS);
+      return;
+    }
+    this.markAutoReleased(this.activeModelId);
+    await this.releaseContext();
+  };
+
+  /** Pasó el tiempo, o Android avisó de que falta memoria. */
+  private soltarPorAviso = async (motivo: string) => {
+    if (this.appState === 'active' || !this.activeModelId) {
+      return;
+    }
+    // Escribiendo para otra app: que acabe. Si falta memoria, no se espera.
+    if (motivo === 'TIEMPO' && this.isGenerationBusy) {
+      nativeMotor?.avisarLuego('modelo', MANTENER_OCUPADO_MS);
+      return;
+    }
+    this.markAutoReleased(this.activeModelId);
+    await this.releaseContext();
+  };
+
+  updateMantenerAlSalir = (mantener: boolean) => {
+    runInAction(() => {
+      this.mantenerAlSalir = mantener;
+    });
+  };
+
   handleAppStateChange = async (nextAppState: AppStateStatus) => {
     const prevAppState = this.appState;
     runInAction(() => {
@@ -1349,6 +1414,7 @@ class ModelStore {
       prevAppState.match(/inactive|background/) &&
       nextAppState === 'active'
     ) {
+      nativeMotor?.noAvisar('modelo');
       // Coming to foreground - check if we need to reload auto-released model
       await this.checkAndReloadAutoReleasedModel();
       this.probeSessionCapsIfUnanswered();
@@ -1356,30 +1422,9 @@ class ModelStore {
       // active → inactive: NO action (per requirements)
       console.log('Active → Inactive: No auto-release action');
     } else if (prevAppState === 'inactive' && nextAppState === 'background') {
-      // inactive → background: release if enabled
-      // Skip for remote models — no native context to release, and
-      // releaseContext() would clear the engine with no reload path.
-      if (
-        this.isAutoReleaseEnabled &&
-        this.activeModelId &&
-        this.activeModel?.origin !== ModelOrigin.REMOTE
-      ) {
-        console.log('Inactive → Background: Auto-releasing context');
-        this.markAutoReleased(this.activeModelId);
-        await this.releaseContext();
-      }
+      await this.soltarAlSalir();
     } else if (prevAppState === 'active' && nextAppState === 'background') {
-      // active → background: release if enabled (direct transition)
-      // Skip for remote models — same reason as above.
-      if (
-        this.isAutoReleaseEnabled &&
-        this.activeModelId &&
-        this.activeModel?.origin !== ModelOrigin.REMOTE
-      ) {
-        console.log('Active → Background: Auto-releasing context');
-        this.markAutoReleased(this.activeModelId);
-        await this.releaseContext();
-      }
+      await this.soltarAlSalir();
     }
   };
 

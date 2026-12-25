@@ -23,6 +23,9 @@ jest.mock('../../specs/NativeArkaMotor', () => ({
     onTexto: jest.fn(),
     onDictado: jest.fn(),
     onPara: jest.fn(),
+    onSoltar: jest.fn(),
+    avisarLuego: jest.fn(),
+    noAvisar: jest.fn(),
   },
 }));
 const nativa = nativaReal as unknown as Record<string, jest.Mock>;
@@ -56,6 +59,7 @@ const ponVozLista = (lista: boolean) =>
 let pide: (p: typeof pedido) => void;
 let dicta: (p: {id: string; audio: string}) => void;
 let para: (id: string) => void;
+let suelta: (a: {que: string; motivo: string}) => void;
 let deja: () => void;
 
 beforeEach(async () => {
@@ -69,6 +73,10 @@ beforeEach(async () => {
   });
   nativa.onDictado.mockImplementation(f => {
     dicta = f;
+    return {remove: jest.fn()};
+  });
+  nativa.onSoltar.mockImplementation(f => {
+    suelta = f;
     return {remove: jest.fn()};
   });
   nativa.onPara.mockImplementation(f => {
@@ -240,6 +248,24 @@ describe('dictado para otra app', () => {
     await vuelta();
     expect(nativa.rechazar).toHaveBeenLastCalledWith('d', 'OCUPADO');
     expect(nativa.contestar).not.toHaveBeenCalled();
+  });
+
+  it('suelta la voz cuando Android avisa, no con un reloj de aquí', async () => {
+    const libera = jest
+      .spyOn(whisperAsrEngine, 'release')
+      .mockResolvedValue(undefined as never);
+    dicta({id: 'd', audio: 'AAAA'});
+    expect(nativa.noAvisar).toHaveBeenCalledWith('voz');
+    await vuelta();
+    expect(nativa.avisarLuego).toHaveBeenCalledWith('voz', 15_000);
+    suelta({que: 'modelo', motivo: 'TIEMPO'});
+    ponVoz('recording');
+    suelta({que: 'voz', motivo: 'TIEMPO'});
+    expect(libera).not.toHaveBeenCalled();
+    ponVoz('idle');
+    suelta({que: 'voz', motivo: 'TIEMPO'});
+    expect(libera).toHaveBeenCalledTimes(1);
+    libera.mockRestore();
   });
 
   it('al cancelar se para solo lo suyo', async () => {

@@ -13,6 +13,7 @@ import {
   CompletionParams,
   CompletionResultSnapshot,
 } from '../utils/completionTypes';
+import {copiarChatsAntiguos} from '../arka/chatsAntiguos';
 import {chatSessionRepository} from '../repositories/ChatSessionRepository';
 import {defaultCompletionParams} from '../utils/completionSettingsVersions';
 import {derivedText} from '../utils/chat';
@@ -157,6 +158,9 @@ class ChatSessionStore {
           this.migrationComplete = true;
         });
       }
+
+      // Los chats de Arka 1.1.2, antes de leer la lista. Si falla, otro día.
+      await copiarChatsAntiguos();
 
       // Load data from database (whether migration happened or not)
       await this.loadSessionList();

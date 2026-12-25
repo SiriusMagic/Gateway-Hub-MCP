@@ -16,6 +16,13 @@ export type PedidoDeDictado = {
   audio: string;
 };
 
+export type AvisoDeSoltar = {
+  /** modelo | voz */
+  que: string;
+  /** TIEMPO | MEMORIA */
+  motivo: string;
+};
+
 /** Lo que otra app de la familia le pide al modelo del teléfono. */
 export interface Spec extends TurboModule {
   /** Se llama cuando ya hay quien atienda los pedidos. */
@@ -25,6 +32,10 @@ export interface Spec extends TurboModule {
   contestar(id: string, texto: string, detalle: string): void;
   /** OCUPADO | SIN_MODELO | FALLO */
   rechazar(id: string, motivo: string): void;
+  /** `onSoltar` una vez: a los `ms`, o antes si falta memoria. Funciona con Arka en segundo plano. */
+  avisarLuego(que: string, ms: number): void;
+  noAvisar(que: string): void;
+  readonly onSoltar: CodegenTypes.EventEmitter<AvisoDeSoltar>;
   readonly onTexto: CodegenTypes.EventEmitter<PedidoDeTexto>;
   readonly onDictado: CodegenTypes.EventEmitter<PedidoDeDictado>;
   readonly onPara: CodegenTypes.EventEmitter<string>;

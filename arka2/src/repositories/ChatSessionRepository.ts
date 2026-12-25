@@ -321,6 +321,66 @@ class ChatSessionRepository {
     return newSession as unknown as ChatSession;
   }
 
+  /**
+   * Un chat de otra versión, con su fecha y un identificador que no cambia: si
+   * ya está, no se repite. Entra entero o no entra. `mensajes`, del más antiguo
+   * al más nuevo.
+   */
+  async importarSesion(chat: {
+    id: string;
+    titulo: string;
+    cuando: number;
+    mensajes: Array<{
+      autor: string;
+      type: 'text' | 'assistant_turn';
+      text?: string;
+      metadata: Record<string, any>;
+    }>;
+  }): Promise<boolean> {
+    return database.write(async () => {
+      const ya = await database.collections
+        .get('chat_sessions')
+        .find(chat.id)
+        .catch(() => null);
+      if (ya) {
+        return false;
+      }
+      const n = chat.mensajes.length;
+      await database.batch([
+        database.collections
+          .get('chat_sessions')
+          .prepareCreate((record: any) => {
+            record._raw.id = chat.id;
+            record.title = chat.titulo;
+            record.date = new Date(chat.cuando).toISOString();
+          }),
+        database.collections
+          .get('completion_settings')
+          .prepareCreate((record: any) => {
+            record.sessionId = chat.id;
+            record.settings = JSON.stringify(
+              migrateCompletionSettings(defaultCompletionSettings),
+            );
+          }),
+        ...chat.mensajes.map((m, i) =>
+          database.collections.get('messages').prepareCreate((record: any) => {
+            record.sessionId = chat.id;
+            record.author = m.autor;
+            if (m.type === 'text') {
+              record.text = m.text;
+            }
+            record.type = m.type;
+            record.metadata = JSON.stringify(m.metadata);
+            record.position = i + 1;
+            // 1.1.2 no guardaba la hora de cada uno: un segundo entre ellos.
+            record.createdAt = chat.cuando - (n - 1 - i) * 1000;
+          }),
+        ),
+      ]);
+      return true;
+    });
+  }
+
   // Delete a session
   async deleteSession(id: string): Promise<void> {
     const session = await database.collections

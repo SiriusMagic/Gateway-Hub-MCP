@@ -15,6 +15,7 @@ import {ROUTES} from '../../utils/navigationConstants';
 import type {Translations} from '../../locales/types';
 
 import {useEstilos} from './piezas';
+import {AntesPage} from './AntesPage';
 import {AppsPage} from './AppsPage';
 import {FrasesPage} from './FrasesPage';
 import {MemoriaPage} from './MemoriaPage';
@@ -24,6 +25,10 @@ import {TareasPage} from './TareasPage';
 
 /** Las páginas que se abren desde Ajustes › Arka. */
 export const PAGINAS = {
+  antes: {
+    Pagina: AntesPage,
+    titulo: (l: Translations) => l.arka.before.title,
+  },
   apps: {Pagina: AppsPage, titulo: (l: Translations) => l.arka.apps.title},
   frases: {
     Pagina: FrasesPage,

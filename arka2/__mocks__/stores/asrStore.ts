@@ -49,6 +49,7 @@ class MockASRStore {
 
   init: jest.Mock;
   whenReconciled = () => Promise.resolve();
+  tierInstalled = jest.fn().mockResolvedValue(true);
   captureMemoryFit: jest.Mock;
   acceptCaptureMemory: jest.Mock;
   setUserASROverride: jest.Mock;
@@ -67,6 +68,7 @@ class MockASRStore {
   constructor() {
     makeAutoObservable(this, {
       init: false,
+      tierInstalled: false,
       captureMemoryFit: false,
       acceptCaptureMemory: false,
       setUserASROverride: false,

@@ -778,4 +778,17 @@ describe('ASRStore', () => {
       expect(store.userASROverride).toBe(false);
     });
   });
+
+  it('usa el modelo de voz que llegó de Arka 1.1.2', async () => {
+    await store.init();
+    expect(await store.tierInstalled('large-turbo')).toBe(false);
+    expect(store.isSelectedTierReady).toBe(false);
+    installedOnDisk('large-turbo');
+    expect(await store.tierInstalled('large-turbo')).toBe(true);
+    expect(store.selectedTier).toBe('large-turbo');
+    installedOnDisk('large-turbo', 'small');
+    await store.tierInstalled('small');
+    expect(store.downloadStates.small).toBe('ready');
+    expect(store.selectedTier).toBe('large-turbo');
+  });
 });

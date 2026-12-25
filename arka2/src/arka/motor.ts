@@ -70,13 +70,15 @@ async function escribir(p: PedidoDeTexto): Promise<void> {
   }
 }
 
-/** Tras un rato sin más audio, el modelo de voz no se queda en memoria. */
+/**
+ * Tras un rato sin más audio, el modelo de voz no se queda en memoria. Lo cuenta
+ * Android: con Arka en segundo plano, los relojes de aquí están parados.
+ */
 const SUELTA_MS = 15_000;
-let soltar: ReturnType<typeof setTimeout> | undefined;
 
 async function dictar(p: PedidoDeDictado): Promise<void> {
   const no = (motivo: Motivo) => nativa?.rechazar(p.id, motivo);
-  clearTimeout(soltar);
+  nativa?.noAvisar('voz');
   if (!asrStore.isSelectedTierReady) {
     return no('SIN_MODELO');
   }
@@ -118,11 +120,7 @@ async function dictar(p: PedidoDeDictado): Promise<void> {
     no('FALLO');
   } finally {
     alParar.delete(p.id);
-    soltar = setTimeout(() => {
-      if (!vozEnUso()) {
-        whisperAsrEngine.release().catch(() => {});
-      }
-    }, SUELTA_MS);
+    nativa?.avisarLuego('voz', SUELTA_MS);
   }
 }
 
@@ -137,12 +135,17 @@ export function prestarMotor(): () => void {
     nativa.onDictado(p => {
       dictar(p);
     }),
+    nativa.onSoltar(({que}) => {
+      if (que === 'voz' && !vozEnUso()) {
+        whisperAsrEngine.release().catch(() => {});
+      }
+    }),
     nativa.onPara(id => alParar.get(id)?.()),
   ];
   // Cuando ya se sabe qué modelos de voz hay: puede quedar trabajo de antes.
   asrStore.whenReconciled().finally(() => nativa?.escuchando());
   return () => {
-    clearTimeout(soltar);
+    nativa?.noAvisar('voz');
     oyen.forEach(o => o.remove());
   };
 }

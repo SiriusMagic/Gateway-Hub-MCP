@@ -118,6 +118,8 @@
     "modelLoadingSettings": "Model Loading Settings",
     "autoOffloadLoad": "Auto Offload/Load",
     "autoOffloadLoadDescription": "Offload model when app is in background.",
+    "keepModel": "Keep the model for a few minutes after leaving",
+    "keepModelDescription": "When you leave Arka, the model stays loaded for 5 minutes: you come back without waiting and Notes can ask it for text. Meanwhile it uses its memory, sometimes several GB, and other apps may be closed. It is released earlier if Android warns that memory is low.",
     "autoNavigateToChat": "Auto-Navigate to Chat",
     "autoNavigateToChatDescription": "Navigate to chat when loading starts.",
     "appSettings": "App Settings",
@@ -1947,6 +1949,38 @@
         "PAST": "That time has already passed.",
         "FULL": "There are already 20 tasks. Delete one."
       }
+    },
+    "before": {
+      "title": "From your previous Arka",
+      "link": "The chats and models you had in version 1.1.2, and what still takes up space.",
+      "intro": "Your chats were copied to the history; the old file is untouched. Models this version understands are checked and moved. Nothing else is deleted by itself.",
+      "chats": "Chats copied: {{n}}.",
+      "damaged": "Chats that could not be read in full: {{n}}. The old file is still on the phone.",
+      "models": "Models you can already use: {{names}}.",
+      "left": "Files this version does not use: {{n}}. They take up {{size}} and are not deleted by themselves.",
+      "where": "See them in Settings › Arka › From your previous Arka.",
+      "ok": "Got it",
+      "nothing": "There is nothing from a previous version.",
+      "working": "Checking {{name}}. It may take a while; you can keep using Arka.",
+      "pending": "Still to bring over: {{names}}. It will be tried again when you open Arka.",
+      "now": "Bring now",
+      "leftTitle": "Still taking up space",
+      "leftIntro": "{{size}} in total. A deleted file cannot be recovered: you would have to download it again.",
+      "why": {
+        "NO_SIRVE": "This version does not use it.",
+        "REPETIDO": "You already have the same one in this version.",
+        "DANADO": "It does not match the original: it is damaged or incomplete.",
+        "NO_SE_LEE": "This version's engine cannot open it.",
+        "A_MEDIAS": "A download that did not finish."
+      },
+      "retry": "Try again",
+      "delete": "Delete",
+      "deleteAsk": "Delete {{name}}?",
+      "deleteWhat": "It takes up {{size}}. This cannot be undone.",
+      "cancel": "Cancel",
+      "linkedTitle": "Linked from another folder",
+      "linked": "They are still in your folder: Arka does not move or delete them. To use one, add it from Models; it is copied, so it will take up its size again.",
+      "failed": "It could not be done. Your files are still where they were."
     }
   }
 }

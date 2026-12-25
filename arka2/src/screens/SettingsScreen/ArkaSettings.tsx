@@ -83,6 +83,7 @@ export const ArkaSettings: React.FC = observer(() => {
             l10n.arka.security.title,
             l10n.arka.security.link,
           )}
+          {enlace('antes', l10n.arka.before.title, l10n.arka.before.link)}
         </View>
       </Card.Content>
     </Card>
