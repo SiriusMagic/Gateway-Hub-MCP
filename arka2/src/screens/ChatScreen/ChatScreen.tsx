@@ -85,12 +85,20 @@ export const ChatScreen: React.FC = observer(() => {
     | undefined;
   // «Ajustes del modelo», «mide la velocidad del modelo».
   const abrirPagina = React.useCallback(
-    (pagina: PaginaDeArka) =>
-      pagina === 'prueba' || pagina === 'modelos'
-        ? navigation?.navigate(
-            pagina === 'prueba' ? ROUTES.BENCHMARK : ROUTES.MODELS,
-          )
-        : navigation?.navigate(ROUTES.ARKA, {pagina}),
+    (pagina: PaginaDeArka, dicho?: string) => {
+      switch (pagina) {
+        case 'prueba':
+          return navigation?.navigate(ROUTES.BENCHMARK);
+        case 'modelos':
+          return navigation?.navigate(ROUTES.MODELS);
+        case 'codigo':
+          return navigation?.navigate(ROUTES.CODIGO);
+        case 'codigo_nuevo':
+          return navigation?.navigate(ROUTES.CODIGO, {pide: dicho});
+        default:
+          return navigation?.navigate(ROUTES.ARKA, {pagina});
+      }
+    },
     [navigation],
   );
   const ensenarOrden = React.useCallback(

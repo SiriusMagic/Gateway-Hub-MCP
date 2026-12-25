@@ -905,7 +905,8 @@
         "benchmark": "Rendimiento",
         "settings": "Ajustes",
         "appInfo": "Información de la aplicación",
-        "testCompletion": "Probar completado"
+        "testCompletion": "Probar completado",
+        "code": "Código"
       },
       "deleteChatTitle": "Eliminar chat",
       "deleteChatMessage": "¿Estás seguro de que quieres eliminar este chat?",
@@ -942,7 +943,12 @@
         "total": "Total: ",
         "usage": "Uso: "
       },
-      "byteSizes": ["Bytes", "KB", "MB", "GB"]
+      "byteSizes": [
+        "Bytes",
+        "KB",
+        "MB",
+        "GB"
+      ]
     },
     "chatView": {
       "menuItems": {
@@ -1126,7 +1132,8 @@
     "benchmark": "Prueba de rendimiento",
     "settings": "Ajustes",
     "appInfo": "Información de la aplicación",
-    "testCompletion": "Prueba de finalización"
+    "testCompletion": "Prueba de finalización",
+    "code": "Código"
   },
   "chat": {
     "conversationReset": "¡Conversación restablecida!",
@@ -2013,6 +2020,124 @@
       "sideTitle": "Conviene saberlo",
       "side": "Mientras Arka sea el asistente, alguna app que dicte con el reconocedor del teléfono puede decir que no está disponible: Arka no escucha para otras apps. Los teclados con su propio dictado siguen igual.",
       "took": "La última vez el panel tardó {{ms}} ms en abrirse."
+    },
+    "code": {
+      "title": "Código",
+      "intro": "Páginas web que escribe el modelo de tu teléfono, sin internet. Los archivos viven dentro de Arka.",
+      "ask": "¿Qué página quieres?",
+      "start": "Empezar",
+      "importZip": "Abrir un ZIP",
+      "importFolder": "Abrir una carpeta",
+      "importNote": "Se hace una copia. Lo tuyo no se toca, y los cambios salen de aquí como ZIP.",
+      "skipped": "No se trajeron: {{names}}",
+      "projects": "Proyectos",
+      "none": "Aún no hay ninguno.",
+      "files": "Archivos: {{n}}",
+      "unsaved": "con cambios sin guardar",
+      "damaged": "Está dañado y no se puede abrir.",
+      "unnamed": "Sin nombre",
+      "delete": "Borrar",
+      "deleteProject": "¿Borrar el proyecto «{{name}}»?",
+      "deleteProjectWhat": "Se borran sus archivos y su conversación. No se puede deshacer.",
+      "deleteFile": "¿Borrar {{name}}?",
+      "deleteFileWhat": "Podrás deshacerlo.",
+      "cancel": "Cancelar",
+      "back": "Volver a los proyectos",
+      "tabs": {
+        "chat": "Chat",
+        "page": "Página",
+        "files": "Archivos",
+        "changes": "Cambios"
+      },
+      "placeholder": "Pide un cambio…",
+      "send": "Enviar",
+      "stop": "Detener",
+      "empty": "Dile qué quieres. Pide las cosas de una en una: el modelo del teléfono acierta más.",
+      "step": {
+        "piensa": "Pensando…",
+        "lee": "Leyendo {{name}}",
+        "escribe": "Escribiendo {{name}} · {{n}} letras",
+        "cambia": "Cambiando {{name}} · {{n}} letras",
+        "borra": "Quiere borrar {{name}}",
+        "repasa": "Repasando lo pedido…"
+      },
+      "elsewhere": "Está trabajando en otro proyecto.",
+      "wantsDelete": "El modelo quiere borrar {{name}}. ¿Lo borro?",
+      "keep": "No borrar",
+      "did": {
+        "nuevo": "Nuevo: {{name}}",
+        "cambiado": "Cambiado: {{name}}",
+        "borrado": "Borrado: {{name}}"
+      },
+      "nothing": "No cambió ningún archivo.",
+      "tryIt": "Pruébalo antes de guardar: el modelo se puede equivocar.",
+      "couldNot": "No pudo cambiar: {{names}}",
+      "end": {
+        "parado": "Se detuvo antes de acabar.",
+        "vueltas": "Dio muchas vueltas y no acabó. Pídelo en partes más pequeñas.",
+        "atascado": "Se atascó repitiendo el mismo error. Pídelo de otra manera.",
+        "lleno": "No le cabe más en la memoria del modelo. Usa archivos más pequeños o amplía la memoria.",
+        "cortado": "Lo que escribía era muy largo y se cortó. Eso no se guardó.",
+        "fallo": "El modelo falló. Prueba otra vez."
+      },
+      "seePage": "Ver la página",
+      "undo": "Deshacer",
+      "noPage": "Todavía no hay ninguna página.",
+      "notLoaded": "No se carga (sin internet o no está en el proyecto): {{names}}",
+      "pageError": "Error de la página: {{what}}",
+      "pageErrorAt": "Error en {{file}}, línea {{line}}: {{what}}",
+      "fix": "Corregir",
+      "copy": "Copiar",
+      "cut": "Se enseña el principio: el archivo es muy largo.",
+      "notText": "No es un texto.",
+      "saveZip": "Guardar ZIP",
+      "shareZip": "Compartir ZIP",
+      "zipSaved": "ZIP guardado.",
+      "rename": "Cambiar el nombre",
+      "save": "Guardar",
+      "noChanges": "Todo está guardado.",
+      "changesIntro": "Esto es distinto de lo último que guardaste.",
+      "saveChanges": "Guardar cambios",
+      "discard": "Descartar",
+      "discardAsk": "¿Volver a lo último que guardaste?",
+      "discardWhat": "Se quitan los cambios de la lista. Podrás deshacerlo.",
+      "model": {
+        "title": "Modelo",
+        "ready": "{{name}}, listo.",
+        "small": "Este modelo es muy pequeño para programar y fallará a menudo.",
+        "memory": "Su memoria es de {{n}}. Para leer y escribir archivos hacen falta {{need}}. Es el mismo ajuste del chat.",
+        "enlarge": "Ampliar la memoria",
+        "missing": "Hace falta un modelo cargado en el teléfono.",
+        "onPhone": "En tu teléfono",
+        "use": "Usar",
+        "loading": "Cargando el modelo…",
+        "noFit": "No cabe en la memoria de este teléfono. Prueba con uno más pequeño.",
+        "normal": "Recomendado: {{name}}",
+        "grande": "Más acertado y a la mitad de velocidad: {{name}}",
+        "download": "Descargar ({{size}})",
+        "downloading": "Descargando: {{n}} %",
+        "change": "Cambiar de modelo",
+        "others": "Otros modelos"
+      },
+      "why": {
+        "SIN_MODELO": "Carga primero un modelo.",
+        "OCUPADO": "El modelo está ocupado. Espera a que acabe.",
+        "YA": "Ya está trabajando.",
+        "NOMBRE": "Ese nombre no vale.",
+        "CHOCA": "Ya hay algo con ese nombre: {{what}}",
+        "NO_EXISTE": "No se encontró: {{what}}",
+        "NO_ES_TEXTO": "No es un texto: {{what}}",
+        "ARCHIVO_GRANDE": "Es demasiado grande: {{what}}",
+        "PROYECTO_GRANDE": "El proyecto pasa de 20 MB.",
+        "MUCHOS_ARCHIVOS": "Pasa de 200 archivos.",
+        "MUCHOS_PROYECTOS": "Ya hay 50 proyectos. Borra alguno.",
+        "VACIO": "No hay nada que usar ahí.",
+        "NO_ES_ZIP": "Ese archivo no es un ZIP que se pueda abrir.",
+        "NADA_QUE_DESHACER": "No hay nada que deshacer.",
+        "SIN_SITIO": "No hay sitio en el teléfono.",
+        "DANADO": "El proyecto está dañado.",
+        "FALLO": "No se pudo hacer."
+      }
     }
   }
 }

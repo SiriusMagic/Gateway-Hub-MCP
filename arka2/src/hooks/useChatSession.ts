@@ -689,7 +689,7 @@ export const useChatSession = (
   } | null>,
   user: User,
   assistant: User,
-  abrirPagina?: (pagina: PaginaDeArka) => void,
+  abrirPagina?: (pagina: PaginaDeArka, dicho?: string) => void,
 ) => {
   const l10n = React.useContext(L10nContext);
   const conversationIdRef = useRef<string>(randId());

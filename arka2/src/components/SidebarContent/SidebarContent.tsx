@@ -13,10 +13,12 @@ import {
   NEW_SESSION_TITLE,
   SessionMetaData,
 } from '../../store';
+import {codigo} from '../../arka/codigo/codigo';
 import {Menu, RenameModal, Checkbox} from '..';
 import {
   BenchmarkIcon,
   ChatIcon,
+  CodeIcon,
   EditIcon,
   ModelIcon,
   PalIcon,
@@ -568,6 +570,21 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               style={styles.menuDrawerItem}
               testID="drawer-item-pals"
             />
+            {codigo.hay && (
+              <Drawer.Item
+                label={l10n.components.sidebarContent.menuItems.code}
+                icon={() => (
+                  <CodeIcon
+                    width={24}
+                    height={24}
+                    stroke={theme.colors.primary}
+                  />
+                )}
+                onPress={() => navigateTo(ROUTES.CODIGO)}
+                style={styles.menuDrawerItem}
+                testID="drawer-item-code"
+              />
+            )}
             <Drawer.Item
               label={l10n.components.sidebarContent.menuItems.models}
               icon={() => <ModelIcon stroke={theme.colors.primary} />}

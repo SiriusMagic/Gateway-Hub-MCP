@@ -17,7 +17,10 @@ import type {MessageType} from '../utils/types';
 /** Lo que tarda como mucho en saberse si algo es una orden; si no, al modelo. */
 const ESPERA_MAXIMA_MS = 3000;
 
-/** `prueba` y `modelos` son pantallas suyas; las demás, de Ajustes › Arka. */
+/**
+ * `prueba`, `modelos` y las de Código son pantallas suyas; las demás, de Ajustes
+ * › Arka. `codigo_nuevo` lleva escrito lo que se dijo.
+ */
 export const PAGINAS_DE_ARKA = [
   'prueba',
   'modelos',
@@ -26,6 +29,8 @@ export const PAGINAS_DE_ARKA = [
   'seguridad',
   'tareas',
   'asistente',
+  'codigo',
+  'codigo_nuevo',
 ] as const;
 export type PaginaDeArka = (typeof PAGINAS_DE_ARKA)[number];
 
@@ -33,7 +38,7 @@ interface Opciones {
   porVoz?: boolean;
   /** La fila de la respuesta ya existe (la espera el modo voz). */
   alCrear?: (id: string) => void;
-  abrirPagina?: (pagina: PaginaDeArka) => void;
+  abrirPagina?: (pagina: PaginaDeArka, dicho?: string) => void;
   /** Si Arka se cae a medias. */
   textoDeError: string;
 }
@@ -211,7 +216,7 @@ export const atenderOrden = async (
 
   const pagina = respuestas.find(r => r.pagina)?.pagina;
   if (pagina) {
-    abrirPagina?.(pagina as PaginaDeArka);
+    abrirPagina?.(pagina as PaginaDeArka, message.text);
   }
   // Un permiso puede llevar a otro: primero los contactos y luego la llamada.
   let pide = respuestas[respuestas.length - 1].pide;

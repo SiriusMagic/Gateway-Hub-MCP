@@ -936,7 +936,8 @@
         "benchmark": "Benchmark",
         "settings": "Settings",
         "appInfo": "App Info",
-        "testCompletion": "Test Completion"
+        "testCompletion": "Test Completion",
+        "code": "Code"
       },
       "deleteChatTitle": "Delete Chat",
       "deleteChatMessage": "Are you sure you want to delete this chat?",
@@ -973,7 +974,12 @@
         "total": "Total: ",
         "usage": "Usage: "
       },
-      "byteSizes": ["Bytes", "KB", "MB", "GB"]
+      "byteSizes": [
+        "Bytes",
+        "KB",
+        "MB",
+        "GB"
+      ]
     },
     "chatView": {
       "menuItems": {
@@ -1126,7 +1132,8 @@
     "benchmark": "Benchmark",
     "settings": "Settings",
     "appInfo": "App Info",
-    "testCompletion": "Test Completion"
+    "testCompletion": "Test Completion",
+    "code": "Code"
   },
   "chat": {
     "conversationReset": "Conversation reset!",
@@ -2013,6 +2020,124 @@
       "sideTitle": "Good to know",
       "side": "While Arka is the assistant, an app that dictates with the phone’s own recognizer may say it isn’t available: Arka doesn’t listen for other apps. Keyboards with their own dictation keep working.",
       "took": "The panel took {{ms}} ms to open last time."
+    },
+    "code": {
+      "title": "Code",
+      "intro": "Web pages written by your phone's model, without internet. The files live inside Arka.",
+      "ask": "What page do you want?",
+      "start": "Start",
+      "importZip": "Open a ZIP",
+      "importFolder": "Open a folder",
+      "importNote": "A copy is made. Your files are not touched, and changes leave here as a ZIP.",
+      "skipped": "Left out: {{names}}",
+      "projects": "Projects",
+      "none": "None yet.",
+      "files": "Files: {{n}}",
+      "unsaved": "with unsaved changes",
+      "damaged": "It is damaged and cannot be opened.",
+      "unnamed": "Untitled",
+      "delete": "Delete",
+      "deleteProject": "Delete the project “{{name}}”?",
+      "deleteProjectWhat": "Its files and conversation are deleted. This cannot be undone.",
+      "deleteFile": "Delete {{name}}?",
+      "deleteFileWhat": "You can undo it.",
+      "cancel": "Cancel",
+      "back": "Back to projects",
+      "tabs": {
+        "chat": "Chat",
+        "page": "Page",
+        "files": "Files",
+        "changes": "Changes"
+      },
+      "placeholder": "Ask for a change…",
+      "send": "Send",
+      "stop": "Stop",
+      "empty": "Say what you want. Ask for one thing at a time: the phone's model gets it right more often.",
+      "step": {
+        "piensa": "Thinking…",
+        "lee": "Reading {{name}}",
+        "escribe": "Writing {{name}} · {{n}} characters",
+        "cambia": "Changing {{name}} · {{n}} characters",
+        "borra": "Wants to delete {{name}}",
+        "repasa": "Checking the request…"
+      },
+      "elsewhere": "Working on another project.",
+      "wantsDelete": "The model wants to delete {{name}}. Delete it?",
+      "keep": "Keep it",
+      "did": {
+        "nuevo": "New: {{name}}",
+        "cambiado": "Changed: {{name}}",
+        "borrado": "Deleted: {{name}}"
+      },
+      "nothing": "No file changed.",
+      "tryIt": "Try it before saving: the model can be wrong.",
+      "couldNot": "Could not change: {{names}}",
+      "end": {
+        "parado": "Stopped before finishing.",
+        "vueltas": "It took too many steps and did not finish. Ask in smaller parts.",
+        "atascado": "It got stuck repeating the same error. Ask in another way.",
+        "lleno": "It does not fit in the model's memory. Use smaller files or increase the memory.",
+        "cortado": "What it was writing was too long and got cut. That part was not kept.",
+        "fallo": "The model failed. Try again."
+      },
+      "seePage": "See the page",
+      "undo": "Undo",
+      "noPage": "There is no page yet.",
+      "notLoaded": "Not loaded (no internet or not in the project): {{names}}",
+      "pageError": "Page error: {{what}}",
+      "pageErrorAt": "Error in {{file}}, line {{line}}: {{what}}",
+      "fix": "Fix it",
+      "copy": "Copy",
+      "cut": "Showing the beginning: the file is very long.",
+      "notText": "Not a text file.",
+      "saveZip": "Save ZIP",
+      "shareZip": "Share ZIP",
+      "zipSaved": "ZIP saved.",
+      "rename": "Rename",
+      "save": "Save",
+      "noChanges": "Everything is saved.",
+      "changesIntro": "This differs from what you last saved.",
+      "saveChanges": "Save changes",
+      "discard": "Discard",
+      "discardAsk": "Go back to what you last saved?",
+      "discardWhat": "The listed changes are removed. You can undo it.",
+      "model": {
+        "title": "Model",
+        "ready": "{{name}}, ready.",
+        "small": "This model is very small for programming and will often fail.",
+        "memory": "Its memory is {{n}}. Reading and writing files needs {{need}}. It is the same setting as the chat's.",
+        "enlarge": "Increase memory",
+        "missing": "A model must be loaded on the phone.",
+        "onPhone": "On your phone",
+        "use": "Use",
+        "loading": "Loading the model…",
+        "noFit": "It does not fit in this phone's memory. Try a smaller one.",
+        "normal": "Recommended: {{name}}",
+        "grande": "More accurate at half the speed: {{name}}",
+        "download": "Download ({{size}})",
+        "downloading": "Downloading: {{n}}%",
+        "change": "Change model",
+        "others": "Other models"
+      },
+      "why": {
+        "SIN_MODELO": "Load a model first.",
+        "OCUPADO": "The model is busy. Wait for it to finish.",
+        "YA": "Already working.",
+        "NOMBRE": "That name is not valid.",
+        "CHOCA": "Something already has that name: {{what}}",
+        "NO_EXISTE": "Not found: {{what}}",
+        "NO_ES_TEXTO": "Not a text file: {{what}}",
+        "ARCHIVO_GRANDE": "Too large: {{what}}",
+        "PROYECTO_GRANDE": "The project is over 20 MB.",
+        "MUCHOS_ARCHIVOS": "Over 200 files.",
+        "MUCHOS_PROYECTOS": "There are already 50 projects. Delete one.",
+        "VACIO": "There is nothing to use there.",
+        "NO_ES_ZIP": "That file is not a ZIP that can be opened.",
+        "NADA_QUE_DESHACER": "Nothing to undo.",
+        "SIN_SITIO": "No space left on the phone.",
+        "DANADO": "The project is damaged.",
+        "FALLO": "It could not be done."
+      }
     }
   }
 }

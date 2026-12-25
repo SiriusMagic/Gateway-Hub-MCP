@@ -50,6 +50,7 @@ import {
   BenchmarkScreen,
   AboutScreen,
   ArkaScreen,
+  CodigoScreen,
 
   // Dev tools screen. Only available in debug mode.
   DevToolsScreen,
@@ -177,6 +178,14 @@ const App = observer(() => {
                           options={{
                             headerStyle: styles.headerWithoutDivider,
                             title: currentL10n.screenTitles.benchmark,
+                          }}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.CODIGO}
+                          component={gestureHandlerRootHOC(CodigoScreen)}
+                          options={{
+                            headerStyle: styles.headerWithoutDivider,
+                            title: currentL10n.screenTitles.code,
                           }}
                         />
                         <Drawer.Screen

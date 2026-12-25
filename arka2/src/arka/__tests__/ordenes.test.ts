@@ -352,6 +352,6 @@ describe('órdenes de Arka en el chat', () => {
     nativa.atender.mockResolvedValue([respuesta({pagina: 'modelos'})]);
     const abrir = jest.fn();
     await mandar(montar(abrir), 'ajustes del modelo');
-    expect(abrir).toHaveBeenCalledWith('modelos');
+    expect(abrir).toHaveBeenCalledWith('modelos', 'ajustes del modelo');
   });
 });

@@ -19,7 +19,7 @@ let mockPort: {
   stop: () => void;
 };
 
-let mockAbrir: (pagina: PaginaDeArka) => void;
+let mockAbrir: (pagina: PaginaDeArka, dicho?: string) => void;
 const mockNavigate = jest.fn();
 
 jest.mock('../../../hooks', () => ({
@@ -113,6 +113,8 @@ describe('ChatScreen voice turn port', () => {
     ['memoria', [ROUTES.ARKA, {pagina: 'memoria'}]],
     ['seguridad', [ROUTES.ARKA, {pagina: 'seguridad'}]],
     ['tareas', [ROUTES.ARKA, {pagina: 'tareas'}]],
+    ['codigo', [ROUTES.CODIGO]],
+    ['codigo_nuevo', [ROUTES.CODIGO, {pide: 'haz una página web'}]],
   ] as const)('una orden abre la página «%s»', (pagina, destino) => {
     render(
       <NavigationContext.Provider
@@ -127,7 +129,7 @@ describe('ChatScreen voice turn port', () => {
       </NavigationContext.Provider>,
       {withNavigation: true, withBottomSheetProvider: true},
     );
-    mockAbrir(pagina);
+    mockAbrir(pagina, 'haz una página web');
     expect(mockNavigate.mock.calls).toEqual([destino]);
   });
 
