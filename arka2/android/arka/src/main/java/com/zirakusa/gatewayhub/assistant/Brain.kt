@@ -120,8 +120,16 @@ data class Turn(val heard: String, val byVoice: Boolean, val command: Command, v
     val path get() = Graph.path(byVoice, command, app, reply.volume != null)
 }
 
+/** Quien vigila las órdenes que llegan por el micrófono del panel del asistente. Con `null` (el chat) no cambia nada. */
+interface Guardia {
+    /** Se mira justo antes de cada orden y de cada «sí»: con el teléfono bloqueado, ninguna se hace. */
+    fun puede(): Boolean
+    /** Lo que hay que confirmar tocando antes de hacer [c], o null si se puede hacer ya. */
+    fun pregunta(c: Command): String?
+}
+
 /** Understands and acts. Pure apart from its [Hands]. */
-class Brain(private val hands: Hands, private val clock: () -> Long = System::currentTimeMillis) {
+class Brain(private val hands: Hands, private val guardia: Guardia? = null, private val clock: () -> Long = System::currentTimeMillis) {
     companion object { const val CONFIRM_MS = 60_000L }
     /** The rules first; what they don't know, said again in Lucía's own words ([Meaning], layer 2), before any model. */
     internal fun commandFor(heard: String): Command {
@@ -136,6 +144,10 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
 
     fun handle(heard: String, byVoice: Boolean = false, c: Command = commandFor(heard)): Turn {
         val start = clock()
+        if (guardia?.puede() == false) {
+            pending = null; outgoingCalls.cancel()
+            return Turn(heard, byVoice, c, null, Reply(Say.CANCELLED), false, clock() - start)
+        }
         outgoingCalls.answer(heard)?.let { (reply, ok) ->
             return Turn(heard, byVoice, Command(Action.CALL, origin = Origin.PERSON), Catalog.byId("telefono"), reply, ok, clock() - start)
         }
@@ -160,6 +172,15 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
             val app = c["app"]?.let(Catalog::byId)
             pending = Pending(app, c["tool"] ?: c.action.name, clock() + CONFIRM_MS, c) {
                 handle(heard, byVoice, c.copy(origin = Origin.PERSON)).let { it.reply to it.ok }
+            }
+            return Turn(heard, byVoice, c, app, Reply(Say.CONFIRM, listOf(question)), true, clock() - start)
+        }
+        // La orden exacta ya está decidida: se enseña y espera. Al decir que sí se hace esa misma, sin volver a preguntar.
+        if (!aprobada) guardia?.pregunta(c)?.let { question ->
+            val app = c["app"]?.let(Catalog::byId)
+            pending = Pending(app, c["tool"] ?: c.action.name, clock() + CONFIRM_MS, c) {
+                aprobada = true
+                try { handle(heard, byVoice, c).let { it.reply to it.ok } } finally { aprobada = false }
             }
             return Turn(heard, byVoice, c, app, Reply(Say.CONFIRM, listOf(question)), true, clock() - start)
         }
@@ -323,6 +344,8 @@ class Brain(private val hands: Hands, private val clock: () -> Long = System::cu
     /** A tool waiting for the user's «sí» (it deletes, edits or takes a photo), and until when it waits; [go] does it. */
     private class Pending(val app: FamilyApp?, val tool: String, val until: Long, val command: Command? = null, val go: () -> Pair<Reply, Boolean>)
     private var pending: Pending? = null
+    /** Se está haciendo lo que la persona acaba de aprobar en [guardia]. */
+    private var aprobada = false
     /** Lucía asked «¿…?» and waits for «sí» or «no». */
     val askingToCall get() = outgoingCalls.asking
     val asking get() = pending != null || askingToCall

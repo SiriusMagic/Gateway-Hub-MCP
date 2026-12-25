@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.core.net.toUri
 import com.zirakusa.gatewayhub.Idioma
 import com.zirakusa.gatewayhub.assistant.AndroidHands
+import com.zirakusa.gatewayhub.assistant.Guardia
 import com.zirakusa.gatewayhub.assistant.Hands
 import com.zirakusa.gatewayhub.assistant.Memoria
 import com.zirakusa.gatewayhub.assistant.Prefs
@@ -17,11 +18,11 @@ import java.util.concurrent.RejectedExecutionException
  * Las órdenes del chat en su propio hilo, de una en una: la segunda espera a que acabe la primera. [corrige] recibe, más
  * tarde, la música que no empezó a sonar.
  */
-class HiloDeArka internal constructor(context: Context, manos: Hands, tieneApp: (String) -> Boolean, private val corrige: (Respuesta) -> Unit) {
+class HiloDeArka internal constructor(context: Context, manos: Hands, tieneApp: (String) -> Boolean, guardia: Guardia? = null, private val corrige: (Respuesta) -> Unit) {
     private val app = context.applicationContext
     private val prefs = Prefs(app)
     private val hilo = Executors.newSingleThreadExecutor { Thread(it, "arka-brain").apply { isDaemon = true } }
-    private val ordenes by lazy { OrdenesDelChat(manos, Idioma.textos(app).resources, mcp = { prefs.localMcp }, tieneApp = tieneApp, frases = Frases.de(app)) }
+    private val ordenes by lazy { OrdenesDelChat(manos, Idioma.textos(app).resources, mcp = { prefs.localMcp }, tieneApp = tieneApp, frases = Frases.de(app), guardia = guardia) }
 
     /** «Permitir MCP local»: Arka puede usar las herramientas de las apps de la familia. Apagado de fábrica. */
     var mcpLocal: Boolean
@@ -56,10 +57,10 @@ class HiloDeArka internal constructor(context: Context, manos: Hands, tieneApp: 
     fun cerrar() { hilo.shutdown() }
 
     companion object {
-        fun crear(context: Context, corrige: (Respuesta) -> Unit): HiloDeArka {
+        fun crear(context: Context, guardia: Guardia? = null, corrige: (Respuesta) -> Unit): HiloDeArka {
             // «Recuerda que…»: lo dice la persona, y se guarda en este teléfono.
             val manos = AndroidHands(context, object : Memoria { override fun remember(fact: String) = AgentStore.get(context).remember(fact) })
-            return HiloDeArka(context, manos, manos::hasApp, corrige).also { h -> manos.onSilent = h::noSuena }
+            return HiloDeArka(context, manos, manos::hasApp, guardia, corrige).also { h -> manos.onSilent = h::noSuena }
         }
     }
 }

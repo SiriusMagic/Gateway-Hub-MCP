@@ -30,3 +30,33 @@ else()
     find_package(JNI REQUIRED)   # para probarlo en un ordenador
     target_include_directories(arka_cohere PRIVATE ${JNI_INCLUDE_DIRS})
 endif()
+
+# Whisper para el panel del asistente, que no puede esperar a JavaScript. Es el whisper.cpp que ya trae whisper.rn (la misma
+# versión que oye en el chat); aquí solo cambia el puente. Dos bibliotecas: para cualquier ARM de 64 bits y para los que
+# tienen dotprod y fp16, mucho más rápidos. `Whisper.kt` elige.
+set(WHISPER_RN ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../node_modules/whisper.rn/cpp CACHE PATH "")
+function(biblioteca_whisper nombre arq)
+    set(W ${WHISPER_RN})
+    add_library(${nombre} SHARED arka_whisper.cpp ${W}/whisper.cpp
+        ${W}/ggml.c ${W}/ggml.cpp ${W}/ggml-alloc.c ${W}/ggml-backend.cpp ${W}/ggml-backend-meta.cpp ${W}/ggml-backend-reg.cpp
+        ${W}/ggml-backend-dl.cpp ${W}/ggml-opt.cpp ${W}/ggml-threading.cpp ${W}/ggml-quants.c ${W}/gguf.cpp
+        ${W}/ggml-cpu/ggml-cpu.c ${W}/ggml-cpu/ggml-cpu.cpp ${W}/ggml-cpu/quants.c ${W}/ggml-cpu/traits.cpp ${W}/ggml-cpu/repack.cpp
+        ${W}/ggml-cpu/unary-ops.cpp ${W}/ggml-cpu/binary-ops.cpp ${W}/ggml-cpu/vec.cpp ${W}/ggml-cpu/ops.cpp
+        ${W}/ggml-cpu/amx/amx.cpp ${W}/ggml-cpu/amx/mmq.cpp ${W}/ggml-cpu/arch/${arq}/quants.c ${W}/ggml-cpu/arch/${arq}/repack.cpp)
+    target_include_directories(${nombre} PRIVATE ${W} ${W}/ggml-cpu)
+    target_compile_features(${nombre} PRIVATE cxx_std_17)
+    target_compile_definitions(${nombre} PRIVATE _GNU_SOURCE NDEBUG WSP_GGML_USE_CPU WSP_GGML_USE_CPU_REPACK)
+    target_compile_options(${nombre} PRIVATE -O3 -pthread ${ARGN})
+    if(ANDROID)
+        target_link_libraries(${nombre} PRIVATE log android)
+        target_link_options(${nombre} PRIVATE -Wl,--exclude-libs,ALL -Wl,--gc-sections -Wl,-z,max-page-size=16384)
+    else()
+        target_include_directories(${nombre} PRIVATE ${JNI_INCLUDE_DIRS})
+    endif()
+endfunction()
+if(ANDROID)
+    biblioteca_whisper(arka_whisper arm -march=armv8-a)
+    biblioteca_whisper(arka_whisper_dot arm -march=armv8.2-a+fp16+dotprod)
+else()
+    biblioteca_whisper(arka_whisper x86 -march=native)
+endif()
