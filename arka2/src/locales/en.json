@@ -119,7 +119,7 @@
     "autoOffloadLoad": "Auto Offload/Load",
     "autoOffloadLoadDescription": "Offload model when app is in background.",
     "keepModel": "Keep the model for a few minutes after leaving",
-    "keepModelDescription": "When you leave Arka, the model stays loaded for 5 minutes: you come back without waiting and Notes can ask it for text. Meanwhile it uses its memory, sometimes several GB, and other apps may be closed. It is released earlier if Android warns that memory is low.",
+    "keepModelDescription": "When on, the model stays loaded for 5 minutes after you leave Arka: you come back without waiting and Notes can ask it for text. Meanwhile it uses its memory, sometimes several GB, and other apps may be closed. It is released earlier if Android warns that memory is low.",
     "autoNavigateToChat": "Auto-Navigate to Chat",
     "autoNavigateToChatDescription": "Navigate to chat when loading starts.",
     "appSettings": "App Settings",

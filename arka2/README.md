@@ -1,6 +1,6 @@
 # Arka 2.0 (en construcción)
 
-Versión interna 2.0.0-a6: compila y pasa sus pruebas automáticas, pero **no se
+Versión interna 2.0.0-a7: compila y pasa sus pruebas automáticas, pero **no se
 ha comprobado en un teléfono** y no está lista para publicarse. La aplicación
 publicada sigue siendo `../android` (1.1.2).
 

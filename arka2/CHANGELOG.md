@@ -3,7 +3,13 @@
 Versiones internas, sin publicar. Probadas con pruebas automáticas; **ninguna
 comprobada en un teléfono**.
 
-## 2.0.0-a6 (versionCode 95)
+## 2.0.0-a7 (versionCode 96)
+
+- **El modelo sigue cargado 5 minutos al salir**, de fábrica. Quien venga de a5 o
+  a6 lo tendrá encendido una vez, aunque estuviera apagado; después vale lo que
+  elija. Se suelta antes si Android avisa de poca memoria.
+
+## 2.0.0-a6 (95)
 
 - **Español e inglés, completos.** También lo que contesta Arka, las tareas, las
   transcripciones, las descargas y lo que viene de 1.1.2. Quien tenía otro idioma

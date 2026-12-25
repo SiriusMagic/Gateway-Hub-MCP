@@ -76,7 +76,7 @@
     "autoOffloadLoad": "Carga/Descarga Automática",
     "autoOffloadLoadDescription": "Descargar el modelo cuando la aplicación esté en segundo plano.",
     "keepModel": "Mantener el modelo unos minutos al salir",
-    "keepModelDescription": "Al salir de Arka, el modelo sigue cargado 5 minutos: vuelves sin esperar y Notas puede pedirle textos. Mientras tanto ocupa su memoria, a veces varios GB, y otras apps pueden cerrarse. Se suelta antes si Android avisa de que falta memoria.",
+    "keepModelDescription": "Encendido, el modelo sigue cargado 5 minutos al salir de Arka: vuelves sin esperar y Notas puede pedirle textos. Mientras tanto ocupa su memoria, a veces varios GB, y otras apps pueden cerrarse. Se suelta antes si Android avisa de que falta memoria.",
     "autoNavigateToChat": "Ir automáticamente al chat",
     "autoNavigateToChatDescription": "Ir al chat cuando comience la carga.",
     "appSettings": "Ajustes de la Aplicación",

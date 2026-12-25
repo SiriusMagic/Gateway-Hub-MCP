@@ -41,8 +41,8 @@ class MockModelStore {
   max_threads = 4;
   MIN_CONTEXT_SIZE = 200;
   useAutoRelease = true;
-  mantenerAlSalir = false;
-  updateMantenerAlSalir = jest.fn();
+  mantenerModelo = true;
+  updateMantenerModelo = jest.fn();
   conLista = Promise.resolve();
   activeModelId: string | undefined;
   inferencing = false;
@@ -137,7 +137,7 @@ class MockModelStore {
       removeModelByFullPath: false,
       setNContext: false,
       updateUseAutoRelease: false,
-      updateMantenerAlSalir: false,
+      updateMantenerModelo: false,
 
       setNGPULayers: false,
       resetModels: false,

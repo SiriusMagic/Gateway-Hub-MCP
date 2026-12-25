@@ -277,8 +277,12 @@ class ModelStore {
 
   appState: AppStateStatus = AppState.currentState as AppStateStatus;
   useAutoRelease: boolean = true;
-  /** Al salir, el modelo sigue cargado `MANTENER_MS` y luego se suelta. */
-  mantenerAlSalir: boolean = false;
+  /**
+   * Al salir, el modelo sigue cargado `MANTENER_MS` y luego se suelta.
+   * Encendido de fábrica. En a5 y a6 se llamaba `mantenerAlSalir` y se guardaba
+   * apagado sin que nadie lo eligiera: con otro nombre, aquello no se lee.
+   */
+  mantenerModelo: boolean = true;
   // UI loading state - true during model load/release transitions
   isContextLoading: boolean = false;
   loadingModel: Model | undefined = undefined;
@@ -396,7 +400,7 @@ class ModelStore {
         'deviceTier',
         'rulesVersion',
         'useAutoRelease',
-        'mantenerAlSalir',
+        'mantenerModelo',
         'contextInitParams',
         'lastUsedModelId',
         'wasAutoReleased',
@@ -1375,7 +1379,7 @@ class ModelStore {
     ) {
       return;
     }
-    if (this.mantenerAlSalir && nativeMotor) {
+    if (this.mantenerModelo && nativeMotor) {
       nativeMotor.avisarLuego('modelo', MANTENER_MS);
       return;
     }
@@ -1397,9 +1401,9 @@ class ModelStore {
     await this.releaseContext();
   };
 
-  updateMantenerAlSalir = (mantener: boolean) => {
+  updateMantenerModelo = (mantener: boolean) => {
     runInAction(() => {
-      this.mantenerAlSalir = mantener;
+      this.mantenerModelo = mantener;
     });
   };
 

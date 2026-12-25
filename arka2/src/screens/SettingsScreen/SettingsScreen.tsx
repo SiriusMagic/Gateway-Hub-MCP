@@ -1016,8 +1016,8 @@ export const SettingsScreen: React.FC = observer(() => {
                     <Switch
                       testID="mantener-modelo-switch"
                       accessibilityLabel={l10n.settings.keepModel}
-                      value={modelStore.mantenerAlSalir}
-                      onValueChange={modelStore.updateMantenerAlSalir}
+                      value={modelStore.mantenerModelo}
+                      onValueChange={modelStore.updateMantenerModelo}
                     />
                   </View>
                 ) : null}

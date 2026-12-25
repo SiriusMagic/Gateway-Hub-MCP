@@ -54,9 +54,9 @@ comprobar en un teléfono si se puede con Arka cerrada: ese cambio iría solo en
 
 ## El modelo en memoria
 
-Al salir de Arka, el modelo se suelta y se carga otra vez al volver. Con
-«Mantener el modelo unos minutos al salir» (apagado de fábrica) sigue cargado 5
-minutos. Se suelta antes si Android avisa de poca memoria. El reloj es de Android
+Al salir de Arka, el modelo sigue cargado 5 minutos: «Mantener el modelo unos
+minutos al salir», encendido de fábrica. Apagado, se suelta al salir. En los dos
+casos se carga otra vez al volver. Se suelta antes si Android avisa de poca memoria. El reloj es de Android
 (`motor/SoltarLuego.kt`), sin servicio ni permiso: si Android congela o cierra
 Arka, puede no llegar a tiempo; cerrada, ya no ocupa memoria.
 

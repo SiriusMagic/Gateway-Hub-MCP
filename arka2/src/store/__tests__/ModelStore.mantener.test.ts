@@ -20,7 +20,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   runInAction(() => {
     modelStore.useAutoRelease = true;
-    modelStore.mantenerAlSalir = false;
+    modelStore.mantenerModelo = true;
     modelStore.wasAutoReleased = false;
     modelStore.models = [];
     modelStore.context = {release} as any;
@@ -29,15 +29,49 @@ beforeEach(async () => {
   });
 });
 
-it('de fábrica se suelta al salir, como siempre', async () => {
+it('apagado por la persona, se suelta al salir', async () => {
+  modelStore.updateMantenerModelo(false);
   await modelStore.handleAppStateChange('background');
   expect(release).toHaveBeenCalledTimes(1);
   expect(nativa.avisarLuego).not.toHaveBeenCalled();
 });
 
-describe('encendido', () => {
-  beforeEach(() => modelStore.updateMantenerAlSalir(true));
+describe('lo guardado', () => {
+  // Como mobx-persist-store: de lo guardado solo se leen las propiedades que
+  // la tienda declara. (jest.config.js no deja cargar el de verdad.)
+  const abrir = async (guardado: Record<string, unknown>) => {
+    let tienda: typeof modelStore;
+    jest.isolateModules(() => {
+      const {makePersistable} = require('mobx-persist-store');
+      makePersistable.mockImplementation(
+        async (destino: any, {properties}: {properties: string[]}) =>
+          properties
+            .filter(clave => clave in guardado)
+            .forEach(clave => (destino[clave] = guardado[clave])),
+      );
+      tienda = require('../ModelStore').modelStore;
+    });
+    await tienda!.conLista;
+    return tienda!;
+  };
 
+  it('sin nada guardado: encendido', async () => {
+    expect((await abrir({})).mantenerModelo).toBe(true);
+  });
+
+  // El «false» de a5 y a6 no lo eligió nadie.
+  it('de a5 o a6, apagado sin elegirlo: encendido', async () => {
+    const tienda = await abrir({mantenerAlSalir: false, useAutoRelease: false});
+    expect(tienda.useAutoRelease).toBe(false); // lo demás sí se lee
+    expect(tienda.mantenerModelo).toBe(true);
+  });
+
+  it('desde a7, lo que diga la persona', async () => {
+    expect((await abrir({mantenerModelo: false})).mantenerModelo).toBe(false);
+  });
+});
+
+describe('de fábrica', () => {
   it.each(['TIEMPO', 'MEMORIA'])('sigue cargado hasta %s', async motivo => {
     expect(MANTENER_MS).toBe(300_000);
     await modelStore.handleAppStateChange('background');
