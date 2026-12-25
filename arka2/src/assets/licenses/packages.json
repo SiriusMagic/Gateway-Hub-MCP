@@ -218,28 +218,34 @@
    "text": 9
   },
   {
+   "name": "BIP-0039 wordlists (English, Spanish)",
+   "version": null,
+   "license": "MIT",
+   "text": 20
+  },
+  {
    "name": "Fraunces (font)",
    "version": null,
    "license": "OFL-1.1",
-   "text": 20
+   "text": 21
   },
   {
    "name": "Hermes",
    "version": null,
    "license": "MIT",
-   "text": 21
+   "text": 22
   },
   {
    "name": "Inter (font)",
    "version": null,
    "license": "OFL-1.1",
-   "text": 22
+   "text": 23
   },
   {
    "name": "JetBrains Mono (font)",
    "version": null,
    "license": "OFL-1.1",
-   "text": 23
+   "text": 24
   },
   {
    "name": "Kotlin and kotlinx.coroutines",
@@ -263,7 +269,7 @@
    "name": "ONNX Runtime",
    "version": null,
    "license": "MIT",
-   "text": 24
+   "text": 25
   },
   {
    "name": "OkHttp and Okio",
@@ -275,43 +281,43 @@
    "name": "OpenCL-Headers",
    "version": null,
    "license": "Apache-2.0",
-   "text": 25
+   "text": 26
   },
   {
    "name": "a-sync-waterfall",
    "version": "1.0.1",
    "license": "MIT",
-   "text": 26
+   "text": 27
   },
   {
    "name": "anser",
    "version": "1.4.10",
    "license": "MIT",
-   "text": 27
+   "text": 28
   },
   {
    "name": "ansi-regex",
    "version": "5.0.1",
    "license": "MIT",
-   "text": 28
+   "text": 29
   },
   {
    "name": "ansi-styles",
    "version": "5.2.0",
    "license": "MIT",
-   "text": 28
+   "text": 29
   },
   {
    "name": "asap",
    "version": "2.0.6",
    "license": "MIT",
-   "text": 29
+   "text": 30
   },
   {
    "name": "base64-js",
    "version": "1.5.1",
    "license": "MIT",
-   "text": 30
+   "text": 31
   },
   {
    "name": "boolbase",
@@ -323,259 +329,259 @@
    "name": "buffer",
    "version": "5.7.1",
    "license": "MIT",
-   "text": 31
+   "text": 32
   },
   {
    "name": "buffer",
    "version": "6.0.3",
    "license": "MIT",
-   "text": 31
+   "text": 32
   },
   {
    "name": "camelize",
    "version": "1.0.1",
    "license": "MIT",
-   "text": 32
+   "text": 33
   },
   {
    "name": "character-entities",
    "version": "1.2.4",
    "license": "MIT",
-   "text": 33
+   "text": 34
   },
   {
    "name": "character-entities-legacy",
    "version": "1.1.4",
    "license": "MIT",
-   "text": 33
+   "text": 34
   },
   {
    "name": "character-reference-invalid",
    "version": "1.1.4",
    "license": "MIT",
-   "text": 33
+   "text": 34
   },
   {
    "name": "chat-formatter",
    "version": "0.3.4",
    "license": "MIT",
-   "text": 34
+   "text": 35
   },
   {
    "name": "codec.cpp",
    "version": null,
    "license": "MIT",
-   "text": 35
+   "text": 36
   },
   {
    "name": "color",
    "version": "3.2.1",
    "license": "MIT",
-   "text": 36
+   "text": 37
   },
   {
    "name": "color",
    "version": "4.2.3",
    "license": "MIT",
-   "text": 36
+   "text": 37
   },
   {
    "name": "color-convert",
    "version": "1.9.3",
    "license": "MIT",
-   "text": 37
+   "text": 38
   },
   {
    "name": "color-convert",
    "version": "2.0.1",
    "license": "MIT",
-   "text": 37
+   "text": 38
   },
   {
    "name": "color-name",
    "version": "1.1.3",
    "license": "MIT",
-   "text": 38
+   "text": 39
   },
   {
    "name": "color-name",
    "version": "1.1.4",
    "license": "MIT",
-   "text": 38
+   "text": 39
   },
   {
    "name": "color-string",
    "version": "1.9.1",
    "license": "MIT",
-   "text": 39
+   "text": 40
   },
   {
    "name": "comma-separated-tokens",
    "version": "1.0.8",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "commander",
    "version": "12.1.0",
    "license": "MIT",
-   "text": 41
+   "text": 42
   },
   {
    "name": "commander",
    "version": "5.1.0",
    "license": "MIT",
-   "text": 41
+   "text": 42
   },
   {
    "name": "convert-source-map",
    "version": "2.0.0",
    "license": "MIT",
-   "text": 42
+   "text": 43
   },
   {
    "name": "css-color-keywords",
    "version": "1.0.0",
    "license": "ISC",
-   "text": 43
+   "text": 44
   },
   {
    "name": "css-select",
    "version": "5.2.2",
    "license": "BSD-2-Clause",
-   "text": 44
+   "text": 45
   },
   {
    "name": "css-to-react-native",
    "version": "3.2.0",
    "license": "MIT",
-   "text": 45
+   "text": 46
   },
   {
    "name": "css-tree",
    "version": "1.1.3",
    "license": "MIT",
-   "text": 46
+   "text": 47
   },
   {
    "name": "css-what",
    "version": "6.2.2",
    "license": "BSD-2-Clause",
-   "text": 44
+   "text": 45
   },
   {
    "name": "date-fns",
    "version": "4.1.0",
    "license": "MIT",
-   "text": 47
+   "text": 48
   },
   {
    "name": "dayjs",
    "version": "1.11.18",
    "license": "MIT",
-   "text": 48
+   "text": 49
   },
   {
    "name": "deepmerge",
    "version": "3.3.0",
    "license": "MIT",
-   "text": 49
+   "text": 50
   },
   {
    "name": "dom-serializer",
    "version": "2.0.0",
    "license": "MIT",
-   "text": 50
+   "text": 51
   },
   {
    "name": "domelementtype",
    "version": "2.3.0",
    "license": "BSD-2-Clause",
-   "text": 44
+   "text": 45
   },
   {
    "name": "domhandler",
    "version": "5.0.3",
    "license": "BSD-2-Clause",
-   "text": 44
+   "text": 45
   },
   {
    "name": "domutils",
    "version": "3.2.2",
    "license": "BSD-2-Clause",
-   "text": 44
+   "text": 45
   },
   {
    "name": "entities",
    "version": "4.5.0",
    "license": "BSD-2-Clause",
-   "text": 44
+   "text": 45
   },
   {
    "name": "escape-string-regexp",
    "version": "4.0.0",
    "license": "MIT",
-   "text": 51
+   "text": 52
   },
   {
    "name": "expr-eval",
    "version": "2.0.2",
    "license": "MIT",
-   "text": 52
+   "text": 53
   },
   {
    "name": "fast-base64-decode",
    "version": "1.0.0",
    "license": "MIT",
-   "text": 53
+   "text": 54
   },
   {
    "name": "fast-deep-equal",
    "version": "3.1.3",
    "license": "MIT",
-   "text": 54
+   "text": 55
   },
   {
    "name": "fault",
    "version": "1.0.4",
    "license": "MIT",
-   "text": 33
+   "text": 34
   },
   {
    "name": "fdir",
    "version": "6.5.0",
    "license": "MIT",
-   "text": 55
+   "text": 56
   },
   {
    "name": "flow-enums-runtime",
    "version": "0.0.6",
    "license": "MIT",
-   "text": 56
+   "text": 57
   },
   {
    "name": "format",
    "version": "0.2.2",
    "license": "MIT",
-   "text": 57
+   "text": 58
   },
   {
    "name": "hast-util-parse-selector",
    "version": "2.2.5",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "hastscript",
    "version": "6.0.0",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "highlight.js",
    "version": "10.7.3",
    "license": "BSD-3-Clause",
-   "text": 58
+   "text": 59
   },
   {
    "name": "highlightjs-vue",
@@ -587,289 +593,289 @@
    "name": "hoist-non-react-statics",
    "version": "3.3.2",
    "license": "BSD-3-Clause",
-   "text": 59
+   "text": 60
   },
   {
    "name": "http-status-codes",
    "version": "2.3.0",
    "license": "MIT",
-   "text": 60
+   "text": 61
   },
   {
    "name": "ieee754",
    "version": "1.2.1",
    "license": "BSD-3-Clause",
-   "text": 61
+   "text": 62
   },
   {
    "name": "invariant",
    "version": "2.2.4",
    "license": "MIT",
-   "text": 62
+   "text": 63
   },
   {
    "name": "is-alphabetical",
    "version": "1.0.4",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "is-alphanumerical",
    "version": "1.0.4",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "is-arrayish",
    "version": "0.3.4",
    "license": "MIT",
-   "text": 63
+   "text": 64
   },
   {
    "name": "is-decimal",
    "version": "1.0.4",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "is-hexadecimal",
    "version": "1.0.4",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "is-plain-obj",
    "version": "2.1.0",
    "license": "MIT",
-   "text": 28
+   "text": 29
   },
   {
    "name": "js-tokens",
    "version": "4.0.0",
    "license": "MIT",
-   "text": 64
+   "text": 65
   },
   {
    "name": "llama.cpp / ggml",
    "version": null,
    "license": "MIT",
-   "text": 65
+   "text": 66
   },
   {
    "name": "llama.rn",
    "version": "0.13.0-rc.11",
    "license": "MIT",
-   "text": 66
+   "text": 67
   },
   {
    "name": "lodash.isequal",
    "version": "4.5.0",
    "license": "MIT",
-   "text": 67
+   "text": 68
   },
   {
    "name": "lodash.isobject",
    "version": "3.0.2",
    "license": "MIT",
-   "text": 68
+   "text": 69
   },
   {
    "name": "lokijs",
    "version": "1.5.12-wmelon6",
    "license": "MIT",
-   "text": 69
+   "text": 70
   },
   {
    "name": "loose-envify",
    "version": "1.4.0",
    "license": "MIT",
-   "text": 70
+   "text": 71
   },
   {
    "name": "lowlight",
    "version": "1.20.0",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "mdn-data",
    "version": "2.0.14",
    "license": "CC0-1.0",
-   "text": 71
+   "text": 72
   },
   {
    "name": "memoize-one",
    "version": "5.2.1",
    "license": "MIT",
-   "text": 72
+   "text": 73
   },
   {
    "name": "merge-options",
    "version": "3.0.4",
    "license": "MIT",
-   "text": 73
+   "text": 74
   },
   {
    "name": "mobx",
    "version": "6.15.0",
    "license": "MIT",
-   "text": 74
+   "text": 75
   },
   {
    "name": "mobx-persist-store",
    "version": "1.1.8",
    "license": "MIT",
-   "text": 75
+   "text": 76
   },
   {
    "name": "mobx-react",
    "version": "9.2.1",
    "license": "MIT",
-   "text": 74
+   "text": 75
   },
   {
    "name": "mobx-react-lite",
    "version": "4.1.1",
    "license": "MIT",
-   "text": 74
+   "text": 75
   },
   {
    "name": "mustache",
    "version": "4.2.0",
    "license": "MIT",
-   "text": 76
+   "text": 77
   },
   {
    "name": "nanoid",
    "version": "3.3.11",
    "license": "MIT",
-   "text": 77
+   "text": 78
   },
   {
    "name": "nth-check",
    "version": "2.1.1",
    "license": "BSD-2-Clause",
-   "text": 44
+   "text": 45
   },
   {
    "name": "nullthrows",
    "version": "1.1.1",
    "license": "MIT",
-   "text": 78
+   "text": 79
   },
   {
    "name": "number-to-words",
    "version": "1.2.4",
    "license": "MIT",
-   "text": 79
+   "text": 80
   },
   {
    "name": "nunjucks",
    "version": "3.2.4",
    "license": "BSD-2-Clause",
-   "text": 80
+   "text": 81
   },
   {
    "name": "object-assign",
    "version": "4.1.1",
    "license": "MIT",
-   "text": 81
+   "text": 82
   },
   {
    "name": "onnxruntime-common",
    "version": "1.24.3",
    "license": "MIT",
-   "text": 82
+   "text": 83
   },
   {
    "name": "onnxruntime-react-native",
    "version": "1.24.3",
    "license": "MIT",
-   "text": 83
+   "text": 84
   },
   {
    "name": "parse-entities",
    "version": "2.0.0",
    "license": "MIT",
-   "text": 84
+   "text": 85
   },
   {
    "name": "phonemize",
    "version": "1.1.0",
    "license": "MIT",
-   "text": 85
+   "text": 86
   },
   {
    "name": "picomatch",
    "version": "4.0.3",
    "license": "MIT",
-   "text": 86
+   "text": 87
   },
   {
    "name": "pinyin-pro",
    "version": "3.28.1",
    "license": "MIT",
-   "text": 87
+   "text": 88
   },
   {
    "name": "postcss-value-parser",
    "version": "4.2.0",
    "license": "MIT",
-   "text": 88
+   "text": 89
   },
   {
    "name": "pretty-format",
    "version": "29.7.0",
    "license": "MIT",
-   "text": 21
+   "text": 22
   },
   {
    "name": "prismjs",
    "version": "1.27.0",
    "license": "MIT",
-   "text": 89
+   "text": 90
   },
   {
    "name": "prismjs",
    "version": "1.30.0",
    "license": "MIT",
-   "text": 89
+   "text": 90
   },
   {
    "name": "promise",
    "version": "8.3.0",
    "license": "MIT",
-   "text": 90
+   "text": 91
   },
   {
    "name": "prop-types",
    "version": "15.8.1",
    "license": "MIT",
-   "text": 62
+   "text": 63
   },
   {
    "name": "property-information",
    "version": "5.6.0",
    "license": "MIT",
-   "text": 84
+   "text": 85
   },
   {
    "name": "punycode",
    "version": "2.3.1",
    "license": "MIT",
-   "text": 91
+   "text": 92
   },
   {
    "name": "react",
    "version": "19.2.3",
    "license": "MIT",
-   "text": 21
+   "text": 22
   },
   {
    "name": "react-freeze",
    "version": "1.0.4",
    "license": "MIT",
-   "text": 92
+   "text": 93
   },
   {
    "name": "react-hook-form",
@@ -881,67 +887,67 @@
    "name": "react-is",
    "version": "16.13.1",
    "license": "MIT",
-   "text": 56
+   "text": 57
   },
   {
    "name": "react-is",
    "version": "18.3.1",
    "license": "MIT",
-   "text": 56
+   "text": 57
   },
   {
    "name": "react-is",
    "version": "19.2.0",
    "license": "MIT",
-   "text": 21
+   "text": 22
   },
   {
    "name": "react-native",
    "version": "0.87.1",
    "license": "MIT",
-   "text": 21
+   "text": 22
   },
   {
    "name": "react-native-code-highlighter",
    "version": "1.3.0",
    "license": "MIT",
-   "text": 93
+   "text": 94
   },
   {
    "name": "react-native-device-info",
    "version": "14.1.1",
    "license": "MIT",
-   "text": 94
+   "text": 95
   },
   {
    "name": "react-native-drawer-layout",
    "version": "4.2.12",
    "license": "MIT",
-   "text": 95
+   "text": 96
   },
   {
    "name": "react-native-enriched-markdown",
    "version": "1.1.1",
    "license": "MIT",
-   "text": 96
+   "text": 97
   },
   {
    "name": "react-native-gesture-handler",
    "version": "2.33.1",
    "license": "MIT",
-   "text": 97
+   "text": 98
   },
   {
    "name": "react-native-get-random-values",
    "version": "1.11.0",
    "license": "MIT",
-   "text": 98
+   "text": 99
   },
   {
    "name": "react-native-haptic-feedback",
    "version": "2.3.3",
    "license": "MIT",
-   "text": 99
+   "text": 100
   },
   {
    "name": "react-native-image-picker",
@@ -953,103 +959,103 @@
    "name": "react-native-image-viewing",
    "version": "0.2.2",
    "license": "MIT",
-   "text": 100
+   "text": 101
   },
   {
    "name": "react-native-is-edge-to-edge",
    "version": "1.2.1",
    "license": "MIT",
-   "text": 101
+   "text": 102
   },
   {
    "name": "react-native-is-edge-to-edge",
    "version": "1.3.1",
    "license": "MIT",
-   "text": 101
+   "text": 102
   },
   {
    "name": "react-native-keyboard-controller",
    "version": "1.22.7",
    "license": "MIT",
-   "text": 102
+   "text": 103
   },
   {
    "name": "react-native-keychain",
    "version": "10.0.0",
    "license": "MIT",
-   "text": 103
+   "text": 104
   },
   {
    "name": "react-native-linear-gradient",
    "version": "2.8.3",
    "license": "MIT",
-   "text": 104
+   "text": 105
   },
   {
    "name": "react-native-paper",
    "version": "5.15.3",
    "license": "MIT",
-   "text": 105
+   "text": 106
   },
   {
    "name": "react-native-permissions",
    "version": "5.6.0",
    "license": "MIT",
-   "text": 106
+   "text": 107
   },
   {
    "name": "react-native-picker-select",
    "version": "9.3.1",
    "license": "MIT",
-   "text": 107
+   "text": 108
   },
   {
    "name": "react-native-reanimated",
    "version": "4.7.1",
    "license": "MIT",
-   "text": 97
+   "text": 98
   },
   {
    "name": "react-native-safe-area-context",
    "version": "5.10.1",
    "license": "MIT",
-   "text": 108
+   "text": 109
   },
   {
    "name": "react-native-screens",
    "version": "4.30.0",
    "license": "MIT",
-   "text": 109
+   "text": 110
   },
   {
    "name": "react-native-share",
    "version": "12.2.0",
    "license": "MIT",
-   "text": 110
+   "text": 111
   },
   {
    "name": "react-native-svg",
    "version": "15.16.0",
    "license": "MIT",
-   "text": 111
+   "text": 112
   },
   {
    "name": "react-native-url-polyfill",
    "version": "3.0.0",
    "license": "MIT",
-   "text": 112
+   "text": 113
   },
   {
    "name": "react-native-vector-icons",
    "version": "10.3.0",
    "license": "MIT",
-   "text": 103
+   "text": 104
   },
   {
    "name": "react-native-vision-camera",
    "version": "4.7.2",
    "license": "MIT",
-   "text": 113
+   "text": 114
   },
   {
    "name": "react-native-webview",
@@ -1061,193 +1067,193 @@
    "name": "react-native-worklets",
    "version": "0.13.0",
    "license": "MIT",
-   "text": 114
+   "text": 115
   },
   {
    "name": "react-refresh",
    "version": "0.14.2",
    "license": "MIT",
-   "text": 56
+   "text": 57
   },
   {
    "name": "react-syntax-highlighter",
    "version": "15.6.6",
    "license": "MIT",
-   "text": 115
+   "text": 116
   },
   {
    "name": "refractor",
    "version": "3.6.0",
    "license": "MIT",
-   "text": 116
+   "text": 117
   },
   {
    "name": "regenerator-runtime",
    "version": "0.13.11",
    "license": "MIT",
-   "text": 117
+   "text": 118
   },
   {
    "name": "regenerator-runtime",
    "version": "0.14.1",
    "license": "MIT",
-   "text": 117
+   "text": 118
   },
   {
    "name": "rxjs",
    "version": "7.8.2",
    "license": "Apache-2.0",
-   "text": 118
+   "text": 119
   },
   {
    "name": "safe-buffer",
    "version": "5.2.1",
    "license": "MIT",
-   "text": 119
+   "text": 120
   },
   {
    "name": "scheduler",
    "version": "0.27.0",
    "license": "MIT",
-   "text": 21
+   "text": 22
   },
   {
    "name": "semver",
    "version": "7.7.3",
    "license": "ISC",
-   "text": 120
+   "text": 121
   },
   {
    "name": "semver",
    "version": "7.8.5",
    "license": "ISC",
-   "text": 120
+   "text": 121
   },
   {
    "name": "simple-swizzle",
    "version": "0.2.4",
    "license": "MIT",
-   "text": 121
+   "text": 122
   },
   {
    "name": "source-map",
    "version": "0.6.1",
    "license": "BSD-3-Clause",
-   "text": 122
+   "text": 123
   },
   {
    "name": "space-separated-tokens",
    "version": "1.1.5",
    "license": "MIT",
-   "text": 40
+   "text": 41
   },
   {
    "name": "sql-escape-string",
    "version": "1.1.0",
    "license": "MIT",
-   "text": 123
+   "text": 124
   },
   {
    "name": "stacktrace-parser",
    "version": "0.1.11",
    "license": "MIT",
-   "text": 124
+   "text": 125
   },
   {
    "name": "standard-navigation",
    "version": "0.0.8",
    "license": "MIT",
-   "text": 125
+   "text": 126
   },
   {
    "name": "tinyglobby",
    "version": "0.2.15",
    "license": "MIT",
-   "text": 126
+   "text": 127
   },
   {
    "name": "trim-newlines",
    "version": "5.0.0",
    "license": "MIT",
-   "text": 51
+   "text": 52
   },
   {
    "name": "tslib",
    "version": "2.8.1",
    "license": "0BSD",
-   "text": 127
+   "text": 128
   },
   {
    "name": "type-fest",
    "version": "0.7.1",
    "license": "(MIT OR CC0-1.0)",
-   "text": 28
+   "text": 29
   },
   {
    "name": "use-latest-callback",
    "version": "0.2.6",
    "license": "MIT",
-   "text": 128
+   "text": 129
   },
   {
    "name": "use-sync-external-store",
    "version": "1.6.0",
    "license": "MIT",
-   "text": 21
+   "text": 22
   },
   {
    "name": "uuid",
    "version": "13.0.0",
    "license": "MIT",
-   "text": 129
+   "text": 130
   },
   {
    "name": "warn-once",
    "version": "0.1.1",
    "license": "MIT",
-   "text": 130
+   "text": 131
   },
   {
    "name": "webidl-conversions",
    "version": "5.0.0",
    "license": "BSD-2-Clause",
-   "text": 131
+   "text": 132
   },
   {
    "name": "whatwg-fetch",
    "version": "3.6.20",
    "license": "MIT",
-   "text": 132
+   "text": 133
   },
   {
    "name": "whatwg-url-without-unicode",
    "version": "8.0.0-3",
    "license": "MIT",
-   "text": 133
+   "text": 134
   },
   {
    "name": "whisper.cpp / ggml",
    "version": null,
    "license": "MIT",
-   "text": 65
+   "text": 66
   },
   {
    "name": "whisper.rn",
    "version": "0.7.4",
    "license": "MIT",
-   "text": 66
+   "text": 67
   },
   {
    "name": "xtend",
    "version": "4.0.2",
    "license": "MIT",
-   "text": 134
+   "text": 135
   },
   {
    "name": "zod",
    "version": "4.1.12",
    "license": "MIT",
-   "text": 135
+   "text": 136
   }
  ],
  "texts": [
@@ -1271,6 +1277,7 @@
   "MIT License\n\nCopyright (c) the @react-native/virtualized-lists authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "MIT License\n\nCopyright (c) 2017 React Navigation Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "MIT License\n\nCopyright (c) 2024 Fabian Hiller\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+  "BIP-0039 wordlists (English, Spanish)\nhttps://github.com/bitcoin/bips/tree/master/bip-0039 (License: MIT)\nAuthors: Marek Palatinus, Pavol Rusnak, Aaron Voisine, Sean Bowe\n\nThe MIT License (MIT)\n\nCopyright (c) 2013-2016 Pavol Rusnak\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces) Fraunces-Italic[SOFT,WONK,opsz,wght].ttf: Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.",
   "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.",

@@ -8,7 +8,7 @@ import org.json.JSONObject
  * every text, and the apps that hold messages, calls or contacts are never read for the exit ([privateSource]). Pure.
  *
  * Two looks: the patterns below, text by text, and [Secrets] over everything that travels together, so that a hint in one
- * field or message («tu código:») still hides the number in the next. It works by patterns: `CHANGELOG.md` says what can
+ * field or message («tu código:») still hides the number in the next. With the second go the recovery phrases and API keys ([Llaves]). It works by patterns: `CHANGELOG.md` says what can
  * still get through.
  */
 object ExitFilter {
@@ -104,6 +104,9 @@ object ExitFilter {
     private class Sheet {
         private val all = StringBuilder()
         private val seen by lazy { Secrets.Masked(all.toString(), chat = true) }
+        private val llaves by lazy {
+            BooleanArray(all.length).also { b -> Llaves.busca(seen.folded).forEach { r -> b.fill(true, seen.folded.start(r.first), seen.folded.end(r.last)) } }
+        }
 
         private sealed interface Piece
         private class Fixed(val value: Any?) : Piece
@@ -128,7 +131,7 @@ object ExitFilter {
             val original = all.substring(w.from, w.until)
             val marked = w.seen.text
             fun first(i: Int) = marked[i] != original[i]
-            fun hidden(i: Int) = first(i) || seen.hides(w.from + i)
+            fun hidden(i: Int) = first(i) || seen.hides(w.from + i) || llaves[w.from + i]
             if (original.indices.none(::hidden)) return null
             return buildString {
                 var i = 0

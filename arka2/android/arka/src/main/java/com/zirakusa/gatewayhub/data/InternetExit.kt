@@ -35,12 +35,14 @@ object ExitRules {
         }
     }
 
-    /** Labels as DNS allows them (letters and digits at both ends, up to 63); only numbers must be a whole IPv4 address. */
+    /**
+     * Labels as DNS allows them (letters and digits at both ends, up to 63). Only numbers must be a whole IPv4 address, without zeros in
+     * front («012» is 10 for some readers and 12 for others); a name never ends in a label that starts with a digit («0x1»). */
     private fun validHost(host: String): Boolean {
         val labels = host.split('.')
         if (labels.any { it.length !in 1..63 || it.startsWith('-') || it.endsWith('-') }) return false
-        if (labels.last().any { !it.isDigit() }) return true
-        return labels.size == 4 && labels.all { l -> l.length <= 3 && l.all(Char::isDigit) && l.toInt() <= 255 }
+        if (labels.last().any { !it.isDigit() }) return !labels.last().first().isDigit()
+        return labels.size == 4 && labels.all { l -> l.length <= 3 && (l.length == 1 || l[0] != '0') && l.all(Char::isDigit) && l.toInt() <= 255 }
     }
 
     fun validModel(model: String) = Regex("^[A-Za-z0-9._:/@-]{1,100}$").matches(model.trim())

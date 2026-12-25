@@ -45,7 +45,9 @@ class InternetExitTest {
         for (bad in listOf("http://ia.example.com", "https://user:pw@ia.example.com/v1", "https://ia.example.com/v1?x=1", "https://ia.example.com/#a",
             "https://..example.com", "ftp://ia.example.com", "https://ia.example.com:99999", "https://" + "a".repeat(300) + ".com", "javascript:alert(1)", "",
             "https://-a.com", "https://a-.com", "https://a.-b.com", "https://a.com.", "https://" + "a".repeat(64) + ".com", "https://a.com//evil.com", "https://a.com//", "https://a.com/v1//x",
-            "https://a.com/../x", "https://a.com/./x", "https://1.2.3", "https://1.2.3.256", "https://1.2.3.4.5", "https://a.com:0"))
+            "https://a.com/../x", "https://a.com/./x", "https://1.2.3", "https://1.2.3.256", "https://1.2.3.4.5", "https://a.com:0",
+            // Arka 2: un cero delante es otra dirección para quien lo lee en octal; «0x» lo es en hexadecimal.
+            "https://012.0.0.1", "https://8.8.08.8", "https://8.8.8.00", "https://010.8.8.8:8443/v1", "https://8.8.8.0x8", "https://0x8.8.8.8", "https://ia.example.0x7f"))
             assertNull(bad, ExitRules.endpoint(bad))
         // Arka 2: ni este teléfono ni una red privada, se escriba como se escriba (en 1.1.2 se admitían).
         for (own in listOf("192.168.1.10:8443", "10.0.0.2", "localhost", "mi-pc.local", "127.0.0.1", "172.16.0.1", "169.254.169.254", "100.64.1.1", "0.0.0.0", "router.lan", "nas.home.arpa",

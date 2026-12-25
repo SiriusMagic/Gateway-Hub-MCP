@@ -34,6 +34,14 @@ internal object FiltroDelChat {
     /** «Crea una nota musical», «haz una nota aclaratoria»: ahí «nota» no es la de Notas. */
     private val notaDeOtraCosa = Regex("^(?:crea|haz|escribe|guarda|nueva)(?: una)? nota (?:musical|musicales|aclaratoria|informativa|periodistica|de prensa|de voz|al pie|a pie|final|media|alta|baja|perfecta|maxima|minima|adhesiva|simple|formal|bonita|graciosa|corta|larga|breve)\\b")
 
+    /** «Recuerda que te pedí un resumen», «recuerda que eres mi profesor»: le habla al modelo de esta conversación. */
+    private val leRecuerda = Regex("^(?:oye |por favor |y |pero )*recuerda que (?:(?:ya|antes|hace un rato|al principio|siempre|nunca|no|tambien) )*(?:te|tu|eres|estas|debes|deberias|puedes|tienes|" +
+        "dijiste|quedamos|hablamos|hablabamos|estamos|estabamos|(?:me|nos) (?:dijiste|diste|explicaste|pediste|preguntaste|prometiste|contaste|ibas|estas|estabas|tienes|debes)|" +
+        "lo que (?:te|me|nos|dij|ped|habl)|(?:me |nos |lo |la )?(?:seas|respondas|contestes|uses|hables|escribas|expliques|digas|inventes|repitas)|" +
+        "(?:quiero|queria|necesito|pedi) (?:un|una) (?:resumen|texto|respuesta|lista|tabla|explicacion)|" +
+        // «No puedes usar tablas»: las reglas ya quitaron «puedes».
+        "no \\S+[aei]r)\\b")
+
     private const val ABRIR = "(?:abre|abrir|abreme|abras|inicia|iniciar|lanza|ejecuta|entra a|entra en|ve a|ir a|llevame a|muestra|muestrame|ensename|pon|sal de|cierra|cerrar|cierrame|quita)"
     private val abrir = Regex("^(?:quiero |quiero que |puedes |por favor )?$ABRIR\\b")
     private val conArticulo = Regex("^(?:quiero |quiero que |puedes |por favor )?$ABRIR (?:el|la|los|las|un|una|unos|unas|mi|mis|tu|tus|su|este|esta|ese|esa) (?!app |aplicacion )")
@@ -97,7 +105,7 @@ internal object FiltroDelChat {
             Action.DATE -> solo(t, FECHA)
             Action.AGENDA -> solo(t, AGENDA)
             Action.TODAY -> solo(t, DIA) && t !in setOf("haz un resumen", "dame un resumen", "resumen", "haz resumen")
-            Action.NOTE -> !notaDeOtraCosa.containsMatchIn(t) && !Regex("^(?:escribe|haz|crea|genera) (?:me )?una nota (?:de|sobre) |\\b(?:este texto|del texto|ideas principales|lo que te|lo que me|lo anterior|lo que dij)").containsMatchIn(t)
+            Action.NOTE -> !notaDeOtraCosa.containsMatchIn(t) && !leRecuerda.containsMatchIn(t) && !Regex("^(?:escribe|haz|crea|genera) (?:me )?una nota (?:de|sobre) |\\b(?:este texto|del texto|ideas principales|lo que te|lo que me|lo anterior|lo que dij)").containsMatchIn(t)
             // «Vamos a contar una historia», «memoriza este poema»: es para el modelo.
             Action.COUNT -> !Regex("\\b(?:historias?|cuentos?|chistes?|anecdotas?|secretos?|algo|mentiras?|que|hasta|elecciones|palabras|letras)\\b").containsMatchIn(t)
             Action.REMEMBER -> !Regex("^(?:oye |por favor )?memoriza (?:este|esta|esto|estos|estas|ese|esa|eso|lo|el siguiente|la siguiente|los siguientes|las siguientes)\\b").containsMatchIn(t)

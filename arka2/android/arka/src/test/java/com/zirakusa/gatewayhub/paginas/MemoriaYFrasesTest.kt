@@ -51,6 +51,10 @@ class MemoriaYFrasesTest {
         assertEquals("", JSONObject(paginas.encenderMemoria(false)).getString("problema"))
         assertEquals("", paginas.memoriaParaElModelo())
         assertEquals(2, datos(paginas.memoria()).size)
+        // Le habla al modelo de esta conversación: ni nota ni memoria.
+        for (t in listOf("recuerda que te pedí un resumen", "Recuerda que ya te dije que no", "recuerda que eres mi profesor", "recuerda que me dijiste otra cosa", "recuerda que estamos hablando de París",
+            "recuerda que quiero que respondas corto", "recuerda que debes contestar en inglés", "oye, recuerda que no puedes usar tablas", "recuerda que hablamos de mi viaje"))
+            assertFalse(t, chat { it.entiende(t, "a") })
     }
 
     @Test fun seCorrigeYSeOlvida() {

@@ -35,6 +35,12 @@
     "file": "scripts/licenses/onnxruntime-MIT.txt"
   },
   {
+    "name": "BIP-0039 wordlists (English, Spanish)",
+    "version": null,
+    "license": "MIT",
+    "file": "scripts/licenses/bip39-MIT.txt"
+  },
+  {
     "name": "Hermes",
     "version": null,
     "license": "MIT",

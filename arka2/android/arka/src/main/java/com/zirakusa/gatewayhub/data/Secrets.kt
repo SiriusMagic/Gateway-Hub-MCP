@@ -25,7 +25,8 @@ internal object Secrets {
 
     /** Arka: one look at a whole text, given back in parts (the fields and messages it was put together from). */
     class Masked(private val text: String, floor: Level = Level.PLAIN, chat: Boolean = false) {
-        private val folded = Folded(text)
+        /** Arka: el texto doblado, para [Llaves]. */
+        val folded = Folded(text)
         private val hidden: BooleanArray?
         init {
             val tokens = tokens(folded)
@@ -53,7 +54,7 @@ internal object Secrets {
     // ---- Folding -------------------------------------------------------------------------------------------------
 
     /** Lower case, without accents or invisible characters, every digit as 0–9. [at] gives the place in the original. */
-    private class Folded(val original: String) {
+    class Folded(val original: String) {
         val text: String
         private val at: IntArray
         private val upper: BooleanArray
