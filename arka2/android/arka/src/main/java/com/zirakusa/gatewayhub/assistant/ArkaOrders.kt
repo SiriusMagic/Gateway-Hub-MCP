@@ -5,10 +5,11 @@ package com.zirakusa.gatewayhub.assistant
  * Benchmark, «ajustes del modelo» the model's settings, «abre la memoria», «tareas programadas», «habilidades» and
  * «servidores MCP» their pages, «salida a internet» its settings. They only open a page: every change there is the
  * person's (no order, tool or model can turn the exit on, or read or delete a key).
+ * «Abre Código» opens the projects; «hazme una página web que…» opens them with those words written, not sent.
  * Pure; [t] is the normalized text ([Words.normalize]).
  */
 internal object ArkaOrders {
-    enum class Page { BENCH, MODEL_SETTINGS, MEMORY, TASKS, SKILLS, SERVERS, EXIT }
+    enum class Page { BENCH, MODEL_SETTINGS, MEMORY, TASKS, SKILLS, SERVERS, EXIT, CODE, CODE_NEW }
 
     private const val OPEN = "(?:(?:abre|abrir|abreme|muestra|muestrame|ensename|ve a|ir a|llevame a|entra a|entra en|ver)(?: el| la| los| las| mis| mi| tu| tus)? )?"
     private const val MODEL = "(?: del modelo| del modelo local| de la ia| de la ia local)"
@@ -24,6 +25,10 @@ internal object ArkaOrders {
 
     private val exit = Regex("^$OPEN(?:salida a internet|ajustes de la salida a internet)$|^(?:configura|configurar|ajusta|ajustar)(?: la| mi)? salida a internet$")
 
+    private val code = Regex("^$OPEN(?:codigo|proyectos de codigo|paginas web)$")
+    private val newCode = Regex("^(?:haz|hazme|haznos|crea|creame|crear|programa|programame|dise[nñ]a|dise[nñ]ame|construye)(?: un| una| otra| 1)? " +
+        "(?:(?:pagina|app|aplicacion)(?: web| html| en html)|web|pagina(?= (?:que|con|para) )|sitio web)(?: .+)?$")
+
     fun page(t: String): Page? = when {
         bench.matches(t) -> Page.BENCH
         modelSettings.matches(t) -> Page.MODEL_SETTINGS
@@ -32,6 +37,8 @@ internal object ArkaOrders {
         skills.matches(t) -> Page.SKILLS
         servers.matches(t) -> Page.SERVERS
         exit.matches(t) -> Page.EXIT
+        code.matches(t) -> Page.CODE
+        newCode.matches(t) -> Page.CODE_NEW
         else -> null
     }
 

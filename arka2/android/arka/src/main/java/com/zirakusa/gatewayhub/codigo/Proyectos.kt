@@ -141,14 +141,16 @@ class Proyectos(private val raiz: File, private val reloj: () -> Long = System::
 
         /** Lo que cambió desde lo guardado, o desde el último punto si [desdeElPunto]. */
         fun cambiados(desdeElPunto: Boolean = false): List<Cambiado> {
-            val antes = if (desdeElPunto) puntos.lastOrNull()?.archivos ?: guardado else guardado
+            val antes = anterior(desdeElPunto)
             return (antes.keys + borrador.keys).toSortedSet().filter { antes[it] != borrador[it] }.map { Cambiado(it, antes[it]?.bytes, borrador[it]?.bytes) }
         }
 
+        private fun anterior(desdeElPunto: Boolean) = if (desdeElPunto) puntos.lastOrNull()?.archivos ?: guardado else guardado
+
         /** Null: no es texto. */
-        internal fun diferencia(nombre: String): Diferencias.Cambio? {
+        internal fun diferencia(nombre: String, desdeElPunto: Boolean = false): Diferencias.Cambio? {
             fun t(i: Map<String, Trozo>): String? = i[nombre]?.let { comoTexto(contenido(it)) ?: return null }.orEmpty()
-            return Diferencias.de(t(guardado) ?: return null, t(borrador) ?: return null)
+            return Diferencias.de(t(anterior(desdeElPunto)) ?: return null, t(borrador) ?: return null)
         }
 
         /** Lo que se ve ahora, con los cambios sin guardar. */

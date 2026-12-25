@@ -64,7 +64,23 @@ internal class Pagina private constructor(private val lee: (String) -> ByteArray
             }
         }
         sueltaLoDelFinal()
-        return Junta(sale.toString(), faltan.toList(), mapa.filterIndexed { k, t -> mapa.getOrNull(k + 1)?.desde != t.desde })
+        return Junta(sale.toString(), faltan.toList(), ordena(entrada))
+    }
+
+    /**
+     * Uno por línea. Donde acaba un programa y sigue la página, la línea es del programa (los errores son suyos) y la
+     * página se cuenta desde la siguiente.
+     */
+    private fun ordena(entrada: String): List<Tramo> {
+        val sale = ArrayList<Tramo>()
+        val donde = mapa.mapTo(HashSet()) { it.desde }
+        for ((l, t) in mapa.groupBy { it.desde }) {
+            val fin = t.last()
+            val suyo = t.lastOrNull { it.archivo != entrada }
+            if (suyo == null || suyo === fin) sale += fin
+            else { sale += suyo; if (l + 1 !in donde) sale += Tramo(l + 1, fin.archivo, fin.linea + 1) }
+        }
+        return sale
     }
 
     private fun sueltaLoDelFinal() { alFinal.toList().also { alFinal.clear() }.forEach { it() } }

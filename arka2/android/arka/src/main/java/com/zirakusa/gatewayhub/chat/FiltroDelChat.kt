@@ -86,6 +86,8 @@ internal object FiltroDelChat {
         val n = t.split(' ').size
         if (c.action in setOf(Action.UNKNOWN, Action.CHAT, Action.PHONE_MCP)) return false
         if (c["follow"] != null || c.action == Action.UNDO) return true
+        // «Abre código», «haz una página en html»: aquí esas palabras no son de un texto. Solo abren Código.
+        if (c["page"] == "CODE" || c["page"] == "CODE_NEW") return true
         // «¿Por qué no suena esta canción?» es una frase fija para Stone; los demás «por qué» son del modelo.
         if (c["tool"] != "stone_troubleshoot" && pideTexto.containsMatchIn(t)) return false
         // El texto de un mensaje o de una nota es de la persona: puede hablar de poemas o de código.

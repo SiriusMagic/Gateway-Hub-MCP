@@ -54,6 +54,9 @@ const val MEMORIA = "memoria"
 const val SALIDA = "salida"
 const val SEGURIDAD = "seguridad"
 const val TAREAS = "tareas"
+const val CODIGO = "codigo"
+/** Igual, con lo que dijo la persona ya escrito y sin enviar. */
+const val CODIGO_NUEVO = "codigo_nuevo"
 
 /**
  * Las órdenes escritas o dichas en el chat. Solo recibe texto de la persona: lo que escribe el modelo nunca llega aquí.
@@ -258,6 +261,6 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
         )
         private val PAGINAS = mapOf(ArkaOrders.Page.BENCH.name to PRUEBA, ArkaOrders.Page.MODEL_SETTINGS.name to MODELOS,
             ArkaOrders.Page.MEMORY.name to MEMORIA, ArkaOrders.Page.EXIT.name to SALIDA,
-            ArkaOrders.Page.TASKS.name to TAREAS)
+            ArkaOrders.Page.TASKS.name to TAREAS, ArkaOrders.Page.CODE.name to CODIGO, ArkaOrders.Page.CODE_NEW.name to CODIGO_NUEVO)
     }
 }

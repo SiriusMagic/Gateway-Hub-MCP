@@ -265,3 +265,6 @@ cuántas letras tiene murciélago
 ¿Cuántos formatos de imagen hay?
 ¿Qué formatos hay para guardar un documento?
 ¿Por qué esta canción es tan famosa?
+¿Cómo hago una página web?
+Escribe una página sobre el mar
+Explícame este código html

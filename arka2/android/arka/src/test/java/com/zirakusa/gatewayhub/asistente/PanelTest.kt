@@ -102,6 +102,14 @@ class PanelTest {
         assertEquals(listOf<Destino>(Destino.Pagina("memoria")), destinos)
     }
 
+    /** Código no se maneja desde aquí: se ofrece ir, y va lo dicho sin hacer nada. */
+    @Test fun codigoSoloSeOfrece() {
+        abre(); var v = di("hazme una página web que calcule pintura")
+        assertTrue(v.respuesta, "Seguir en Arka" in v.respuesta); assertEquals(Fase.QUIETO, v.fase); assertTrue(destinos.isEmpty()); assertTrue(alModelo.isEmpty())
+        panel.tocaSeguir(); assertEquals(Destino.Dicho("hazme una página web que calcule pintura"), destinos.last())
+        abre(); v = di("abre código"); assertEquals(1, destinos.size); panel.tocaSeguir(); assertEquals(Destino.Pagina("codigo"), destinos.last())
+    }
+
     @Test fun contarNoEmpiezaAqui() { abre(); val v = di("vamos a contar tablas"); assertTrue(v.respuesta, v.fallo && "todavía" in v.respuesta) }
 
     // ── Con consecuencias: un toque ──

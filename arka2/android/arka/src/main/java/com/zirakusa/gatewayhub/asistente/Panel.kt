@@ -1,6 +1,8 @@
 package com.zirakusa.gatewayhub.asistente
 
 import com.zirakusa.gatewayhub.Idioma.t
+import com.zirakusa.gatewayhub.chat.CODIGO
+import com.zirakusa.gatewayhub.chat.CODIGO_NUEVO
 import com.zirakusa.gatewayhub.chat.Estado
 import com.zirakusa.gatewayhub.chat.Respuesta
 import java.util.concurrent.atomic.AtomicInteger
@@ -161,6 +163,10 @@ class Panel(private val candado: Candado, private val ordenes: Ordenes, private 
     private fun contestado(filas: List<Respuesta>) {
         val fin = filas.lastOrNull() ?: return pon(vista.copy(fase = Fase.QUIETO))
         val pagina = filas.firstNotNullOfOrNull { it.pagina }
+        // Código es trabajo largo y con archivos a la vista: aquí solo se ofrece ir. Con lo dicho, para que Arka lo lleve allí.
+        if (pagina == CODIGO || pagina == CODIGO_NUEVO) return pon(vista.copy(fase = Fase.QUIETO, fallo = false,
+            respuesta = t("Eso se hace en Código, dentro de Arka. Toca «Seguir en Arka».", "That is done in Code, inside Arka. Tap “Continue in Arka”."),
+            destino = if (pagina == CODIGO) Destino.Pagina(CODIGO) else Destino.Dicho(vista.dicho)))
         if (pagina != null) return sigue(Destino.Pagina(pagina))
         ultima = fin
         val falta = filas.any { it.estado == Estado.PERMISO }
