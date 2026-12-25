@@ -43,6 +43,10 @@ Lee antes `ARQUITECTURA.md`.
 - No quites comprobaciones del canal entre apps: firma, `OriginRules`,
   `OutgoingCalls`.
 
+- El agente de Código no recibe herramientas nuevas sin pensar qué pasa si un archivo
+  importado le da órdenes. Nada de red, de otras apps ni de borrar sin preguntar.
+  Lo hecho se cuenta comparando archivos, nunca por lo que dice el modelo.
+
 ## Trampas conocidas
 
 - Los relojes de JavaScript (`setTimeout`) se paran con Arka en segundo plano.

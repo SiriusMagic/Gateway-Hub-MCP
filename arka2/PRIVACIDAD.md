@@ -5,7 +5,7 @@ recibe los errores.
 
 ## Qué se guarda en el teléfono
 
-Los chats, la memoria, las frases enseñadas, las tareas, los modelos y los
+Los chats, la memoria, los proyectos de Código, las frases enseñadas, las tareas, los modelos y los
 últimos cierres. Está en el espacio privado de Arka y fuera de las copias de
 seguridad de Android. Al desinstalar se borra.
 
@@ -33,6 +33,12 @@ Solo si la persona elige Arka en Android. Escucha desde el gesto hasta la primer
 pausa, y el sonido no se guarda. Rechaza lo que Android le ofrece de la pantalla:
 ni texto ni capturas. Bloqueado no hace nada. Lo que se dice en el panel no va a
 tu Workflow ni al historial de chats.
+
+## Código
+
+Los proyectos y sus conversaciones están en el teléfono y los lee solo el modelo del
+teléfono, nunca tu Workflow. La página que se prueba no tiene internet. Un proyecto
+solo sale si guardas o compartes su ZIP.
 
 ## Otras apps
 

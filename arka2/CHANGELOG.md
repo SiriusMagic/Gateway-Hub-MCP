@@ -4,6 +4,27 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.1.0-a1 (versionCode 101), de prueba
+
+- **Código**, en el menú. Se pide una página y el modelo del teléfono la escribe, sin
+  internet: conversación, página funcionando, archivos y cambios.
+- Nada se guarda solo. Se ven los cambios línea a línea antes de guardar, y cada
+  petición se puede deshacer. Borrar pregunta siempre.
+- Dice qué archivos cambiaron de verdad, aunque el modelo diga otra cosa, y si se
+  cortó o se atascó.
+- Los errores de la página se enseñan con su archivo y su línea, y se pueden mandar
+  a corregir con un toque.
+- Se puede empezar desde un ZIP o una carpeta (se copia) y sacar un ZIP.
+- Propone Qwen3.5 2B (1,3 GB) y, más acertado pero más lento, el 4B (2,7 GB). Vale
+  cualquier modelo del teléfono, con 8.192 de contexto.
+- «Abre Código» y «hazme una página web que…» la abren desde el chat. Antes esa
+  segunda frase la contestaba el modelo en el chat; ahora no.
+- Sin permisos nuevos.
+
+Con pruebas automáticas. El agente se midió en un ordenador con el modelo 2B de verdad:
+once encargos, dos veces, y 17 de 22 salieron bien. Los que fallan hacen algo distinto
+de lo pedido o una parte. La pantalla no se ha visto en ningún teléfono.
+
 ## 2.0.1 (versionCode 100)
 
 La 2.0.1-a2 con el número definitivo. El propietario probó esa en su teléfono y la

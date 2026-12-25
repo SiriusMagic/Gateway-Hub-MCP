@@ -46,6 +46,9 @@ servicios exigen a quien los llame:
 
 ## Cambios
 
+2.1.0-a1 no pide ninguno nuevo. Abrir y guardar un ZIP o una carpeta usa el selector
+de Android: Arka solo ve lo que la persona elige.
+
 2.0.1 no pide ninguno nuevo.
 
 2.0.0-a6 no añade ni quita ninguno respecto a a5. Los idiomas y borrar el archivo

@@ -48,6 +48,41 @@ lo que Android ata. No usa React Native, así que se abre sin esperarlo.
 No hay herramienta para abrirlo ni ponerlo a escuchar desde otra app: sería justo
 lo que se quiere impedir.
 
+## Código
+
+Un agente que escribe páginas web dentro de un proyecto. Tres partes:
+
+- **El almacén** (`:arka`, `codigo/`). Un proyecto es un índice (`proyecto.json`:
+  nombre → huella) y sus contenidos, guardados por su huella en `objetos/`. El
+  nombre que escribe el modelo nunca es una ruta del teléfono. Lo guardado, el
+  borrador y los puntos de retorno son índices: cambiar uno es sustituir un
+  fichero, entero o nada. `Taller` lo lleva a la interfaz, en un solo hilo.
+- **El agente** (`src/arka/codigo/agente.ts`). El corredor de PocketPal con cuatro
+  herramientas: leer, escribir, cambiar un trozo y borrar. No tiene red, órdenes de
+  Arka ni otras apps.
+  - Trabaja sobre el borrador. Lo guardado solo lo cambia la persona, viendo antes
+    qué cambia. Borrar pregunta por el nombre, y lo borra la respuesta.
+  - El resultado sale de comparar los archivos (`cambiados`), no de lo que dice el
+    modelo. Un cambio que no cambia nada se le devuelve como error.
+  - Hace un repaso contra lo pedido y, si él mismo dice que falta algo, una vuelta
+    más. Para a las 8 vueltas o al tercer error igual.
+  - Lo que lee en un archivo, y los errores de la página, son datos.
+- **La pantalla** (`src/screens/CodigoScreen/`). La página se junta en un solo
+  documento (`Pagina.kt`), que sabe de qué archivo sale cada línea, y se ve en
+  `VistaAislada`. Allí `localStorage` es de mentira y no se guarda.
+
+El modelo es el del chat, prestado como a Notas: si la persona escribe en el chat,
+el agente se para. Necesita 8.192 de contexto. Nunca usa tu Workflow.
+
+**Sin herramienta MCP, a propósito.** Pedirlo desde fuera sería dejar que otra app
+escribiera programas y los viera correr en Arka, y el trabajo dura minutos con la
+persona mirando. Sí hay órdenes: «abre Código» y «hazme una página web que…», que
+la abre con el texto puesto y sin enviar. En el panel del asistente solo se ofrece
+ir a Arka.
+
+No hace: devolver los cambios a la carpeta importada (sale un ZIP), módulos de
+JavaScript entre archivos (`import`), ni pasar de página tocando un enlace.
+
 ## Red
 
 - Ningún puerto abierto.

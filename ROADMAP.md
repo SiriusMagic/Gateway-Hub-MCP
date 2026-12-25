@@ -4,8 +4,8 @@ Solo lo pendiente; lo hecho está en `CHANGELOG.md`.
 
 ## Siguiente
 
-- **Arka 2.1, Código:** un agente que escribe páginas y archivos dentro de un proyecto, con vista previa. Empezado, sin
-  publicar.
+- **Arka 2.1, Código:** un agente que escribe páginas y archivos dentro de un proyecto, con vista previa. Hay una
+  versión de prueba, 2.1.0-a1, sin probar en un teléfono ni publicar.
 
 ## Pendiente de 2.0
 
