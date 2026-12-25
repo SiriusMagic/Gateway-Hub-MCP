@@ -47,6 +47,18 @@ class OrdenesDelChatTest {
         }
     }
 
+    /** Lo que se cuenta de una página web es de la página: ni pone alarmas ni anota ni pregunta el tiempo. */
+    @Test fun loQueLlevaUnaPaginaWebNoSonOrdenes() {
+        for (t in listOf("crea una página web con un reloj y pon una alarma a las 7", "haz una web con una lista de tareas y anota comprar leche",
+            "hazme una página web que diga hola y llama a Ana", "hazme una página web que ponga la hora y el clima", "Mocos, hazme una página web con un vídeo de YouTube y sube el volumen al 80")) {
+            assertEquals(t, listOf(CODIGO_NUEVO), nuevas().atender(t, false, "a").map { it.pagina })
+        }
+        assertTrue(manos.done.toString(), manos.done.isEmpty()); assertTrue(manos.notes.isEmpty())
+        // Lo de antes de la página sí es una orden.
+        assertEquals(listOf(null, CODIGO_NUEVO), nuevas().atender("enciende la linterna y hazme una página web con un reloj y pon una alarma a las 7", false, "a").map { it.pagina })
+        assertEquals(listOf("torch true"), manos.done)
+    }
+
     @Test fun unaAlarma() {
         val r = nuevas().atender("Pon una alarma a las 7", false, "a").single()
         assertEquals(Estado.HECHO, r.estado); assertEquals("Reloj", r.app); assertEquals("Alarma a las 7:00.", r.texto); assertNull(r.pide)

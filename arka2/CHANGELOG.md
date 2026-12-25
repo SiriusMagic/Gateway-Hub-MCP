@@ -4,7 +4,7 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
-## 2.1.0-a1 (versionCode 101), de prueba
+## 2.1.0-a2 (versionCode 101), de prueba
 
 - **Código**, en el menú. Se pide una página y el modelo del teléfono la escribe, sin
   internet: conversación, página funcionando, archivos y cambios.
@@ -20,6 +20,9 @@ teléfono es lo que se sabía entonces.
 - «Abre Código» y «hazme una página web que…» la abren desde el chat. Antes esa
   segunda frase la contestaba el modelo en el chat; ahora no.
 - Sin permisos nuevos.
+- a2: lo que se cuenta de la página («…con un reloj y pon una alarma a las 7») ya no se
+  hace también en el teléfono; un archivo que se cortó a medias no se guarda; y una
+  página con una etiqueta o un estilo sin cerrar ya no deja a Código esperando.
 
 Con pruebas automáticas. El agente se midió en un ordenador con el modelo 2B de verdad:
 once encargos, dos veces, y 17 de 22 salieron bien. Los que fallan hacen algo distinto

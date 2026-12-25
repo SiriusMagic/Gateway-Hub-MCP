@@ -29,6 +29,9 @@ internal object ArkaOrders {
     private val newCode = Regex("^(?:haz|hazme|haznos|crea|creame|crear|programa|programame|dise[nñ]a|dise[nñ]ame|construye)(?: un| una| otra| 1)? " +
         "(?:(?:pagina|app|aplicacion)(?: web| html| en html)|web|pagina(?= (?:que|con|para) )|sitio web)(?: .+)?$")
 
+    /** «Hazme una página web con un reloj y pon una alarma a las 7»: todo lo que sigue es de la página, nunca otra orden. */
+    fun newPage(raw: String) = newCode.matches(Words.normalize(raw))
+
     fun page(t: String): Page? = when {
         bench.matches(t) -> Page.BENCH
         modelSettings.matches(t) -> Page.MODEL_SETTINGS

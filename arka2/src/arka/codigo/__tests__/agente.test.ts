@@ -268,6 +268,27 @@ it('lo cortado, lo que no cabe y lo que falla se dicen', async () => {
   expect((await hacer(proyecto({}), tres.engine)).final).toBe('fallo');
 });
 
+it('un archivo cortado a la mitad no se guarda, y se pide más corto', async () => {
+  const p = proyecto({'a.html': 'entero'});
+  const {engine, visto} = modelo([
+    {
+      usa: [
+        ['write_file', {path: 'b.css', content: 'b'}],
+        ['write_file', {path: 'a.html', content: 'la mit'}],
+      ],
+      extra: {stopped_limit: 1},
+    },
+    {
+      usa: [['write_file', {path: 'a.html', content: 'otra mit'}]],
+      extra: {stopped_limit: 1},
+    },
+    {dice: 'LISTO'},
+  ]);
+  await hacer(p, engine);
+  expect(p.f).toEqual({'a.html': 'entero', 'b.css': 'b'});
+  expect(visto[2].messages.at(-1).content).toContain('se cortó');
+});
+
 it('Detener para el modelo, y lo ya escrito se cuenta', async () => {
   const control = new AbortController();
   const p = proyecto({});

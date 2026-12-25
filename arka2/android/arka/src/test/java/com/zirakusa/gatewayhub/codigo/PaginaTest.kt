@@ -63,4 +63,11 @@ class PaginaTest {
         assertEquals(listOf("index.html", "web/index.html", "a.html", "z/b.htm"), Pagina.entradas(listOf("z/b.htm", "a.html", "web/index.html", "c.css", "index.html")))
         con("index.html" to "\uFEFF<p>\r\n<b>"); assertEquals("<p>\n<b>", pagina().html)
     }
+
+    /** Un archivo a medias o hecho a propósito no deja a Código esperando. */
+    @Test(timeout = 20_000) fun loQueNoSeCierraNoTardaSinFin() {
+        val k = 300_000
+        for (s in listOf("<a ".repeat(k / 3), "<a b=\"".repeat(k / 6) + "\"", "<style>a{b:url(" + " ".repeat(k) + "x\n(</style>", "<style>" + "url(".repeat(k / 4) + "</style>",
+            "<style>" + "@import 'a' ".repeat(k / 12) + "</style>", "<style>@import url(" + " ".repeat(k) + "</style>")) Pagina.de("i.html") { if (it == "i.html") s.toByteArray() else null }
+    }
 }

@@ -288,9 +288,13 @@ export async function trabajar({
   // El corredor no da la conversación entera; aquí se ve pasar.
   let mensajes: NonNullable<ApiCompletionParams['messages']> = [];
   const motor: CompletionEngine = {
-    completion: (params, alLlegar) => {
+    completion: async (params, alLlegar) => {
       mensajes = params.messages ?? [];
-      return engine.completion(params, alLlegar);
+      const r = await engine.completion(params, alLlegar);
+      // Se cortó a media herramienta: medio archivo no se guarda como si fuera entero.
+      return r.stopped_limit || r.context_full
+        ? {...r, tool_calls: r.tool_calls?.slice(0, -1)}
+        : r;
     },
     stopCompletion: () => engine.stopCompletion(),
   };

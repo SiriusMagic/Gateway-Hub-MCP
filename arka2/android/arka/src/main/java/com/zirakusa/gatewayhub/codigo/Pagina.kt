@@ -36,7 +36,11 @@ internal class Pagina private constructor(private val lee: (String) -> ByteArray
             copia(a)
             if (html.startsWith("<!--", a)) { copia(html.indexOf("-->", a + 4).let { if (it < 0) html.length else it + 3 }); continue }
             val e = Etiqueta.en(html, a)
-            if (e == null) { copia(a + 1); continue }
+            if (e == null) {
+                // Una etiqueta que no se cierra se lleva lo que queda, como en el navegador; si no, es un «<» suelto.
+                val abre = html.getOrNull(if (html.getOrNull(a + 1) == '/') a + 2 else a + 1).let { it != null && (it in 'a'..'z' || it in 'A'..'Z') }
+                copia(if (abre) html.length else a + 1); continue
+            }
             if (e.nombre == "body" && e.cierra || e.nombre == "html" && e.cierra) {
                 if (alFinal.isNotEmpty()) cambia(a) { sueltaLoDelFinal() }
                 copia(e.fin); continue
@@ -178,8 +182,8 @@ internal class Pagina private constructor(private val lee: (String) -> ByteArray
         private val DENTRO = Regex("^(?:data|blob|about|javascript):", RegexOption.IGNORE_CASE)
         private val FUERA = Regex("^(?:[a-z][a-z0-9+.-]*:|//)", RegexOption.IGNORE_CASE)
         private val TRAE = Regex("(?:\\bimport|\\bfrom)\\s*\\(?\\s*[\"']([^\"'\\n]+)[\"']")
-        private val URL = Regex("url\\(\\s*(?:\"([^\"]*)\"|'([^']*)'|([^)\"']*))\\s*\\)", RegexOption.IGNORE_CASE)
-        private val IMPORTA = Regex("@import\\s+(?:url\\(\\s*[\"']?([^\"')]+)[\"']?\\s*\\)|\"([^\"]+)\"|'([^']+)')([^;]*);", RegexOption.IGNORE_CASE)
+        private val URL = Regex("url\\(\\s*+(?:\"([^\"]*+)\"|'([^']*+)'|([^()\"']*+))\\s*+\\)", RegexOption.IGNORE_CASE)
+        private val IMPORTA = Regex("@import\\s++(?:url\\(\\s*+[\"']?([^\"')]++)[\"']?\\s*+\\)|\"([^\"]++)\"|'([^']++)')([^;@]*+);", RegexOption.IGNORE_CASE)
 
         fun de(entrada: String, lee: (String) -> ByteArray?): Junta? {
             val html = lee(entrada)?.let { Proyectos.comoTexto(it) } ?: return null
