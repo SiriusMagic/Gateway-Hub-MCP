@@ -1,7 +1,22 @@
 # Arka 2: cambios
 
-Versiones internas, sin publicar. Probadas con pruebas automáticas; **ninguna
-comprobada en un teléfono**.
+Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
+detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
+teléfono es lo que se sabía entonces.
+
+## 2.0.0 (versionCode 97)
+
+- El APK va comprimido: 89 MB en vez de 213. Android extrae las bibliotecas al
+  instalar, y Arka descomprime el JavaScript en memoria al abrirse.
+- Cinco frases para Stone 2.0: `library_formats` («¿Qué formatos hay en mi
+  música?», «¿Cuántos MP3 tengo?»), `backup_import_lite` («Trae mis listas de Stone
+  Lite»), `metadata_undo` («Deshaz el último cambio de etiquetas») y
+  `stone_troubleshoot` («¿Por qué no suena esta canción?»).
+- Con Stone cerrada, o si no apruebas algo en ella, Arka lo dice en tu idioma.
+
+El propietario probó la versión anterior en su teléfono y dice que todo funciona.
+El APK comprimido y las frases nuevas tienen pruebas automáticas; en un teléfono,
+no.
 
 ## 2.0.0-a7 (versionCode 96)
 

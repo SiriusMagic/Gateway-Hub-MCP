@@ -1,3 +1,32 @@
+## 2.0.0 (versionCode 97)
+
+- **Chat con un modelo dentro del teléfono:** lo descargas una vez y contesta sin internet. Con compañeros (Pals), modo de
+  voz e historial. Diseño y motor de PocketPal 1.25.1 (MIT).
+- **Órdenes por voz o texto sin internet:** las de 1.1.2, ahora en el mismo chat. Lo que no es una orden va al modelo.
+- **En español e inglés:** la interfaz, los avisos y las respuestas. Las órdenes se dan en español.
+- **Conserva tus chats de 1.1.2:** se copian al historial, y los modelos que Arka 2 entiende se aprovechan sin descargarlos
+  otra vez.
+- El modelo sigue cargado 5 minutos al salir. Se puede apagar en Ajustes.
+- Voz: Whisper o Cohere Transcribe 2.0, que se descargan solo si los pides.
+- Vista previa aislada de las páginas HTML que escribe el modelo: no pueden sacar datos.
+- «Salida a internet», apagada de fábrica: tu propio Workflow, compatible con OpenAI, en el chat y en las tareas.
+- Con Stone 2.0: «¿Qué formatos hay en mi música?», «¿Cuántos MP3 tengo?», «Trae mis listas de Stone Lite» (abre Stone y
+  allí confirmas), «Deshaz el último cambio de etiquetas» y «¿Por qué no suena esta canción?».
+
+Antes de actualizar:
+
+- Ocupa bastante más que 1.1.2: la descarga son 89 MB en vez de 12 y, ya instalada, unos 270 MB.
+- Solo teléfonos de 64 bits (arm64-v8a). Android 8 o posterior.
+- Para volver a 1.1.2 hay que desinstalar, y eso borra los datos de Arka.
+- No se traen los servidores MCP añadidos a mano, las habilidades importadas, las frases que aprendió el modelo o se ampliaron
+  con IA, ni los ajustes de voz, tono y modelo elegido. Sus ficheros no se borran.
+
+El propietario la probó en su teléfono y dice que todo funciona. Después de esa prueba se añadieron las frases de Stone y se
+comprimió el APK: eso está probado con pruebas automáticas, no en un teléfono.
+
+El código de 1.1.2 (`android/`) sale del árbol; queda en el historial, commit `9fe217e`. Los cambios de cada versión interna de
+2.0 están en `arka2/CHANGELOG.md`.
+
 # Arka 1.1.2: el canal estricto de SMS 1.0.2 y nada dicho como hecho si no lo está
 
 versionCode 81. Probado con pruebas automáticas (con el código real de los dos canales); **no probado en un teléfono real**.

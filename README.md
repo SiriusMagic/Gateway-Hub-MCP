@@ -1,60 +1,64 @@
 # Arka
 
-Asistente en español para el teléfono Android: entiende voz y texto **en el propio aparato** y maneja las apps de la
-familia (Stone, Luma, Notas, Teléfono, SMS, Reloj…). Este repositorio tiene dos carpetas:
-
-- **`android/`**: Arka, la app.
-- **`worker/`**: un Worker de Cloudflare **de ejemplo y opcional**. Arka no lo usa ni lo necesita, y no se publica solo.
-
-```text
-Arka (teléfono) ──IPC firmado──▶ Stone · Luma · Notas · Teléfono · SMS…     (dentro del teléfono, sin puertos)
-      │
-      ├── «Salida a internet» (apagada de fábrica) ──https──▶ tu propio Worker y tus servidores MCP
-      └── Hugging Face ──https──▶ solo cuando tocas buscar o descargar un modelo
-```
+Arka es un asistente para teléfonos Android que funciona en el propio aparato. Haz una pregunta y contesta un modelo de
+inteligencia artificial que descargas una vez y corre dentro del teléfono; di o escribe una orden («pon una alarma a las
+7», «pon música») y la hace al momento, sin internet y sin modelo. También maneja las demás apps de la familia, como
+Stone, Notas o Reloj, si se lo permites. No tiene cuentas, anuncios ni estadísticas. En español y en inglés.
 
 ## Descarga
 
-[Arka 1.1.2](android/Arka-1.1.2.apk) (versionCode 81). Se instala encima de la anterior: mismo paquete
-`com.zirakusa.gatewayhub` y misma firma (certificado SHA-256 `63c0404f…f09df986cd`, comprobada con `apksigner`).
-Probada con pruebas automáticas, **no probado en un teléfono real**. Cambios: [`CHANGELOG.md`](CHANGELOG.md).
+[Arka 2.0.0](arka2/android/Arka-2.0.0.apk) (versionCode 97, 89 MB). Android 8 o posterior, **solo teléfonos de 64 bits
+(arm64-v8a)**. Se instala encima de 1.1.2: mismo paquete `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256
+`63c0404f…f09df986cd`).
 
-> **Al abrir 1.1.0 se borran todas las credenciales guardadas en Arka.** Borrarlas del teléfono **no las anula**: si
-> alguien las copió, siguen sirviendo hasta que las revoques en cada proveedor (el token de tu hub y sus enlaces de
-> agente, las claves de las API de IA y las de cada servidor MCP).
+Antes de actualizar:
+
+- **Ocupa bastante más que 1.1.2:** la descarga pasa de 12 a 89 MB y, ya instalada, son unos 270 MB. Los modelos se
+  descargan aparte; cada uno ocupa de cientos de MB a varios GB.
+- **No hay vuelta atrás sin desinstalar.** Para regresar a 1.1.2 hay que desinstalar Arka, y eso borra sus datos.
+- **Tus chats de 1.1.2 se copian** al historial, y los modelos que Arka 2 entiende se aprovechan sin descargarlos otra vez.
+- **No se traen** los servidores MCP añadidos a mano, las habilidades importadas, las frases que aprendió el modelo o se
+  ampliaron con IA, ni los ajustes de voz, tono y modelo elegido. Sus ficheros no se borran. La lista completa está en
+  [`arka2/ARQUITECTURA.md`](arka2/ARQUITECTURA.md).
+
+El propietario la probó en su teléfono y dice que todo funciona. Cambios: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Qué hace
 
-- **Órdenes por voz o texto, en español,** para las apps de la familia instaladas: música, notas, tareas, alarmas, llamadas,
-  mensajes, fotos, archivos, calculadora, clima, doblado EMT, obra, brújula y más. Las reglas funcionan sin internet; lo
-  que borra o cambia algo importante pregunta antes.
-- **Voz sin conexión:** Cohere Transcribe nano (beta) o Whisper, descargados desde la app y comprobados.
-- **Chat con un modelo del teléfono** (llama.cpp), con adjuntos, memoria y benchmark.
-- **Salida a internet (opcional):** la dirección `https` de tu propio Worker compatible con OpenAI
-  (`/v1/chat/completions`), una clave opcional y el nombre del modelo. Encendida, funcionan el chat API, las tareas
-  programadas y tus servidores MCP.
-- **MCP en el teléfono:** las herramientas de cada app, con interruptor, por IPC firmado. Las apps con el canal nuevo (SMS
-  1.0.2) solo las enciendes tú, dentro de cada una y por unos días; Arka dice hasta cuándo y te lleva a la pantalla.
+- **Chat con un modelo del teléfono** (GGUF, con llama.cpp), con compañeros (Pals), modo de voz e historial.
+- **Órdenes por voz o texto, en español:** música, notas, tareas, alarmas, llamadas, mensajes, fotos, archivos, cálculo,
+  clima, obra, brújula y más. Lo que borra o cambia algo importante pregunta antes. La interfaz y las respuestas están en
+  español e inglés; las órdenes se dan en español.
+- **Voz sin conexión:** Whisper o Cohere Transcribe, que se descargan desde la app y se comprueban.
+- **Tu Workflow (opcional, apagado de fábrica):** un servidor tuyo compatible con OpenAI, por `https`, para el chat y las
+  tareas programadas.
+
+```text
+Arka (teléfono) ──canal firmado──▶ Stone · Notas · Reloj · Teléfono · SMS…   (dentro del teléfono, sin puertos)
+      ├── Hugging Face ──https──▶ solo al buscar o descargar un modelo
+      └── «Salida a internet» (apagada de fábrica) ──https──▶ tu Workflow
+```
 
 ## Seguridad
 
-- **Sin puertos:** Arka no abre ninguno; una prueba falla si el código de producción lo intenta.
-- **Una sola puerta de red** (`data/NetGate.kt`): solo `https`. Con la salida apagada no sale ni una petición, tampoco en
-  segundo plano. La salida no sigue redirecciones; las descargas, solo dentro de `huggingface.co` y `hf.co`.
-- **Claves:** cifradas con el Android Keystore, nunca en registros, copias ni direcciones, y solo viajan al servidor para
-  el que se escribieron. **«Borrar todas las credenciales»** está en Configuración.
-- **Dinero y personas:** los SMS, las notificaciones, las llamadas, los contactos y Walkie-Talkie no se ofrecen a la salida. En
-  todo lo demás que sale se tapan los códigos, claves, tarjetas y cuentas que Arka reconoce; es por patrones y alguno puede
-  pasar (límites en [`CHANGELOG.md`](CHANGELOG.md)).
-- **Desde otras apps** solo se puede compartir texto y archivos, que quedan en la caja sin enviarse. Arka no usa servicios
-  de accesibilidad ni es el asistente del teléfono.
+- **Sin puertos.** Arka no abre ninguno.
+- **Una sola puerta de red**, solo `https`. Con la salida a internet apagada, ningún chat sale del teléfono.
+- **Las apps de la familia** hablan con Arka por un canal que comprueba la firma en cada llamada.
+- **Las claves** se cifran con el almacén de Android. Antes de enviar algo a tu Workflow se tapan los códigos, claves y
+  tarjetas que Arka reconoce; va por patrones y alguno puede pasar.
 
-## Desarrollo
+Más en [`arka2/PRIVACIDAD.md`](arka2/PRIVACIDAD.md) y [`arka2/PERMISOS.md`](arka2/PERMISOS.md).
 
-- App: [`android/README.md`](android/README.md) · Arquitectura: [`ARQUITECTURA.md`](ARQUITECTURA.md) · Pendiente y
-  descartado: [`ROADMAP.md`](ROADMAP.md).
-- Worker de ejemplo: [`worker/README.md`](worker/README.md) (`cd worker && npm ci && npm test`).
+## Carpetas
 
-El diseño está adaptado de [PocketPal AI](https://github.com/a-ghorbani/pocketpal-ai) (MIT, Copyright (c) 2024 Asghar
-Ghorbani; licencia completa en `android/app/src/main/assets/licenses/PocketPal.txt`). Tipografías Inter, Fraunces y
-JetBrains Mono bajo SIL OFL 1.1 (en la misma carpeta; todas se leen en Configuración › Acerca de).
+- **`arka2/`**: Arka 2, la app. Cómo compilarla y probarla: [`arka2/README.md`](arka2/README.md).
+- **`worker/`**: un Worker de Cloudflare **de ejemplo y opcional**. Arka no lo usa ni lo necesita, y no se publica solo.
+
+El código y el APK de Arka 1.1.2 ya no están en el árbol: siguen en el historial, en `android/` del commit `9fe217e`
+(`git checkout 9fe217e -- android`).
+
+Arquitectura: [`ARQUITECTURA.md`](ARQUITECTURA.md). Pendiente y descartado: [`ROADMAP.md`](ROADMAP.md).
+
+Arka 2 parte de [PocketPal AI](https://github.com/a-ghorbani/pocketpal-ai) 1.25.1 (MIT, Copyright (c) 2024 Asghar
+Ghorbani; licencia en [`arka2/LICENSE-POCKETPAL`](arka2/LICENSE-POCKETPAL)). Las demás licencias se leen en Acerca de ›
+Licencias.

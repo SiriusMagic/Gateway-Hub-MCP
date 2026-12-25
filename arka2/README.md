@@ -1,8 +1,8 @@
-# Arka 2.0 (en construcción)
+# Arka 2
 
-Versión interna 2.0.0-a7: compila y pasa sus pruebas automáticas, pero **no se
-ha comprobado en un teléfono** y no está lista para publicarse. La aplicación
-publicada sigue siendo `../android` (1.1.2).
+La aplicación de Arka: versión 2.0.0 (versionCode 97), en
+`android/Arka-2.0.0.apk`. Sustituye a la 1.1.2, que queda en el historial de git
+(`android/` del commit `9fe217e`).
 
 Parte de PocketPal 1.25.1 (MIT, commit `ae0e943`). Su aviso está en
 `LICENSE-POCKETPAL` y en la aplicación, en Acerca de › Licencias.
@@ -59,6 +59,9 @@ ANDROID_HOME=/ruta/al/sdk ./gradlew :app:assembleRelease --max-workers=2
 
 Si Maven Central limita la IP (404 intermitentes y luego un conflicto de
 capacidad `gradle813`), añade `-I gradle/central-espejo.init.gradle`.
+
+El APK lleva las bibliotecas y el JavaScript comprimidos, para que pese menos de
+100 MB. El publicado va en `android/`, como fichero normal de git y no en LFS.
 
 Se firma con la clave de `~/.android/debug.keystore`, la misma que Arka 1.x: por
 eso se instala encima y conserva los datos.

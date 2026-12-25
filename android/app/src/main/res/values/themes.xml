@@ -1,8 +1,0 @@
-<resources>
-    <style name="Theme.GatewayHub" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#FF070B0D</item>
-        <item name="android:navigationBarColor">#FF070B0D</item>
-        <item name="android:windowBackground">@color/hub_background</item>
-    </style>
-    <color name="hub_background">#FF070B0D</color>
-</resources>
