@@ -30,6 +30,7 @@
     <queries>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <provider android:authorities="com.zirakusa.stone.localmcp;com.zirakusa.stone.kotlin.preview.localmcp" />
+        <provider android:authorities="com.zirakusa.grabadora.transcripts" />
         <intent><action android:name="com.zirakusa.gatewayhub.action.APP" /></intent>
         <intent><action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" /></intent>
         <intent><action android:name="android.intent.action.SEARCH" /></intent>
@@ -72,6 +73,10 @@
         </receiver>
         <service android:name=".assistant.agent.TaskJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Transcribir para la familia (Grabadora). Solo la enlaza quien tiene ACT; cada mensaje comprueba además la firma.
+             dataSync: Android incluye en ese tipo procesar archivos del teléfono («Local file processing»). -->
+        <service android:name=".assistant.asr.TranscribeService" android:exported="true"
+            android:permission="com.zirakusa.family.permission.ACT" android:foregroundServiceType="dataSync" />
         <!-- Textos para las apps de la familia («Generar» de Notas): las reglas de Arka o el modelo del teléfono. Android no
              comprueba nada en call(): el proveedor comprueba el permiso y la firma en cada llamada. -->
         <provider android:name=".text.TextProvider" android:authorities="${applicationId}.text" android:exported="true"

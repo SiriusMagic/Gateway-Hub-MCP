@@ -196,6 +196,11 @@ export class ASRStore {
     );
   }
 
+  /** Resolves once the installed models are known (after `init()`). */
+  whenReconciled(): Promise<void> {
+    return this.reconciled;
+  }
+
   private async reconcileWithDisk(): Promise<void> {
     const [installed] = await Promise.all([
       this.readInstalledTiers(),

@@ -18,6 +18,7 @@ declare module 'whisper.rn' {
     result: string;
     language: string;
     isAborted: boolean;
+    segments: Array<{text: string; t0: number; t1: number}>;
   }
   export interface TranscribeOptions {
     language?: string;

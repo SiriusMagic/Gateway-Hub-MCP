@@ -48,6 +48,8 @@ export class WhisperAsrEngine implements AsrEngine {
   private generation = 0;
   private stopTranscription: (() => Promise<void>) | null = null;
   private inFlight: Promise<unknown> | null = null;
+  // The decode in flight is for another app: the person's own one stops it.
+  private inFlightLent = false;
 
   private getRoot(): string {
     return Platform.OS === 'ios'
@@ -234,7 +236,9 @@ export class WhisperAsrEngine implements AsrEngine {
     if (!(await this.isInstalled(tier))) {
       throw new Error(`ASR model not installed for tier ${tier}`);
     }
+    await this.reclaim();
     const context = await this.ensureContext(tier);
+    await this.reclaim();
     // transcribeData decodes the buffer as signed 16-bit PCM, whatever
     // whisper.rn's own doc comment says.
     const {stop, promise} = context.transcribeData(pcmBase64Int16, {
@@ -256,6 +260,55 @@ export class WhisperAsrEngine implements AsrEngine {
       if (this.inFlight === promise) {
         this.inFlight = null;
       }
+    }
+  }
+
+  private async reclaim(): Promise<void> {
+    if (this.inFlightLent) {
+      await this.stopTranscription?.().catch(() => {});
+      await this.inFlight?.catch(() => {});
+    }
+  }
+
+  /**
+   * Decodes another app's audio. Null when the engine is in use, or when the
+   * person needed it meanwhile. Segment times are in ms.
+   */
+  async transcribeLent(
+    pcmBase64Int16: string,
+    tier: AsrTier,
+  ): Promise<Array<[number, number, string]> | null> {
+    if (this.inFlight || this.loading) {
+      return null;
+    }
+    const context = await this.ensureContext(tier);
+    if (this.inFlight || this.context !== context) {
+      return null;
+    }
+    const {stop, promise} = context.transcribeData(pcmBase64Int16, {
+      language: 'auto',
+    });
+    this.stopTranscription = stop;
+    this.inFlight = promise;
+    this.inFlightLent = true;
+    try {
+      const result = await promise;
+      return result.isAborted
+        ? null
+        : result.segments
+            .map(
+              s =>
+                [s.t0 * 10, s.t1 * 10, stripNonSpeechTags(s.text)] as [
+                  number,
+                  number,
+                  string,
+                ],
+            )
+            .filter(([, , text]) => text.length > 0);
+    } finally {
+      this.stopTranscription = null;
+      this.inFlight = null;
+      this.inFlightLent = false;
     }
   }
 

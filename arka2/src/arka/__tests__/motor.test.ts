@@ -8,6 +8,7 @@ import {
   modelStore,
   voiceModeStore,
 } from '../../store';
+import {whisperAsrEngine} from '../../services/asr';
 import {MotorDelWorkflow} from '../salida';
 import {l10n} from '../../locales';
 import {prestarMotor} from '../motor';
@@ -20,6 +21,7 @@ jest.mock('../../specs/NativeArkaMotor', () => ({
     contestar: jest.fn(),
     rechazar: jest.fn(),
     onTexto: jest.fn(),
+    onDictado: jest.fn(),
     onPara: jest.fn(),
   },
 }));
@@ -44,11 +46,19 @@ const ponVoz = (captureState: string) =>
     (asrStore as any).captureState = captureState;
   });
 
+const ponVozLista = (lista: boolean) =>
+  runInAction(() => {
+    asrStore.downloadStates[asrStore.selectedTier] = lista
+      ? 'ready'
+      : 'not_installed';
+  });
+
 let pide: (p: typeof pedido) => void;
+let dicta: (p: {id: string; audio: string}) => void;
 let para: (id: string) => void;
 let deja: () => void;
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
   completion.mockReset().mockResolvedValue({text: 'x', content: 'Mejor.'});
   stopCompletion.mockReset().mockResolvedValue(undefined);
@@ -57,13 +67,19 @@ beforeEach(() => {
     pide = f;
     return {remove: jest.fn()};
   });
+  nativa.onDictado.mockImplementation(f => {
+    dicta = f;
+    return {remove: jest.fn()};
+  });
   nativa.onPara.mockImplementation(f => {
     para = f;
     return {remove: jest.fn()};
   });
   ponMotor(new LocalCompletionEngine({completion, stopCompletion} as any));
   ponVoz('idle');
+  ponVozLista(true);
   deja = prestarMotor();
+  await vuelta();
 });
 afterEach(() => {
   deja();
@@ -165,4 +181,82 @@ it('cancelar, llegar tarde, cortarse o fallar no deja nada ocupado', async () =>
 
   expect(nativa.contestar).not.toHaveBeenCalled();
   expect(modelStore.isGenerationBusy).toBe(false);
+});
+
+describe('dictado para otra app', () => {
+  const trozos = [[0, 900, 'Hola.']];
+  let presta: jest.SpyInstance;
+  let cabe: jest.SpyInstance;
+  beforeEach(() => {
+    presta = jest
+      .spyOn(whisperAsrEngine, 'transcribeLent')
+      .mockResolvedValue(trozos as [number, number, string][]);
+    cabe = jest
+      .spyOn(asrStore, 'captureMemoryFit')
+      .mockResolvedValue({status: 'fits', neededBytes: 0});
+  });
+  afterEach(() => {
+    presta.mockRestore();
+    cabe.mockRestore();
+  });
+
+  it('transcribe, y con el audio vacío solo dice si podría', async () => {
+    dicta({id: 'd1', audio: ''});
+    await vuelta();
+    expect(nativa.contestar).toHaveBeenLastCalledWith('d1', '', '[]');
+    expect(presta).not.toHaveBeenCalled();
+    dicta({id: 'd2', audio: 'AAAA'});
+    await vuelta();
+    expect(presta).toHaveBeenCalledWith('AAAA', asrStore.selectedTier);
+    expect(nativa.contestar).toHaveBeenLastCalledWith(
+      'd2',
+      '',
+      JSON.stringify(trozos),
+    );
+    expect(chatSessionStore.addMessageToCurrentSession).not.toHaveBeenCalled();
+  });
+
+  it('sin modelo de voz, en uso o sin memoria, dice que no', async () => {
+    const espera = async (motivo: string) => {
+      dicta({id: 'd', audio: ''});
+      await vuelta();
+      expect(nativa.rechazar).toHaveBeenLastCalledWith('d', motivo);
+      nativa.rechazar.mockClear();
+    };
+    ponVozLista(false);
+    await espera('SIN_MODELO');
+    ponVozLista(true);
+    ponVoz('recording');
+    await espera('OCUPADO');
+    ponVoz('idle');
+    const suyo = modelStore.tryAcquireGeneration()!;
+    await espera('OCUPADO');
+    suyo.end();
+    cabe.mockResolvedValue({status: 'tight', neededBytes: 1});
+    await espera('OCUPADO');
+    cabe.mockResolvedValue({status: 'fits', neededBytes: 1});
+    presta.mockResolvedValueOnce(null);
+    dicta({id: 'd', audio: 'AAAA'});
+    await vuelta();
+    expect(nativa.rechazar).toHaveBeenLastCalledWith('d', 'OCUPADO');
+    expect(nativa.contestar).not.toHaveBeenCalled();
+  });
+
+  it('al cancelar se para solo lo suyo', async () => {
+    let acaba: (r: null) => void = () => {};
+    presta.mockReturnValueOnce(new Promise(r => (acaba = r)));
+    const corta = jest
+      .spyOn(whisperAsrEngine, 'cancelTranscription')
+      .mockImplementation(async () => acaba(null));
+    para('d9');
+    expect(corta).not.toHaveBeenCalled();
+    dicta({id: 'd9', audio: 'AAAA'});
+    await vuelta();
+    para('d9');
+    await vuelta();
+    expect(corta).toHaveBeenCalledTimes(1);
+    para('d9');
+    expect(corta).toHaveBeenCalledTimes(1);
+    corta.mockRestore();
+  });
 });

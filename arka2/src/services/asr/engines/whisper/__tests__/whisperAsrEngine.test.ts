@@ -147,6 +147,51 @@ describe('WhisperAsrEngine', () => {
       await expect(pending).resolves.toEqual({text: '', language: ''});
     });
 
+    it("the person's dictation stops another app's audio and goes on", async () => {
+      mockExists.mockResolvedValue(true);
+      mockReadFile.mockResolvedValue(
+        JSON.stringify({version: ASR_MODEL_VERSION}),
+      );
+      let finish: (r: object) => void = () => {};
+      const stop = jest.fn(async () => finish({isAborted: true, segments: []}));
+      const transcribeData = jest.fn().mockReturnValue({
+        stop,
+        promise: new Promise(resolve => {
+          finish = resolve;
+        }),
+      });
+      mockInitWhisper.mockResolvedValue({
+        transcribeData,
+        release: jest.fn().mockResolvedValue(undefined),
+      });
+      const lent = engine.transcribeLent('ajeno', 'small');
+      await new Promise(resolve => setImmediate(resolve));
+      transcribeData.mockReturnValue({
+        stop: jest.fn(),
+        promise: Promise.resolve({result: 'mío', language: 'es'}),
+      });
+      const mine = engine.transcribe('mío', {tier: 'small'});
+      // Nor does another app's audio get in the way of it.
+      await expect(engine.transcribeLent('otro', 'small')).resolves.toBeNull();
+      await expect(mine).resolves.toMatchObject({text: 'mío'});
+      await expect(lent).resolves.toBeNull();
+      expect(stop).toHaveBeenCalledTimes(1);
+
+      transcribeData.mockReturnValue({
+        stop: jest.fn(),
+        promise: Promise.resolve({
+          isAborted: false,
+          segments: [
+            {text: ' [Music]', t0: 0, t1: 50},
+            {text: ' Hola.', t0: 50, t1: 120},
+          ],
+        }),
+      });
+      await expect(engine.transcribeLent('a', 'small')).resolves.toEqual([
+        [500, 1200, 'Hola.'],
+      ]);
+    });
+
     it('strips non-speech tags from the transcript', async () => {
       mockExists.mockResolvedValue(true);
       mockReadFile.mockResolvedValue(

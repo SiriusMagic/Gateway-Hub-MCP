@@ -8,19 +8,24 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.zirakusa.arka.specs.NativeArkaMotorSpec
+import com.zirakusa.gatewayhub.assistant.asr.TranscribeService
 import com.zirakusa.gatewayhub.motor.MotorDeArka
 import com.zirakusa.gatewayhub.motor.MotorDeArka.Motivo
 import com.zirakusa.gatewayhub.motor.MotorDeArka.Pedido
 
 /** Lleva a la interfaz lo que piden las apps de la familia y trae lo que contesta su modelo. */
 class ArkaMotorModule(context: ReactApplicationContext) : NativeArkaMotorSpec(context), MotorDeArka.Interfaz {
-    override fun escuchando() = MotorDeArka.abre(this)
+    override fun escuchando() {
+        MotorDeArka.abre(this)
+        TranscribeService.resume(reactApplicationContext)
+    }
 
     override fun pide(p: Pedido) = when (p) {
         is Pedido.Texto -> emitOnTexto(Arguments.createMap().apply {
             putString("id", p.id); putString("sistema", p.sistema); putString("usuario", p.usuario)
             putDouble("temperatura", p.temperatura); putDouble("limite", p.limite.toDouble())
         })
+        is Pedido.Dictado -> emitOnDictado(Arguments.createMap().apply { putString("id", p.id); putString("audio", p.audio) })
     }
 
     override fun para(id: String) = emitOnPara(id)

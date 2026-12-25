@@ -48,6 +48,7 @@ class MockASRStore {
   acceptedCaptureBytes: number | null = null;
 
   init: jest.Mock;
+  whenReconciled = () => Promise.resolve();
   captureMemoryFit: jest.Mock;
   acceptCaptureMemory: jest.Mock;
   setUserASROverride: jest.Mock;

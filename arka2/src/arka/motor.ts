@@ -1,13 +1,17 @@
 /**
- * El modelo del teléfono, prestado a las apps de la familia (Notas). La persona
+ * El modelo del teléfono, prestado a las apps de la familia (Notas y Grabadora). La persona
  * va primero: si está usando el modelo o la voz, se dice que no en el acto, y si
  * escribe a medias, el préstamo se corta. Lo pedido es texto: no entra en el
  * chat, no llega a Arka como orden y no se guarda. «Tu Workflow» no se presta.
  */
 import {toJS} from 'mobx';
 
-import nativa, {type PedidoDeTexto} from '../specs/NativeArkaMotor';
+import nativa, {
+  type PedidoDeDictado,
+  type PedidoDeTexto,
+} from '../specs/NativeArkaMotor';
 import {LocalCompletionEngine} from '../api/completionEngines';
+import {whisperAsrEngine} from '../services/asr';
 import {asrStore, modelStore, voiceModeStore} from '../store';
 
 type Motivo = 'OCUPADO' | 'SIN_MODELO' | 'FALLO';
@@ -66,6 +70,62 @@ async function escribir(p: PedidoDeTexto): Promise<void> {
   }
 }
 
+/** Tras un rato sin más audio, el modelo de voz no se queda en memoria. */
+const SUELTA_MS = 15_000;
+let soltar: ReturnType<typeof setTimeout> | undefined;
+
+async function dictar(p: PedidoDeDictado): Promise<void> {
+  const no = (motivo: Motivo) => nativa?.rechazar(p.id, motivo);
+  clearTimeout(soltar);
+  if (!asrStore.isSelectedTierReady) {
+    return no('SIN_MODELO');
+  }
+  if (vozEnUso() || modelStore.isGenerationBusy) {
+    return no('OCUPADO');
+  }
+  let parado = false;
+  let empezado = false;
+  alParar.set(p.id, () => {
+    parado = true;
+    if (empezado) {
+      whisperAsrEngine.cancelTranscription().catch(() => {});
+    }
+  });
+  try {
+    // Chat y voz a la vez pueden no caber: antes que cerrar Arka, no se presta.
+    if ((await asrStore.captureMemoryFit()).status !== 'fits' || vozEnUso()) {
+      return no('OCUPADO');
+    }
+    if (!(await nativa?.aceptar(p.id)) || parado) {
+      return;
+    }
+    if (!p.audio) {
+      nativa?.contestar(p.id, '', '[]');
+      return;
+    }
+    empezado = true;
+    const trozos = await whisperAsrEngine.transcribeLent(
+      p.audio,
+      asrStore.selectedTier,
+    );
+    if (trozos) {
+      nativa?.contestar(p.id, '', JSON.stringify(trozos));
+    } else {
+      no('OCUPADO');
+    }
+  } catch (e) {
+    console.warn('[arka] dictado:', e instanceof Error ? e.name : 'fallo');
+    no('FALLO');
+  } finally {
+    alParar.delete(p.id);
+    soltar = setTimeout(() => {
+      if (!vozEnUso()) {
+        whisperAsrEngine.release().catch(() => {});
+      }
+    }, SUELTA_MS);
+  }
+}
+
 export function prestarMotor(): () => void {
   if (!nativa) {
     return () => {};
@@ -74,8 +134,15 @@ export function prestarMotor(): () => void {
     nativa.onTexto(p => {
       escribir(p);
     }),
+    nativa.onDictado(p => {
+      dictar(p);
+    }),
     nativa.onPara(id => alParar.get(id)?.()),
   ];
-  nativa.escuchando();
-  return () => oyen.forEach(o => o.remove());
+  // Cuando ya se sabe qué modelos de voz hay: puede quedar trabajo de antes.
+  asrStore.whenReconciled().finally(() => nativa?.escuchando());
+  return () => {
+    clearTimeout(soltar);
+    oyen.forEach(o => o.remove());
+  };
 }

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
+import android.content.pm.ServiceInfo
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.zirakusa.arka.BuildConfig
@@ -59,10 +60,12 @@ class ManifiestoTest {
         val act = "com.zirakusa.family.permission.ACT"
         val textos = paquete.providers.orEmpty().single { it.authority == "${contexto.packageName}.text" }
         assertEquals(listOf(act, act), listOf(textos.readPermission, textos.writePermission))
+        // Ningún tipo nuevo: el de descargas, que en Android incluye procesar archivos del teléfono.
+        assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, paquete.services.orEmpty().single { it.name.endsWith("TranscribeService") }.foregroundServiceType)
         val abiertos = (paquete.services.orEmpty().filter { it.exported }.map { it.name to it.permission } +
             paquete.receivers.orEmpty().filter { it.exported }.map { it.name to it.permission } +
             paquete.providers.orEmpty().filter { it.exported }.map { it.name to it.readPermission })
-        assertEquals(listOf("TextProvider"), abiertos.filter { it.second == act }.map { it.first.substringAfterLast('.') }.sorted())
+        assertEquals(listOf("TextProvider", "TranscribeService"), abiertos.filter { it.second == act }.map { it.first.substringAfterLast('.') }.sorted())
     }
 
     /** Las tareas: la alarma, el arranque y el trabajo. Sin alarma exacta (sería un permiso nuevo). */

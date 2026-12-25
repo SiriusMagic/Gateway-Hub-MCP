@@ -20,9 +20,11 @@ object MotorDeArka {
     sealed interface Pedido {
         val id: String
         data class Texto(override val id: String, val sistema: String, val usuario: String, val temperatura: Double, val limite: Int) : Pedido
+        /** [audio]: 16 kHz, mono, 16 bits, en base64. Vacío: solo si se podría dictar ahora. */
+        data class Dictado(override val id: String, val audio: String) : Pedido
     }
 
-    /** [detalle]: el nombre del modelo que lo hizo. */
+    /** [detalle]: el nombre del modelo que escribió, o los trozos del dictado: `[[inicio, fin, texto]…]`, en ms. */
     class Contestado(val texto: String, val detalle: String)
 
     interface Interfaz {
