@@ -1,0 +1,41 @@
+# Privacidad
+
+Arka funciona en el teléfono. No tiene cuentas, anuncios ni estadísticas, y nadie
+recibe los errores.
+
+## Qué se guarda en el teléfono
+
+Los chats, la memoria, las frases enseñadas, las tareas, los modelos y los
+últimos cierres. Está en el espacio privado de Arka y fuera de las copias de
+seguridad de Android. Al desinstalar se borra.
+
+La clave de tu Workflow se cifra con el almacén de claves de Android.
+
+## Qué sale del teléfono
+
+- **Descargar o buscar modelos**: Hugging Face recibe la petición, con la
+  dirección IP como en cualquier descarga. Solo cuando lo haces tú.
+- **Tu Workflow**: apagado de fábrica. Si lo enciendes y lo eliges en un chat,
+  recibe la conversación visible de ese chat y las instrucciones del Pal. Un chat
+  copiado de 1.1.2 cuenta igual. No recibe los otros chats, la memoria, las
+  órdenes que hizo Arka ni las imágenes.
+- **Tareas**: solo mandan su pregunta a tu Workflow, a la hora que pusiste.
+
+Antes de salir se tapan los códigos, claves, frases de recuperación, tarjetas y
+cuentas que Arka reconoce. Va por patrones: alguno puede pasar.
+
+Lo que hacen por su cuenta otras apps que Arka abre (una búsqueda web, un
+reproductor) depende de ellas.
+
+## Otras apps
+
+- Solo las apps firmadas con la misma clave pueden pedirle textos o
+  transcripciones. Lo que mandan es un dato: no entra en el chat ni en la memoria.
+- Lo que compartes con Arka se queda en la caja hasta que tocas Enviar.
+
+## Al actualizar desde 1.1.2
+
+La copia de los chats y la mudanza de los modelos se hacen dentro del teléfono,
+sin internet. `chats.json` sigue ahí después de copiarlo: borrar un chat en Arka 2
+no lo quita de ese fichero antiguo. Desaparece al desinstalar Arka o borrar sus
+datos.

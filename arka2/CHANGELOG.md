@@ -1,0 +1,49 @@
+# Arka 2: cambios
+
+Versiones internas, sin publicar. Probadas con pruebas automáticas; **ninguna
+comprobada en un teléfono**.
+
+## 2.0.0-a5 (versionCode 94)
+
+- **Tus chats de 1.1.2 pasan al historial.** Se copian una vez; el archivo
+  antiguo no se toca. Repetir un mensaje antiguo nunca da una orden. Los chats en
+  los que contestó un servidor añadido llevan un aviso.
+- **Los modelos descargados se aprovechan.** Arka comprueba los que entiende y
+  los mueve, sin descargarlos otra vez. Si algo falla, siguen donde estaban.
+- **De tu Arka anterior**, en Ajustes › Arka: qué se trajo, qué no y cuánto
+  ocupa. Nada se borra sin tocarlo y confirmarlo.
+- **Mantener el modelo unos minutos al salir**, apagado de fábrica: 5 minutos, o
+  menos si Android avisa de poca memoria.
+- Arreglado: tras transcribir para Grabadora con Arka en segundo plano, el modelo
+  de voz se quedaba cargado hasta volver a Arka. El reloj que lo suelta se paraba.
+- Documentos de Arka 2.
+
+Sin probar en un teléfono: actualizar 1.1.2 con datos reales, cuánto tarda en
+comprobar un modelo grande, que el motor abra cada modelo antiguo, y qué hace
+Android con el modelo cargado al salir (cuándo avisa, congela o cierra Arka).
+
+No pasan a Arka 2: las frases que aprendió el modelo, las ampliadas con IA, las
+habilidades importadas y los ajustes de voz y tono. Sus ficheros se quedan.
+
+## 2.0.0-a4 (93)
+
+- Textos para Notas con las reglas de Arka o el modelo del teléfono, y
+  transcripciones para Grabadora, con Arka abierta.
+- «Compartir con» Arka, «Hablar con Arka» en los ajustes rápidos y atajos del
+  icono.
+- La salida a internet tapa también frases de recuperación y claves de API.
+
+## 2.0.0-a3
+
+- Salida a internet propia, apagada de fábrica, y «Tu Workflow» en el chat.
+- Páginas de apps conectadas, memoria, frases, seguridad y tareas.
+
+## 2.0.0-a2
+
+- Las órdenes de 1.1.2 en el chat, sin modelo y sin internet, y el canal con las
+  apps de la familia.
+
+## 2.0.0-a1
+
+- PocketPal 1.25.1 como base, sin cuentas, compras, servicios de Google,
+  servidor local ni búsqueda web. Una sola puerta de red.

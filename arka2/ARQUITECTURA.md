@@ -1,0 +1,107 @@
+# Arquitectura de Arka 2
+
+## Partes
+
+| Dónde           | Qué                                                                         |
+| --------------- | --------------------------------------------------------------------------- |
+| `src/`          | La interfaz y el motor del chat (React Native, de PocketPal)                |
+| `src/arka/`     | Une la interfaz con la parte propia de Arka                                 |
+| `src/net/`      | La puerta de red de JavaScript                                              |
+| `android/arka/` | Kotlin sin interfaz: órdenes, canal con las apps, salida, tareas, migración |
+| `android/app/`  | La aplicación: módulos nativos, puerta de red nativa, entradas del sistema  |
+
+`android/arka` conserva el paquete de 1.1.2 (`com.zirakusa.gatewayhub`) para que
+sus pruebas entren sin editar. La aplicación usa el mismo identificador y la
+misma firma que 1.1.2.
+
+## Un mensaje en el chat
+
+1. La persona escribe o habla. `src/arka/ordenes.ts` pregunta a Arka si es una
+   orden (3 segundos como mucho; si no contesta, no lo es).
+2. Si lo es, Arka la hace y contesta. No interviene ningún modelo.
+3. Si no lo es, contesta el modelo elegido: uno del teléfono o tu Workflow.
+
+Lo que lleva `soloModelo` se salta el paso 1: lo compartido desde otra app, lo
+que la persona marcó como «no era una orden» y los mensajes copiados de 1.1.2.
+
+## Red
+
+- Ningún puerto abierto.
+- Dos puertas, una en `src/net/` y otra en `android/app/.../red/`, dejan leer
+  solo de Hugging Face y sus servidores de descarga, por HTTPS, y solo tras una
+  acción de la persona. La nativa comprueba cada redirección. En la compilación
+  de desarrollo no se instala, porque Metro la necesita abierta.
+- La salida a internet (`data/InternetExit.kt`) es la única que envía contenido:
+  a la dirección que puso la persona, si la encendió.
+- El Markdown no carga imágenes remotas y las vistas HTML no tienen red
+  (`patches/`).
+- Los servidores remotos de PocketPal siguen en el código, sin entrada en la
+  interfaz y cerrados por la puerta.
+
+## Otras apps
+
+| Entrada             | Quién puede                | Qué hace                                           |
+| ------------------- | -------------------------- | -------------------------------------------------- |
+| `CompartirActivity` | Cualquier app              | Rellena la caja de un chat nuevo. No envía         |
+| `HablarTile`        | El sistema                 | Abre Arka escuchando                               |
+| `TextProvider`      | La familia (`ACT` y firma) | Textos para Notas: reglas o el modelo del teléfono |
+| `TranscribeService` | La familia (`ACT` y firma) | Transcribe para Grabadora                          |
+
+El motor lo lleva la interfaz, así que otra app solo lo recibe si Arka está
+abierta y contesta en 1,5 segundos. Si no, se le dice que no en el acto. Falta
+comprobar en un teléfono si se puede con Arka cerrada: ese cambio iría solo en
+`MotorDeArka.pide`.
+
+## El modelo en memoria
+
+Al salir de Arka, el modelo se suelta y se carga otra vez al volver. Con
+«Mantener el modelo unos minutos al salir» (apagado de fábrica) sigue cargado 5
+minutos. Se suelta antes si Android avisa de poca memoria. El reloj es de Android
+(`motor/SoltarLuego.kt`), sin servicio ni permiso: si Android congela o cierra
+Arka, puede no llegar a tiempo; cerrada, ya no ocupa memoria.
+
+## Lo que deja Arka 1.1.2
+
+`android/arka/.../migracion/`, `src/arka/chatsAntiguos.ts` y
+`src/arka/migracion.ts`.
+
+**Chats.** Se copian una vez, antes de leer el historial. Cada uno entra entero
+en una sola escritura, con un identificador fijo: tras un corte se sigue sin
+repetir ninguno. De un fichero dañado se salva lo que se entienda. `chats.json`
+no se toca.
+
+**Modelos.** Uno a uno:
+
+1. Se comprueba: tamaño, cabecera GGUF y, si se conoce, SHA-256.
+2. Se apunta adónde va y se mueve (mover no necesita espacio libre).
+3. Se añade a la lista de Arka 2. Si el motor no lo abre, vuelve a su sitio.
+4. Cuando la lista ya está guardada, se da por traído.
+
+Un corte entre dos pasos se retoma al abrir Arka. Lo que no sirve se enseña en
+Ajustes › Arka › De tu Arka anterior, con lo que ocupa. Solo se borra si la
+persona lo toca y lo confirma.
+
+| Dato de 1.1.2                                                 | Dónde                                                              | En Arka 2                                                                                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chats                                                         | `chats.json`                                                       | Copiados al historial. El original se queda                                                                                                        |
+| Modelos de chat                                               | `lucia-models/*.gguf`, `hugging-face/`                             | Movidos a `models/local/`                                                                                                                          |
+| Whisper Turbo Q5 y Small Q8                                   | `lucia-models/voice/`                                              | Movidos a `asr/`                                                                                                                                   |
+| Whisper Turbo Q8 y Large, Cohere, otros de voz                | `lucia-models/voice/`                                              | Se quedan; se enseñan y se pueden borrar                                                                                                           |
+| Descargas a medias                                            | `lucia-models/**/*.part`                                           | Igual                                                                                                                                              |
+| Modelos enlazados                                             | preferencia `linked_models`                                        | Siguen en su carpeta; se nombran. Hay que añadirlos otra vez                                                                                       |
+| Carpeta compartida                                            | preferencia `model_folder`                                         | No se usa ni se toca                                                                                                                               |
+| Memoria y tareas                                              | `memory.json`, `tasks.json`                                        | Se usan los mismos ficheros                                                                                                                        |
+| Frases enseñadas                                              | `learned_intents.lucia`                                            | Se usa el mismo fichero                                                                                                                            |
+| Frases que aprendió el modelo                                 | `lucia-intenciones.json`                                           | No se usa. El fichero se queda                                                                                                                     |
+| Frases ampliadas con IA                                       | `intents_dataset.lucia`                                            | No se usa. El fichero se queda                                                                                                                     |
+| Transcripciones pendientes                                    | `transcribe/queue.json`                                            | Se siguen al abrir Arka                                                                                                                            |
+| Servidores MCP                                                | `mcp_servers.json`                                                 | Se conserva la lista, sin claves. No se usa                                                                                                        |
+| Habilidades importadas                                        | `skills.json`                                                      | No se usa. El fichero se queda                                                                                                                     |
+| Permitir MCP local                                            | preferencia `local_mcp`                                            | Se respeta                                                                                                                                         |
+| Salida a internet                                             | preferencia `exit`                                                 | Se usa la misma, encendida o apagada como estaba. Una dirección de la red local ya no vale. Al venir de antes de 1.1.0, las credenciales se borran |
+| Accesos y registro de textos                                  | preferencias `ipc_activity`, `text_log`                            | Se siguen usando                                                                                                                                   |
+| Cierres                                                       | `crashes.txt`                                                      | Se enseñan en Seguridad                                                                                                                            |
+| Tono, modelo y voz elegidos, espera al hablar y demás ajustes | preferencias `assistant`, `generation`                             | No se usan. Se eligen de nuevo                                                                                                                     |
+| Fallos y mediciones                                           | `rellenado-*.json`, `lucia-no-reconocidas.json`, `benchmarks.json` | No se usan. Los ficheros se quedan                                                                                                                 |
+
+Volver a 1.1.2 exige desinstalar, y eso borra los datos.

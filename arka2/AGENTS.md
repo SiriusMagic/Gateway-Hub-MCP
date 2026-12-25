@@ -1,10 +1,41 @@
 # Reglas para agentes
 
-- `yarn lint`, `yarn typecheck`, `yarn test` y `:app:testDebugUnitTest` deben
-  pasar. No desactives ni saltes pruebas.
-- Todo lo que salga a internet pasa por `src/net/` o por `red/NetGate.kt`.
-  `src/net/__tests__/guardia.test.ts` falla si no. Nada abre un puerto.
-- Cada texto nuevo va en `src/locales/en.json` y `es.json`.
+Lee antes `ARQUITECTURA.md`.
+
+## Comprobar
+
+- `yarn lint`, `yarn typecheck`, `yarn test`, `:arka:testDebugUnitTest` y
+  `:app:testDebugUnitTest` deben pasar. No desactives ni saltes pruebas.
 - Al cambiar dependencias: `yarn licenses:generate`.
 - Los cambios en bibliotecas van en `patches/` (patch-package).
-- Solo el icono es una actividad exportada.
+- Cada texto nuevo va en `src/locales/en.json` y `es.json`.
+- Los documentos cuentan solo lo hecho y probado. Lo no probado en un teléfono
+  se dice.
+
+## Seguridad
+
+- Todo lo que sale a internet pasa por `src/net/`, `red/NetGate.kt` o, para tu
+  Workflow, `data/InternetExit.kt`. `src/net/__tests__/guardia.test.ts` falla si
+  no. Nada abre un puerto.
+- Solo el texto de la persona llega a Arka como orden; nunca el del modelo, el
+  de tu Workflow ni el de otra app. Lo que viene de fuera o de un chat antiguo
+  lleva `metadata.soloModelo`.
+- Lo que falta por confirmar (`espera`) nunca se muestra como hecho.
+- El modelo no ve las órdenes que resolvió Arka (`MODELO_VE_ORDENES`).
+- Exportado sin permiso solo están el icono y «Compartir con», que únicamente
+  rellena la caja. Lo que usan las apps de la familia pide `ACT` (`signature`) y
+  comprueba la firma en cada llamada. `ManifiestoTest` tiene la lista exacta de
+  componentes y permisos.
+- No quites comprobaciones del canal entre apps: firma, `OriginRules`,
+  `OutgoingCalls`.
+
+## Trampas conocidas
+
+- Los relojes de JavaScript (`setTimeout`) se paran con Arka en segundo plano.
+  Para soltar un modelo, usa `nativa.avisarLuego` (`motor/SoltarLuego.kt`).
+- El modelo lo lleva la interfaz. Para prestarlo a otra app hay un solo sitio:
+  `MotorDeArka.pide`.
+- En una tienda MobX, un campo sin valor inicial no se observa: ponle
+  `= undefined`.
+- Los ficheros de 1.1.2 no se borran ni se cambian de formato sin que la persona
+  lo pida.
