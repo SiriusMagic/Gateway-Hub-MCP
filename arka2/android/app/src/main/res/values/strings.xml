@@ -1,5 +1,9 @@
 <resources>
     <string name="app_name" translatable="false">Arka</string>
     <string name="download_channel_name">Descargas de modelos</string>
+    <string name="atajo_hablar">Hablar</string>
+    <string name="atajo_hablar_largo">Hablar con Arka</string>
+    <string name="boton_hablar_detalle">Micrófono al abrir</string>
+    <string name="atajo_chat">Chat nuevo</string>
     <color name="arka_icon_rings">#103131</color>
 </resources>

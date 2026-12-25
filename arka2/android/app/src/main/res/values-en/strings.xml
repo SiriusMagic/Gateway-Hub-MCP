@@ -1,3 +1,7 @@
 <resources>
     <string name="download_channel_name">Model downloads</string>
+    <string name="atajo_hablar">Talk</string>
+    <string name="atajo_hablar_largo">Talk to Arka</string>
+    <string name="boton_hablar_detalle">Microphone on open</string>
+    <string name="atajo_chat">New chat</string>
 </resources>

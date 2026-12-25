@@ -46,7 +46,29 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+        <meta-data android:name="android.app.shortcuts" android:resource="@xml/atajos" />
       </activity>
+
+        <!-- Los atajos del icono y el botón rápido. No exportada: ninguna otra app enciende el micrófono. -->
+        <activity
+            android:name=".entradas.AtajoActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- «Hablar con Arka» en los ajustes rápidos. Solo el sistema tiene ese permiso. -->
+        <service
+            android:name=".entradas.HablarTile"
+            android:exported="true"
+            android:icon="@drawable/ic_arka_microfono"
+            android:label="@string/atajo_hablar_largo"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <service
             android:name="com.zirakusa.arka.download.DownloadJobService"

@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {
+  AppState,
   FlatList,
   FlatListProps,
   Platform,
@@ -10,6 +11,7 @@ import {
 } from 'react-native';
 
 import dayjs from 'dayjs';
+import {when} from 'mobx';
 import {observer} from 'mobx-react';
 import calendar from 'dayjs/plugin/calendar';
 import {Snackbar} from 'react-native-paper';
@@ -27,6 +29,8 @@ import Reanimated, {
   useAnimatedScrollHandler,
   useDerivedValue,
 } from 'react-native-reanimated';
+
+import {entradas} from '../../arka/entradas';
 
 import {useComponentSize} from '../KeyboardAccessoryView/hooks';
 
@@ -116,6 +120,9 @@ type SubMenuItem = {
   disabled?: boolean;
   width?: number;
 };
+
+/** Lo que espera «Hablar» a que acabe de cargarse el modelo. */
+const ESPERA_AL_MODELO_MS = 60_000;
 
 const prependText = (first: string, rest: string) =>
   rest ? `${first}\n${rest}` : first;
@@ -283,6 +290,8 @@ export const ChatView = observer(
     const styles = createStyles({theme});
     const insets = useSafeAreaInsets();
     const isFocused = useIsFocused();
+    const abrirVozRef = React.useRef(onVoiceModePress);
+    abrirVozRef.current = onVoiceModePress;
 
     // ============ REFS ============
     const list = React.useRef<FlatList<MessageType.DerivedAny>>(null);
@@ -424,6 +433,35 @@ export const ChatView = observer(
       setInputText(draft);
       // eslint-disable-next-line react-hooks/exhaustive-deps -- MobX observer makes activeSessionId reactive
     }, [chatSessionStore.activeSessionId]);
+
+    // ============ ENTRADAS DE FUERA ============
+    const {pendiente} = entradas;
+    React.useEffect(() => {
+      if (!pendiente || !isFocused) {
+        return;
+      }
+      // En un chat nuevo. El efecto de arriba pone antes su borrador en la caja.
+      if (pendiente.tipo !== 'hablar' && chatSessionStore.activeSessionId) {
+        chatSessionStore.resetActiveSession();
+        return;
+      }
+      entradas.atender();
+      if (pendiente.tipo === 'hablar') {
+        // Recién abierta, Arka puede estar cargando el modelo.
+        when(() => !modelStore.isContextLoading, {timeout: ESPERA_AL_MODELO_MS})
+          .then(() => {
+            // El micrófono no se enciende si la persona ya se fue.
+            if (AppState.currentState === 'active') {
+              abrirVozRef.current?.({
+                openModelPicker: () => setIsPickerVisible(true),
+                focusInput: () => {},
+              });
+            }
+          })
+          .catch(() => {});
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- MobX observer makes activeSessionId reactive
+    }, [pendiente, isFocused, chatSessionStore.activeSessionId]);
 
     // ============ ACTIVE PAL MODEL INITIALIZATION ============
     // Initialize model context when active pal changes.

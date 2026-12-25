@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Al mantener pulsado el icono. Un shortcutId no se cambia nunca: los atajos fijados se guardan por él («lucia» es el de Arka 1.x). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="lucia" android:enabled="true" android:icon="@drawable/ic_atajo_hablar"
+        android:shortcutShortLabel="@string/atajo_hablar" android:shortcutLongLabel="@string/atajo_hablar_largo">
+        <intent android:action="com.zirakusa.gatewayhub.action.HABLAR" android:targetPackage="com.zirakusa.gatewayhub"
+            android:targetClass="com.zirakusa.arka.entradas.AtajoActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="chat_nuevo" android:enabled="true" android:icon="@drawable/ic_atajo_chat"
+        android:shortcutShortLabel="@string/atajo_chat" android:shortcutLongLabel="@string/atajo_chat">
+        <intent android:action="com.zirakusa.gatewayhub.action.CHAT_NUEVO" android:targetPackage="com.zirakusa.gatewayhub"
+            android:targetClass="com.zirakusa.arka.entradas.AtajoActivity" />
+    </shortcut>
+</shortcuts>

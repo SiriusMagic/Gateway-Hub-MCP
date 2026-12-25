@@ -16,6 +16,7 @@ import {
 } from '../../components';
 import {PalSheet} from '../../components/PalsSheets';
 
+import {entradas} from '../../arka/entradas';
 import {hayOrdenes, type PaginaDeArka} from '../../arka/ordenes';
 import {useChatSession, useVoiceMode} from '../../hooks';
 import {Pal} from '../../types/pal';
@@ -93,6 +94,21 @@ export const ChatScreen: React.FC = observer(() => {
       navigation?.navigate(ROUTES.ARKA, {pagina: 'frases', texto}),
     [navigation],
   );
+
+  // El botón rápido, los atajos y «Compartir con» acaban siempre en el chat,
+  // que los atiende en cuanto se ve (`ChatView`).
+  React.useEffect(() => entradas.escuchar(), []);
+  const hayEntrada = !!entradas.pendiente;
+  React.useEffect(() => {
+    if (!hayEntrada) {
+      return;
+    }
+    if (isVideoPal) {
+      chatSessionStore.resetActiveSession();
+      chatSessionStore.setActivePal(undefined).catch(() => {});
+    }
+    navigation?.navigate(ROUTES.CHAT);
+  }, [hayEntrada, isVideoPal, navigation]);
 
   const {handleSendPress, handleStopPress} = useChatSession(
     currentMessageInfo,

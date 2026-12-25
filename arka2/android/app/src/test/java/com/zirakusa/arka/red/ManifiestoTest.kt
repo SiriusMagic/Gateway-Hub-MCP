@@ -37,6 +37,14 @@ class ManifiestoTest {
         assertTrue(contexto.packageManager.queryIntentActivities(enlace, 0).isEmpty())
     }
 
+    /** Los atajos encienden el micrófono: solo Arka y el sistema en su nombre. El botón rápido lo abre solo el sistema. */
+    @Test
+    fun losBotonesRapidosNoLosTocaOtraApp() {
+        val atajos = paquete.activities.orEmpty().single { it.name.endsWith("AtajoActivity") }
+        assertTrue(!atajos.exported && atajos.taskAffinity.isNullOrEmpty())
+        assertEquals("android.permission.BIND_QUICK_SETTINGS_TILE", paquete.services.orEmpty().single { it.name.endsWith("HablarTile") }.permission)
+    }
+
     @Test
     fun loDemasExportadoExigeUnPermisoDeAndroid() {
         val abiertos = (paquete.services.orEmpty().filter { it.exported && it.permission == null } +
