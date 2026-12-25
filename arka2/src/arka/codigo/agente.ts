@@ -210,15 +210,6 @@ export async function trabajar({
       if (!archivo) {
         return {bien: false, texto: 'ERROR: falta path'};
       }
-      // En el repaso le da a veces por borrar lo que acaba de escribir: eso no
-      // se le pregunta a nadie.
-      if (
-        (await manos.cambiados()).some(
-          c => c.nombre === sinPunto(archivo) && c.que === 'nuevo',
-        )
-      ) {
-        return {bien: false, texto: 'ERROR: lo acabas de crear; no se borra'};
-      }
       const r = await manos.borrar(archivo);
       return r === 'borrado'
         ? {bien: true, texto: 'OK'}
