@@ -4,6 +4,11 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.1.0 (versionCode 102)
+
+La 2.1.0-a2 con el número definitivo. El propietario probó esa en su teléfono y dice que
+todo funciona bien.
+
 ## 2.1.0-a2 (versionCode 101), de prueba
 
 - **Código**, en el menú. Se pide una página y el modelo del teléfono la escribe, sin
@@ -26,7 +31,7 @@ teléfono es lo que se sabía entonces.
 
 Con pruebas automáticas. El agente se midió en un ordenador con el modelo 2B de verdad:
 once encargos, dos veces, y 17 de 22 salieron bien. Los que fallan hacen algo distinto
-de lo pedido o una parte. La pantalla no se ha visto en ningún teléfono.
+de lo pedido o una parte.
 
 ## 2.0.1 (versionCode 100)
 

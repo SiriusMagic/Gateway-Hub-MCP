@@ -1,3 +1,18 @@
+## 2.1.0 (versionCode 102)
+
+- **Código, un agente que escribe páginas web:** le dices qué quieres y el modelo del teléfono lo hace, sin internet.
+- **Ves la página funcionando:** aislada, sin poder sacar datos. Sus errores salen con archivo y línea.
+- **Nada se guarda solo:** ves los cambios línea a línea, deshaces cada petición y borrar siempre pregunta.
+- **Ocupa unos 270 MB instalada:** más el modelo (1,3 GB el recomendado). Solo teléfonos de 64 bits.
+- Abre un ZIP o una carpeta, que se copia, y guarda o comparte el proyecto en un ZIP.
+- «Abre Código» y «hazme una página web que…» la abren desde el chat.
+
+Sin permisos nuevos. El modelo se equivoca a veces: medido en un ordenador, el de 2B hizo bien 17 de 22 encargos. Prueba la
+página antes de guardar.
+
+El propietario probó en su teléfono la versión de prueba 2.1.0-a2 y dice que todo funciona bien. Esta solo cambia el número de
+versión.
+
 ## 2.0.1 (versionCode 100)
 
 - **Asistente del teléfono, si tú la eliges:** en Ajustes › Arka › Asistente del teléfono. El gesto abre un panel de

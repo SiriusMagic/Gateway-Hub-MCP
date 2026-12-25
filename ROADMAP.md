@@ -4,8 +4,9 @@ Solo lo pendiente; lo hecho está en `CHANGELOG.md`.
 
 ## Siguiente
 
-- **Arka 2.1, Código:** un agente que escribe páginas y archivos dentro de un proyecto, con vista previa. Hay una
-  versión de prueba, 2.1.0-a2, sin probar en un teléfono ni publicar.
+- **Arka 2.2, Rea ligero:** mirar qué hay dentro de un APK (permisos, componentes, firma, archivos) sin cambiarlo.
+- **Código:** devolver los cambios a la carpeta importada, `import` entre archivos de JavaScript y pasar de una página a otra
+  tocando un enlace.
 
 ## Pendiente de 2.0
 

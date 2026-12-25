@@ -1,6 +1,6 @@
 {
   "name": "arka",
-  "version": "2.1.0-a2",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "postinstall": "./scripts/postinstall.sh",
