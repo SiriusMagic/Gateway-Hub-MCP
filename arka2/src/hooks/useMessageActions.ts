@@ -1,9 +1,13 @@
-import {useCallback} from 'react';
+import {useCallback, useContext} from 'react';
+
+import {Alert} from 'react-native';
 
 import Clipboard from '@react-native-clipboard/clipboard';
 
 import {chatSessionStore, modelStore} from '../store';
 
+import {noEsOrden} from '../arka/paginas';
+import {L10nContext} from '../utils';
 import {esFilaDeArka} from '../utils/arka';
 import {derivedText} from '../utils/chat';
 import {MessageType, User} from '../utils/types';
@@ -31,6 +35,8 @@ export const useMessageActions = ({
   setInputText,
   setInputImages,
 }: UseMessageActionsProps) => {
+  const textos = useContext(L10nContext).arka.phrases;
+
   const handleCopy = useCallback((message: CopyableMessage) => {
     if (message.type !== 'text' && message.type !== 'assistant_turn') {
       return;
@@ -125,7 +131,40 @@ export const useMessageActions = ({
     [handleTryAgain],
   );
 
+  /**
+   * Lo que atendió Arka no era una orden: desde ahora esa frase va al modelo,
+   * y si hay uno listo la contesta ya. Lo que Arka hizo no se deshace.
+   */
+  const handleNoEraOrden = useCallback(
+    async (message: CopyableMessage) => {
+      const desde = messages.findIndex(m => m.id === message.id);
+      const dicho = messages
+        .slice(desde)
+        .find(m => m.author.id === user.id && m.type === 'text') as
+        | MessageType.Text
+        | undefined;
+      if (desde < 0 || !dicho) {
+        return;
+      }
+      const problema = await noEsOrden(dicho.text).then(
+        f => f.problema,
+        () => 'STORAGE',
+      );
+      if (problema) {
+        Alert.alert(textos.notSaved);
+        return;
+      }
+      if (modelStore.engine) {
+        await handleTryAgain(dicho, true);
+      } else {
+        Alert.alert(textos.notAnOrder, textos.remembered);
+      }
+    },
+    [messages, user.id, handleTryAgain, textos],
+  );
+
   return {
+    handleNoEraOrden,
     handleCopy,
     handleEdit,
     handleTryAgain,

@@ -7,6 +7,16 @@ export interface Spec extends TurboModule {
   conectar(paquete: string, si: boolean): Promise<string>;
   conectarTodas(si: boolean): Promise<string>;
   abrir(paquete: string, conexion: boolean): Promise<boolean>;
+  memoria(): Promise<string>;
+  encenderMemoria(si: boolean): Promise<string>;
+  guardarRecuerdo(id: string, texto: string): Promise<string>;
+  olvidarRecuerdo(id: string): Promise<string>;
+  memoriaParaElModelo(): Promise<string>;
+  frases(): Promise<string>;
+  ordenes(): Promise<string>;
+  ensenar(texto: string, intento: string): Promise<string>;
+  noEsOrden(texto: string): Promise<string>;
+  olvidarFrase(intento: string, texto: string): Promise<string>;
 }
 
 export default TurboModuleRegistry.get<Spec>('ArkaPaginas');

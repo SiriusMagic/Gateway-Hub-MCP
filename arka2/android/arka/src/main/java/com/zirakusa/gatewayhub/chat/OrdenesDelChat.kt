@@ -36,13 +36,16 @@ enum class Estado { HECHO, ESPERA, PREGUNTA, PERMISO, FALLO }
 
 /**
  * Una respuesta de Arka para el chat. [app]: quien la hizo («Reloj»), o null si fue Arka. [pide]: el permiso que falta.
- * [pagina]: la página de la app que hay que abrir ([PRUEBA] o [MODELOS]). [reemplaza]: la respuesta anterior que corrige.
+ * [pagina]: la página de la app que hay que abrir ([PRUEBA], [MODELOS], [MEMORIA]…). [reemplaza]: la respuesta anterior que corrige.
  */
 data class Respuesta(val id: String, val texto: String, val app: String?, val estado: Estado, val pide: String? = null,
     val pagina: String? = null, val reemplaza: String? = null)
 
 const val PRUEBA = "prueba"
 const val MODELOS = "modelos"
+/** Las de Arka, en Ajustes. */
+const val MEMORIA = "memoria"
+const val SALIDA = "salida"
 
 /**
  * Las órdenes escritas o dichas en el chat. Solo recibe texto de la persona: lo que escribe el modelo nunca llega aquí.
@@ -51,11 +54,13 @@ const val MODELOS = "modelos"
  * Una pregunta («¿Llamo a Ana?») vive en un solo chat, un minuto, y se olvida si la persona cambia de chat o le habla al
  * modelo: un «sí» dirigido a otro no hace nada. Se usa desde un solo hilo.
  */
-class OrdenesDelChat(manos: Hands, private val textos: Resources, private val reloj: () -> Long = System::currentTimeMillis,
+class OrdenesDelChat internal constructor(manos: Hands, private val textos: Resources, private val reloj: () -> Long = System::currentTimeMillis,
     /** «Permitir MCP local»: sin él, las cuentas y conversiones las contesta el modelo. */
     private val mcp: () -> Boolean = { true },
     /** Si el teléfono tiene un icono con ese nombre ([AndroidHands.hasApp]). */
-    private val tieneApp: (String) -> Boolean = { false }) {
+    private val tieneApp: (String) -> Boolean = { false },
+    /** Lo que la persona le corrigió a Arka; null: nada. */
+    private val frases: Frases? = null) {
     /** Las manos, apuntando si alguna herramienta contestó «falta que lo confirmen». */
     private inner class Manos(private val m: Hands) : Hands by m {
         override fun tool(app: FamilyApp, name: String, args: JSONObject) = m.tool(app, name, args).also(::mira)
@@ -72,6 +77,8 @@ class OrdenesDelChat(manos: Hands, private val textos: Resources, private val re
     private var salidas = mutableListOf<Respuesta>()
     private var ultima: Respuesta? = null
     private var musica: Respuesta? = null
+    /** Vive en su chat: hablar en otro, o con el modelo, no lo corta. */
+    private var conteo: Conteo? = null
 
     init { olvidar() }
 
@@ -88,13 +95,19 @@ class OrdenesDelChat(manos: Hands, private val textos: Resources, private val re
     /** Si [texto] es para Arka. Lo que no lo es va al modelo, y entonces se olvida lo que estuviera a medias. */
     fun entiende(texto: String, enChat: String): Boolean {
         entra(enChat)
-        return esOrden(texto).also { if (!it) olvidar() }
+        return (cuenta(texto) || esOrden(texto)).also { if (!it) olvidar() }
     }
 
     /** Hace la orden y dice cómo quedó. Vacío si no era una orden: no se hace nada. */
     fun atender(texto: String, porVoz: Boolean, enChat: String): List<Respuesta> {
         if (!entiende(texto, enChat)) return emptyList()
-        return recoge { estado.send(FiltroDelChat.sinQueDiga(texto), porVoz) }
+        if (cuenta(texto)) return conteo!!.oye(texto).let { d -> listOf(Respuesta(UUID.randomUUID().toString(), d.texto, d.app, d.estado)) }
+        return recoge { estado.send(ensenada(sinNombre(texto)) ?: FiltroDelChat.sinQueDiga(FiltroDelChat.aLaMemoria(texto)), porVoz) }
+    }
+
+    private fun cuenta(texto: String): Boolean {
+        if (conteo?.vencido == true) conteo = null
+        return !brain.asking && !brain.askingToCall && texto.length <= MAX_LETRAS && '\n' !in texto && conteo?.takeIf { it.chat == chat }?.cuenta(texto) == true
     }
 
     /** La persona contestó al permiso que pidió la última respuesta. */
@@ -129,15 +142,23 @@ class OrdenesDelChat(manos: Hands, private val textos: Resources, private val re
     private fun esOrden(texto: String): Boolean {
         val t = texto.trim()
         if (t.length > MAX_LETRAS || '\n' in t) return false
-        val dicho = WakeName.strip(t).let { Conversation.correct(it, estado.last?.said) ?: it }
+        val dicho = sinNombre(t)
         if (dicho.isBlank()) return false
         if (StoneOrder.choose(estado.last, dicho) != null || contesta(dicho)) return true
+        if (frases?.esCharla(t) == true) return false
+        if (ensenada(dicho) != null) return true
         val c = brain.commandFor(dicho)
         if (c.action == Action.UNKNOWN && estado.askingCallName && dicho.split(' ').size <= 4 && PhoneSpeech.answerName(dicho) != null) return true
         val plan = Intents.split(dicho, brain::commandFor)
         if (plan.size > 1) return plan.all { esDeArka(it, brain.commandFor(it)) }
         return esDeArka(dicho, brain.commandFor(plan[0]).takeIf { it.action != Action.UNKNOWN } ?: c)
     }
+
+    private fun sinNombre(t: String) = WakeName.strip(t.trim()).let { Conversation.correct(it, estado.last?.said) ?: it }
+
+    /** La orden que la persona le enseñó para [dicho]; nada mientras haya una pregunta abierta. */
+    private fun ensenada(dicho: String): String? = if (brain.asking || brain.askingToCall || estado.askingCallName) null
+        else frases?.orden(dicho) { brain.commandFor(it).action != Action.UNKNOWN }
 
     /** «Sí» o «no» a la pregunta que está abierta. */
     private fun contesta(dicho: String): Boolean {
@@ -160,10 +181,11 @@ class OrdenesDelChat(manos: Hands, private val textos: Resources, private val re
         if (say == Say.CONFIRM) preguntaHasta = reloj() + Brain.CONFIRM_MS
         val pide = PIDE[say]
         val sinHacer = todavia(t)
+        if (say == Say.COUNTING) conteo = Conteo(chat.orEmpty(), t.command["title"].orEmpty(), reloj, manos::saveNote)
         val r = Respuesta(
             id = UUID.randomUUID().toString(),
-            texto = sinHacer ?: Talk.text(t.reply, textos, ES),
-            app = if (sinHacer != null) null else t.app?.name ?: t.command["player"]?.let { OutsidePlayers.Player.valueOf(it).label },
+            texto = sinHacer ?: if (say == Say.COUNTING) Conteo.EMPIEZA else Talk.text(t.reply, textos, ES),
+            app = if (sinHacer != null || say == Say.COUNTING) null else t.app?.name ?: t.command["player"]?.let { OutsidePlayers.Player.valueOf(it).label },
             estado = when {
                 sinHacer != null -> Estado.FALLO
                 pide != null -> Estado.PERMISO
@@ -184,16 +206,13 @@ class OrdenesDelChat(manos: Hands, private val textos: Resources, private val re
 
     /** Lo que Arka 1.1.2 hacía en una pantalla que aquí todavía no está: se dice, nunca como hecho. */
     private fun todavia(t: Turn): String? = when (t.command.action) {
-        Action.COUNT -> "Contar en voz alta"
         Action.SECURITY -> "La revisión de seguridad"
-        Action.REMEMBER -> "Guardar en la memoria"
         Action.ARKA_PAGE -> when (t.command["page"]) {
             in PAGINAS -> null
-            ArkaOrders.Page.MEMORY.name -> "La página de memoria"
             ArkaOrders.Page.TASKS.name -> "La página de tareas programadas"
             ArkaOrders.Page.SKILLS.name -> "La página de habilidades"
             ArkaOrders.Page.SERVERS.name -> "La página de servidores MCP"
-            else -> "La página de salida a internet"
+            else -> "Esa página"
         }
         else -> null
     }?.let { textos.getString(R.string.arka2_not_yet, it) }
@@ -215,6 +234,7 @@ class OrdenesDelChat(manos: Hands, private val textos: Resources, private val re
             Say.NEED_PHONE to "android.permission.ANSWER_PHONE_CALLS",
             Say.NEED_WRITE_SETTINGS to AJUSTE_BRILLO,
         )
-        private val PAGINAS = mapOf(ArkaOrders.Page.BENCH.name to PRUEBA, ArkaOrders.Page.MODEL_SETTINGS.name to MODELOS)
+        private val PAGINAS = mapOf(ArkaOrders.Page.BENCH.name to PRUEBA, ArkaOrders.Page.MODEL_SETTINGS.name to MODELOS,
+            ArkaOrders.Page.MEMORY.name to MEMORIA, ArkaOrders.Page.EXIT.name to SALIDA)
     }
 }

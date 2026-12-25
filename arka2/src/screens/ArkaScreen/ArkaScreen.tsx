@@ -16,20 +16,27 @@ import type {Translations} from '../../locales/types';
 
 import {useEstilos} from './piezas';
 import {AppsPage} from './AppsPage';
+import {FrasesPage} from './FrasesPage';
+import {MemoriaPage} from './MemoriaPage';
 import {SalidaPage} from './SalidaPage';
 
 /** Las páginas que se abren desde Ajustes › Arka. */
 export const PAGINAS = {
   apps: {Pagina: AppsPage, titulo: (l: Translations) => l.arka.apps.title},
+  frases: {
+    Pagina: FrasesPage,
+    titulo: (l: Translations) => l.arka.phrases.title,
+  },
+  memoria: {
+    Pagina: MemoriaPage,
+    titulo: (l: Translations) => l.arka.memory.title,
+  },
   salida: {Pagina: SalidaPage, titulo: (l: Translations) => l.arka.exit.title},
 };
 
 export type PaginaDeAjustes = keyof typeof PAGINAS;
 
-const Volver: React.FC<{texto: string; alTocar: () => void}> = ({
-  texto,
-  alTocar,
-}) => (
+const cabecera = (texto: string, alTocar: () => void) => () => (
   <IconButton
     icon="arrow-left"
     accessibilityLabel={texto}
@@ -52,9 +59,7 @@ export const ArkaScreen: React.FC = () => {
     const volver = () => navigation.navigate(ROUTES.SETTINGS);
     navigation.setOptions({
       title: titulo(l10n),
-      headerLeft: () => (
-        <Volver texto={l10n.screenTitles.settings} alTocar={volver} />
-      ),
+      headerLeft: cabecera(l10n.screenTitles.settings, volver),
     });
     if (!enfocada) {
       return;

@@ -263,17 +263,3 @@ internal class HumanRules(rules: List<LearnedRule>) {
         }
     }
 }
-
-/** RS's and the chat's handle on `learned_intents.lucia` ([com.zirakusa.gatewayhub.assistant.local.LearnedStore]; a fake in tests). */
-internal interface LearnedControls {
-    val learned: LearnedRules
-    /** «Descargas/model/» when the file is kept in the shared folder; null while only inside Arka. */
-    val where: String?
-    /** «Refuerzo humano»: [texts] kept as a verified rule of [intent] ([LearnedRules.addHuman]). */
-    fun keepHuman(intent: String, texts: List<String>): SaveOutcome = SaveOutcome.Refused(RecoveryFailure.STORAGE)
-    /** Moves [intent] to [category] (null: back to its default), saves at once and tells [done] where it went. */
-    fun setCategory(intent: String, category: String?, done: (Saved) -> Unit = {})
-    fun remove(intent: String, text: String)
-    /** Where a write ended up. */
-    enum class Saved { SHARED, PRIVATE, FAILED }
-}

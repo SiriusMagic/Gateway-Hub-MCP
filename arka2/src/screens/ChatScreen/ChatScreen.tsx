@@ -81,9 +81,16 @@ export const ChatScreen: React.FC = observer(() => {
   // «Ajustes del modelo», «mide la velocidad del modelo».
   const abrirPagina = React.useCallback(
     (pagina: PaginaDeArka) =>
-      navigation?.navigate(
-        pagina === 'prueba' ? ROUTES.BENCHMARK : ROUTES.MODELS,
-      ),
+      pagina === 'prueba' || pagina === 'modelos'
+        ? navigation?.navigate(
+            pagina === 'prueba' ? ROUTES.BENCHMARK : ROUTES.MODELS,
+          )
+        : navigation?.navigate(ROUTES.ARKA, {pagina}),
+    [navigation],
+  );
+  const ensenarOrden = React.useCallback(
+    (texto: string) =>
+      navigation?.navigate(ROUTES.ARKA, {pagina: 'frases', texto}),
     [navigation],
   );
 
@@ -301,6 +308,7 @@ export const ChatScreen: React.FC = observer(() => {
           activePal={activePal}
           onSendPress={handleSendPress}
           onStopPress={handleStopPress}
+          onEnsenarOrden={hayOrdenes() ? ensenarOrden : undefined}
           onPalSettingsSelect={handleOpenPalSheet}
           user={user}
           isStopVisible={modelStore.inferencing}

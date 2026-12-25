@@ -1,7 +1,7 @@
 package com.zirakusa.gatewayhub
 
 import android.content.Context
-import com.zirakusa.gatewayhub.assistant.IntentRecovery
+import com.zirakusa.gatewayhub.salida.Salida
 import com.zirakusa.gatewayhub.data.FakeHttps
 import com.zirakusa.gatewayhub.data.FakeKeystore
 import com.zirakusa.gatewayhub.data.FakeNet
@@ -60,7 +60,7 @@ class ExitRoutesTest {
     /** Lo que se dice, y la frase que se manda a clasificar. */
     @Test fun ordersAndTheTalk() {
         FakeNet { FakeHttps(it, body = chatAnswer("listo")) }.use { net ->
-            InternetExit.chat(context, IntentRecovery.request(said))
+            InternetExit.chat(context, Salida.peticion(JSONArray().put(JSONObject().put("role", "user").put("content", said)).toString()))
             InternetExit.chat(context, JSONObject().put("messages", JSONArray().put(JSONObject().put("role", "system").put("content", "Datos: $said"))
                 .put(JSONObject().put("role", "user").put("content", "Tu código:")).put(JSONObject().put("role", "assistant").put("content", "¿Cuál?"))
                 .put(JSONObject().put("role", "user").put("content", "4829"))).toString())

@@ -30,6 +30,7 @@ import {
   uiStore,
 } from '../../store';
 
+import {memoriaParaElModelo} from '../../arka/paginas';
 import {l10n} from '../../locales';
 import {assistant} from '../../utils/chat';
 import {ModelOrigin} from '../../utils/types';
@@ -37,6 +38,10 @@ import {
   RemoteModelNotReadyError,
   RemoteModelRequestWithdrawnError,
 } from '../../utils/errors';
+
+jest.mock('../../arka/paginas', () => ({
+  memoriaParaElModelo: jest.fn(async () => ''),
+}));
 
 const mockAssistant = {
   id: 'h3o3lc5xj',
@@ -1441,5 +1446,30 @@ describe('useChatSession', () => {
       expect(ttsStore.onAssistantMessageStart).not.toHaveBeenCalled();
       expect(ttsStore.onAssistantMessageChunk).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('la memoria de Arka', () => {
+  const pedido = async (origin: ModelOrigin) => {
+    (memoriaParaElModelo as jest.Mock).mockResolvedValue('Datos: soy zurdo');
+    modelStore.models = [{...mockBasicModel, id: 'm', origin}] as any;
+    modelStore.setActiveModel('m');
+    const {result} = renderHook(() =>
+      useChatSession({current: null}, textMessage.author, mockAssistant),
+    );
+    await act(async () => {
+      await result.current.handleSendPress(textMessage);
+    });
+    const completion = modelStore.engine!.completion as jest.Mock;
+    return JSON.stringify(completion.mock.calls[0][0].messages);
+  };
+
+  it('la lee el modelo del teléfono', async () => {
+    expect(await pedido(ModelOrigin.PRESET)).toContain('soy zurdo');
+  });
+
+  it('no sale del teléfono', async () => {
+    expect(await pedido(ModelOrigin.REMOTE)).not.toContain('soy zurdo');
+    expect(memoriaParaElModelo).not.toHaveBeenCalled();
   });
 });

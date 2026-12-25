@@ -1769,6 +1769,60 @@
       "hide": "Hide",
       "copied": "Copied: “{{text}}”. Paste it in the chat.",
       "copyHint": "Tap a phrase to copy it. Arka's orders are in Spanish."
+    },
+    "phrases": {
+      "title": "Phrases",
+      "link": "Teach Arka your phrases and tell it what is not an order.",
+      "intro": "If you say something your own way, teach it which order it is. It only learns what you teach here, and nothing leaves the phone.",
+      "teach": "Teach a phrase",
+      "phrase": "What you say",
+      "what": "What it should do",
+      "choose": "Choose an order",
+      "search": "Search",
+      "noCalls": "Calls and messages can't be taught: you have to say who.",
+      "save": "Teach",
+      "taught": "Learned: “{{text}}”.",
+      "mine": "Taught phrases",
+      "none": "None yet.",
+      "does": "{{app}} · {{order}}",
+      "forget": "Forget",
+      "chat": "Not orders",
+      "chatHint": "These phrases always go to the model. Add them from the chat: long-press an answer from Arka and tap “It wasn't an order”.",
+      "notAnOrder": "It wasn't an order",
+      "wasAnOrder": "Teach as an order",
+      "remembered": "Remembered: next time that phrase will go to the model.",
+      "notSaved": "It couldn't be saved.",
+      "readFailed": "The phrases couldn't be read.",
+      "problems": {
+        "VARIANTS": "Write 2 to 80 letters, without unusual symbols.",
+        "NOT_ALLOWED": "That order can't be taught.",
+        "OTHER": "That phrase couldn't be saved."
+      }
+    },
+    "memory": {
+      "title": "Memory",
+      "link": "What Arka remembers about you and tells the phone's model.",
+      "intro": "It only keeps what you write here or say with “recuerda que…”. It stays on this phone and is not sent to your Workflow.",
+      "switch": "Use memory in the chat",
+      "switchDetail": "The phone's model gets these facts in every conversation.",
+      "add": "Add",
+      "newFact": "A fact about you",
+      "example": "For example: my daughter is called Ana",
+      "save": "Save",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "forget": "Forget",
+      "none": "Nothing saved.",
+      "count": "{{n}} of 100",
+      "forgetAll": "Forget everything",
+      "forgetAllAsk": "Forget everything?",
+      "forgetAllWhat": "This can't be undone.",
+      "readFailed": "The memory couldn't be read.",
+      "problems": {
+        "LLENA": "The memory is full. Forget something first.",
+        "VACIO": "Write something.",
+        "YA_ESTA": "That was already saved."
+      }
     }
   }
 }

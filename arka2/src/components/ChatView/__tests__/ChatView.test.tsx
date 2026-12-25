@@ -634,6 +634,43 @@ describe('chat', () => {
       expect(shown).toEqual(expected);
     });
 
+    it('lo de Arka se corrige y lo que escribió la persona se enseña', () => {
+      const {notAnOrder, wasAnOrder} = l10n.en.arka.phrases;
+      const ensenar = jest.fn();
+      const abrir = (message: MessageType.Any, onEnsenarOrden?: jest.Mock) => {
+        const utils = render(
+          <ChatView
+            messages={[message]}
+            onSendPress={jest.fn()}
+            onEnsenarOrden={onEnsenarOrden}
+            user={user}
+          />,
+          options,
+        );
+        openRowMenu(utils, message);
+        return utils;
+      };
+      const deArka = abrir(
+        {
+          ...textMessage,
+          author: assistant,
+          metadata: {arka: {id: 'r', estado: 'hecho'}},
+        },
+        ensenar,
+      );
+      deArka.getByText(notAnOrder);
+      expect(deArka.queryByText(wasAnOrder)).toBeNull();
+      deArka.unmount();
+
+      const suya = abrir(textMessage, ensenar);
+      expect(suya.queryByText(notAnOrder)).toBeNull();
+      fireEvent.press(suya.getByText(wasAnOrder));
+      expect(ensenar).toHaveBeenCalledWith(textMessage.text);
+      suya.unmount();
+
+      expect(abrir(textMessage).queryByText(wasAnOrder)).toBeNull();
+    });
+
     it('disables Edit on a user row while no model is active', () => {
       const {getByText} = openMenuFor(textMessage);
 

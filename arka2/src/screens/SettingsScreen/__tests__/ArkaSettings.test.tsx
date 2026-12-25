@@ -16,7 +16,7 @@ it('guarda «Órdenes en el chat» y abre las páginas de Arka', () => {
   expect(getByTestId('arka-ordenes-switch').props.value).toBe(true);
   fireEvent(getByTestId('arka-ordenes-switch'), 'valueChange', false);
   expect(uiStore.setOrdenesEnChat).toHaveBeenCalledWith(false);
-  for (const pagina of ['apps', 'salida']) {
+  for (const pagina of ['apps', 'frases', 'memoria', 'salida']) {
     fireEvent.press(getByTestId(`arka-abrir-${pagina}`));
     expect(mockNavigate).toHaveBeenLastCalledWith(ROUTES.ARKA, {pagina});
   }

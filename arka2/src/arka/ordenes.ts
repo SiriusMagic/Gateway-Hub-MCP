@@ -17,7 +17,8 @@ import type {MessageType} from '../utils/types';
 /** Lo que tarda como mucho en saberse si algo es una orden; si no, al modelo. */
 const ESPERA_MAXIMA_MS = 3000;
 
-export type PaginaDeArka = 'prueba' | 'modelos';
+/** `prueba` y `modelos` son pantallas suyas; las demás, de Ajustes › Arka. */
+export type PaginaDeArka = 'prueba' | 'modelos' | 'memoria' | 'salida';
 
 interface Opciones {
   porVoz?: boolean;

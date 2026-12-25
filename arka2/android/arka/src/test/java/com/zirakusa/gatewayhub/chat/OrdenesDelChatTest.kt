@@ -172,10 +172,12 @@ class OrdenesDelChatTest {
 
     @Test fun loQueAunNoEstaSeDice() {
         val o = nuevas()
-        for (t in listOf("vamos a contar", "revisa la seguridad", "guarda en tu memoria que soy zurdo", "abre la memoria", "tareas programadas", "salida a internet"))
+        for (t in listOf("revisa la seguridad", "tareas programadas"))
             o.atender(t, false, "a").single().let { assertEquals(t, Estado.FALLO, it.estado); assertTrue(it.texto, it.texto.endsWith("todavía no está en esta versión de Arka.")); assertNull(it.pagina) }
         assertEquals(PRUEBA, o.atender("abre el benchmark", false, "a").single().pagina)
         assertEquals(MODELOS, o.atender("ajustes del modelo", false, "a").single().pagina)
+        assertEquals(MEMORIA, o.atender("abre la memoria", false, "a").single().pagina)
+        assertEquals(SALIDA, o.atender("salida a internet", false, "a").single().pagina)
     }
 
     @Test fun laMusicaQueNoSonoSeCorrige() {

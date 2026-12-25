@@ -51,6 +51,14 @@ internal object FiltroDelChat {
 
     private val queDiga = Regex("^((?:\\S+\\s+){0,4}?(?:an[oó]ta(?:me)?|ap[uú]nta(?:me)?|toma nota|nueva nota|(?:guarda|crea|haz|escribe)(?:me)? una nota))\\s*[,:]?\\s+" +
         "(?:que|donde)\\s+(?:diga|ponga)(?:\\s+que)?\\s*:?\\s+(?=\\S)", RegexOption.IGNORE_CASE)
+    private val recuerda = Regex("^\\s*(?:por favor,?\\s+)?recuerda\\s+que\\s+(.+)$", RegexOption.IGNORE_CASE)
+    private val sobreMi = Regex("^(?:yo )?(?:soy|me llamo|me dicen|me gusta\\w*|no me gusta\\w*|me encanta\\w*|prefiero|odio|vivo|trabajo|naci|tengo|no tengo|hablo|uso|no como|mi|mis)\\b")
+    private val fecha = Regex("\\b(?:hoy|manana|pasado|lunes|martes|miercoles|jueves|viernes|sabado|domingo|a las?|tengo que|semana|mes que viene|debo|cita|reunion)\\b")
+
+    /** «Recuerda que soy zurdo» es un dato para la memoria; «recuerda que mañana compro pan», una nota, como en 1.1.2. */
+    fun aLaMemoria(texto: String): String = recuerda.find(texto)?.groupValues?.get(1)
+        ?.takeIf { d -> Words.normalize(d).let { sobreMi.containsMatchIn(it) && !fecha.containsMatchIn(it) } }?.let { "guarda en tu memoria que $it" } ?: texto
+
     /** «Crea una nota que diga comprar leche» → «Crea una nota comprar leche»: las reglas guardaban «diga comprar leche». */
     fun sinQueDiga(dicho: String): String = queDiga.replace(dicho.trim()) { it.groupValues[1] + " " }
 

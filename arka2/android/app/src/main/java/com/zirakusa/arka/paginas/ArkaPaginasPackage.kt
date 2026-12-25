@@ -17,6 +17,16 @@ class ArkaPaginasModule(context: ReactApplicationContext) : NativeArkaPaginasSpe
     override fun conectar(paquete: String, si: Boolean, promise: Promise) = da(promise) { conectar(paquete, si) }
     override fun conectarTodas(si: Boolean, promise: Promise) = da(promise) { conectarTodas(si) }
     override fun abrir(paquete: String, conexion: Boolean, promise: Promise) = da(promise) { abrir(paquete, conexion) }
+    override fun memoria(promise: Promise) = da(promise) { memoria() }
+    override fun encenderMemoria(si: Boolean, promise: Promise) = da(promise) { encenderMemoria(si) }
+    override fun guardarRecuerdo(id: String, texto: String, promise: Promise) = da(promise) { guardarRecuerdo(id, texto) }
+    override fun olvidarRecuerdo(id: String, promise: Promise) = da(promise) { olvidarRecuerdo(id) }
+    override fun memoriaParaElModelo(promise: Promise) = da(promise) { memoriaParaElModelo() }
+    override fun frases(promise: Promise) = da(promise) { frases() }
+    override fun ordenes(promise: Promise) = da(promise) { ordenes() }
+    override fun ensenar(texto: String, intento: String, promise: Promise) = da(promise) { ensenar(texto, intento) }
+    override fun noEsOrden(texto: String, promise: Promise) = da(promise) { noEsOrden(texto) }
+    override fun olvidarFrase(intento: String, texto: String, promise: Promise) = da(promise) { olvidarFrase(intento, texto) }
 
     override fun invalidate() {
         paginas.cerrar()

@@ -75,6 +75,7 @@ import {
   UserContext,
   L10nContext,
 } from '../../utils';
+import {esFilaDeArka} from '../../utils/arka';
 import {hasVideoCapability} from '../../utils/pal-capabilities';
 
 import {
@@ -183,6 +184,8 @@ export interface ChatProps extends Omit<ChatTopLevelProps, 'onSendPress'> {
   onInitialTextConsumed?: () => void;
   /** Opens voice mode with this chat's model picker and composer focus. */
   onVoiceModePress?: (actions: VoiceEntryActions) => void;
+  /** Enseñarle a Arka lo que la persona escribió. */
+  onEnsenarOrden?: (texto: string) => void;
   /**
    * Allows you to customize the time format. IMPORTANT: only for the time,
    * do not return date here. @see {@link ChatProps.dateFormat} to customize the date format.
@@ -268,6 +271,7 @@ export const ChatView = observer(
     isVisionEnabled = false,
     initialInputText,
     onVoiceModePress,
+    onEnsenarOrden,
     onInitialTextConsumed,
     textInputProps,
     timeFormat,
@@ -604,14 +608,19 @@ export const ChatView = observer(
       setInputText(prev => (prev ? `${prev} ${text}` : text));
     }, []);
 
-    const {handleCopy, handleEdit, handleTryAgain, handleTryAgainWith} =
-      useMessageActions({
-        user,
-        messages,
-        handleSendPress: wrappedOnSendPress,
-        setInputText,
-        setInputImages,
-      });
+    const {
+      handleCopy,
+      handleEdit,
+      handleTryAgain,
+      handleTryAgainWith,
+      handleNoEraOrden,
+    } = useMessageActions({
+      user,
+      messages,
+      handleSendPress: wrappedOnSendPress,
+      setInputText,
+      setInputImages,
+    });
 
     // ============ AUTO-SCROLL ON NEW USER MESSAGE ============
     // Scroll to bottom when user sends a new message
@@ -795,8 +804,36 @@ export const ChatView = observer(
         });
       }
 
+      if (esFilaDeArka(selectedMessage)) {
+        baseItems.push({
+          label: l10n.arka.phrases.notAnOrder,
+          onPress: () => {
+            handleNoEraOrden(selectedMessage);
+            handleMenuDismiss();
+          },
+          disabled: isStopping || voiceModeOpen,
+        });
+      } else if (
+        isAuthor &&
+        onEnsenarOrden &&
+        selectedMessage.type === 'text'
+      ) {
+        const {text} = selectedMessage;
+        baseItems.push({
+          label: l10n.arka.phrases.wasAnOrder,
+          onPress: () => {
+            handleMenuDismiss();
+            onEnsenarOrden(text);
+          },
+          disabled: false,
+        });
+      }
+
       return baseItems;
     }, [
+      l10n,
+      handleNoEraOrden,
+      onEnsenarOrden,
       selectedMessage,
       isStopping,
       voiceModeOpen,

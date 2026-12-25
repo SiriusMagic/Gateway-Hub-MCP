@@ -1,3 +1,5 @@
+import {Alert} from 'react-native';
+
 import Clipboard from '@react-native-clipboard/clipboard';
 import {renderHook, act} from '@testing-library/react-hooks';
 
@@ -6,8 +8,10 @@ import {createModel} from '../../../jest/fixtures/models';
 
 import {useMessageActions} from '../useMessageActions';
 
+import {noEsOrden} from '../../arka/paginas';
 import {chatSessionStore, modelStore} from '../../store';
 
+jest.mock('../../arka/paginas', () => ({noEsOrden: jest.fn()}));
 jest.mock('@react-native-clipboard/clipboard', () => ({
   setString: jest.fn(),
 }));
@@ -177,6 +181,66 @@ describe('useMessageActions', () => {
         text: 'User message',
         type: 'text',
       });
+    });
+  });
+
+  describe('«No era una orden»', () => {
+    const deArka = [
+      {
+        id: 'a-2',
+        type: 'text' as const,
+        text: 'Suena música.',
+        author: {id: 'assistant'},
+        createdAt: 1,
+        metadata: {arka: {id: 'r', estado: 'hecho'}},
+      },
+      {
+        id: 'a-1',
+        type: 'text' as const,
+        text: 'pon música',
+        author: user,
+        createdAt: 0,
+        metadata: {arka: {}},
+      },
+    ];
+    const corregir = async (cual: number) => {
+      const {result} = renderHook(() =>
+        useMessageActions({
+          user,
+          messages: deArka,
+          handleSendPress: mockHandleSendPress,
+        }),
+      );
+      await act(async () => {
+        await result.current.handleNoEraOrden(deArka[cual]);
+      });
+    };
+    const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+    it.each([0, 1])('se recuerda y contesta el modelo (%i)', async cual => {
+      (noEsOrden as jest.Mock).mockResolvedValue({problema: ''});
+      modelStore.engine = {} as any;
+      await corregir(cual);
+      expect(noEsOrden).toHaveBeenCalledWith('pon música');
+      expect(mockHandleSendPress).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: 'pon música',
+          metadata: {soloModelo: true},
+        }),
+      );
+    });
+
+    it('sin modelo o sin poder guardarlo, no borra nada y lo dice', async () => {
+      (noEsOrden as jest.Mock).mockResolvedValue({problema: ''});
+      modelStore.engine = undefined;
+      await corregir(0);
+      (noEsOrden as jest.Mock).mockRejectedValue(new Error('no'));
+      modelStore.engine = {} as any;
+      await corregir(0);
+      expect(alerta).toHaveBeenCalledTimes(2);
+      expect(mockHandleSendPress).not.toHaveBeenCalled();
+      expect(chatSessionStore.removeMessagesFromId).not.toHaveBeenCalled();
+      modelStore.engine = undefined;
     });
   });
 

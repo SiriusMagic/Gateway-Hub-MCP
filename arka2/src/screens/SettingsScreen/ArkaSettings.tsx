@@ -74,6 +74,8 @@ export const ArkaSettings: React.FC = observer(() => {
           )}
           <Divider />
           {enlace('apps', l10n.arka.apps.title, l10n.arka.apps.link)}
+          {enlace('frases', l10n.arka.phrases.title, l10n.arka.phrases.link)}
+          {enlace('memoria', l10n.arka.memory.title, l10n.arka.memory.link)}
           {enlace('salida', l10n.arka.exit.title, l10n.arka.exit.link)}
         </View>
       </Card.Content>

@@ -43,6 +43,7 @@ import {
   hayOrdenes,
   type PaginaDeArka,
 } from '../arka/ordenes';
+import {memoriaParaElModelo} from '../arka/paginas';
 import {routerFailureMessage} from '../utils/routerCopy';
 import {
   assembleMessages,
@@ -175,6 +176,14 @@ const prepareCompletion = async ({
     workflow ? [] : sessionToolNames,
     {now: new Date(), maxToolTurns: DEFAULT_MAX_TURNS},
   );
+  // La memoria no sale del teléfono: solo la lee un modelo que corre aquí.
+  const memoria =
+    modelStore.activeModel?.origin === ModelOrigin.REMOTE
+      ? ''
+      : await memoriaParaElModelo();
+  if (memoria) {
+    systemPromptFragments.push(memoria);
+  }
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
     ...chatMessages,

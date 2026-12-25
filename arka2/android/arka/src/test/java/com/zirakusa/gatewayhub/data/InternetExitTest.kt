@@ -2,7 +2,6 @@ package com.zirakusa.gatewayhub.data
 
 import android.content.Context
 import com.zirakusa.gatewayhub.assistant.ExitTest
-import com.zirakusa.gatewayhub.assistant.IntentRecovery
 import java.io.File
 import java.io.IOException
 import org.json.JSONObject
@@ -22,7 +21,7 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class InternetExitTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
-    private val request = JSONObject(IntentRecovery.request("hola")).toString()
+    private val request = com.zirakusa.gatewayhub.salida.Salida.peticion("""[{"role":"user","content":"hola"}]""")
 
     @Before fun fresh() { FakeKeystore.install(); newProcess() }
     @After fun done() { FakeKeystore.remove(); newProcess() }
@@ -139,13 +138,6 @@ class ExitFilterTest {
     @Test fun theRestIsLeftAlone() {
         for (t in listOf("pon una alarma a las 7 y 30", "llama al 0991234567", "nota 1764000000000", "2 libras de pavo por 13.50", "nací en 1990", "id 123456789"))
             assertEquals(t, ExitFilter.clean(t))
-    }
-
-    @Test fun theCatalogKeepsItsShape() {
-        // The classifier's prompt goes through the filter too and must still be the same instructions.
-        val system = IntentRecovery.system()
-        val clean = ExitFilter.clean(system)
-        assertEquals(system.replace(Regex("\\d"), "#"), clean.replace(Regex("[\\d•]"), "#"))
     }
 
     @Test fun messagesAndNotificationsArePrivate() {

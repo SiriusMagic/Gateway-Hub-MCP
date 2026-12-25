@@ -6,7 +6,9 @@ import android.provider.Settings
 import androidx.core.net.toUri
 import com.zirakusa.gatewayhub.assistant.AndroidHands
 import com.zirakusa.gatewayhub.assistant.Hands
+import com.zirakusa.gatewayhub.assistant.Memoria
 import com.zirakusa.gatewayhub.assistant.Prefs
+import com.zirakusa.gatewayhub.assistant.agent.AgentStore
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
@@ -18,7 +20,7 @@ class HiloDeArka internal constructor(context: Context, manos: Hands, tieneApp: 
     private val app = context.applicationContext
     private val prefs = Prefs(app)
     private val hilo = Executors.newSingleThreadExecutor { Thread(it, "arka-brain").apply { isDaemon = true } }
-    private val ordenes by lazy { OrdenesDelChat(manos, app.resources, mcp = { prefs.localMcp }, tieneApp = tieneApp) }
+    private val ordenes by lazy { OrdenesDelChat(manos, app.resources, mcp = { prefs.localMcp }, tieneApp = tieneApp, frases = Frases.de(app)) }
 
     /** «Permitir MCP local»: Arka puede usar las herramientas de las apps de la familia. Apagado de fábrica. */
     var mcpLocal: Boolean
@@ -51,7 +53,8 @@ class HiloDeArka internal constructor(context: Context, manos: Hands, tieneApp: 
 
     companion object {
         fun crear(context: Context, corrige: (Respuesta) -> Unit): HiloDeArka {
-            val manos = AndroidHands(context)
+            // «Recuerda que…»: lo dice la persona, y se guarda en este teléfono.
+            val manos = AndroidHands(context, object : Memoria { override fun remember(fact: String) = AgentStore.get(context).remember(fact) })
             return HiloDeArka(context, manos, manos::hasApp, corrige).also { h -> manos.onSilent = h::noSuena }
         }
     }

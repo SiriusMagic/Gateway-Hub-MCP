@@ -1769,6 +1769,60 @@
       "hide": "Ocultar",
       "copied": "Copiado: «{{text}}». Pégalo en el chat.",
       "copyHint": "Toca una frase para copiarla."
+    },
+    "phrases": {
+      "title": "Frases",
+      "link": "Enseña a Arka tus frases y dile qué no es una orden.",
+      "intro": "Si dices algo a tu manera, enséñale qué orden es. Solo aprende lo que tú le enseñas aquí, y no sale del teléfono.",
+      "teach": "Enseñar una frase",
+      "phrase": "Lo que dices",
+      "what": "Qué debe hacer",
+      "choose": "Elegir orden",
+      "search": "Buscar",
+      "noCalls": "Las llamadas y los mensajes no se pueden enseñar: hay que decir a quién.",
+      "save": "Enseñar",
+      "taught": "Aprendida: «{{text}}».",
+      "mine": "Frases enseñadas",
+      "none": "Todavía ninguna.",
+      "does": "{{app}} · {{order}}",
+      "forget": "Olvidar",
+      "chat": "No son órdenes",
+      "chatHint": "Estas frases van siempre al modelo. Se añaden desde el chat: mantén pulsada una respuesta de Arka y toca «No era una orden».",
+      "notAnOrder": "No era una orden",
+      "wasAnOrder": "Enseñar como orden",
+      "remembered": "Recordado: la próxima vez esa frase irá al modelo.",
+      "notSaved": "No se pudo guardar.",
+      "readFailed": "No se pudieron leer las frases.",
+      "problems": {
+        "VARIANTS": "Escribe entre 2 y 80 letras, sin símbolos raros.",
+        "NOT_ALLOWED": "Esa orden no se puede enseñar.",
+        "OTHER": "No se pudo guardar esa frase."
+      }
+    },
+    "memory": {
+      "title": "Memoria",
+      "link": "Lo que Arka recuerda de ti y le cuenta al modelo del teléfono.",
+      "intro": "Solo apunta lo que tú escribes aquí o dices con «recuerda que…». Se guarda en este teléfono y no se envía a tu Workflow.",
+      "switch": "Usar la memoria en el chat",
+      "switchDetail": "El modelo del teléfono recibe estos datos en cada conversación.",
+      "add": "Añadir",
+      "newFact": "Un dato sobre ti",
+      "example": "Por ejemplo: mi hija se llama Ana",
+      "save": "Guardar",
+      "edit": "Editar",
+      "cancel": "Cancelar",
+      "forget": "Olvidar",
+      "none": "No hay nada guardado.",
+      "count": "{{n}} de 100",
+      "forgetAll": "Olvidar todo",
+      "forgetAllAsk": "¿Olvidar todo?",
+      "forgetAllWhat": "No se puede deshacer.",
+      "readFailed": "No se pudo leer la memoria.",
+      "problems": {
+        "LLENA": "La memoria está llena. Olvida algo primero.",
+        "VACIO": "Escribe algo.",
+        "YA_ESTA": "Eso ya estaba guardado."
+      }
     }
   }
 }
