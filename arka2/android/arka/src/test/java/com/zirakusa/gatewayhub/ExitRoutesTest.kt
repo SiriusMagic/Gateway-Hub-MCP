@@ -57,6 +57,22 @@ class ExitRoutesTest {
         assertEquals(1, Regex("= ExitBody\\(").findAll(body).count()); assertTrue("ExitFilter.request(" in body)
     }
 
+    /**
+     * The other door: the person's own paired phone, on the Wi-Fi of the house. It carries the chat as it is, so it stays shut to
+     * everything else: one file opens the socket, one decides where to, and only what the interface was asked for goes through.
+     */
+    @Test fun theOtherPhoneIsTheOnlyOtherDoor() {
+        val files = File("src/main/java").walk().filter { it.extension == "kt" }.toList()
+        fun where(pattern: String) = Regex(pattern).let { r -> files.filter { f -> f.readLines().any { r.containsMatchIn(it.substringBefore("//")) } }.map { it.name }.sorted() }
+        assertEquals(listOf("Cliente.kt", "PortScanner.kt"), where("InetSocketAddress\\("))
+        assertEquals(listOf("Cliente.kt", "TelefonoServidor.kt"), where("\\bLlamada\\("))
+        assertEquals(emptyList<String>(), where("[^a-zA-Z]TelefonoServidor\\(").filter { it != "TelefonoServidor.kt" })
+        assertEquals(listOf("TelefonoServidor.kt"), where("[sS]ocketFactory(?!\\.createSocket)").filter { it != "Cliente.kt" && it != "NetGate.kt" })
+        // Nobody listens.
+        assertEquals(emptyList<String>(), where("ServerSocket|DatagramSocket|ServerSocketChannel|LocalServerSocket"))
+        assertFalse("permitida = " in files.single { it.name == "TelefonoServidor.kt" }.readText())
+    }
+
     /** Lo que se dice, y la frase que se manda a clasificar. */
     @Test fun ordersAndTheTalk() {
         FakeNet { FakeHttps(it, body = chatAnswer("listo")) }.use { net ->

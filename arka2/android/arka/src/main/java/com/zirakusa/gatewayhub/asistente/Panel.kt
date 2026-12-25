@@ -5,6 +5,8 @@ import com.zirakusa.gatewayhub.chat.CODIGO
 import com.zirakusa.gatewayhub.chat.CODIGO_NUEVO
 import com.zirakusa.gatewayhub.chat.REVISAR
 import com.zirakusa.gatewayhub.chat.REVISAR_APP
+import com.zirakusa.gatewayhub.chat.SERVIDOR_DEJAR
+import com.zirakusa.gatewayhub.chat.SERVIDOR_USAR
 import com.zirakusa.gatewayhub.chat.Estado
 import com.zirakusa.gatewayhub.chat.Respuesta
 import java.util.concurrent.atomic.AtomicInteger
@@ -172,6 +174,9 @@ class Panel(private val candado: Candado, private val ordenes: Ordenes, private 
         if (pagina == REVISAR || pagina == REVISAR_APP) return pon(vista.copy(fase = Fase.QUIETO, fallo = false,
             respuesta = t("Las apps se revisan dentro de Arka. Toca «Seguir en Arka».", "Apps are inspected inside Arka. Tap “Continue in Arka”."),
             destino = if (pagina == REVISAR) Destino.Pagina(REVISAR) else Destino.Dicho(vista.dicho)))
+        // Una página que se abre desde fuera solo se enseña: el cambio lo pide la persona dentro, con lo mismo que dijo.
+        if (pagina == SERVIDOR_USAR || pagina == SERVIDOR_DEJAR) return pon(vista.copy(fase = Fase.QUIETO, fallo = false,
+            respuesta = t("Quién contesta se cambia dentro de Arka. Toca «Seguir en Arka».", "Who answers is changed inside Arka. Tap “Continue in Arka”."), destino = Destino.Dicho(vista.dicho)))
         if (pagina != null) return sigue(Destino.Pagina(pagina))
         ultima = fin
         val falta = filas.any { it.estado == Estado.PERMISO }

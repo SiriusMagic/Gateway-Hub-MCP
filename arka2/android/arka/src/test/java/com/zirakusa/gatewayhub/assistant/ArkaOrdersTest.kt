@@ -46,6 +46,17 @@ class ArkaOrdersTest {
         val t0 = System.nanoTime(); p(long); org.junit.Assert.assertTrue((System.nanoTime() - t0) / 1e9 < 3)
     }
 
+    @Test fun theOtherPhone() {
+        mapOf("PHONE_SERVER_USE" to listOf("usa el teléfono servidor", "usa mi teléfono servidor", "cambia al teléfono servidor", "usa Arka Servidor", "usa el modelo del otro teléfono"),
+            "PHONE_SERVER_STOP" to listOf("deja de usar el teléfono servidor", "no uses el teléfono servidor", "deja de usar Arka Servidor", "vuelve al modelo de este teléfono"),
+            "PHONE_SERVER" to listOf("teléfono servidor", "abre el teléfono servidor", "conecta con el teléfono servidor", "empareja un teléfono servidor")).forEach { (page, all) ->
+            all.forEach { assertEquals(it, page, p(it)["page"]) }
+        }
+        listOf("usa el teléfono", "qué es un teléfono servidor", "usa el teléfono servidor de mi primo para llamar", "deja de usar el teléfono", "abre los servidores MCP", "usa el altavoz").forEach {
+            org.junit.Assert.assertFalse(it, p(it)["page"].orEmpty().startsWith("PHONE_SERVER"))
+        }
+    }
+
     @Test fun otherOrdersAreNotPages() {
         assertEquals("network_speed_test", p("haz una prueba de velocidad")["tool"])
         assertNotEquals(Action.ARKA_PAGE, p("mide la velocidad de internet").action)

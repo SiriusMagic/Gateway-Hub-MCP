@@ -75,7 +75,8 @@ internal class ConexionPublica(private val tls: SSLSocketFactory, private val pe
 }
 
 /**
- * La única puerta de la «Salida a internet», y la única de `:arka` a la red (lo comprueba una prueba): una petición POST
+ * La única puerta de la «Salida a internet» y la única de `:arka` a internet; la otra, [com.zirakusa.gatewayhub.servidor], solo
+ * llega al teléfono servidor por la Wi-Fi (lo comprueba una prueba). Una petición POST
  * por https a la dirección de la persona. No abre nada con la salida apagada ni antes de borrar las credenciales antiguas,
  * y nunca sigue una redirección. Las descargas de Hugging Face van por la otra puerta, la de `:app`.
  */
