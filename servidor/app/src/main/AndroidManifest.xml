@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Escuchar en la Wi-Fi y descargar un modelo. Android no separa una cosa de la otra. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Saber cuál es la Wi-Fi y enterarse de que se fue. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Contestar con la pantalla apagada, solo mientras está encendido. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- El aviso fijo con el botón «Apagar». -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/sin_copias"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app"
+        android:largeHeap="false"
+        android:networkSecurityConfig="@xml/red"
+        android:supportsRtl="true"
+        android:theme="@style/Tema"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".Pantalla"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".Servicio"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs a language model that the user turned on, for the user's own paired phones on the same Wi-Fi, until the user turns it off; or downloads the model the user asked for." />
+        </service>
+    </application>
+</manifest>

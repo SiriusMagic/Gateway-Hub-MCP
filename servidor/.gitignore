@@ -1,0 +1,10 @@
+build/
+.gradle/
+.kotlin/
+.cxx/
+.idea/
+local.properties
+*.apk
+!Arka-Servidor-*.apk
+*.keystore
+*.jks
