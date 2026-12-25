@@ -36,7 +36,7 @@ class PorLaRedTest {
         val motor = Motor.abrir(System.getProperty("motor.modelo")!!, 4096, 4)
         val cerebro = object : Cerebro {
             override fun estado() = JSONObject().put("nombre", "El viejo").put("modelo", "De verdad").put("contexto", motor.contexto)
-            override fun generar(peticion: ByteArray, oyente: Oyente) = motor.generar(peticion, oyente)
+            override fun generar(quien: String, peticion: ByteArray, oyente: Oyente) = motor.generar(quien, peticion, oyente)
             override fun parar() = motor.parar()
         }
         val papeles = Papeles.buenos; val puerta = Puerta()

@@ -220,8 +220,8 @@ class Servidor private constructor(private val app: Context) {
         override fun estado() = JSONObject().put("nombre", llamado).put("modelo", modelo).put("contexto", contexto).put("ritmo", if (ritmo == Ritmo.SUAVE) "suave" else "normal")
         override fun impide() = when { ritmo == Ritmo.CALOR || ritmo == Ritmo.BATERIA -> Tramas.Motivo.CALOR; !quiere.get() -> Tramas.Motivo.APAGADO; else -> null }
         override fun parar() { motor?.parar() }
-        override fun generar(peticion: ByteArray, oyente: Oyente): ByteArray {
-            val r = (motor ?: throw FalloDelMotor("PARADO")).generar(peticion, oyente)
+        override fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray {
+            val r = (motor ?: throw FalloDelMotor("PARADO")).generar(quien, peticion, oyente)
             runCatching { JSONObject(String(r)) }.getOrNull()?.let { j -> estado.update { it.copy(respuestas = it.respuestas + 1, velocidad = j.optInt("escritos") * 1000 / j.optDouble("escribir_ms", 1.0).coerceAtLeast(1.0)) } }
             return r
         }

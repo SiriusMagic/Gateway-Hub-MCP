@@ -33,7 +33,7 @@ class MotorDeVerdadTest {
     private fun m(quien: String, dice: String) = JSONObject().put("role", quien).put("content", dice)
     private fun pide(vararg mensajes: JSONObject, mas: JSONObject.() -> Unit = {}) = JSONObject().put("messages", JSONArray(mensajes.toList()))
         .put("temperature", 0).put("n_predict", 120).put("enable_thinking", false).apply(mas)
-    private fun genera(p: JSONObject, o: Oyente = Oye()) = JSONObject(String(motor.generar(p.toString().toByteArray(), o))).also {
+    private fun genera(p: JSONObject, o: Oyente = Oye()) = JSONObject(String(motor.generar("a", p.toString().toByteArray(), o))).also {
         println("  leer ${it.getInt("leidos")} (guardados ${it.getInt("guardados")}) a ${ps(it, "leidos", "leer_ms")}/s; escribir ${it.getInt("escritos")} a ${ps(it, "escritos", "escribir_ms")}/s; ${it.getString("motivo")}")
     }
     private fun ps(j: JSONObject, n: String, t: String) = "%.1f".format(j.getInt(n) * 1000 / maxOf(1.0, j.getDouble(t)))
@@ -81,6 +81,37 @@ class MotorDeVerdadTest {
         assertEquals(0, genera(pide(m("user", "¿De qué hablábamos?"))).getInt("guardados"))
     }
 
+    /** Otro teléfono con las mismas palabras no puede saber, por lo aprovechado, que ya se dijeron. */
+    @Test fun otroTelefonoEmpiezaDeCero() {
+        val p = pide(m("user", "Mi clave es 4471. " + "Repite. ".repeat(80))) { put("n_predict", 1) }
+        fun guardados(quien: String) = JSONObject(String(motor.generar(quien, p.toString().toByteArray(), Oye()))).getInt("guardados")
+        guardados("uno")
+        assertTrue(guardados("uno") > 100)
+        assertEquals(0, guardados("dos"))
+        assertEquals(0, guardados("uno"))
+    }
+
+    /** Apagar mientras se cambia el ritmo o se para desde otros hilos no toca un motor ya soltado. */
+    @Test fun soltarConOtrosTocando() {
+        repeat(3) {
+            val m = Motor.abrir(System.getProperty("motor.modelo")!!, 512, 2)
+            val sigue = java.util.concurrent.atomic.AtomicBoolean(true)
+            val otros = (1..3).map { n -> thread { while (sigue.get()) { if (n == 1) m.parar() else m.ritmo(n == 2) } } }
+            Thread.sleep(50); m.soltar(); Thread.sleep(50); sigue.set(false); otros.forEach { it.join() }
+        }
+    }
+
+    /** Un esquema rebuscado se rechaza o se contesta, pero no deja el motor colgado. */
+    @Test fun esquemaRebuscado() {
+        val muchas = JSONObject(); for (i in 1..900) muchas.put("campo$i", JSONObject().put("type", "string"))
+        val h = JSONArray().put(JSONObject().put("type", "function").put("function", JSONObject().put("name", "x").put("description", "").put("parameters", JSONObject().put("type", "object").put("properties", muchas))))
+        val p = Peticion.limpia(pide(m("user", "hola")) { put("tools", h); put("tool_choice", "required"); put("n_predict", 5) }.toString().toByteArray())
+        val t = System.nanoTime()
+        val r = try { JSONObject(String(motor.generar("a", p, Oye()))).getString("motivo") } catch (e: FalloDelMotor) { e.message }
+        val s = (System.nanoTime() - t) / 1_000_000_000
+        println("  900 campos: $r en $s s"); assertTrue("$s", s < 60)
+    }
+
     @Test fun seParaEnMitad() {
         for (leyendo in listOf(true, false)) {
             var paro = 0L
@@ -97,13 +128,13 @@ class MotorDeVerdadTest {
     }
 
     @Test fun loMaloNoLoTira() {
-        fun falla(motivo: String, p: String) = try { motor.generar(p.toByteArray(), Oye()); fail(p.take(60)) } catch (e: FalloDelMotor) { assertEquals(motivo, e.message) }
+        fun falla(motivo: String, p: String) = try { motor.generar("a", p.toByteArray(), Oye()); fail(p.take(60)) } catch (e: FalloDelMotor) { assertEquals(motivo, e.message) }
         falla("PETICION", "{")
         falla("PETICION", "{}")
         falla("PETICION", """{"messages":[{"role":"user"}]}""")
         falla("CONTEXTO", pide(m("user", "hola ".repeat(20_000))).toString())
         val basura = ByteArray(300) { (it * 37).toByte() }
-        try { motor.generar(basura, Oye()); fail() } catch (_: FalloDelMotor) {}
+        try { motor.generar("a", basura, Oye()); fail() } catch (_: FalloDelMotor) {}
     }
 
     /** Escribir las marcas de la plantilla no abre un turno nuevo. */

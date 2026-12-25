@@ -27,25 +27,30 @@ internal object Nativo {
 class Motor private constructor(private var asa: Long, private val hilos: Int) {
     private val cerrojo = Any()
     private val soltado = AtomicBoolean()
+    /** Para lo que se toca sin esperar a que acabe la generación: nadie usa [asa] mientras se suelta. */
+    private val viva = Any()
+    private var ultimo: String? = null
     val contexto = Nativo.contexto(asa)
 
-    fun generar(peticion: ByteArray, oyente: Oyente): ByteArray = synchronized(cerrojo) {
+    /**
+     * Lo leído se aprovecha solo para el mismo [quien]: cuánto se aprovechó se le dice al que pregunta, y otro teléfono
+     * podría ir probando frases para saber qué se habló antes.
+     */
+    fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray = synchronized(cerrojo) {
         if (soltado.get()) throw FalloDelMotor("PARADO")
+        if (quien != ultimo) { Nativo.olvidar(asa); ultimo = quien }
         Nativo.generar(asa, peticion, oyente)
     }
 
     /** Deja la generación que esté en marcha. Quien la pidió comprueba también su propia señal: aquí no se sabe de quién es. */
-    fun parar() { if (!soltado.get()) Nativo.parar(asa) }
+    fun parar() = synchronized(viva) { if (asa != 0L) Nativo.parar(asa) }
 
-    fun ritmo(suave: Boolean) { if (!soltado.get()) if (suave) Nativo.ritmo(asa, maxOf(1, hilos / 2), PAUSA_MS) else Nativo.ritmo(asa, hilos, 0) }
-
-    /** Borra de la memoria la última conversación. */
-    fun olvidar() = synchronized(cerrojo) { if (!soltado.get()) Nativo.olvidar(asa) }
+    fun ritmo(suave: Boolean) = synchronized(viva) { if (asa != 0L) if (suave) Nativo.ritmo(asa, maxOf(1, hilos / 2), PAUSA_MS) else Nativo.ritmo(asa, hilos, 0) }
 
     fun soltar() {
         parar()
         if (!soltado.compareAndSet(false, true)) return
-        synchronized(cerrojo) { Nativo.soltar(asa); asa = 0 }
+        synchronized(cerrojo) { synchronized(viva) { Nativo.soltar(asa); asa = 0 } }
     }
 
     companion object {

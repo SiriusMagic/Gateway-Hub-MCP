@@ -33,7 +33,8 @@ interface Cerebro {
     fun estado(): JSONObject
     /** Por qué no se puede ahora, o null. */
     fun impide(): Motivo? = null
-    fun generar(peticion: ByteArray, oyente: Oyente): ByteArray
+    /** [quien] es el teléfono emparejado que pregunta. */
+    fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray
     fun parar()
 }
 
@@ -255,7 +256,7 @@ class Escucha(
                     val sigue = { if (dejado.get() || cortada.get() || apagada.get()) throw Dejado() }
                     val r = try {
                         sigue()
-                        cerebro.generar(peticion, object : Oyente {
+                        cerebro.generar(quien.orEmpty(), peticion, object : Oyente {
                             override fun trozo(nuevo: ByteArray) { sigue(); salida.pon(Tramas.TROZO, nuevo) }
                             override fun leido(van: Int, total: Int) { sigue(); if (total > 512) salida.pon(Tramas.ESPERA, JSONObject().put("van", van).put("total", total).toString().toByteArray()) }
                         })

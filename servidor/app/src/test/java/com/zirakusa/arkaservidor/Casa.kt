@@ -56,6 +56,7 @@ class Papeles(nombre: String) {
 class CerebroDeMentira : Cerebro {
     val generadas = AtomicInteger(); val alaVez = AtomicInteger(); @Volatile var maximoALaVez = 0
     val peticiones = CopyOnWriteArrayList<JSONObject>()
+    val quienes = CopyOnWriteArrayList<String>()
     private val parado = AtomicBoolean()
     @Volatile var palabras = 5; @Volatile var pausaMs = 0L; @Volatile var palabra = "hola "; @Volatile var falla: String? = null
     @Volatile var impedido: Tramas.Motivo? = null
@@ -64,11 +65,11 @@ class CerebroDeMentira : Cerebro {
     override fun estado() = JSONObject().put("nombre", "El viejo").put("modelo", "Mentira 1B").put("contexto", 4096).put("ritmo", "normal")
     override fun impide() = impedido
     override fun parar() { parado.set(true) }
-    override fun generar(peticion: ByteArray, oyente: Oyente): ByteArray {
+    override fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray {
         parado.set(false)
         maximoALaVez = maxOf(maximoALaVez, alaVez.incrementAndGet())
         try {
-            generadas.incrementAndGet()
+            generadas.incrementAndGet(); quienes += quien
             peticiones += JSONObject(String(peticion))
             falla?.let { throw FalloDelMotor(it) }
             oyente.leido(1000, 1000)

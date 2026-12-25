@@ -62,7 +62,8 @@ Lo que no está en la lista de `Peticion` no llega al motor: ni gramáticas, ni 
 
 llama.cpp `e922afc6eaafefa3aafe1ef5a806643171b46841` (MIT) por JNI, sin su servidor HTTP ni sus descargas. Tres variantes de
 CPU (ARMv8.0, 8.2 y 8.6); al arrancar se usa la mejor que entienda el teléfono. Contexto de 4.096, u 8.192 si sobra memoria.
-Reaprovecha el principio de la conversación anterior si es el mismo. Solo texto.
+Reaprovecha el principio de la conversación anterior si es el mismo y del mismo teléfono; al preguntar
+otro, se olvida. Solo texto.
 
 **Calor y batería** (`Vigia`): a 42 °C va más despacio y a 46 °C, o si Android avisa de calor grave, se para y lo dice. Por
 debajo del 15 % sin cargar, también se para.

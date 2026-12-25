@@ -378,7 +378,39 @@ class EscuchaTest {
         tokens.map { t -> thread { repeat(5) { val r = Casa.llama().generar(c.destino, t, Casa.pide(t)) { _, _ -> }; if (r.getString("content") == "hola ".repeat(20)) bien.incrementAndGet() } } }.forEach { it.join(20_000) }
         assertEquals(15, bien.get())
         assertEquals(1, c.cerebro.maximoALaVez)
-        assertFalse(c.escucha.ocupada)
+        // El final llega a Arka un instante antes de que el servidor suelte el turno.
+        Casa.hasta("queda libre") { !c.escucha.ocupada }
+    }
+
+    /** El motor aprovecha lo leído solo para el mismo teléfono: tiene que saber cuál es, y no lo dice quien pregunta. */
+    @Test fun elMotorSabeDeQuienEsCadaPregunta() = Casa().use { c ->
+        val a = c.empareja("A"); val b = c.empareja("B")
+        for (t in listOf(a, b, a)) Casa.llama().generar(c.destino, t, Casa.pide()) { _, _ -> }
+        val (x, y, z) = c.cerebro.quienes
+        assertEquals(x, z); assertTrue(x != y && x.isNotEmpty() && y.isNotEmpty())
+        assertEquals(c.emparejados.lista().map { it.id }, listOf(x, y))
+    }
+
+    /** Diez con el mismo código a la vez: entra uno, y la persona ve una sola pregunta. */
+    @Test fun elMismoCodigoAlaVez() = Casa(Limites(sinPase = 20, sinPasePorDireccion = 20)).use { c ->
+        val codigo = c.codigo(); val salen = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val todos = (1..10).map { n -> kotlin.concurrent.thread { salen += try { Casa.llama().emparejar(codigo, "n$n") {}; "ENTRA" } catch (e: FalloDelServidor) { e.motivo } } }
+        todos.forEach { it.join(15_000) }
+        assertEquals(10, salen.size)
+        assertEquals(1, salen.count { it == "ENTRA" }); assertEquals(1, c.preguntas.size); assertEquals(1, c.emparejados.lista().size)
+    }
+
+    /** Ya entró pero aún no ha pedido nada: al quitarlo, lo que pida después no llega al modelo. */
+    @Test fun quitadoAntesDePedir() = Casa().use { c ->
+        val token = c.empareja()
+        atacante(c).use { s ->
+            s.manda(Tramas.ENTRAR, """{"v":1,"token":"$token"}"""); assertEquals(Tramas.ESTADO, s.oye()!!.tipo)
+            c.escucha.quitar(c.emparejados.lista().single().id)
+            runCatching { s.manda(Tramas.GENERAR, String(Casa.pide())) }
+            assertTrue(runCatching { s.oye() }.getOrNull() == null)
+        }
+        assertEquals(0, c.cerebro.generadas.get())
+        falla("NO_EMPAREJADO") { Casa.llama().estado(c.destino, token) }
     }
 
     @Test fun jamasATodasLasDirecciones() {
