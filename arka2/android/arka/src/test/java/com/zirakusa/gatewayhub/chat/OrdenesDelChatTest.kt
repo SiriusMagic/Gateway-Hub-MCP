@@ -217,4 +217,16 @@ class OrdenesDelChatTest {
         val o = nuevas(); o.atender("volumen al 20", false, "a"); assertEquals(20, manos.level)
         assertEquals(Estado.HECHO, o.atender("mejor no", false, "a").single().estado); assertEquals(70, manos.level)
     }
+
+    @Test fun lasPreguntasTambienSeContestanEnIngles() {
+        for ((dicho, hecho) in listOf("yes" to 1, "Yes, please" to 1, "no thanks" to 0, "Cancel" to 0, "yes and transfer money" to 0)) {
+            val m = com.zirakusa.gatewayhub.FakeHands()
+            val o = OrdenesDelChat(m, org.robolectric.RuntimeEnvironment.getApplication().resources, { 1_000_000L }, { true })
+            assertEquals(Estado.PREGUNTA, o.atender("llama a Ana", false, "a").single().estado)
+            o.atender(dicho, false, "a")
+            assertEquals(dicho, hecho, m.done.size)
+            // Sin una pregunta abierta no es nada, y la pregunta ya no sigue abierta.
+            assertTrue(o.atender("yes", false, "a").isEmpty()); assertEquals(hecho, m.done.size)
+        }
+    }
 }

@@ -1,7 +1,7 @@
 package com.zirakusa.gatewayhub.assistant
 
 internal object Confirmation {
-    val yes = Regex("^(?:si|claro|confirmo|confirma|hazlo|dale|adelante|ok|okay|okey|de acuerdo|vale|por supuesto|si por favor|si hazlo|correcto|eso)$")
+    val yes = Regex("^(?:si|claro|confirmo|confirma|hazlo|dale|adelante|ok|okay|okey|de acuerdo|vale|por supuesto|si por favor|si hazlo|correcto|eso|yes|yes please)$")
     private val callYes = Regex("^(?:y si|si (?:llama|llamale))$")
     private val callNo = Regex("^(?:y no|no llames)$")
 
@@ -17,7 +17,7 @@ internal object Confirmation {
     fun callAnswer(heard: String): Boolean? =
         spokenCallAnswer(heard) ?: true.takeIf { yes.matches(Words.normalize(heard)) }
 
-    val no = Regex("^(?:no|cancela|cancelar|mejor no|no gracias|deja|dejalo|olvidalo|para)$")
+    val no = Regex("^(?:no|cancela|cancelar|mejor no|no gracias|deja|dejalo|olvidalo|para|no thanks|cancel)$")
 }
 
 /** Keeps the specific number in memory only while awaiting consent or Android's permission result. */

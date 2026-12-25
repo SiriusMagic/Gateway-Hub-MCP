@@ -9,7 +9,8 @@ comprobada en un teléfono**.
   transcripciones, las descargas y lo que viene de 1.1.2. Quien tenía otro idioma
   pasa a inglés; el español de cualquier país, a español. Los demás ya no se
   ofrecen ni ocupan sitio en el APK.
-- En inglés, las órdenes se siguen dando en español. La interfaz lo dice.
+- En inglés, las órdenes se siguen dando en español. La interfaz lo dice. A una
+  pregunta de Arka se puede contestar también «yes» o «no thanks».
 - **Borrar el archivo de chats antiguo**, en De tu Arka anterior: solo cuando la
   copia ha terminado, y tras decir cuántos chats se copiaron y cuántos salieron
   dañados.
