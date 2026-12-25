@@ -90,6 +90,10 @@ internal object SkillWords {
         "Listo: {_field} cambiado." to "Done: {_field} changed.",
         "¿Deshago el último cambio de etiquetas?" to "Undo the last tag change?",
         "Cambio deshecho." to "Change undone.",
+        "¿Traigo tus listas de Stone Lite? Abre Stone: ahí te pide permiso y la copia que guardaste en Stone Lite. Solo añade, no quita nada." to
+            "Bring your playlists from Stone Lite? Open Stone: it asks there for your permission and for the copy you saved in Stone Lite. It only adds, it removes nothing.",
+        "En Stone se abrió el selector de archivos: elige la copia de Stone Lite y confirma. Todavía no se ha añadido nada." to
+            "Stone opened the file picker: choose the Stone Lite copy and confirm. Nothing has been added yet.",
         "Ecualizador {_how}." to "Equalizer {_how}.",
         "Modo {_how}." to "Mode: {_how}.",
         "Fundido entre canciones {_how}." to "Crossfade {_how}.",
@@ -129,6 +133,7 @@ internal object SkillWords {
         "level_area" to "Area", "level_build_calc" to "Building calculator", "level_emt_bend" to "Bend EMT conduit", "level_emt_route" to "EMT run", "level_emt_routes" to "EMT runs",
         "level_materials" to "Materials", "level_project" to "Project", "level_projects" to "Projects", "level_room" to "Room", "level_calibration" to "Calibration", "level_distance" to "Tape measure", "level_measurements" to "Measurements",
         "level_plan" to "Floor plan", "level_reading" to "Is it level?", "library_browse" to "Artists, albums…", "library_favorites" to "My favorites",
+        "library_formats" to "Formats of my music", "stone_troubleshoot" to "Why it doesn’t play", "backup_import_lite" to "Bring from Stone Lite",
         "library_hidden_list" to "Hidden files", "library_hide" to "Hide song", "library_lyrics" to "Lyrics", "library_rescan" to "Look for new music",
         "library_show_hidden" to "Show hidden", "library_sort" to "Sort", "library_stats" to "How many songs", "metadata_fetch_lyrics" to "Find lyrics",
         "metadata_undo" to "Undo edit", "metadata_update" to "Edit tags", "network_channel_health" to "Channel health", "network_latency_test" to "Measure latency",

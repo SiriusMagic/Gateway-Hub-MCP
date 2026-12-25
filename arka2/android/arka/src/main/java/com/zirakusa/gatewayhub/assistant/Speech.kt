@@ -47,6 +47,9 @@ object Speech {
         "player_set_favorite" -> t("Añadida a tus favoritos.", "Added to your favorites.")
         "library_lyrics" -> r.optString("lyrics").trim().takeIf { it.isNotBlank() }?.let { t("«${r.optString("title")}»:\n", "“${r.optString("title")}”:\n") + it.lines().take(8).joinToString("\n") }
             ?: t("Esta canción no tiene letra guardada. Di «busca la letra».", "This song has no saved lyrics. Say “busca la letra”.")
+        "library_formats" -> formats(r, args.optString("_format"))
+        "stone_troubleshoot" -> t("Si Stone dice que no puede con ella, este teléfono no trae el decodificador de ese formato, o el archivo está dañado. Convertirla en Stone no ayuda, porque usa los mismos decodificadores: hay que convertirla fuera del teléfono.",
+            "If Stone says it can’t play it, this phone doesn’t have the decoder for that format, or the file is damaged. Converting it in Stone doesn’t help, because it uses the same decoders: it has to be converted outside the phone.")
         "notes_get" -> (r.optJSONObject("note") ?: r).let { n -> listOf(n.optString("title"), n.optString("body").ifBlank { n.optString("text") }.take(400)).filter { it.isNotBlank() }.joinToString(":\n") }
         "weather_now" -> listOf("temperature", "temp", "temperature_c").firstNotNullOfOrNull { k -> r.opt(k)?.takeIf { it != JSONObject.NULL } }
             ?.let { t -> t("Ahora hay $t grados", "It is $t degrees now") + r.optString("sky").ifBlank { r.optString("condition") }.takeIf { it.isNotBlank() }?.let { ", $it" }.orEmpty() + "." } ?: list(r, today)
@@ -93,6 +96,26 @@ object Speech {
     }
 
     /** Any answer: the first list in it, read as «Tienes N …: a, b, c», or else its main fields. */
+    /** Stone's formats with how many files each; only the [asked] one when it was named. */
+    private fun formats(r: JSONObject, asked: String): String {
+        val all = r.optJSONArray("formats").objects().map { it.optString("format").uppercase(java.util.Locale.ROOT) to it.optInt("count") }
+        val hidden = r.optInt("convertedOriginalsNotListed")
+        val also = when {
+            hidden <= 0 -> ""
+            hidden == 1 -> t(" Aparte hay 1 original que Stone no cuenta porque ya está convertido.", " There is also 1 original Stone doesn’t count because it is already converted.")
+            else -> t(" Aparte hay $hidden originales que Stone no cuenta porque ya están convertidos.", " There are also $hidden originals Stone doesn’t count because they are already converted.")
+        }
+        if (asked.isNotEmpty()) {
+            val name = asked.uppercase(java.util.Locale.ROOT)
+            val n = all.firstOrNull { it.first == name }?.second ?: 0
+            return (if (n == 0) t("No tienes ningún $name en Stone.", "You have no $name files in Stone.") else t("Tienes $n $name en Stone.", "You have $n $name in Stone.")) + also
+        }
+        if (all.isEmpty()) return t("Stone no tiene música ni videos.", "Stone has no music or videos.") + also
+        val parts = all.map { (name, n) -> "$n ${if (name == "UNKNOWN") t("sin formato conocido", "of unknown format") else name}" }
+        val said = if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + t(" y ", " and ") + parts.last()
+        return t("En Stone hay $said.", "In Stone there are $said.") + also
+    }
+
     fun list(r: JSONObject, today: LocalDate): String {
         val key = r.keys().asSequence().firstOrNull { r.opt(it) is JSONArray } ?: return single(r, today)
         val items = r.optJSONArray(key).objects()

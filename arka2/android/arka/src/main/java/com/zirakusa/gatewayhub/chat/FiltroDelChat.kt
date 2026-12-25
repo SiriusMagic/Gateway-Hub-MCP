@@ -86,7 +86,8 @@ internal object FiltroDelChat {
         val n = t.split(' ').size
         if (c.action in setOf(Action.UNKNOWN, Action.CHAT, Action.PHONE_MCP)) return false
         if (c["follow"] != null || c.action == Action.UNDO) return true
-        if (pideTexto.containsMatchIn(t)) return false
+        // «¿Por qué no suena esta canción?» es una frase fija para Stone; los demás «por qué» son del modelo.
+        if (c["tool"] != "stone_troubleshoot" && pideTexto.containsMatchIn(t)) return false
         // El texto de un mensaje o de una nota es de la persona: puede hablar de poemas o de código.
         val llevaTexto = c.action == Action.MESSAGE && c["text"] != null || c.action == Action.NOTE || c.action == Action.REMEMBER || c.action == Action.WEB_SEARCH ||
             c["tool"] in LLEVAN_TEXTO

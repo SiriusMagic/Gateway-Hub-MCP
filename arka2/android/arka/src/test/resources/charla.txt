@@ -261,3 +261,7 @@ haz una tarea de matemáticas
 ayúdame con la tarea
 revisa la seguridad de mi código
 cuántas letras tiene murciélago
+¿Por qué no suena bien este poema?
+¿Cuántos formatos de imagen hay?
+¿Qué formatos hay para guardar un documento?
+¿Por qué esta canción es tan famosa?

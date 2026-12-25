@@ -45,6 +45,9 @@ class AllToolsTest {
             "cambia el color a rosa" to "appearance_set_accent", "oculta esta canción" to "library_hide", "esconde la grabación" to "library_hide",
             "qué archivos ocultos tengo" to "library_hidden_list", "qué grabaciones están ocultas" to "library_hidden_list",
             "vuelve a mostrar la grabación 001" to "library_show_hidden", "muestra otra vez Nota de voz 3" to "library_show_hidden",
+            "¿Qué formatos hay en mi música?" to "library_formats", "¿cuántos MP3 tengo?" to "library_formats", "cuántas canciones en FLAC hay" to "library_formats",
+            "Trae mis listas de Stone Lite" to "backup_import_lite", "Deshaz el último cambio de etiquetas" to "metadata_undo",
+            "¿Por qué no suena esta canción?" to "stone_troubleshoot", "cuántas canciones tengo" to "library_stats",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
         assertEquals(120, args("ve al minuto 2").getInt("positionSeconds")); assertEquals(1.25, args("más rápido").getDouble("speed"), 0.0)
         assertEquals("artist", args("ordena mis canciones por artista").getString("by")); assertEquals("hifi", args("modo cine").getString("mode"))
@@ -251,6 +254,47 @@ class AllToolsTest {
                 else -> JSONObject().put("ok", true)
             }
         }
+    }
+
+    /** Las respuestas son las del contrato de Stone 2.0 (StoneActions, StoneSolutions y StoneCollectionActions). */
+    @Test fun stone2FormatsLiteAndWhyItDoesNotPlay() {
+        val formats = """{"formats":[{"format":"mp3","count":120,"decodedBy":"android"},{"format":"mmpt2","count":3,"decodedBy":"stone"}],"convertedOriginalsNotListed":2}"""
+        val why = """{"key":"NOT_PLAYABLE","title":"x","cause":"y","steps":[],"tools":[]}"""
+        val asked = mutableListOf<String>()
+        var answers = mapOf("library_formats" to formats, "stone_troubleshoot" to why, "backup_import_lite" to """{"ok":true}""", "metadata_undo" to """{"undone":1}""")
+        var refusal: String? = null
+        val brain = Brain(object : FakeHands() {
+            override fun tool(app: FamilyApp, name: String, args: JSONObject): JSONObject? {
+                asked += "${app.id} $name $args"
+                refusal?.let { throw com.zirakusa.gatewayhub.assistant.Hands.ToolError(it, "in English") }
+                return answers[name]?.let(::JSONObject)
+            }
+        })
+        fun say(text: String) = brain.handle(text).reply.args.last()
+        val also = " Aparte hay 2 originales que Stone no cuenta porque ya están convertidos."
+        assertEquals("En Stone hay 120 MP3 y 3 MMPT2.$also", say("¿Qué formatos hay en mi música?"))
+        assertEquals("Tienes 120 MP3 en Stone.$also", say("¿Cuántos MP3 tengo?"))
+        assertEquals("No tienes ningún FLAC en Stone.$also", say("cuántos flac tengo"))
+        assertEquals("nada que Stone no conozca", listOf("stone library_formats {}"), asked.distinct())
+        assertTrue(say("¿Por qué no suena esta canción?").contains("decodificador"))
+        assertEquals("stone stone_troubleshoot {\"code\":\"NOT_PLAYABLE\"}", asked.last())
+        // Pregunta antes; lo que contesta Stone es que abrió el selector, no que ya trajo algo.
+        val before = asked.size
+        assertTrue(say("Trae mis listas de Stone Lite").startsWith("¿"))
+        assertEquals(before, asked.size)
+        assertTrue(say("sí").contains("Todavía no se ha añadido nada"))
+        assertEquals("stone backup_import_lite {}", asked.last())
+        assertEquals("¿Deshago el último cambio de etiquetas?", say("Deshaz el último cambio de etiquetas"))
+        assertEquals("Cambio deshecho.", say("sí"))
+        // Stone cerrada o la persona dice que no: en español y sin «hecho».
+        refusal = "STONE_CLOSED"; say("trae mis listas de stone lite")
+        assertEquals("ábrela y prueba otra vez.", say("sí"))
+        refusal = "USER_DENIED"; say("trae mis listas de stone lite")
+        assertTrue(say("sí").contains("no se hizo nada"))
+        // Una Stone anterior a 2.0: sin la herramienta, o sin esa entrada en su diccionario.
+        refusal = null; answers = mapOf("stone_troubleshoot" to """{"total":0,"entries":[]}""")
+        assertEquals(com.zirakusa.gatewayhub.assistant.Say.TOOL_OLD, brain.handle("qué formatos hay en mi música").reply.say)
+        assertEquals(com.zirakusa.gatewayhub.assistant.Say.TOOL_OLD, brain.handle("por qué no suena esta canción").reply.say)
     }
 
     @Test fun lookupsConfirmationsAndThePhoto() {
