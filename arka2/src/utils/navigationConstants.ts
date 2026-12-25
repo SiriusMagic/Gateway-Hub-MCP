@@ -10,6 +10,7 @@ export const ROUTES = {
   /** Las páginas de Arka: se abren desde Ajustes, no están en el menú. */
   ARKA: 'Arka',
   CODIGO: 'Codigo',
+  REVISAR: 'Revisar',
 
   // Dev tools route. Only available in debug mode.
   DEV_TOOLS: 'Dev Tools',

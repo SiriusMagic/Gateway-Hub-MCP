@@ -10,9 +10,9 @@ import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
+import com.facebook.react.modules.network.OkHttpClientProvider
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
-import com.facebook.react.modules.network.OkHttpClientProvider
 import com.zirakusa.arka.asistente.ArkaAsistentePackage
 import com.zirakusa.arka.codigo.ArkaCodigoPackage
 import com.zirakusa.arka.download.DownloadPackage
@@ -24,6 +24,7 @@ import com.zirakusa.arka.paginas.ArkaPaginasPackage
 import com.zirakusa.arka.red.ArkaNetGatePackage
 import com.zirakusa.arka.red.NetGate
 import com.zirakusa.arka.red.PuertaUrl
+import com.zirakusa.arka.revisar.ArkaRevisarPackage
 import com.zirakusa.arka.salida.ArkaSalidaPackage
 import com.zirakusa.arka.speech.SpeechPlaybackPackage
 import com.zirakusa.arka.vista.ArkaVistaPackage
@@ -54,6 +55,7 @@ class MainApplication : Application(), ReactApplication {
               add(ArkaCoherePackage())
               add(ArkaAsistentePackage())
               add(ArkaCodigoPackage())
+              add(ArkaRevisarPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

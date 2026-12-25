@@ -14,6 +14,7 @@ import {
   SessionMetaData,
 } from '../../store';
 import {codigo} from '../../arka/codigo/codigo';
+import {revisar} from '../../arka/revisar';
 import {Menu, RenameModal, Checkbox} from '..';
 import {
   BenchmarkIcon,
@@ -22,6 +23,7 @@ import {
   EditIcon,
   ModelIcon,
   PalIcon,
+  SearchIcon,
   SettingsIcon,
   ShareIcon,
   StarIcon,
@@ -583,6 +585,21 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
                 onPress={() => navigateTo(ROUTES.CODIGO)}
                 style={styles.menuDrawerItem}
                 testID="drawer-item-code"
+              />
+            )}
+            {revisar.hay && (
+              <Drawer.Item
+                label={l10n.components.sidebarContent.menuItems.inspect}
+                icon={() => (
+                  <SearchIcon
+                    width={24}
+                    height={24}
+                    stroke={theme.colors.primary}
+                  />
+                )}
+                onPress={() => navigateTo(ROUTES.REVISAR)}
+                style={styles.menuDrawerItem}
+                testID="drawer-item-inspect"
               />
             )}
             <Drawer.Item

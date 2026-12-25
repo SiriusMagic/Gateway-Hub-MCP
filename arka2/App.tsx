@@ -51,6 +51,7 @@ import {
   AboutScreen,
   ArkaScreen,
   CodigoScreen,
+  RevisarScreen,
 
   // Dev tools screen. Only available in debug mode.
   DevToolsScreen,
@@ -186,6 +187,14 @@ const App = observer(() => {
                           options={{
                             headerStyle: styles.headerWithoutDivider,
                             title: currentL10n.screenTitles.code,
+                          }}
+                        />
+                        <Drawer.Screen
+                          name={ROUTES.REVISAR}
+                          component={gestureHandlerRootHOC(RevisarScreen)}
+                          options={{
+                            headerStyle: styles.headerWithoutDivider,
+                            title: currentL10n.screenTitles.inspect,
                           }}
                         />
                         <Drawer.Screen
