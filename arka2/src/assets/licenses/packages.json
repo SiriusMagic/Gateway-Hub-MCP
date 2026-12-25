@@ -290,6 +290,12 @@
    "text": 26
   },
   {
+   "name": "ZXing core",
+   "version": "3.5.4",
+   "license": "Apache-2.0",
+   "text": 9
+  },
+  {
    "name": "a-sync-waterfall",
    "version": "1.0.1",
    "license": "MIT",

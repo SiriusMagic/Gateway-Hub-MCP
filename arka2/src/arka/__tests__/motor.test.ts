@@ -10,6 +10,7 @@ import {
 } from '../../store';
 import {whisperAsrEngine} from '../../services/asr';
 import {MotorDelWorkflow} from '../salida';
+import {MotorDelServidor} from '../servidor';
 import {l10n} from '../../locales';
 import {prestarMotor} from '../motor';
 
@@ -113,8 +114,15 @@ it('escribe con el modelo del teléfono y no toca el chat', async () => {
   expect(modelStore.isGenerationBusy).toBe(false);
 });
 
-it('sin modelo, o con Tu Workflow, dice que no en el acto', () => {
-  for (const motor of [undefined, new MotorDelWorkflow(() => l10n.es)]) {
+it('sin modelo, con Tu Workflow o con el teléfono servidor, dice que no en el acto', () => {
+  for (const motor of [
+    undefined,
+    new MotorDelWorkflow(() => l10n.es),
+    new MotorDelServidor(
+      () => l10n.es,
+      () => undefined,
+    ),
+  ]) {
     ponMotor(motor);
     pide(pedido);
     expect(nativa.rechazar).toHaveBeenLastCalledWith('p1', 'SIN_MODELO');

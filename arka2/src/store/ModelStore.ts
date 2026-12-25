@@ -139,7 +139,8 @@ import {
   readLocalGGUFTensorTail,
 } from '../utils/ggufHeader';
 import {MotorDelWorkflow, salidaStore} from '../arka/salida';
-import {ID_DEL_WORKFLOW} from '../utils/arka';
+import {MotorDelServidor, servidorStore} from '../arka/servidor';
+import {ID_DEL_SERVIDOR, ID_DEL_WORKFLOW} from '../utils/arka';
 
 import {loadLlamaModelInfo} from 'llama.rn';
 
@@ -389,6 +390,8 @@ class ModelStore {
       memoryEstimateSettings: computed,
       remoteModels: computed,
       workflowModels: computed,
+      servidorModels: computed,
+      modeloDeAqui: computed,
       activeDownloads: computed,
     });
     makePersistable(this, {
@@ -2834,7 +2837,8 @@ class ModelStore {
     return (
       this.models.find(model => model.id === this.activeModelId) ||
       this.remoteModels.find(model => model.id === this.activeModelId) ||
-      this.workflowModels.find(model => model.id === this.activeModelId)
+      this.workflowModels.find(model => model.id === this.activeModelId) ||
+      this.servidorModels.find(model => model.id === this.activeModelId)
     );
   }
 
@@ -2943,6 +2947,31 @@ class ModelStore {
     ];
   }
 
+  /** «Modelo de <nombre>», con un teléfono servidor emparejado; si no, ninguno. */
+  get servidorModels(): Model[] {
+    const {emparejado, nombre, modelo} = servidorStore.estado;
+    if (!emparejado) {
+      return [];
+    }
+    const textos = uiStore.l10n.arka.server;
+    return [
+      createRemoteModel({
+        serverId: ID_DEL_SERVIDOR,
+        serverName: modelo || textos.title,
+        remoteModelId: 'modelo',
+        modelName: t(textos.modelOf, {name: nombre}),
+      }),
+    ];
+  }
+
+  /** El modelo de este teléfono al que volver: el último que se usó o, si no, el primero que haya. */
+  get modeloDeAqui(): Model | undefined {
+    return (
+      this.lastUsedModel ??
+      this.availableModels.find(model => model.origin !== ModelOrigin.REMOTE)
+    );
+  }
+
   setActiveModel(modelId: string) {
     this.activeModelId = modelId;
   }
@@ -2964,6 +2993,28 @@ class ModelStore {
     if (model.serverId === ID_DEL_WORKFLOW) {
       runInAction(() => {
         this.engine = new MotorDelWorkflow(() => uiStore.l10n);
+        this.activeRemoteBinding = undefined;
+        this.setActiveModel(model.id);
+      });
+      return;
+    }
+
+    if (model.serverId === ID_DEL_SERVIDOR) {
+      runInAction(() => {
+        this.engine = new MotorDelServidor(
+          () => uiStore.l10n,
+          () => {
+            const aqui = this.modeloDeAqui;
+            return (
+              aqui && {
+                nombre: aqui.name,
+                usar: () => {
+                  this.selectModel(aqui).catch(() => {});
+                },
+              }
+            );
+          },
+        );
         this.activeRemoteBinding = undefined;
         this.setActiveModel(model.id);
       });
@@ -3692,7 +3743,12 @@ class ModelStore {
           !isDraftOnlyModel(model),
       ),
     );
-    return [...localAvailable, ...this.remoteModels, ...this.workflowModels];
+    return [
+      ...localAvailable,
+      ...this.remoteModels,
+      ...this.workflowModels,
+      ...this.servidorModels,
+    ];
   }
 
   setInferencing(value: boolean) {

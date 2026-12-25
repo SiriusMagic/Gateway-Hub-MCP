@@ -7,6 +7,7 @@ import type {MessageType, Model} from './types';
 export const MODELO_VE_ORDENES = false;
 
 export const ID_DEL_WORKFLOW = 'tu-workflow';
+export const ID_DEL_SERVIDOR = 'telefono-servidor';
 
 export type EstadoDeOrden =
   | 'hecho'

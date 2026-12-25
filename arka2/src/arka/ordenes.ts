@@ -20,6 +20,7 @@ const ESPERA_MAXIMA_MS = 3000;
 /**
  * `prueba`, `modelos`, las de Código y las de revisar apps son pantallas suyas;
  * las demás, de Ajustes › Arka. `codigo_nuevo` y `revisar_app` llevan lo dicho.
+ * `servidor_usar` y `servidor_dejar` cambian quién contesta y no solo enseñan.
  */
 export const PAGINAS_DE_ARKA = [
   'prueba',
@@ -33,6 +34,9 @@ export const PAGINAS_DE_ARKA = [
   'codigo_nuevo',
   'revisar',
   'revisar_app',
+  'servidor',
+  'servidor_usar',
+  'servidor_dejar',
 ] as const;
 export type PaginaDeArka = (typeof PAGINAS_DE_ARKA)[number];
 

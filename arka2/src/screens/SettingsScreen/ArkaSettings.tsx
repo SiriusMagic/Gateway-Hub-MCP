@@ -117,6 +117,7 @@ export const ArkaSettings: React.FC = observer(() => {
           {enlace('frases', l10n.arka.phrases.title, l10n.arka.phrases.link)}
           {enlace('memoria', l10n.arka.memory.title, l10n.arka.memory.link)}
           {enlace('salida', l10n.arka.exit.title, l10n.arka.exit.link)}
+          {enlace('servidor', l10n.arka.server.title, l10n.arka.server.link)}
           {enlace('tareas', l10n.arka.tasks.title, l10n.arka.tasks.link)}
           {enlace(
             'seguridad',

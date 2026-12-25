@@ -21,6 +21,7 @@ import {
   type Seguridad,
 } from '../../arka/paginas';
 import {salidaStore} from '../../arka/salida';
+import {servidorStore} from '../../arka/servidor';
 import {t} from '../../locales';
 import {uiStore} from '../../store';
 import {L10nContext} from '../../utils';
@@ -47,6 +48,7 @@ export const SeguridadPage: React.FC = observer(() => {
     const [nuevos] = await Promise.all([
       leerSeguridad().catch(() => undefined),
       salidaStore.cargar().catch(() => undefined),
+      servidorStore.cargar().catch(() => undefined),
     ]);
     if (viva.current) {
       setFalloDatos(!nuevos);
@@ -114,6 +116,14 @@ export const SeguridadPage: React.FC = observer(() => {
           {salida.encendida
             ? t(textos.exitOn, {server: salida.servidor})
             : textos.exitOff}
+        </Text>
+      </Tarjeta>
+
+      <Tarjeta titulo={textos.server}>
+        <Text>
+          {servidorStore.estado.emparejado
+            ? t(textos.serverOn, {name: servidorStore.estado.nombre})
+            : textos.serverOff}
         </Text>
       </Tarjeta>
 

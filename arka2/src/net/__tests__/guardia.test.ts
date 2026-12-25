@@ -110,7 +110,7 @@ describe('red', () => {
     expect(
       conPatron(
         nativo,
-        /openConnection\(|openStream\(|OkHttpClient\.Builder|\.newCall\(|\bSocket\(/,
+        /openConnection\(|openStream\(|OkHttpClient\.Builder|\.newCall\(|\bSocket\(|createSocket\(/,
       ).sort(),
     ).toEqual(NATIVO_CON_RED);
   });
@@ -148,6 +148,17 @@ describe('red', () => {
     expect(leer('src/specs/NativeArkaSalida.ts')).not.toMatch(/clave: string/);
   });
 
+  it('el código y el token del teléfono servidor no pasan por JavaScript', () => {
+    const spec = sinComentarios(leer('src/specs/NativeArkaServidor.ts'));
+    expect(spec).not.toMatch(/token|huella|codigo|direccion/i);
+    expect(
+      conPatron(js, /arkaservidor:|NativeArkaServidor'/).filter(
+        r =>
+          !/^src\/(arka\/servidor|screens\/ArkaScreen\/ServidorPage)\./.test(r),
+      ),
+    ).toEqual([]);
+  });
+
   it('no nombra servidores fuera de los revisados', () => {
     const hosts = new Set(
       js.flatMap(ruta =>
@@ -171,6 +182,8 @@ const NATIVO_CON_RED = [
   // «Seguridad»: mira qué puertos hay abiertos en 127.0.0.1 y no envía nada.
   'android/arka/src/main/java/com/zirakusa/gatewayhub/assistant/security/PortScanner.kt',
   'android/arka/src/main/java/com/zirakusa/gatewayhub/data/NetGate.kt',
+  // «Teléfono servidor»: solo llama, a una dirección de casa y a la huella del QR.
+  'android/arka/src/main/java/com/zirakusa/telefonoservidor/cliente/Cliente.kt',
 ];
 
 /** Los que no son de Hugging Face son enlaces que abre el navegador. */

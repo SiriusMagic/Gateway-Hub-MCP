@@ -22,6 +22,7 @@ import {FrasesPage} from './FrasesPage';
 import {MemoriaPage} from './MemoriaPage';
 import {SalidaPage} from './SalidaPage';
 import {SeguridadPage} from './SeguridadPage';
+import {ServidorPage} from './ServidorPage';
 import {TareasPage} from './TareasPage';
 
 /** Las páginas que se abren desde Ajustes › Arka. */
@@ -47,6 +48,10 @@ export const PAGINAS = {
   seguridad: {
     Pagina: SeguridadPage,
     titulo: (l: Translations) => l.arka.security.title,
+  },
+  servidor: {
+    Pagina: ServidorPage,
+    titulo: (l: Translations) => l.arka.server.title,
   },
   tareas: {Pagina: TareasPage, titulo: (l: Translations) => l.arka.tasks.title},
 };

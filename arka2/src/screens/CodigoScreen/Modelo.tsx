@@ -32,7 +32,7 @@ export const Modelo: React.FC = observer(() => {
   const [aviso, setAviso] = useState('');
   const listo = codigo.modeloListo;
   const {activeModel} = modelStore;
-  const contexto = modelStore.activeContextSettings?.n_ctx ?? 0;
+  const {contexto, enElServidor} = codigo;
   const ocupado = modelStore.isContextLoading || !!codigo.trabajandoEn;
 
   const usar = async (m: Model) => {
@@ -111,7 +111,14 @@ export const Modelo: React.FC = observer(() => {
           ) : null}
         </>
       ) : (
-        <Text style={estilos.titulo}>{textos.missing}</Text>
+        <Text style={estilos.titulo}>
+          {enElServidor
+            ? t(textos.serverSmall, {
+                n: String(contexto),
+                need: String(CONTEXTO_MINIMO),
+              })
+            : textos.missing}
+        </Text>
       )}
       {modelStore.isContextLoading ? <Aviso texto={textos.loading} /> : null}
       <Aviso texto={aviso} fallo testID="codigo-modelo-aviso" />

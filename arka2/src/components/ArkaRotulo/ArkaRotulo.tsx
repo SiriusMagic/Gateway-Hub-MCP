@@ -39,6 +39,19 @@ export const WorkflowNombre: React.FC<{message: MessageType.Any}> = ({
   ) : null;
 };
 
+/** Lo contestó el teléfono servidor: «Modelo de El viejo · Qwen3.5 2B». */
+export const ServidorNombre: React.FC<{message: MessageType.Any}> = ({
+  message,
+}) => {
+  const estilos = crear(useTheme());
+  const quien = message.metadata?.servidor;
+  return quien ? (
+    <Text variant="labelSmall" style={estilos.nombre} testID="servidor-nombre">
+      {quien}
+    </Text>
+  ) : null;
+};
+
 /** Lo que falta. Lo hecho no lleva nada: solo lo dice el texto. */
 export const ArkaEstado: React.FC<{message: MessageType.Any}> = ({message}) => {
   const l10n = useContext(L10nContext);

@@ -1,6 +1,7 @@
 import {runInAction} from 'mobx';
 
 import {LocalCompletionEngine} from '../../../api/completionEngines';
+import {MotorDelServidor, servidorStore} from '../../servidor';
 import nativaReal from '../../../specs/NativeArkaCodigo';
 import {modelStore} from '../../../store';
 import {codigo, dondeEsta, type Mensaje} from '../codigo';
@@ -149,6 +150,23 @@ it('sin modelo del teléfono, u ocupado, no empieza ni toca nada', async () => {
   expect(await codigo.pedir('x')).toBe('OCUPADO');
   expect(nativa.punto).not.toHaveBeenCalled();
   expect(codigo.charla).toEqual([]);
+});
+
+it('con el teléfono servidor, solo si recuerda bastante', async () => {
+  const contexto = (n: number) =>
+    runInAction(() => {
+      servidorStore.estado = {...servidorStore.estado, contexto: n};
+    });
+  runInAction(() => {
+    tienda.engine = Object.create(MotorDelServidor.prototype);
+  });
+  contexto(4096);
+  expect(await codigo.pedir('x')).toBe('SIN_MODELO');
+  contexto(8192);
+  respuestas = [usa('write_file', {path: 'index.html', content: 'x'})];
+  expect(await codigo.pedir('x')).toBeUndefined();
+  expect(codigo.charla).toHaveLength(2);
+  contexto(0);
 });
 
 const hastaLaPregunta = async () => {

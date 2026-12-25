@@ -13,7 +13,7 @@ internal class TextosDeLaClave(val titulo: String, val detalle: String, val guar
 
 /**
  * Donde la persona escribe la clave de su servidor. Es una ventana de Android y no de la interfaz para que la clave no
- * exista nunca en JavaScript. No sale en capturas, ni la guarda el autorrelleno, ni la aprende el teclado.
+ * exista nunca en JavaScript. También sirve para pegar el código de Arka Servidor, que es otro secreto. No sale en capturas, ni la guarda el autorrelleno, ni la aprende el teclado.
  */
 internal object DialogoDeClave {
     /** [fin] recibe lo escrito, o null si lo dejó. [servidor] se enseña: es el único sitio al que irá la clave. */
@@ -30,7 +30,7 @@ internal object DialogoDeClave {
         var escrita: String? = null
         return AlertDialog.Builder(pantalla)
             .setTitle(textos.titulo)
-            .setMessage(textos.detalle + "\n\n" + servidor)
+            .setMessage((textos.detalle + "\n\n" + servidor).trim())
             .setView(FrameLayout(pantalla).apply { setPadding(margen, 0, margen, 0); addView(campo) })
             .setPositiveButton(textos.guardar) { _, _ -> escrita = campo.text.toString() }
             .setNegativeButton(textos.cancelar, null)

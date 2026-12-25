@@ -54,7 +54,7 @@ import {
   removeThinkingParts,
   visibleStepContent,
 } from '../utils/chat';
-import {modeloDelWorkflow} from '../utils/arka';
+import {ID_DEL_SERVIDOR, modeloDelWorkflow} from '../utils/arka';
 import {acquireKeepAwake} from '../utils/keepAwake';
 import {vtrace} from '../utils/voiceTrace';
 import {LLAMARN_ERROR_PATTERNS} from '../utils/llamaRnErrors';
@@ -169,6 +169,11 @@ const prepareCompletion = async ({
   // the initial messages array so they persist across every follow-up tool turn.
   // Tu Workflow no tiene herramientas: tampoco se le habla de ellas.
   const workflow = modeloDelWorkflow(modelStore.activeModel);
+  const {activeModel} = modelStore;
+  const servidor =
+    activeModel?.serverId === ID_DEL_SERVIDOR
+      ? `${activeModel.name} · ${activeModel.author}`
+      : undefined;
   const sessionToolNames = (
     (sessionCompletionSettings?.tools as ToolDefinition[] | undefined) ?? []
   ).map(tool => tool.function?.name ?? '');
@@ -281,6 +286,7 @@ const prepareCompletion = async ({
       multimodal: hasImages,
       ...(spoken ? {spoken: true} : {}),
       ...(workflow ? {workflow} : {}),
+      ...(servidor ? {servidor} : {}),
     },
   };
 

@@ -25,7 +25,12 @@ import {
   TalentSurface,
   TextMessage,
 } from '..';
-import {ArkaEstado, ArkaNombre, WorkflowNombre} from '../ArkaRotulo';
+import {
+  ArkaEstado,
+  ArkaNombre,
+  ServidorNombre,
+  WorkflowNombre,
+} from '../ArkaRotulo';
 
 import {MessageType, PressPointEvent} from '../../utils/types';
 import {
@@ -458,6 +463,7 @@ export const Message = observer(
       message.type === 'assistant_turn' ? (
         <View style={{width: messageWidth}}>
           <WorkflowNombre message={message} />
+          <ServidorNombre message={message} />
           {renderAssistantTurn()}
           {assistantFooter}
         </View>

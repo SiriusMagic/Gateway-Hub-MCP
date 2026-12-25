@@ -99,6 +99,12 @@ export const ChatScreen: React.FC = observer(() => {
           return navigation?.navigate(ROUTES.REVISAR);
         case 'revisar_app':
           return navigation?.navigate(ROUTES.REVISAR, {dicho});
+        case 'servidor_usar':
+        case 'servidor_dejar':
+          return navigation?.navigate(ROUTES.ARKA, {
+            pagina: 'servidor',
+            hacer: pagina === 'servidor_usar' ? 'usar' : 'dejar',
+          });
         default:
           return navigation?.navigate(ROUTES.ARKA, {pagina});
       }
@@ -122,10 +128,14 @@ export const ChatScreen: React.FC = observer(() => {
     if (!hayEntrada) {
       return;
     }
-    // Del panel del asistente: una página de Arka, y nada más.
+    // Del panel del asistente: una página de Arka, y nada más. Llega en un
+    // Intent, así que ninguna de las que cambian algo.
     if (paginaPedida !== undefined) {
       entradas.atender();
-      if (PAGINAS_DE_ARKA.includes(paginaPedida as PaginaDeArka)) {
+      if (
+        PAGINAS_DE_ARKA.includes(paginaPedida as PaginaDeArka) &&
+        !/^servidor_/.test(paginaPedida)
+      ) {
         abrirPagina(paginaPedida as PaginaDeArka);
       }
       return;

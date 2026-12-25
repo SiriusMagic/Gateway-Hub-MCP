@@ -25,6 +25,7 @@ import {seguirLaVoz} from './src/arka/asistente';
 import {prestarMotor} from './src/arka/motor';
 import {ponerIdioma} from './src/arka/ordenes';
 import {avisarDelBorrado, salidaStore} from './src/arka/salida';
+import {servidorStore} from './src/arka/servidor';
 import {asrStore, ttsStore, uiStore} from './src/store';
 import {useTheme} from './src/hooks';
 import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance';
@@ -112,6 +113,7 @@ const App = observer(() => {
       .cargar()
       .then(() => avisarDelBorrado(uiStore.l10n))
       .catch(() => {});
+    servidorStore.cargar().catch(() => {});
     migracionStore
       .traerModelos()
       .then(() => contarMigracion(uiStore.l10n))

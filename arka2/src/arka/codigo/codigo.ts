@@ -5,6 +5,7 @@
 import {makeAutoObservable, observable, runInAction, toJS} from 'mobx';
 
 import {LocalCompletionEngine} from '../../api/completionEngines';
+import {MotorDelServidor, servidorStore} from '../servidor';
 import nativa from '../../specs/NativeArkaCodigo';
 import {modelStore} from '../../store';
 import {acquireKeepAwake} from '../../utils/keepAwake';
@@ -15,6 +16,7 @@ import {
   type Final,
   type Paso,
   type Trabajo,
+  CONTEXTO_MINIMO,
 } from './agente';
 
 export type Ficha = {
@@ -210,9 +212,23 @@ class Codigo {
     leer<PaginaJunta>(await this.n.pagina(this.id, entrada));
   exportar = () => this.n.exportar(this.id);
 
-  /** El modelo del teléfono está cargado: es el único que sirve aquí. */
+  /** Contesta el teléfono servidor. */
+  get enElServidor(): boolean {
+    return modelStore.engine instanceof MotorDelServidor;
+  }
+
+  /** Cuánto recuerda el modelo que escribe. */
+  get contexto(): number {
+    return this.enElServidor
+      ? servidorStore.estado.contexto
+      : (modelStore.activeContextSettings?.n_ctx ?? 0);
+  }
+
+  /** El modelo de este teléfono, o el del servidor si recuerda bastante. */
   get modeloListo(): boolean {
-    return modelStore.engine instanceof LocalCompletionEngine;
+    return this.enElServidor
+      ? this.contexto >= CONTEXTO_MINIMO
+      : modelStore.engine instanceof LocalCompletionEngine;
   }
 
   /** La persona contesta a `pregunta`. */
@@ -293,7 +309,7 @@ class Codigo {
             ? [{pide: m.texto, hizo: queHizo(antes[i + 1])}]
             : [],
         ),
-        contexto: modelStore.activeContextSettings?.n_ctx ?? 0,
+        contexto: this.contexto,
         stop: toJS(modelStore.activeModel?.stopWords),
         alPaso: paso =>
           runInAction(() => {

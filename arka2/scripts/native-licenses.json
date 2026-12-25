@@ -99,5 +99,11 @@
     "version": null,
     "license": "Apache-2.0",
     "file": "scripts/licenses/Apache-2.0.txt"
+  },
+  {
+    "name": "ZXing core",
+    "version": "3.5.4",
+    "license": "Apache-2.0",
+    "file": "scripts/licenses/Apache-2.0.txt"
   }
 ]
