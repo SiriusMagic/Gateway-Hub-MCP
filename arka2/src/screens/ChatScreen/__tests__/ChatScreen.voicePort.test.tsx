@@ -1,5 +1,7 @@
 import React from 'react';
 
+import {NavigationContext} from '@react-navigation/native';
+
 import {render} from '../../../../jest/test-utils';
 import type {PaginaDeArka} from '../../../arka/ordenes';
 import {chatSessionStore, palStore} from '../../../store';
@@ -17,14 +19,6 @@ let mockPort: {
 
 let mockAbrir: (pagina: PaginaDeArka) => void;
 const mockNavigate = jest.fn();
-
-jest.mock('@react-navigation/native', () => {
-  const real = jest.requireActual('@react-navigation/native');
-  return {
-    ...real,
-    useNavigation: () => ({...real.useNavigation(), navigate: mockNavigate}),
-  };
-});
 
 jest.mock('../../../hooks', () => ({
   ...jest.requireActual('../../../hooks'),
@@ -82,7 +76,19 @@ describe('ChatScreen voice turn port', () => {
     ['seguridad', [ROUTES.ARKA, {pagina: 'seguridad'}]],
     ['tareas', [ROUTES.ARKA, {pagina: 'tareas'}]],
   ] as const)('una orden abre la página «%s»', (pagina, destino) => {
-    renderScreen();
+    render(
+      <NavigationContext.Provider
+        value={
+          {
+            navigate: mockNavigate,
+            isFocused: () => true,
+            addListener: () => () => {},
+          } as any
+        }>
+        <ChatScreen />
+      </NavigationContext.Provider>,
+      {withNavigation: true, withBottomSheetProvider: true},
+    );
     mockAbrir(pagina);
     expect(mockNavigate.mock.calls).toEqual([destino]);
   });
