@@ -24,6 +24,7 @@ import com.zirakusa.arka.red.NetGate
 import com.zirakusa.arka.red.PuertaUrl
 import com.zirakusa.arka.salida.ArkaSalidaPackage
 import com.zirakusa.arka.speech.SpeechPlaybackPackage
+import com.zirakusa.arka.vista.ArkaVistaPackage
 import com.zirakusa.gatewayhub.Arranque
 
 class MainApplication : Application(), ReactApplication {
@@ -46,6 +47,7 @@ class MainApplication : Application(), ReactApplication {
               add(ArkaEntradasPackage())
               add(ArkaMotorPackage())
               add(ArkaMigracionPackage())
+              add(ArkaVistaPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

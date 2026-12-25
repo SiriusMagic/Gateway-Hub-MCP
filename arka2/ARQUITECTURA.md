@@ -33,7 +33,14 @@ que la persona marcó como «no era una orden» y los mensajes copiados de 1.1.2
   de desarrollo no se instala, porque Metro la necesita abierta.
 - La salida a internet (`data/InternetExit.kt`) es la única que envía contenido:
   a la dirección que puso la persona, si la encendió.
-- El Markdown no carga imágenes remotas y las vistas HTML no tienen red
+- La vista previa de páginas HTML es propia (`:arka`, `vista/`). La CSP no cubre
+  ni los formularios POST en Android ni WebRTC ni `dns-prefetch`, así que va en
+  capas: la página en un marco `sandbox` sin origen; CSP en los dos documentos;
+  `antes.js`, que corre antes que la página y quita WebRTC y la forma de crear
+  `<link>` y marcos; y un WebView que contesta vacío a todo, con un proxy que no
+  lleva a ningún sitio. Si el WebView es antiguo, sin JavaScript y con aviso. Una
+  página nueva debe usar `VistaAislada`, nunca otro WebView
+- El Markdown no carga imágenes remotas
   (`patches/`).
 - Los servidores remotos de PocketPal siguen en el código, sin entrada en la
   interfaz y cerrados por la puerta.

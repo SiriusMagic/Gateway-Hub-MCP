@@ -2,6 +2,7 @@ import React from 'react';
 import Clipboard from '@react-native-clipboard/clipboard';
 
 import {fireEvent, render} from '../../../../jest/test-utils';
+import {l10n} from '../../../locales';
 import {HtmlPreviewBubble} from '../HtmlPreviewBubble';
 
 describe('HtmlPreviewBubble', () => {
@@ -27,32 +28,34 @@ describe('HtmlPreviewBubble', () => {
     expect(getByText('Preview')).toBeTruthy();
   });
 
-  it('wraps html inside a full document with CSP meta tag and JS disabled in the in-row preview', () => {
-    const {getByTestId} = render(
-      <HtmlPreviewBubble html={html} title="CSP Test" />,
+  it('hands the raw html to the isolated view, without JavaScript in the row', () => {
+    const {getByTestId} = render(<HtmlPreviewBubble html={html} />, {
+      withNavigation: true,
+    });
+    const vista = getByTestId('html-preview-webview');
+    // The isolation is Android's (DocumentoTest, VistaAisladaTest).
+    expect(vista.props.html).toBe(html);
+    expect(vista.props.conJavaScript).toBe(false);
+  });
+
+  it('says why the page has no scripts or stopped, and starts clean next time', () => {
+    const {getByTestId, getByText, queryByTestId} = render(
+      <HtmlPreviewBubble html={html} />,
       {withNavigation: true},
     );
-    const webview = getByTestId('html-preview-webview');
-    // The mock WebView (see __mocks__/external/react-native-webview.ts) forwards
-    // all props onto the underlying View, so we can inspect them directly.
-    const source = webview.props.source;
-    expect(source.baseUrl).toBe('about:blank');
-    expect(typeof source.html).toBe('string');
-    expect(source.html).toContain('http-equiv="Content-Security-Policy"');
-    expect(source.html).toContain("default-src 'none'");
-    expect(source.html).toContain('img-src data:');
-    expect(source.html).toContain(html);
-    // In-row preview is intentionally JS-disabled so chat history
-    // scrolling cannot trigger model-generated CPU-pinning JS.
-    expect(webview.props.javaScriptEnabled).toBe(false);
-    expect(webview.props.originWhitelist).toEqual(['about:blank']);
-    // Initial about:blank load is allowed; any other navigation is blocked.
-    expect(
-      webview.props.onShouldStartLoadWithRequest({url: 'about:blank'}),
-    ).toBe(true);
-    expect(
-      webview.props.onShouldStartLoadWithRequest({url: 'https://evil.com'}),
-    ).toBe(false);
+    fireEvent.press(getByTestId('html-preview-bubble-collapsed'));
+    expect(queryByTestId('html-preview-notice')).toBeNull();
+    const avisa = (que: string) =>
+      fireEvent(getByTestId('html-preview-modal-webview'), 'aviso', {
+        nativeEvent: {que},
+      });
+    avisa('SIN_JS');
+    expect(getByText(l10n.en.htmlPreview.noScripts)).toBeTruthy();
+    avisa('CAIDA');
+    expect(getByText(l10n.en.htmlPreview.crashed)).toBeTruthy();
+    fireEvent.press(getByTestId('html-preview-modal-close'));
+    fireEvent.press(getByTestId('html-preview-bubble-collapsed'));
+    expect(queryByTestId('html-preview-notice')).toBeNull();
   });
 
   it('opens the fullscreen modal on press and closes it via the close button', () => {
@@ -71,8 +74,8 @@ describe('HtmlPreviewBubble', () => {
     const closeBtn = getByTestId('html-preview-modal-close');
     expect(closeBtn).toBeTruthy();
     const modalWebView = getByTestId('html-preview-modal-webview');
-    expect(modalWebView.props.javaScriptEnabled).toBe(true);
-    expect(modalWebView.props.source.baseUrl).toBe('about:blank');
+    expect(modalWebView.props.conJavaScript).toBe(true);
+    expect(modalWebView.props.html).toBe(html);
 
     fireEvent.press(closeBtn);
     expect(queryByTestId('html-preview-modal-close')).toBeNull();

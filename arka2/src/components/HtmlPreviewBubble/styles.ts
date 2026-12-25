@@ -108,6 +108,12 @@ export const createStyles = (colors: {
     modalHeaderButton: {
       marginRight: 8,
     },
+    notice: {
+      fontSize: 13,
+      color: colors.text,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+    },
     modalWebView: {
       flex: 1,
       backgroundColor: colors.background,

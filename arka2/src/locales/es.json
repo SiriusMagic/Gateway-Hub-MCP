@@ -1192,7 +1192,9 @@
     "showCode": "Mostrar código HTML",
     "copyHtml": "Copiar HTML",
     "closePreview": "Cerrar vista previa",
-    "openFullscreen": "Abrir a pantalla completa: {{title}}"
+    "openFullscreen": "Abrir a pantalla completa: {{title}}",
+    "noScripts": "El WebView de este teléfono es demasiado antiguo para ejecutar la página con seguridad: se enseña sin sus programas. Actualiza Android System WebView.",
+    "crashed": "La página gastó demasiada memoria y se paró."
   },
   "benchmark": {
     "title": "Prueba de rendimiento",

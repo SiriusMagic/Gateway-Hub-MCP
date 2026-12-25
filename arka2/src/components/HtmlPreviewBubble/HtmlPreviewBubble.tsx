@@ -7,7 +7,6 @@ import React, {
 } from 'react';
 import {Modal, ScrollView, Text, TouchableOpacity, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
-import {WebView} from 'react-native-webview';
 import {useIsFocused} from '@react-navigation/native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -22,6 +21,7 @@ import {
   ExpandIcon,
 } from '../../assets/icons';
 import {useTheme} from '../../hooks';
+import VistaAislada from '../../specs/ArkaVistaAisladaNativeComponent';
 import {L10nContext} from '../../utils';
 
 import {codeHighlighterPreOverride, createStyles} from './styles';
@@ -36,98 +36,12 @@ interface HtmlPreviewBubbleProps {
   title?: string;
 }
 
-// JS is enabled only in the fullscreen modal (user-activated); the in-row
-// preview keeps `javaScriptEnabled={false}` so chat history scrolling
-// cannot pin CPU or drain battery on model-generated `while(true)` /
-// `setInterval` loops. Strict CSP (default-src 'none') blocks network
-// exfiltration regardless. `'unsafe-inline'` + `'unsafe-eval'` on
-// script-src are needed in the fullscreen path so model-generated games
-// can use eval-like patterns (Function, setTimeout(string)).
-const CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; font-src data:";
-
-const HEAD_INJECTION = `<meta http-equiv="Content-Security-Policy" content="${CSP}" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<style data-preview-override>
-  /* Override common desktop-first CSS that breaks in a small preview
-     viewport. Models often set body { height: 100vh } + flex-centering,
-     which pushes content off-screen when intrinsic content height exceeds
-     the bubble height. Force body to grow with content instead. */
-  html, body { height: auto !important; min-height: 100% !important; }
-  /* Constrain content to the viewport width. Models often emit fixed
-     pixel widths (e.g. 1024px containers, full-bleed images, wide
-     tables) that would otherwise overflow horizontally inside the
-     chat bubble — and horizontal scroll in a chat row reads as broken.
-     Cap top-level children and common wide elements; let tables/pre
-     scroll internally so their content is still reachable. */
-  body > * { max-width: 100vw; box-sizing: border-box; }
-  img, video, iframe, svg, canvas { max-width: 100%; height: auto; }
-  table, pre, code { max-width: 100%; overflow-x: auto; }
-</style>`;
-
-const FRAGMENT_STYLES = `<style>
-  html, body { margin: 0; padding: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-  @media (prefers-color-scheme: dark) {
-    html, body { background: #1c1c1e; color: #f5f5f7; }
-    a { color: #4ea3ff; }
-  }
-</style>`;
-
 /**
- * Renders model-supplied HTML inside an isolated WebView. Security envelope:
- *  - originWhitelist + onShouldStartLoadWithRequest pin navigation to about:blank
- *  - CSP default-src 'none' blocks all external resource loads
- *  - no onMessage / injectedJavaScript → no native bridge surface
- *  - in-row preview has `javaScriptEnabled={false}` so scrolling chat
- *    history cannot trigger model-generated JS; only the fullscreen modal
- *    (opened on explicit user tap) mounts a JS-enabled WebView, and that
- *    modal auto-closes when the chat screen loses focus.
- * Residual risk: while the fullscreen modal is open, model-generated JS
- * can still pin CPU / drain battery via infinite loops, but cannot
- * exfiltrate data over the network or escape the WebView origin.
- *
- * Handles two shapes the model can emit:
- *   1. Full document (<!doctype ...><html>...) — inject CSP + viewport into
- *      the existing <head>; do NOT re-wrap (nested <html>/<body> tags get
- *      mangled by the HTML parser and drop the model's <style> block).
- *   2. Fragment — wrap in a minimal document with our default styles.
+ * Enseña el HTML que escribió el modelo. El aislamiento entero (marco sin
+ * origen, CSP, sin WebRTC y sin red) lo pone Android: ver `VistaAislada.kt`.
+ * JavaScript solo corre a pantalla completa, que la persona abre, y se para al
+ * salir del chat: en la fila no puede gastar batería.
  */
-function wrapDocument(html: string): string {
-  const trimmed = html.trim();
-  const isFullDoc =
-    /^<!doctype\s/i.test(trimmed) || /^<html[\s>]/i.test(trimmed);
-
-  if (isFullDoc) {
-    if (/<head[^>]*>/i.test(trimmed)) {
-      return trimmed.replace(
-        /<head[^>]*>/i,
-        match => `${match}\n${HEAD_INJECTION}`,
-      );
-    }
-    if (/<html[^>]*>/i.test(trimmed)) {
-      // Full doc without explicit <head>: inject one right after <html ...>
-      return trimmed.replace(
-        /<html[^>]*>/i,
-        match => `${match}\n<head>${HEAD_INJECTION}</head>`,
-      );
-    }
-    // Malformed full doc (e.g. <!doctype html><body>...) — no <html> or <head>
-    // to inject into. Fall through to fragment wrapping to ensure CSP.
-  }
-
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-${HEAD_INJECTION}
-${FRAGMENT_STYLES}
-</head>
-<body>
-${trimmed}
-</body>
-</html>`;
-}
-
 export const HtmlPreviewBubble: React.FC<HtmlPreviewBubbleProps> = ({
   html,
   title,
@@ -137,6 +51,7 @@ export const HtmlPreviewBubble: React.FC<HtmlPreviewBubbleProps> = ({
   const isFocused = useIsFocused();
   const [fullscreen, setFullscreen] = useState(false);
   const [showCode, setShowCode] = useState(false);
+  const [aviso, setAviso] = useState('');
 
   // Auto-dismiss the JS-enabled fullscreen modal when the user navigates
   // away from the chat screen so model-generated JS cannot keep running
@@ -159,7 +74,6 @@ export const HtmlPreviewBubble: React.FC<HtmlPreviewBubbleProps> = ({
     [theme],
   );
 
-  const wrappedHtml = useMemo(() => wrapDocument(html), [html]);
   const displayTitle =
     title && title.length > 0 ? title : l10n.htmlPreview.defaultTitle;
 
@@ -214,7 +128,10 @@ export const HtmlPreviewBubble: React.FC<HtmlPreviewBubbleProps> = ({
             />
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => setFullscreen(true)}
+            onPress={() => {
+              setAviso('');
+              setFullscreen(true);
+            }}
             accessibilityRole="button"
             accessibilityLabel={l10n.htmlPreview.openFullscreen.replace(
               '{{title}}',
@@ -247,14 +164,9 @@ export const HtmlPreviewBubble: React.FC<HtmlPreviewBubbleProps> = ({
             </CodeHighlighter>
           </ScrollView>
         ) : (
-          <WebView
-            source={{html: wrappedHtml, baseUrl: 'about:blank'}}
-            // JS off in the in-row preview — see file-level doc. Layout +
-            // CSS still render; interactive content waits for fullscreen.
-            javaScriptEnabled={false}
-            originWhitelist={['about:blank']}
-            onShouldStartLoadWithRequest={req => req.url === 'about:blank'}
-            scrollEnabled={true}
+          <VistaAislada
+            html={html}
+            conJavaScript={false}
             style={styles.collapsedWebView}
             testID="html-preview-webview"
           />
@@ -356,15 +268,22 @@ export const HtmlPreviewBubble: React.FC<HtmlPreviewBubbleProps> = ({
                 </CodeHighlighter>
               </ScrollView>
             ) : (
-              <WebView
-                source={{html: wrappedHtml, baseUrl: 'about:blank'}}
-                javaScriptEnabled={true}
-                originWhitelist={['about:blank']}
-                onShouldStartLoadWithRequest={req => req.url === 'about:blank'}
-                scrollEnabled={true}
-                style={styles.modalWebView}
-                testID="html-preview-modal-webview"
-              />
+              <>
+                {aviso ? (
+                  <Text style={styles.notice} testID="html-preview-notice">
+                    {aviso === 'CAIDA'
+                      ? l10n.htmlPreview.crashed
+                      : l10n.htmlPreview.noScripts}
+                  </Text>
+                ) : null}
+                <VistaAislada
+                  html={html}
+                  conJavaScript
+                  onAviso={e => setAviso(e.nativeEvent.que)}
+                  style={styles.modalWebView}
+                  testID="html-preview-modal-webview"
+                />
+              </>
             )}
           </SafeAreaView>
         </SafeAreaProvider>

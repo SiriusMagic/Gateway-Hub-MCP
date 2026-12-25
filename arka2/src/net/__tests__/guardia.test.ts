@@ -60,6 +60,13 @@ describe('puertos', () => {
 });
 
 describe('red', () => {
+  it('las páginas del modelo solo se enseñan en la vista aislada', () => {
+    expect(conPatron(js, /react-native-webview/)).toEqual([]);
+    expect(conPatron(nativo, /\bWebView\(/)).toEqual([
+      'android/arka/src/main/java/com/zirakusa/gatewayhub/vista/VistaAislada.kt',
+    ]);
+  });
+
   it('solo estos sitios usan fetch, XMLHttpRequest o descargas', () => {
     expect(
       conPatron(

@@ -8,6 +8,17 @@ comprobada en un teléfono**.
 - **El modelo sigue cargado 5 minutos al salir**, de fábrica. Quien venga de a5 o
   a6 lo tendrá encendido una vez, aunque estuviera apagado; después vale lo que
   elija. Se suelta antes si Android avisa de poca memoria.
+- **Seguridad: la vista previa de páginas HTML ya no deja salir datos.** A pantalla
+  completa, una página podía mandar un formulario o usar WebRTC aunque Arka no
+  tuviera la salida a internet encendida. Ahora corre aislada. En un teléfono con
+  un WebView muy antiguo se enseña sin sus programas, y se dice.
+- Si una página gasta toda la memoria se para ella, no Arka.
+- El WebView ya no manda a Google estadísticas de uso ni consultas de Safe Browsing.
+
+Sin probar en un teléfono: la vista previa nueva. Sus documentos se probaron en
+Chromium de escritorio con 51 casos; ninguno sacó nada. `dns-prefetch` y
+`preconnect` no se pudieron medir allí: se comprobó que la página no puede crear
+las etiquetas que los piden.
 
 ## 2.0.0-a6 (95)
 
