@@ -212,13 +212,23 @@ it('borrar pregunta; si la persona no quiere, se queda', async () => {
   const r = await hacer(p, engine);
   expect(p.manos.borrar).toHaveBeenCalledWith('a.txt');
   expect(r.cambios).toEqual([]);
-  expect(visto[1].messages.at(-1).content).toContain('dijo que no');
+  expect(visto[1].messages.at(-1).content).toContain('quiere conservarlo');
 
   const q = proyecto({'a.txt': '1'}, true);
   const m = modelo([{usa: [['delete_file', {path: 'a.txt'}]]}]);
   expect((await hacer(q, m.engine)).cambios).toMatchObject([
     {nombre: 'a.txt', que: 'borrado'},
   ]);
+});
+
+it('lo que acaba de crear no se borra ni se pregunta', async () => {
+  const p = proyecto({}, true);
+  const {engine} = modelo([
+    {usa: [['write_file', {path: 'a.txt', content: '1'}]]},
+    {usa: [['delete_file', {path: 'a.txt'}]]},
+  ]);
+  expect((await hacer(p, engine)).cambios).toHaveLength(1);
+  expect(p.manos.borrar).not.toHaveBeenCalled();
 });
 
 it('una herramienta inventada no hace nada', async () => {

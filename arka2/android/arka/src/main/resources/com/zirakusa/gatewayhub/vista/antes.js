@@ -48,4 +48,26 @@
   for (const o of [Element.prototype, window.ShadowRoot?.prototype, Document, D]) {
     for (const k of o ? Object.getOwnPropertyNames(o) : []) if (/HTML/.test(k) && !VALE.includes(k)) delete o[k];
   }
+
+  // Sin origen, localStorage lanza un error y para la página entera. Aquí es de mentira: dura lo que se ve la página.
+  for (const cual of ['localStorage', 'sessionStorage']) {
+    try { window[cual]; continue; } catch {}
+    const m = new Map();
+    const usos = {
+      getItem: k => m.get(String(k)) ?? null,
+      setItem: (k, v) => { m.set(String(k), String(v)); },
+      removeItem: k => { m.delete(String(k)); },
+      clear: () => m.clear(),
+      key: i => [...m.keys()][i] ?? null,
+    };
+    const guarda = new Proxy(usos, {
+      get: (o, k) => (k === 'length' ? m.size : k in o ? o[k] : m.get(k)),
+      set: (o, k, v) => { m.set(String(k), String(v)); return true; },
+      has: (o, k) => k in o || m.has(k),
+      deleteProperty: (o, k) => { m.delete(k); return true; },
+      ownKeys: () => [...m.keys()],
+      getOwnPropertyDescriptor: (o, k) => (m.has(k) ? {value: m.get(k), writable: true, enumerable: true, configurable: true} : undefined),
+    });
+    Object.defineProperty(window, cual, {value: guarda});
+  }
 })();

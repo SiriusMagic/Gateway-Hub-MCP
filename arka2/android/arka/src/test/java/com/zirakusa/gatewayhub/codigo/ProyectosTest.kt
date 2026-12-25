@@ -179,8 +179,11 @@ class ProyectosTest {
         assertEquals("no ERROR: no existe b.js. Archivos: a.js", u("read_file", "path" to "b.js"))
         assertEquals("OK", u("edit_file", "path" to "a.js", "old_text" to "dos", "new_text" to "\$1 tres")); assertEquals("uno\n\$1 tres\nuno\n", p.texto("a.js"))
         assertEquals("no ERROR: old_text aparece 2 veces; cópialo exacto del archivo", u("edit_file", "path" to "a.js", "old_text" to "uno", "new_text" to "x"))
+        // Lo que no cambia nada no se da por hecho; lo que ya estaba, no es un fallo.
+        assertTrue(u("edit_file", "path" to "a.js", "old_text" to "uno", "new_text" to "uno").startsWith("no ERROR: old_text y new_text son iguales"))
+        assertEquals("no ERROR: falta new_text", u("edit_file", "path" to "a.js", "old_text" to "uno"))
         for (v in listOf("", "nada")) assertEquals("no ERROR: old_text aparece 0 veces; cópialo exacto del archivo", u("edit_file", "path" to "a.js", "old_text" to v, "new_text" to "x"))
-        assertEquals("OK", u("edit_file", "path" to "a.js", "old_text" to "\$1 tres\n")); assertEquals("uno\nuno\n", p.texto("a.js"))
+        assertEquals("OK", u("edit_file", "path" to "a.js", "old_text" to "\$1 tres\n", "new_text" to "")); assertEquals("uno\nuno\n", p.texto("a.js"))
         assertEquals("OK", u("write_file", "path" to "css/b.css", "content" to "a{}"))
         assertEquals("no ERROR: falta content", u("write_file", "path" to "c", "content" to "")); assertEquals("no ERROR: falta path", u("write_file", "content" to "x")); assertEquals("no ERROR: falta path", u("read_file", "path" to 3))
         assertTrue(u("write_file", "path" to "../x", "content" to "x").startsWith("no ERROR: ese nombre no vale")); assertEquals("no ERROR: ya existe a.js", u("write_file", "path" to "A.js", "content" to "x"))
