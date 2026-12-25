@@ -110,12 +110,13 @@ class Revisor internal constructor(private val context: Context, private val tal
         taller.mkdirs()
         val r = Lector(taller, idioma(), vez).instalada(base, app.splitPublicSourceDirs.orEmpty().map(::File))
         r.nombre = nombre(paquete)
-        val info = info(FLAGS) { pm.getPackageInfo(paquete, it) }
+        // Con miles de componentes, Android puede no poder darlo todo de una vez: los permisos, por lo menos.
+        val info = info(FLAGS) { pm.getPackageInfo(paquete, it) } ?: info(PackageManager.GET_PERMISSIONS) { pm.getPackageInfo(paquete, it) }
         info?.let { une(r, it, null) }
         val con = info?.requestedPermissions.orEmpty().filterIndexed { i, _ -> info!!.requestedPermissionsFlags!![i] and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0 }.toSet()
         val firmas = info(FIRMAS) { pm.getPackageInfo(paquete, it) }?.let(::firmas).orEmpty()
         if (firmas.isNotEmpty()) r.firma = Firma(r.firma?.esquemas.orEmpty(), firmas)
-        fin(r, SegunAndroid(info != null, if (firmas.isEmpty()) null else true, null, null, origen(paquete), con, papeles(paquete)), base.name, base.length(), sha(base, vez))
+        fin(r, SegunAndroid(true, if (firmas.isEmpty()) null else true, null, null, origen(paquete), con, papeles(paquete)), base.name, base.length(), sha(base, vez))
     }
 
     private fun fin(r: Revision, a: SegunAndroid, archivo: String, bytes: Long, sha: String): String {
