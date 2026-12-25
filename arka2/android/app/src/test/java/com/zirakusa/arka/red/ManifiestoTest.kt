@@ -53,6 +53,18 @@ class ManifiestoTest {
         assertEquals(emptyList<String>(), abiertos.map { it.name })
     }
 
+    /** Lo que otra app de la familia puede llamar, y nada más. Cada llamada comprueba además la firma (`Familia`). */
+    @Test
+    fun lasPuertasDeLaFamiliaPidenSuPermiso() {
+        val act = "com.zirakusa.family.permission.ACT"
+        val textos = paquete.providers.orEmpty().single { it.authority == "${contexto.packageName}.text" }
+        assertEquals(listOf(act, act), listOf(textos.readPermission, textos.writePermission))
+        val abiertos = (paquete.services.orEmpty().filter { it.exported }.map { it.name to it.permission } +
+            paquete.receivers.orEmpty().filter { it.exported }.map { it.name to it.permission } +
+            paquete.providers.orEmpty().filter { it.exported }.map { it.name to it.readPermission })
+        assertEquals(listOf("TextProvider"), abiertos.filter { it.second == act }.map { it.first.substringAfterLast('.') }.sorted())
+    }
+
     /** Las tareas: la alarma, el arranque y el trabajo. Sin alarma exacta (sería un permiso nuevo). */
     @Test
     fun lasTareasNoLasPoneEnMarchaNadieDeFuera() {

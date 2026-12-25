@@ -113,6 +113,7 @@ class MockModelStore {
   setReasoningOverride: jest.Mock;
   acquireGeneration: jest.Mock;
   tryAcquireGeneration: jest.Mock;
+  tryLendGeneration: jest.Mock;
   abortActiveGeneration: jest.Mock;
   fetchAndPersistGGUFMetadata: jest.Mock;
   prepareMetadataForCheck: jest.Mock;
@@ -180,6 +181,7 @@ class MockModelStore {
       setReasoningOverride: false,
       acquireGeneration: false,
       tryAcquireGeneration: false,
+      tryLendGeneration: false,
       abortActiveGeneration: false,
       fetchAndPersistGGUFMetadata: false,
       prepareMetadataForCheck: false,
@@ -281,6 +283,9 @@ class MockModelStore {
     );
     this.tryAcquireGeneration = jest.fn(() =>
       this.generationSlot.tryAcquire(() => this.engine ?? null),
+    );
+    this.tryLendGeneration = jest.fn(() =>
+      this.generationSlot.tryAcquire(() => this.engine ?? null, true),
     );
     this.abortActiveGeneration = jest.fn(() => {
       this.generationSlot.abortActive();

@@ -3668,6 +3668,10 @@ class ModelStore {
   tryAcquireGeneration = (): GenerationLease | null =>
     this.generationSlot.tryAcquire(this.grantableEngine);
 
+  /** For another app's request: the person's next message takes it back. */
+  tryLendGeneration = (): GenerationLease | null =>
+    this.generationSlot.tryAcquire(this.grantableEngine, true);
+
   abortActiveGeneration = (): void => {
     vtrace('abortActive', {by: 'abortActiveGeneration'});
     this.generationSlot.abortActive();

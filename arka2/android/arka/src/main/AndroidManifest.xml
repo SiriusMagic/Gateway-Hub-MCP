@@ -72,5 +72,9 @@
         </receiver>
         <service android:name=".assistant.agent.TaskJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Textos para las apps de la familia («Generar» de Notas): las reglas de Arka o el modelo del teléfono. Android no
+             comprueba nada en call(): el proveedor comprueba el permiso y la firma en cada llamada. -->
+        <provider android:name=".text.TextProvider" android:authorities="${applicationId}.text" android:exported="true"
+            android:permission="com.zirakusa.family.permission.ACT" />
     </application>
 </manifest>

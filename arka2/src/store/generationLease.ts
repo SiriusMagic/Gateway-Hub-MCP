@@ -19,6 +19,8 @@ class Lease implements GenerationLease {
   constructor(
     readonly engine: CompletionEngine,
     private readonly onEnd: (lease: Lease) => void,
+    /** Lent to another app: aborted as soon as someone acquires. */
+    readonly lent: boolean = false,
   ) {}
 
   get signal(): AbortSignal {
@@ -62,6 +64,9 @@ export class GenerationSlot {
     grantEngine: () => CompletionEngine | null,
   ): Promise<GenerationLease | null> {
     this.queuedAcquirers += 1;
+    if (this.active?.lent) {
+      this.active.abort();
+    }
     const previousTurnEnded = this.turnsEnded;
     let endTurn!: () => void;
     this.turnsEnded = new Promise(resolve => {
@@ -84,6 +89,7 @@ export class GenerationSlot {
   /** Grants at once, or returns null while a lease is held or acquirers wait. */
   tryAcquire(
     grantEngine: () => CompletionEngine | null,
+    lent = false,
   ): GenerationLease | null {
     if (this.isBusy) {
       return null;
@@ -96,7 +102,7 @@ export class GenerationSlot {
     this.turnsEnded = new Promise(resolve => {
       endTurn = resolve;
     });
-    return this.grant(engine, endTurn);
+    return this.grant(engine, endTurn, lent);
   }
 
   /** Aborts the held lease, if any; resolves when it has ended. */
@@ -105,18 +111,26 @@ export class GenerationSlot {
     return this.activeEnded;
   }
 
-  private grant(engine: CompletionEngine, endTurn: () => void): Lease {
+  private grant(
+    engine: CompletionEngine,
+    endTurn: () => void,
+    lent = false,
+  ): Lease {
     let markEnded!: () => void;
     this.activeEnded = new Promise(resolve => {
       markEnded = resolve;
     });
-    const lease = new Lease(engine, ended => {
-      if (this.active === ended) {
-        this.active = null;
-      }
-      markEnded();
-      endTurn();
-    });
+    const lease = new Lease(
+      engine,
+      ended => {
+        if (this.active === ended) {
+          this.active = null;
+        }
+        markEnded();
+        endTurn();
+      },
+      lent,
+    );
     this.active = lease;
     return lease;
   }

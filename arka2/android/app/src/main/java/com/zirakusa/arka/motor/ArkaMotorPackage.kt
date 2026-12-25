@@ -1,0 +1,48 @@
+package com.zirakusa.arka.motor
+
+import com.facebook.react.BaseReactPackage
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.module.model.ReactModuleInfo
+import com.facebook.react.module.model.ReactModuleInfoProvider
+import com.zirakusa.arka.specs.NativeArkaMotorSpec
+import com.zirakusa.gatewayhub.motor.MotorDeArka
+import com.zirakusa.gatewayhub.motor.MotorDeArka.Motivo
+import com.zirakusa.gatewayhub.motor.MotorDeArka.Pedido
+
+/** Lleva a la interfaz lo que piden las apps de la familia y trae lo que contesta su modelo. */
+class ArkaMotorModule(context: ReactApplicationContext) : NativeArkaMotorSpec(context), MotorDeArka.Interfaz {
+    override fun escuchando() = MotorDeArka.abre(this)
+
+    override fun pide(p: Pedido) = when (p) {
+        is Pedido.Texto -> emitOnTexto(Arguments.createMap().apply {
+            putString("id", p.id); putString("sistema", p.sistema); putString("usuario", p.usuario)
+            putDouble("temperatura", p.temperatura); putDouble("limite", p.limite.toDouble())
+        })
+    }
+
+    override fun para(id: String) = emitOnPara(id)
+
+    override fun aceptar(id: String, promise: Promise) = promise.resolve(MotorDeArka.acepta(id))
+
+    override fun contestar(id: String, texto: String, detalle: String) = MotorDeArka.contesta(id, MotorDeArka.Contestado(texto, detalle))
+
+    override fun rechazar(id: String, motivo: String) =
+        MotorDeArka.rechaza(id, Motivo.entries.firstOrNull { it.name == motivo } ?: Motivo.FALLO)
+
+    override fun invalidate() {
+        MotorDeArka.cierra(this)
+        super.invalidate()
+    }
+}
+
+class ArkaMotorPackage : BaseReactPackage() {
+    override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =
+        if (name == NativeArkaMotorSpec.NAME) ArkaMotorModule(reactContext) else null
+
+    override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
+        mapOf(NativeArkaMotorSpec.NAME to ReactModuleInfo(NativeArkaMotorSpec.NAME, NativeArkaMotorSpec.NAME, false, false, false, true))
+    }
+}

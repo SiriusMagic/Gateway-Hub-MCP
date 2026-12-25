@@ -20,6 +20,7 @@ import {
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
 
+import {prestarMotor} from './src/arka/motor';
 import {avisarDelBorrado, salidaStore} from './src/arka/salida';
 import {asrStore, ttsStore, uiStore} from './src/store';
 import {useTheme} from './src/hooks';
@@ -104,6 +105,7 @@ const App = observer(() => {
       .cargar()
       .then(() => avisarDelBorrado(uiStore.l10n))
       .catch(() => {});
+    return prestarMotor();
   }, []);
 
   return (
