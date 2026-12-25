@@ -46,7 +46,7 @@ servicios exigen a quien los llame:
 
 ## Cambios
 
-2.0.1-a1 no pide ninguno nuevo.
+2.0.1-a2 no pide ninguno nuevo.
 
 2.0.0-a6 no añade ni quita ninguno respecto a a5. Los idiomas y borrar el archivo
 de chats antiguo no necesitan permisos.

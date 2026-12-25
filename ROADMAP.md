@@ -4,7 +4,7 @@ Solo lo pendiente; lo hecho está en `CHANGELOG.md`.
 
 ## Siguiente
 
-- **Asistente del teléfono:** hecho en 2.0.1-a1, de prueba. Falta probarlo en un teléfono y publicarlo.
+- **Asistente del teléfono:** hecho en 2.0.1-a2, de prueba. Falta probarlo en un teléfono y publicarlo.
 - **Arka 2.1, Código:** un agente que escribe páginas y archivos dentro de un proyecto, con vista previa. Empezado, sin
   publicar.
 

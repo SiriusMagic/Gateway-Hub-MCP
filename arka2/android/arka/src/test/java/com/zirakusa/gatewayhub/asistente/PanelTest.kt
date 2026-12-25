@@ -114,6 +114,23 @@ class PanelTest {
         panel.toca(true); reposa(); assertEquals("una vez", 1, manos.llamadas.size)
     }
 
+    /** Se contesta tocando: la pregunta no puede pedir que se diga «sí». */
+    @Test fun lasPreguntasSonClarasYNoPidenHablar() {
+        abre()
+        val casos = mapOf("manda un mensaje a Ana que diga ya voy" to "¿Escribo a ana: «ya voy»?", "apaga la alarma de las 7" to "¿Apago la alarma de las 07:00?",
+            "que solo me llamen mis favoritos en el walkie" to "¿Dejo que en el walkie solo te llamen tus favoritos?",
+            "que cualquiera me llame por el walkie" to "¿Dejo que cualquiera te llame por el walkie?",
+            "en el walkie llama Papá a Luis" to "¿Llamo «Papá» a Luis en el walkie?", "cuelga el walkie" to "¿Cuelgo el walkie?", "vacía la cola" to "¿Vacío la cola? La música se detiene.")
+        for ((t, p) in casos) { assertEquals(p, di(t).respuesta); assertEquals(Fase.PREGUNTA, panel.vista.fase) }
+    }
+
+    @Test fun pedirQueSeApagueUnaAlarmaNoPoneOtra() {
+        abre()
+        for (t in listOf("sí, apaga la alarma de las 7", "ya apaga la alarma de las 7", "quiero quitar la alarma de las 7", "no pongas la alarma de las 7", "cancela mi alarma de las 7")) { di(t); assertTrue(t, manos.done.none { it.startsWith("alarm") }) }
+        di("pon una alarma a las 7"); assertEquals("alarm 7:0", manos.done.last())
+        di("despiértame a las 6"); assertEquals("alarm 6:0", manos.done.last())
+    }
+
     @Test fun decirQueNo() { abre(); di("llama a Ana"); panel.toca(false); reposa(); assertTrue(manos.llamadas.isEmpty()); assertEquals(Fase.QUIETO, panel.vista.fase); panel.toca(true); reposa(); assertTrue(manos.llamadas.isEmpty()) }
 
     @Test fun mensajesBuscarMemoriaYContestarPidenToque() {

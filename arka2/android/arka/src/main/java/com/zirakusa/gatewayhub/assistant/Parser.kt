@@ -33,6 +33,8 @@ object Parser {
         return recognized
     }
 
+    private val sinAlarma = Regex("\\b(?:apaga|desactiva|quita|cancela|borra|elimina|no)(?:r|me|la|las|s)?\\b.*\\balarmas?\\b")
+
     private fun basic(raw: String, today: java.time.LocalDate): Command {
         // «Dobla un tubo de media: 12 3/8 abajo…», «una losa de 4 por 2,5…»: before the rules that drop decimals and signs.
         BuildSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
@@ -134,12 +136,13 @@ object Parser {
         if (has(t, "alarma", "despiertame", "levantame", "despertador")) {
             val at = t.substringAfter(" a las ", "").ifEmpty { t.substringAfter(" a la ", "") }.ifEmpty { t.substringAfter(" para las ", "") }
                 .ifEmpty { t.substringAfter(" las ", "") }.ifEmpty { t.substringAfter("alarma ", "") }
-            Words.clock(at)?.let { (h, m) -> return Command(Action.ALARM, mapOf("hour" to "$h", "minute" to "$m"), origin = Origin.PERSON) }
+            // «Ya apaga la alarma de las 7» no es poner otra: se abre Reloj.
+            if (!sinAlarma.containsMatchIn(t)) Words.clock(at)?.let { (h, m) -> return Command(Action.ALARM, mapOf("hour" to "$h", "minute" to "$m"), origin = Origin.PERSON) }
             return Command(Action.OPEN, mapOf("app" to "reloj"), origin = Origin.PERSON)
         }
 
         // Messages: «manda un mensaje a Ana que llego tarde», «escríbele a Ana».
-        Regex("^(manda|mandale|envia|enviale|escribe|escribele)( un)?( mensaje| sms| texto)?( a)? (.+?)(?: (?:que|diciendo|diciendole|con el texto) (.+))?$").find(t)?.let { m ->
+        Regex("^(manda|mandale|envia|enviale|escribe|escribele)( un)?( mensaje| sms| texto)?( a)? (.+?)(?: (?:que (?:diga|dice)(?: que)?|que|diciendo|diciendole|con el texto) (.+))?$").find(t)?.let { m ->
             val who = m.groupValues[5].trim()
             if (who.isNotEmpty() && !has(who, "mensaje", "sms")) return Command(Action.MESSAGE, buildMap { put("who", who); m.groupValues[6].takeIf { it.isNotBlank() }?.let { put("text", it) } }, origin = Origin.PERSON)
         }

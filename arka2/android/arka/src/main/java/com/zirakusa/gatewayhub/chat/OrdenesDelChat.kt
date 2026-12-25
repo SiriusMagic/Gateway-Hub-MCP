@@ -201,7 +201,12 @@ class OrdenesDelChat internal constructor(manos: Hands, /** En el idioma de Arka
         if (say == Say.COUNTING && guardia == null) conteo = Conteo(chat.orEmpty(), t.command["title"].orEmpty(), reloj, manos::saveNote)
         val r = Respuesta(
             id = UUID.randomUUID().toString(),
-            texto = sinHacer ?: if (say == Say.COUNTING) Conteo.EMPIEZA else Talk.text(t.reply, textos, Idioma.locale),
+            texto = sinHacer ?: when {
+                say == Say.COUNTING -> Conteo.EMPIEZA
+                // En el panel se contesta tocando: sin «Di «sí» o «no»».
+                say == Say.CONFIRM && guardia != null -> t.reply.args[0]
+                else -> Talk.text(t.reply, textos, Idioma.locale)
+            },
             app = if (sinHacer != null || say == Say.COUNTING) null else t.app?.name ?: t.command["player"]?.let { OutsidePlayers.Player.valueOf(it).label },
             estado = when {
                 sinHacer != null -> Estado.FALLO

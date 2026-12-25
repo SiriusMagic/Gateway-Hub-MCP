@@ -32,9 +32,29 @@ internal object ReglaDelPanel {
         val tool = c["tool"].orEmpty()
         val skill = Skills.byTool(tool)
         if (tool in SkillEffects.READS || tool in ESCRIBEN_SIN_PELIGRO || skill?.confirm != null) return null
+        aMano(tool, c)?.let { return it }
         val datos = c.slots.filterKeys { it.substringBefore(':') in setOf("arg", "num", "bool", "dbl") && !it.substringAfter(':').startsWith("_") }.values.joinToString(", ")
         val que = skill?.let { if (com.zirakusa.gatewayhub.Idioma.ingles) SkillWords.nombre(tool) ?: it.label else it.label } ?: tool
         return "¿".takeIf { !com.zirakusa.gatewayhub.Idioma.ingles }.orEmpty() + que + (if (datos.isEmpty()) "" else ": $datos") + "?"
+    }
+
+    /** Las que con «nombre: datos» no se entenderían. */
+    private fun aMano(tool: String, c: Command): String? {
+        val quien = c["arg:name"].orEmpty()
+        return when (tool) {
+            "clock_alarm_enable" -> c["arg:time"].orEmpty().let { if (c["bool:enabled"] == "true") t("¿Enciendo la alarma de las $it?", "Turn on the $it alarm?") else t("¿Apago la alarma de las $it?", "Turn off the $it alarm?") }
+            "walkie_calls_from" -> when (c["arg:who"]) {
+                "favorites" -> t("¿Dejo que en el walkie solo te llamen tus favoritos?", "Let only your favourites call you over the walkie?")
+                "nobody" -> t("¿Hago que nadie te pueda llamar por el walkie?", "Stop everyone from calling you over the walkie?")
+                "everyone" -> t("¿Dejo que cualquiera te llame por el walkie?", "Let anyone call you over the walkie?")
+                else -> null
+            }
+            "walkie_contact" -> c["arg:alias"]?.let { t("¿Llamo «$it» a $quien en el walkie?", "Name $quien “$it” in the walkie?") }
+                ?: t("¿Pongo a $quien como favorito en el walkie?", "Make $quien a favourite in the walkie?")
+            "walkie_hangup" -> t("¿Cuelgo el walkie?", "End the walkie call?")
+            "walkie_link" -> t("¿Miro a qué distancia está en el walkie?", "Check the distance in the walkie?")
+            else -> null
+        }
     }
 
     /** Leen, abren algo que se ve, o se deshacen al momento. */

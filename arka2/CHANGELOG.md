@@ -4,6 +4,13 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.0.1-a2 (versionCode 99), de prueba
+
+- Las preguntas del panel ya no dicen «Di «sí» o «no»»: allí solo vale tocar. Las
+  de la alarma y las del walkie-talkie se entienden mejor.
+- «Sí, apaga la alarma de las 7» ponía una alarma a las 7. Ahora abre Reloj.
+- «Manda un mensaje a Ana que diga ya voy» escribe «ya voy», no «diga ya voy».
+
 ## 2.0.1-a1 (versionCode 98), de prueba
 
 - **Arka puede ser el asistente del teléfono.** De fábrica no lo es: se elige en
