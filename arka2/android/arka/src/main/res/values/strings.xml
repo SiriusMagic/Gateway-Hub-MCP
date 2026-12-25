@@ -136,4 +136,10 @@
 
     <!-- Nuevos en Arka 2: lo que entiende pero todavía no puede hacer. -->
     <string name="arka2_not_yet">%1$s todavía no está en esta versión de Arka.</string>
+    <!-- Tareas programadas -->
+    <string name="tasks_channel">Tareas programadas</string>
+    <string name="tasks_exit_off">La salida a internet está apagada, así que no pregunté nada. Se enciende en Ajustes › Arka › Salida a internet.</string>
+    <string name="tasks_exit_key">Tu Workflow no aceptó la clave.</string>
+    <string name="tasks_exit_balance">Tu Workflow dice que no hay saldo.</string>
+    <string name="tasks_exit_failed">Tu Workflow no contestó o contestó algo que no se entiende.</string>
 </resources>

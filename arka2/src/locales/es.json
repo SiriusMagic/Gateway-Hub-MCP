@@ -1890,6 +1890,58 @@
       "clear": "Borrar",
       "readFailed": "No se pudo leer esta parte.",
       "refresh": "Actualizar"
+    },
+    "tasks": {
+      "title": "Tareas programadas",
+      "link": "Preguntas a tu Workflow, a la hora que digas.",
+      "intro": "A su hora, Arka le hace la pregunta a tu Workflow y te enseña la respuesta en una notificación. Puede llegar unos minutos tarde.\n\nUna tarea solo pregunta: no llama, no escribe mensajes, no borra nada ni confirma por ti.",
+      "exitOff": "La salida a internet está apagada: las tareas no preguntarán nada.",
+      "noNotifications": "Sin permiso de notificaciones, las respuestas solo se ven aquí.",
+      "new": "Nueva tarea",
+      "edit": "Editar tarea",
+      "name": "Nombre",
+      "question": "Qué preguntar",
+      "time": "Hora (por ejemplo, 8:30)",
+      "once": "Sin días elegidos, solo una vez.",
+      "days": {
+        "d1": "lun",
+        "d2": "mar",
+        "d3": "mié",
+        "d4": "jue",
+        "d5": "vie",
+        "d6": "sáb",
+        "d7": "dom"
+      },
+      "daysLong": {
+        "d1": "lunes",
+        "d2": "martes",
+        "d3": "miércoles",
+        "d4": "jueves",
+        "d5": "viernes",
+        "d6": "sábado",
+        "d7": "domingo"
+      },
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "change": "Editar",
+      "delete": "Borrar",
+      "deleteAsk": "¿Borrar «{{name}}»?",
+      "none": "No hay ninguna tarea.",
+      "onceAt": "Una vez, a las {{time}}",
+      "at": "{{days}} a las {{time}}",
+      "next": "Próxima: {{date}}.",
+      "perMonth": "Unas {{n}} preguntas al mes.",
+      "done": "Ya se hizo.",
+      "last": "Última respuesta ({{date}})",
+      "on": "Encendida",
+      "readFailed": "No se pudieron leer las tareas.",
+      "problems": {
+        "TITLE": "Escribe un nombre de hasta 60 letras.",
+        "PROMPT": "Escribe qué hay que preguntar.",
+        "TIME": "Escribe la hora así: 8:30.",
+        "PAST": "Esa hora ya pasó.",
+        "FULL": "Ya hay 20 tareas. Borra alguna."
+      }
     }
   }
 }

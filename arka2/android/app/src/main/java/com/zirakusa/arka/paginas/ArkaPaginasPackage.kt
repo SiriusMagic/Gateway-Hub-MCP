@@ -28,6 +28,10 @@ class ArkaPaginasModule(context: ReactApplicationContext) : NativeArkaPaginasSpe
     override fun noEsOrden(texto: String, promise: Promise) = da(promise) { noEsOrden(texto) }
     override fun olvidarFrase(intento: String, texto: String, promise: Promise) = da(promise) { olvidarFrase(intento, texto) }
 
+    override fun tareas(promise: Promise) = da(promise) { tareas() }
+    override fun guardarTarea(json: String, promise: Promise) = da(promise) { guardarTarea(json) }
+    override fun encenderTarea(id: String, si: Boolean, promise: Promise) = da(promise) { encenderTarea(id, si) }
+    override fun borrarTarea(id: String, promise: Promise) = da(promise) { borrarTarea(id) }
     override fun seguridad(promise: Promise) = da(promise) { seguridad() }
     override fun borrarCierres(promise: Promise) = da(promise) { borrarCierres() }
     override fun puertos(completo: Boolean, promise: Promise) = paginas.puertos(completo) { r ->

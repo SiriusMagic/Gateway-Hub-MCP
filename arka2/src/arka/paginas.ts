@@ -54,6 +54,26 @@ export type Frases = {
 };
 export type OrdenPosible = {intento: string; nombre: string; app: string};
 
+/** Una pregunta a tu Workflow, a una hora. */
+export type Tarea = {
+  id: string;
+  titulo: string;
+  pregunta: string;
+  hora: number;
+  minuto: number;
+  /** 1 es lunes; vacío, una sola vez. */
+  dias: number[];
+  encendida: boolean;
+  ultimaVez: number;
+  respuesta: string;
+  siguiente: number;
+  alMes: number;
+};
+export type Tareas = {
+  tareas: Tarea[];
+  problema: '' | 'TITLE' | 'PROMPT' | 'TIME' | 'PAST' | 'FULL';
+};
+
 export type Riesgo = 'OK' | 'WATCH' | 'HIGH';
 export type Puerto = {
   puerto: number;
@@ -141,3 +161,15 @@ export const borrarCierres = async () => {
 export const puertos = (completo: boolean) =>
   leer<Puerto[]>(nativa?.puertos(completo));
 export const dejarDeMirar = () => nativa?.dejarDeMirar();
+
+export const tareas = () => leer<Tareas>(nativa?.tareas());
+/** Sin `id`, una nueva. */
+export const guardarTarea = (
+  tarea: Pick<Tarea, 'titulo' | 'pregunta' | 'hora' | 'minuto' | 'dias'> & {
+    id?: string;
+  },
+) => leer<Tareas>(nativa?.guardarTarea(JSON.stringify(tarea)));
+export const encenderTarea = (id: string, si: boolean) =>
+  leer<Tareas>(nativa?.encenderTarea(id, si));
+export const borrarTarea = (id: string) =>
+  leer<Tareas>(nativa?.borrarTarea(id));

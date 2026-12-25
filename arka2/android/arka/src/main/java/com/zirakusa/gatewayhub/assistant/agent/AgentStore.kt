@@ -60,7 +60,7 @@ class AgentStore private constructor(context: Context) {
     @Synchronized fun ran(id: Long, at: Long, answer: String) =
         saveTasks(tasks.map { if (it.id == id) it.copy(lastRun = at, lastAnswer = answer.take(ScheduleRules.MAX_ANSWER)) else it })
     @Synchronized fun reloadTasks() { tasks = ScheduleRules.fromJson(read(TASKS)) }
-    private fun saveTasks(list: List<ScheduledTask>) { tasks = list; write(TASKS, ScheduleRules.toJson(list)) }
+    private fun saveTasks(list: List<ScheduledTask>) { tasks = list; write(TASKS, ScheduleRules.toJson(list)); TaskAlarm.arm(app, list) }
 
     /**
      * «Borrar credenciales» ([com.zirakusa.gatewayhub.data.CredentialWipe]): every server and scheduled task off, no
@@ -70,7 +70,7 @@ class AgentStore private constructor(context: Context) {
         val off = tasks.map { it.copy(on = false) }
         val bare = servers.map { it.copy(on = false, trusted = emptySet(), url = ServerRules.withoutSecrets(it.url)) }
         val ok = (off == tasks || write(TASKS, ScheduleRules.toJson(off))) && (bare == servers || write(SERVERS, ServerRules.toJson(bare)))
-        if (ok) { tasks = off; servers = bare }
+        if (ok) { tasks = off; servers = bare; TaskAlarm.arm(app, off) }
         return ok
     }
 

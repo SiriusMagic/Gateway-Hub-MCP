@@ -1,6 +1,7 @@
 package com.zirakusa.gatewayhub
 
 import android.content.Context
+import com.zirakusa.gatewayhub.assistant.agent.TaskAlarm
 import com.zirakusa.gatewayhub.assistant.security.CrashLog
 import com.zirakusa.gatewayhub.data.CredentialWipe
 import com.zirakusa.gatewayhub.data.NetGate
@@ -12,5 +13,7 @@ object Arranque {
         CrashLog.install(context)
         NetGate.preparar()
         CredentialWipe.ensure(context)
+        // Forzar la detención borra la alarma de las tareas: se vuelve a poner al abrir.
+        Thread({ runCatching { TaskAlarm.check(context) } }, "arka-alarma").start()
     }
 }

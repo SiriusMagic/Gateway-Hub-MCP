@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lo que necesitan las órdenes de Arka. Solo permisos y visibilidad de apps: ninguna actividad, servicio, receptor ni
-     proveedor. Los permisos delicados se piden al usarlos. -->
+<!-- Lo que necesitan las órdenes de Arka. Permisos, visibilidad de apps y las tareas programadas, que nadie de fuera
+     puede poner en marcha. Los permisos delicados se piden al usarlos. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Entre apps de la familia: «signature», solo las firmadas con la misma clave. Se declaran aquí también para que
@@ -59,4 +59,18 @@
         <package android:name="com.zirakusa.walkie" />
         <package android:name="com.zirakusa.launcher" />
     </queries>
+    <application>
+        <!-- La alarma (inexacta, sin permiso de alarma exacta), volver a ponerla al encender y el trabajo que pregunta. -->
+        <receiver android:name=".assistant.agent.TaskAlarmReceiver" android:exported="false" />
+        <receiver android:name=".assistant.agent.TaskBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".assistant.agent.TaskJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
 </manifest>

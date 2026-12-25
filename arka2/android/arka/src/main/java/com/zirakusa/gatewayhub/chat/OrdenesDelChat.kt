@@ -47,6 +47,7 @@ const val MODELOS = "modelos"
 const val MEMORIA = "memoria"
 const val SALIDA = "salida"
 const val SEGURIDAD = "seguridad"
+const val TAREAS = "tareas"
 
 /**
  * Las órdenes escritas o dichas en el chat. Solo recibe texto de la persona: lo que escribe el modelo nunca llega aquí.
@@ -209,7 +210,6 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
     private fun todavia(t: Turn): String? = when (t.command.action) {
         Action.ARKA_PAGE -> when (t.command["page"]) {
             in PAGINAS -> null
-            ArkaOrders.Page.TASKS.name -> "La página de tareas programadas"
             ArkaOrders.Page.SKILLS.name -> "La página de habilidades"
             ArkaOrders.Page.SERVERS.name -> "La página de servidores MCP"
             else -> "Esa página"
@@ -235,6 +235,7 @@ class OrdenesDelChat internal constructor(manos: Hands, private val textos: Reso
             Say.NEED_WRITE_SETTINGS to AJUSTE_BRILLO,
         )
         private val PAGINAS = mapOf(ArkaOrders.Page.BENCH.name to PRUEBA, ArkaOrders.Page.MODEL_SETTINGS.name to MODELOS,
-            ArkaOrders.Page.MEMORY.name to MEMORIA, ArkaOrders.Page.EXIT.name to SALIDA)
+            ArkaOrders.Page.MEMORY.name to MEMORIA, ArkaOrders.Page.EXIT.name to SALIDA,
+            ArkaOrders.Page.TASKS.name to TAREAS)
     }
 }

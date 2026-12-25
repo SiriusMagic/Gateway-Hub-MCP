@@ -4,7 +4,11 @@ import android.content.Context
 import com.zirakusa.gatewayhub.assistant.ToolChoices
 import com.zirakusa.gatewayhub.assistant.agent.AgentStore
 import com.zirakusa.gatewayhub.assistant.agent.MemoryRules
+import com.zirakusa.gatewayhub.assistant.agent.ScheduleRules
+import com.zirakusa.gatewayhub.assistant.agent.ScheduledTask
 import com.zirakusa.gatewayhub.chat.Frases
+import java.time.DayOfWeek
+import java.time.ZonedDateTime
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.RejectedExecutionException
@@ -58,6 +62,25 @@ class PaginasDeArka(context: Context) {
     fun olvidarRecuerdo(id: String): String { AgentStore.get(app).run { if (id.isEmpty()) forgetAll() else forget(id.toLong()) }; return memoria() }
     /** Lo que se le cuenta al modelo del teléfono; vacío si está apagada. */
     fun memoriaParaElModelo(): String = AgentStore.get(app).let { MemoryRules.prompt(it.facts, it.memoryOn) }
+
+    fun tareas(problema: String = ""): String = AgentStore.get(app).run { reloadTasks(); tasks }.let { t ->
+        JSONObject().put("problema", problema).put("tareas", JSONArray(t.sortedWith(compareBy({ it.hour }, { it.minute })).map {
+            JSONObject().put("id", it.id.toString()).put("titulo", it.title).put("pregunta", it.prompt).put("hora", it.hour).put("minuto", it.minute)
+                .put("dias", JSONArray(it.days.map { d -> d.value }.sorted())).put("encendida", it.on).put("ultimaVez", it.lastRun).put("respuesta", it.lastAnswer)
+                .put("siguiente", ScheduleRules.next(it, ZonedDateTime.now()) ?: 0).put("alMes", ScheduleRules.runsPerMonth(it))
+        })).toString()
+    }
+    /** `{id?, titulo, pregunta, hora, minuto, dias: 1–7}`; sin días, una vez: la próxima que llegue esa hora. */
+    fun guardarTarea(json: String): String {
+        val o = JSONObject(json); val dias = o.getJSONArray("dias"); val a = AgentStore.get(app)
+        val antes = a.tasks.firstOrNull { it.id.toString() == o.optString("id") }
+        // Cambiar la hora vuelve a empezar la cuenta: ni se repite la de hoy ni se da por hecha la nueva.
+        val tarea = ScheduledTask(antes?.id ?: 0, o.getString("titulo").trim(), o.getString("pregunta").trim(), o.getInt("hora"), o.getInt("minuto"),
+            (0 until dias.length()).map { DayOfWeek.of(dias.getInt(it)) }.toSet(), lastAnswer = antes?.lastAnswer.orEmpty())
+        return tareas(a.saveTask(tarea).firstOrNull()?.name.orEmpty())
+    }
+    fun encenderTarea(id: String, si: Boolean): String { AgentStore.get(app).setTaskOn(id.toLong(), si); return tareas() }
+    fun borrarTarea(id: String): String { AgentStore.get(app).deleteTask(id.toLong()); return tareas() }
 
     fun frases(problema: String? = null): String = Frases.de(app).json().put("problema", problema.orEmpty()).toString()
     fun ordenes(): String = JSONArray(ToolChoices.all.map { JSONObject().put("intento", it.intent).put("nombre", it.label).put("app", it.app) }).toString()

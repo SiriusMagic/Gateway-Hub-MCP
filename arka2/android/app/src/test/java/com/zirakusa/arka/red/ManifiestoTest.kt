@@ -45,6 +45,14 @@ class ManifiestoTest {
         assertEquals(emptyList<String>(), abiertos.map { it.name })
     }
 
+    /** Las tareas: la alarma, el arranque y el trabajo. Sin alarma exacta (sería un permiso nuevo). */
+    @Test
+    fun lasTareasNoLasPoneEnMarchaNadieDeFuera() {
+        val piezas = (paquete.receivers.orEmpty().toList() + paquete.services.orEmpty()).filter { ".agent.Task" in it.name }
+        assertEquals(listOf("TaskAlarmReceiver", "TaskBootReceiver", "TaskJob"), piezas.map { it.name.substringAfterLast('.') }.sorted())
+        assertTrue(piezas.none { it.exported })
+    }
+
     /** La lista entera: una biblioteca nueva no puede traer un permiso sin que se note. */
     @Test
     fun estosPermisosYNingunoMas() {

@@ -9,6 +9,7 @@ import com.zirakusa.gatewayhub.assistant.agent.AgentStore
 import com.zirakusa.gatewayhub.assistant.agent.RemoteServer
 import com.zirakusa.gatewayhub.assistant.agent.ScheduledTask
 import com.zirakusa.gatewayhub.assistant.agent.ServerRules
+import com.zirakusa.gatewayhub.assistant.agent.TaskAlarm
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -20,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /** The first start of 1.1.0 leaves no credential of an older version, whoever starts the process, and says it once. */
 @RunWith(RobolectricTestRunner::class)
@@ -132,5 +134,14 @@ class CredentialWipeTest {
         assertEquals("https://a.dev", ServerRules.withoutSecrets("https://a.dev"))
         assertEquals("https://a.dev/v1/herramientas-de-la-casa/mcp", ServerRules.withoutSecrets("https://a.dev/v1/herramientas-de-la-casa/mcp"))
         assertEquals("https://a.dev/d", ServerRules.withoutSecrets("https://a.dev/d/3e6076f88b2ae131ea6e/mcp"))
+    }
+
+    /** After the boot nothing scheduled goes on by itself. */
+    @Test fun theBootStartsNoTask() {
+        seed()
+        Arranque.preparar(context)
+        TaskAlarm.check(context)
+        assertNull(shadowOf(context.getSystemService(android.app.AlarmManager::class.java)).peekNextScheduledAlarm())
+        assertNull(context.getSystemService(JobScheduler::class.java).getPendingJob(7701))
     }
 }

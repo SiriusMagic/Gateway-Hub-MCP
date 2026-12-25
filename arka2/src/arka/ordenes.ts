@@ -23,7 +23,8 @@ export type PaginaDeArka =
   | 'modelos'
   | 'memoria'
   | 'salida'
-  | 'seguridad';
+  | 'seguridad'
+  | 'tareas';
 
 interface Opciones {
   porVoz?: boolean;

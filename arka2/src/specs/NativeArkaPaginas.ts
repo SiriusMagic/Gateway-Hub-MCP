@@ -16,6 +16,10 @@ export interface Spec extends TurboModule {
   ordenes(): Promise<string>;
   ensenar(texto: string, intento: string): Promise<string>;
   noEsOrden(texto: string): Promise<string>;
+  tareas(): Promise<string>;
+  guardarTarea(json: string): Promise<string>;
+  encenderTarea(id: string, si: boolean): Promise<string>;
+  borrarTarea(id: string): Promise<string>;
   seguridad(): Promise<string>;
   borrarCierres(): Promise<boolean>;
   puertos(completo: boolean): Promise<string>;
