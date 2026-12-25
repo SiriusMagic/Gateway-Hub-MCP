@@ -1,5 +1,6 @@
 package com.zirakusa.arka.motor
 
+import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -32,9 +33,16 @@ internal class SoltarLuego(private val context: Context, private val avisa: (Str
     @Synchronized private fun suelta(motivo: String) { if (esperando) { deja(); avisa(motivo) } }
 
     override fun onTrimMemory(level: Int) {
-        // «Ya no se ve» llega siempre al salir: no es falta de memoria.
-        if (level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && level > POCA) suelta(MEMORIA)
+        when {
+            // «Ya no se ve» llega siempre al salir: no es falta de memoria.
+            level <= POCA || level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> Unit
+            // Desde Android 14 este también llega al rato de salir, sobre memoria o no: se mira.
+            level == ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> if (faltaMemoria()) suelta(MEMORIA)
+            else -> suelta(MEMORIA)
+        }
     }
+    private fun faltaMemoria() = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(it) }.lowMemory
+
     @Deprecated("Lo pide la interfaz de Android") override fun onLowMemory() = suelta(MEMORIA)
     override fun onConfigurationChanged(newConfig: Configuration) = Unit
 

@@ -55,8 +55,8 @@ class Cohere internal constructor(private val decoder: File, private val encoder
             val corte = Pcm.quietest(pcm, de + cuarto, a - cuarto)
             return trozo(pcm, de, corte, idioma, parar, salida, partir - 1) && trozo(pcm, corte, a, idioma, parar, salida, partir - 1)
         }
-        // Lo de antes de atascarse sí se entendió; los puntos dicen que falta algo.
-        val texto = d.texto.trim().let { if (d.seRepite && it.isNotEmpty()) "$it…" else it }
+        // Lo de antes de atascarse sí se entendió; los puntos dicen que falta algo. Un ruido corto, nada.
+        val texto = d.texto.trim().let { if (d.seRepite && (it.isNotEmpty() || partir < 2)) "$it…" else it }
         if (texto.isNotEmpty()) salida.put(JSONArray(listOf(de * 1000L / RATE, a * 1000L / RATE, texto)))
         return true
     }

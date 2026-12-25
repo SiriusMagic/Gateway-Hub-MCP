@@ -1,5 +1,6 @@
 package com.zirakusa.arka.motor
 
+import android.app.ActivityManager
 import android.app.Application
 import android.content.ComponentCallbacks2
 import androidx.test.core.app.ApplicationProvider
@@ -28,8 +29,15 @@ class SoltarLuegoTest {
 
     @Suppress("DEPRECATION") @Test fun avisa_antes_si_falta_memoria() {
         s.empieza(1000); app.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN); assertEquals(emptyList<String>(), dicho)
-        for (nivel in listOf(10, 15, 40, 60, 80)) { s.empieza(1000); app.onTrimMemory(nivel) }
+        for (nivel in listOf(10, 15, 60, 80)) { s.empieza(1000); app.onTrimMemory(nivel) }
         s.empieza(1000); app.onLowMemory(); pasan(5000)
-        assertEquals(List(6) { "MEMORIA" }, dicho)
+        assertEquals(List(5) { "MEMORIA" }, dicho)
+    }
+
+    @Suppress("DEPRECATION") @Test fun quedar_detras_no_es_falta_de_memoria() {
+        val m = shadowOf(app.getSystemService(ActivityManager::class.java))
+        s.empieza(1000); app.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND); assertEquals(emptyList<String>(), dicho)
+        m.setMemoryInfo(ActivityManager.MemoryInfo().apply { lowMemory = true })
+        app.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND); assertEquals(listOf("MEMORIA"), dicho)
     }
 }

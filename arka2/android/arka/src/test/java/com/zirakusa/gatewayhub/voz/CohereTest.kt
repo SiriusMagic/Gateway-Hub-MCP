@@ -51,6 +51,9 @@ class CohereTest {
         contesta = { _, _, _ -> Dicho("Muchos", true) }; pedidos.clear()
         val r = c.transcribir(audio(25), "es", AtomicBoolean())!!
         assertEquals(4, r.length()); assertEquals("Muchos…", r.getJSONArray(0).getString(2)); assertEquals(14, pedidos.size)
+        contesta = { _, _, _ -> Dicho("", true) }
+        val vacio = c.transcribir(audio(25), "es", AtomicBoolean())!!
+        assertTrue(vacio.length() > 1); for (i in 0 until vacio.length()) assertEquals("…", vacio.getJSONArray(i).getString(2))
         var n = 0; contesta = { _, _, parar -> if (++n == 4) { parar.set(true); null } else Dicho("x", true) }; assertNull(dice(audio(25)))
     }
 
