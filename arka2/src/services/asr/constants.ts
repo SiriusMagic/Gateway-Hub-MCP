@@ -1,5 +1,7 @@
+import {Platform} from 'react-native';
+
 import type {Tier} from '../deviceRules/types';
-import type {AsrTier, AsrTierManifest} from './types';
+import type {AsrFile, AsrTier, AsrTierManifest} from './types';
 
 /**
  * Device tiers (the model picker's classification) that get voice input by
@@ -148,6 +150,27 @@ const WHISPER_CPP_BASE_URL =
   'https://huggingface.co/ggerganov/whisper.cpp/resolve/main';
 
 /**
+ * Cohere Transcribe 2.0 nano (Apache-2.0): the decoder and its audio encoder,
+ * in that order. The same files, at the same revision, as Arka 1.1.2.
+ */
+const COHERE_BASE_URL =
+  'https://huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF/resolve/b136349f147af4160b079e667e00601eda37a4a8';
+const COHERE_FILES: [AsrFile, AsrFile] = [
+  {
+    filename: 'cohere-transcribe-2.0-nano-Q8_0.gguf',
+    url: `${COHERE_BASE_URL}/cohere-transcribe-2.0-nano-Q8_0.gguf`,
+    bytes: 89_564_544,
+    sha256: 'f74c2d3aad7fd4d21a35d4f073c52f773174f23f08e45714310defbc5ca711b7',
+  },
+  {
+    filename: 'mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf',
+    url: `${COHERE_BASE_URL}/mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf`,
+    bytes: 383_457_888,
+    sha256: '8d63b09ac86cea21f190e35a3e7dabd0a1357499590fa9c7984c6e72c51ef90c',
+  },
+];
+
+/**
  * Per-tier model manifests. Each tier is an independent on-disk install with
  * its own subdirectory and sentinel. `estimatedBytes` is the exact summed
  * HuggingFace byte total of the downloaded file(s), feeding the disk-space
@@ -180,10 +203,24 @@ export const ASR_TIERS: Record<AsrTier, AsrTierManifest> = {
     estimatedBytes: 574_041_195,
     runtimeBytes: 1_200_000_000,
   },
+  cohere: {
+    tier: 'cohere',
+    modelFilename: COHERE_FILES[0].filename,
+    modelUrl: COHERE_FILES[0].url,
+    files: COHERE_FILES,
+    estimatedBytes: COHERE_FILES[0].bytes + COHERE_FILES[1].bytes,
+    // Measured on a computer, with 28 s of audio.
+    runtimeBytes: 850_000_000,
+  },
 };
 
 /** Default tier: base, fast on every measured phone. */
 export const ASR_DEFAULT_TIER: AsrTier = 'base';
 
 /** Ordered tiers for UI listing (low-end → flagship). */
-export const ASR_TIER_ORDER: AsrTier[] = ['base', 'small', 'large-turbo'];
+export const ASR_TIER_ORDER: AsrTier[] = [
+  'base',
+  'small',
+  'large-turbo',
+  ...(Platform.OS === 'android' ? (['cohere'] as const) : []),
+];

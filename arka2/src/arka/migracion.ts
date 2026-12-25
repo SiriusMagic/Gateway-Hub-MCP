@@ -119,7 +119,12 @@ class MigracionStore {
     const {ruta} = JSON.parse(await nativa.mover(id, ASR_MODEL_VERSION));
     if (voz) {
       if (await asrStore.tierInstalled(tipo as AsrTier)) {
-        await nativa.registrado(id);
+        // Cohere son dos ficheros: con el segundo se apuntan los dos.
+        for (const p of this.estado?.pendientes ?? []) {
+          if (p.tipo === tipo) {
+            await nativa.registrado(p.id);
+          }
+        }
       }
       return;
     }

@@ -23,7 +23,7 @@ internal class ModelosAntiguos(context: Context, private val voz: List<Voz> = VO
     /** Por qué un fichero se queda: Arka 2 no lo usa, ya lo tiene, no pasó la comprobación, no lo abre o era una descarga sin acabar. */
     enum class Porque { NO_SIRVE, REPETIDO, DANADO, NO_SE_LEE, A_MEDIAS }
     /** CHAT o el tamaño del modelo de voz de Arka 2. */
-    private class Destino(val tipo: String, val bytes: Long?, val sha: String?)
+    private class Destino(val tipo: String, val bytes: Long?, val sha: String?, val fichero: String = "")
     private class Hallado(val id: String, val f: File, val nombre: String, val destino: Destino?, val porque: Porque?)
     class Fallo(motivo: String) : IOException(motivo)
 
@@ -58,18 +58,19 @@ internal class ModelosAntiguos(context: Context, private val voz: List<Voz> = VO
         val d = h.destino!!
         if (!sano(h.f, d)) { veredicto(h, Porque.DANADO); throw Fallo(Porque.DANADO.name) }
         val esVoz = d.tipo != CHAT
-        val a = if (esVoz) ficheroDeVoz(d.tipo) else libre(File(app.filesDir, "models/local"), h.nombre)
+        val a = if (esVoz) ficheroDeVoz(d) else libre(File(app.filesDir, "models/local"), h.nombre)
         val nota = JSONObject().put("a", a.path).put("nombre", h.nombre).put("tipo", d.tipo)
         val carpeta = a.parentFile!!
         if (!carpeta.isDirectory && !carpeta.mkdirs()) throw Fallo("SIN_SITIO")
         val marca = File(carpeta, "model-version.json")
+        val marcada = marca.exists()
         try {
             // La marca va antes que el fichero: así nunca hay un modelo de voz sin marca, que Arka 2 borraría al descargar.
             if (esVoz) { if (a.exists() && !a.delete()) throw Fallo("NO_SE_MUEVE"); marca.writeText(JSONObject().put("version", versionDeVoz).toString()) }
             if (!prefs.edit().putString("m:$id", nota.toString()).commit()) throw Fallo("SIN_SITIO")
             mueve(h.f, a)
         } catch (e: Exception) {
-            if (h.f.exists()) { prefs.edit().remove("m:$id").commit(); if (esVoz) marca.delete() }
+            if (h.f.exists()) { prefs.edit().remove("m:$id").commit(); if (esVoz && !marcada) marca.delete() }
             throw e as? Fallo ?: Fallo("NO_SE_MUEVE")
         }
         return nota.sinRuta()
@@ -131,8 +132,11 @@ internal class ModelosAntiguos(context: Context, private val voz: List<Voz> = VO
         prefs.getString("v:$id", null)?.let { v -> if (v.substringAfter(':') == huella(f)) return Porque.valueOf(v.substringBefore(':')) }
         if (d.bytes != null && f.length() != d.bytes) return Porque.DANADO
         if (d.tipo != CHAT) {
-            val a = ficheroDeVoz(d.tipo)
-            if ((a.length() == d.bytes && File(a.parentFile, "model-version.json").isFile) || !vistos.add(d.tipo)) return Porque.REPETIDO
+            val a = ficheroDeVoz(d)
+            if ((a.length() == d.bytes && File(a.parentFile, "model-version.json").isFile) || !vistos.add(d.fichero)) return Porque.REPETIDO
+            // Cohere son dos ficheros: uno solo no sirve de nada.
+            val falta = voz.any { v -> v.tamano == d.tipo && v.fichero != d.fichero && File(f.parentFile, v.fichero).length() != v.bytes && File(a.parentFile, v.fichero).length() != v.bytes }
+            if (falta) return Porque.A_MEDIAS
         }
         return null
     }
@@ -143,7 +147,7 @@ internal class ModelosAntiguos(context: Context, private val voz: List<Voz> = VO
             val v = voz.firstOrNull { it.fichero == nombre } ?: voz.firstOrNull { it.bytes == f.length() && f.name.endsWith(".bin") }
             // Uno importado con ese nombre puede ser otro: solo vale si mide lo mismo.
             val mismo = v != null && (v.bytes == f.length() || !id.startsWith("voice/imported/"))
-            return nombre to if (mismo) Destino(v.tamano, v.bytes, v.sha) else null
+            return nombre to if (mismo) Destino(v.tamano, v.bytes, v.sha, v.fichero) else null
         }
         HF.matchEntire(id)?.let { m ->
             val enlace = enlazados.firstOrNull { it.optString("uri").endsWith("/$id") }
@@ -158,7 +162,7 @@ internal class ModelosAntiguos(context: Context, private val voz: List<Voz> = VO
 
     private fun veredicto(h: Hallado, p: Porque) { prefs.edit().putString("v:${h.id}", "$p:${huella(h.f)}").commit() }
     private fun huella(f: File) = "${f.length()}:${f.lastModified()}"
-    private fun ficheroDeVoz(tamano: String) = File(app.filesDir, "asr/$tamano/" + voz.first { it.tamano == tamano }.fichero)
+    private fun ficheroDeVoz(d: Destino) = File(app.filesDir, "asr/${d.tipo}/${d.fichero}")
 
     internal class Voz(val tamano: String, val fichero: String, val bytes: Long, val sha: String)
     private class Chat(val fichero: String, val bytes: Long, val sha: String?)
@@ -179,6 +183,8 @@ internal class ModelosAntiguos(context: Context, private val voz: List<Voz> = VO
         private val VOZ = listOf(
             Voz("large-turbo", "ggml-large-v3-turbo-q5_0.bin", 574_041_195, "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"),
             Voz("small", "ggml-small-q8_0.bin", 264_464_607, "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f"),
+            Voz("cohere", "cohere-transcribe-2.0-nano-Q8_0.gguf", 89_564_544, "f74c2d3aad7fd4d21a35d4f073c52f773174f23f08e45714310defbc5ca711b7"),
+            Voz("cohere", "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf", 383_457_888, "8d63b09ac86cea21f190e35a3e7dabd0a1357499590fa9c7984c6e72c51ef90c"),
         )
 
         fun renombra(de: File, a: File) { Files.move(de.toPath(), a.toPath(), StandardCopyOption.ATOMIC_MOVE) }

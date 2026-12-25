@@ -3,7 +3,7 @@ import {Platform} from 'react-native';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 
 import {downloadFile} from '../../../../net/descargas';
-import {initWhisper, type WhisperContext} from 'whisper.rn';
+import {initWhisper} from 'whisper.rn';
 
 import {
   ASR_MODEL_VERSION,
@@ -11,8 +11,10 @@ import {
   ASR_TIERS,
   ASR_VERSION_SENTINEL_FILENAME,
 } from '../../constants';
+import {abrirCohere, type ContextoDeVoz} from '../cohere';
 import type {
   AsrEngine,
+  AsrFile,
   AsrProgressCallback,
   AsrTier,
   AsrTranscript,
@@ -27,7 +29,8 @@ function stripNonSpeechTags(text: string): string {
 }
 
 /**
- * Whisper ASR engine (whisper.rn / whisper.cpp GGML models).
+ * On-device ASR engine: whisper.rn / whisper.cpp GGML models, and Cohere
+ * Transcribe through the same context shape (see ../cohere).
  *
  * Each tier (`base`/`small`/`large-turbo`) is an independent on-disk install
  * under `asr/<tier>/`, with its own version sentinel written as the final
@@ -39,9 +42,9 @@ function stripNonSpeechTags(text: string): string {
  * call in this engine is the HuggingFace model download in `downloadModel`.
  */
 export class WhisperAsrEngine implements AsrEngine {
-  private context: WhisperContext | null = null;
+  private context: ContextoDeVoz | null = null;
   private loadedTier: AsrTier | null = null;
-  private loading: {tier: AsrTier; promise: Promise<WhisperContext>} | null =
+  private loading: {tier: AsrTier; promise: Promise<ContextoDeVoz>} | null =
     null;
   // Bumped by release(); a load that finishes after a release frees its
   // context instead of keeping it.
@@ -69,14 +72,23 @@ export class WhisperAsrEngine implements AsrEngine {
     return `${this.getTierDir(tier)}/${ASR_TIERS[tier].modelFilename}`;
   }
 
+  private getFiles(tier: AsrTier): AsrFile[] {
+    const {files, modelFilename, modelUrl, estimatedBytes} = ASR_TIERS[tier];
+    return (
+      files ?? [{filename: modelFilename, url: modelUrl, bytes: estimatedBytes}]
+    );
+  }
+
   private getSentinelPath(tier: AsrTier): string {
     return `${this.getTierDir(tier)}/${ASR_VERSION_SENTINEL_FILENAME}`;
   }
 
   async isInstalled(tier: AsrTier): Promise<boolean> {
     try {
-      if (!(await RNFS.exists(this.getModelPath(tier)))) {
-        return false;
+      for (const {filename} of this.getFiles(tier)) {
+        if (!(await RNFS.exists(`${this.getTierDir(tier)}/${filename}`))) {
+          return false;
+        }
       }
       return this.isSentinelAtCurrentVersion(tier);
     } catch (err) {
@@ -114,7 +126,7 @@ export class WhisperAsrEngine implements AsrEngine {
     tier: AsrTier,
     onProgress?: AsrProgressCallback,
   ): Promise<void> {
-    const manifest = ASR_TIERS[tier];
+    const total = ASR_TIERS[tier].estimatedBytes;
     const parentDir = this.getParentDir();
     const tierDir = this.getTierDir(tier);
 
@@ -125,26 +137,35 @@ export class WhisperAsrEngine implements AsrEngine {
     await RNFS.mkdir(tierDir, {NSURLIsExcludedFromBackupKey: true});
 
     try {
-      const result = await downloadFile({
-        fromUrl: manifest.modelUrl,
-        toFile: this.getModelPath(tier),
-        background: false,
-        discretionary: false,
-        cacheable: false,
-        progressInterval: 500,
-        progress: res => {
-          if (!onProgress) {
-            return;
-          }
-          const contentLength = res.contentLength || manifest.estimatedBytes;
-          onProgress(Math.min(1, res.bytesWritten / contentLength));
-        },
-      }).promise;
+      let before = 0;
+      for (const file of this.getFiles(tier)) {
+        const toFile = `${tierDir}/${file.filename}`;
+        const result = await downloadFile({
+          fromUrl: file.url,
+          toFile,
+          background: false,
+          discretionary: false,
+          cacheable: false,
+          progressInterval: 500,
+          progress: res => {
+            const contentLength = res.contentLength || file.bytes;
+            const done = Math.min(1, res.bytesWritten / contentLength);
+            onProgress?.((before + done * file.bytes) / total);
+          },
+        }).promise;
 
-      if (result.statusCode !== 200) {
-        throw new Error(
-          `Failed to download ${manifest.modelFilename}: HTTP ${result.statusCode}`,
-        );
+        if (result.statusCode !== 200) {
+          throw new Error(
+            `Failed to download ${file.filename}: HTTP ${result.statusCode}`,
+          );
+        }
+        if (
+          file.sha256 &&
+          (await RNFS.hash(toFile, 'sha256')).toLowerCase() !== file.sha256
+        ) {
+          throw new Error(`${file.filename} does not match its checksum`);
+        }
+        before += file.bytes;
       }
 
       // Version sentinel is the FINAL disk write: if the process is killed
@@ -185,7 +206,22 @@ export class WhisperAsrEngine implements AsrEngine {
     }
   }
 
-  private ensureContext(tier: AsrTier): Promise<WhisperContext> {
+  private open(tier: AsrTier): Promise<ContextoDeVoz> {
+    if (tier === 'cohere') {
+      const [decoder, encoder] = this.getFiles(tier).map(
+        ({filename}) => `${this.getTierDir(tier)}/${filename}`,
+      );
+      return abrirCohere(decoder!, encoder!);
+    }
+    return initWhisper({
+      filePath: this.getModelPath(tier),
+      // CoreML sidecar is an optional accelerator; absence degrades to the
+      // GGUF CPU path. Falling back to CPU never blocks transcription.
+      useCoreMLIos: Platform.OS === 'ios',
+    });
+  }
+
+  private ensureContext(tier: AsrTier): Promise<ContextoDeVoz> {
     if (this.context && this.loadedTier === tier) {
       return Promise.resolve(this.context);
     }
@@ -197,12 +233,7 @@ export class WhisperAsrEngine implements AsrEngine {
     const promise = (async () => {
       await previous?.catch(() => {});
       await this.releaseContext();
-      const context = await initWhisper({
-        filePath: this.getModelPath(tier),
-        // CoreML sidecar is an optional accelerator; absence degrades to the
-        // GGUF CPU path. Falling back to CPU never blocks transcription.
-        useCoreMLIos: Platform.OS === 'ios',
-      });
+      const context = await this.open(tier);
       if (generation !== this.generation) {
         await context.release().catch(() => {});
         throw new Error('ASR context released while loading');

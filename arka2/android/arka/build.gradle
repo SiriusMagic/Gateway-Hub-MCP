@@ -10,7 +10,12 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     defaultConfig {
         minSdkVersion 26
+        ndk { abiFilters "arm64-v8a" }
+        externalNativeBuild { cmake { targets "arka_cohere"; arguments "-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release" } }
     }
+    // Solo el modelo de voz de Cohere: src/main/cpp.
+    ndkVersion rootProject.ext.ndkVersion
+    externalNativeBuild { cmake { path file("src/main/cpp/CMakeLists.txt") } }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

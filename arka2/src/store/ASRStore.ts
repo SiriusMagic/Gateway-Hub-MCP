@@ -66,16 +66,19 @@ export class ASRStore {
     base: 'not_installed',
     small: 'not_installed',
     'large-turbo': 'not_installed',
+    cohere: 'not_installed',
   };
   downloadProgress: Record<AsrTier, number> = {
     base: 0,
     small: 0,
     'large-turbo': 0,
+    cohere: 0,
   };
   downloadError: Record<AsrTier, string | null> = {
     base: null,
     small: null,
     'large-turbo': null,
+    cohere: null,
   };
 
   // Free disk bytes, refreshed when the setup surface opens.

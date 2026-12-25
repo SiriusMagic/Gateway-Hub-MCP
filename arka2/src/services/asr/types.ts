@@ -6,8 +6,8 @@
  * neural-engine pattern (per-tier on-disk install + version sentinel).
  */
 
-/** Whisper model size tiers offered to the user. */
-export type AsrTier = 'base' | 'small' | 'large-turbo';
+/** Whisper model size tiers offered to the user, and Cohere Transcribe. */
+export type AsrTier = 'base' | 'small' | 'large-turbo' | 'cohere';
 
 /**
  * Model download lifecycle for a tier. Reuses the TTS `NeuralDownloadState`
@@ -38,6 +38,14 @@ export type AsrErrorKind =
   | 'mic_unavailable'
   | 'transcript_partial';
 
+/** One file of a tier made of several, checked after downloading it. */
+export interface AsrFile {
+  filename: string;
+  url: string;
+  bytes: number;
+  sha256?: string;
+}
+
 /** Static per-tier model manifest (URL + filename + size). */
 export interface AsrTierManifest {
   tier: AsrTier;
@@ -47,6 +55,8 @@ export interface AsrTierManifest {
   modelUrl: string;
   /** Exact summed byte size of the downloaded file(s); feeds disk preflight. */
   estimatedBytes: number;
+  /** Every file, when the model is more than `modelFilename`. */
+  files?: AsrFile[];
   /** Peak memory while transcribing: weights plus whisper's buffers. */
   runtimeBytes: number;
 }

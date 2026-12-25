@@ -8,12 +8,19 @@ comprobada en un teléfono**.
 - **El modelo sigue cargado 5 minutos al salir**, de fábrica. Quien venga de a5 o
   a6 lo tendrá encendido una vez, aunque estuviera apagado; después vale lo que
   elija. Se suelta antes si Android avisa de poca memoria.
+- **Cohere Transcribe 2.0** vuelve como opción en Reconocimiento de voz: 451 MB,
+  se descarga solo si lo pides y se comprueba. Vale para dictar y para lo que
+  manda Grabadora. Si lo tenías en 1.1.2 se aprovecha, sin descargarlo otra vez.
 - **Seguridad: la vista previa de páginas HTML ya no deja salir datos.** A pantalla
   completa, una página podía mandar un formulario o usar WebRTC aunque Arka no
   tuviera la salida a internet encendida. Ahora corre aislada. En un teléfono con
   un WebView muy antiguo se enseña sin sus programas, y se dice.
 - Si una página gasta toda la memoria se para ella, no Arka.
 - El WebView ya no manda a Google estadísticas de uso ni consultas de Safe Browsing.
+
+Cohere se probó en un ordenador con el modelo real, no en un teléfono: allí falta
+medir su velocidad y su memoria. Si se atasca en un trozo, lo parte y reintenta; lo
+que no entiende acaba en «…».
 
 Sin probar en un teléfono: la vista previa nueva. Sus documentos se probaron en
 Chromium de escritorio con 51 casos; ninguno sacó nada. `dns-prefetch` y

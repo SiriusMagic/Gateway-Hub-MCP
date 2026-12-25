@@ -1,7 +1,8 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import {initWhisper} from 'whisper.rn';
 
-import {ASR_MODEL_VERSION} from '../../../constants';
+import {ASR_MODEL_VERSION, ASR_TIERS} from '../../../constants';
+import {abrirCohere} from '../../cohere';
 import {WhisperAsrEngine} from '../index';
 
 const mockExists = RNFS.exists as jest.Mock;
@@ -10,6 +11,8 @@ const mockWriteFile = RNFS.writeFile as jest.Mock;
 const mockUnlink = RNFS.unlink as jest.Mock;
 const mockDownloadFile = RNFS.downloadFile as jest.Mock;
 const mockInitWhisper = initWhisper as jest.Mock;
+
+jest.mock('../../cohere', () => ({abrirCohere: jest.fn()}));
 
 describe('WhisperAsrEngine', () => {
   let engine: WhisperAsrEngine;
@@ -484,6 +487,75 @@ describe('WhisperAsrEngine', () => {
 
       expect(stop).not.toHaveBeenCalled();
       expect(release).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('cohere (two files with a fixed checksum)', () => {
+    const [dec, enc] = ASR_TIERS.cohere.files!;
+    const mockHash = RNFS.hash as jest.Mock;
+    const suma = (path: string) =>
+      Promise.resolve(
+        (path.includes('mmproj') ? enc : dec)!.sha256!.toUpperCase(),
+      );
+
+    beforeEach(() => {
+      mockExists.mockResolvedValue(true);
+      mockHash.mockImplementation(suma);
+      mockDownloadFile.mockImplementation(({progress}: any) => {
+        progress({bytesWritten: 1, contentLength: 2});
+        return {promise: Promise.resolve({statusCode: 200})};
+      });
+    });
+
+    it('downloads both and reports one progress', async () => {
+      const seen: number[] = [];
+      await engine.downloadModel('cohere', p => seen.push(p));
+      expect(mockDownloadFile.mock.calls.map(([o]) => o.fromUrl)).toEqual([
+        dec!.url,
+        enc!.url,
+      ]);
+      const total = dec!.bytes + enc!.bytes;
+      expect(ASR_TIERS.cohere.estimatedBytes).toBe(total);
+      expect(seen).toEqual([
+        dec!.bytes / 2 / total,
+        (dec!.bytes + enc!.bytes / 2) / total,
+        1,
+      ]);
+      expect(mockWriteFile).toHaveBeenCalledTimes(1);
+    });
+
+    it('drops everything when a file is not the published one', async () => {
+      mockHash.mockImplementation(p =>
+        p.includes('mmproj') ? Promise.resolve('0'.repeat(64)) : suma(p),
+      );
+      await expect(engine.downloadModel('cohere')).rejects.toThrow('checksum');
+      expect(mockWriteFile).not.toHaveBeenCalled();
+      expect(mockUnlink).toHaveBeenCalledWith(
+        expect.stringMatching(/asr\/cohere$/),
+      );
+    });
+
+    it('is installed only with both files, and opens them', async () => {
+      installed();
+      mockExists.mockImplementation((p: string) =>
+        Promise.resolve(!p.includes('mmproj')),
+      );
+      expect(await engine.isInstalled('cohere')).toBe(false);
+      mockExists.mockResolvedValue(true);
+      expect(await engine.isInstalled('cohere')).toBe(true);
+
+      const cohere = whisperContext();
+      (abrirCohere as jest.Mock).mockResolvedValue(cohere);
+      mockInitWhisper.mockResolvedValue(whisperContext());
+      await engine.preload('cohere');
+      const [a, b] = (abrirCohere as jest.Mock).mock.calls[0];
+      expect(a).toMatch(/asr\/cohere\/cohere-transcribe-2.0-nano-Q8_0.gguf$/);
+      expect(b).toMatch(/asr\/cohere\/mmproj-cohere-/);
+      expect(mockInitWhisper).not.toHaveBeenCalled();
+      // Changing models frees it first.
+      await engine.preload('small');
+      expect(cohere.release).toHaveBeenCalledTimes(1);
+      expect(mockInitWhisper).toHaveBeenCalledTimes(1);
     });
   });
 });

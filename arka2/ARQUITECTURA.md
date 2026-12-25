@@ -45,6 +45,18 @@ que la persona marcó como «no era una orden» y los mensajes copiados de 1.1.2
 - Los servidores remotos de PocketPal siguen en el código, sin entrada en la
   interfaz y cerrados por la puerta.
 
+## Cohere Transcribe
+
+El llama.cpp de llama.rn no conoce este modelo (`cohere_asr_v2`), así que `:arka`
+compila otro, fijado por commit y suma: `src/main/cpp`, `libarka_cohere.so`,
+unos 6 MB. Solo exporta tres funciones y no usa red. `NativeCohere` y `Cohere`
+(`voz/`) lo llaman; `src/services/asr/engines/cohere` le da la forma de un contexto
+de Whisper, y el motor de voz trata los dos igual. Con un idioma que no es, el
+modelo se repite sin fin: se detecta, se prueba sin idioma y, si sigue, se parte
+el trozo.
+
+La primera compilación descarga el código de llama.cpp de GitHub (40 MB).
+
 ## Otras apps
 
 | Entrada             | Quién puede                | Qué hace                                           |
@@ -105,8 +117,8 @@ persona lo toca y lo confirma.
 | ------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Chats                                                         | `chats.json`                                                       | Copiados al historial. El original se queda hasta que la persona lo borra                                                                          |
 | Modelos de chat                                               | `lucia-models/*.gguf`, `hugging-face/`                             | Movidos a `models/local/`                                                                                                                          |
-| Whisper Turbo Q5 y Small Q8                                   | `lucia-models/voice/`                                              | Movidos a `asr/`                                                                                                                                   |
-| Whisper Turbo Q8 y Large, Cohere, otros de voz                | `lucia-models/voice/`                                              | Se quedan; se enseñan y se pueden borrar                                                                                                           |
+| Whisper Turbo Q5, Small Q8 y Cohere (sus dos ficheros)        | `lucia-models/voice/`                                              | Movidos a `asr/`                                                                                                                                   |
+| Whisper Turbo Q8 y Large, otros de voz                        | `lucia-models/voice/`                                              | Se quedan; se enseñan y se pueden borrar                                                                                                           |
 | Descargas a medias                                            | `lucia-models/**/*.part`                                           | Igual                                                                                                                                              |
 | Modelos enlazados                                             | preferencia `linked_models`                                        | Siguen en su carpeta; se nombran. Hay que añadirlos otra vez                                                                                       |
 | Carpeta compartida                                            | preferencia `model_folder`                                         | No se usa ni se toca                                                                                                                               |

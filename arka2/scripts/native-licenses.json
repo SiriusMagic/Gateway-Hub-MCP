@@ -11,6 +11,12 @@
     "file": "node_modules/llama.rn/vendor/llama.cpp/LICENSE"
   },
   {
+    "name": "Cohere Transcribe 2.0 nano (model, downloaded on request)",
+    "version": null,
+    "license": "Apache-2.0",
+    "file": "scripts/licenses/Apache-2.0.txt"
+  },
+  {
     "name": "codec.cpp",
     "version": null,
     "license": "MIT",

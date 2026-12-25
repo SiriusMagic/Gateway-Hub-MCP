@@ -49,11 +49,11 @@ class ModelosAntiguosTest {
         enlaza(Triple("file://${hfF.path}", "Mi modelo/raro.gguf", 64), Triple("content://carpeta/1", "Otro.gguf", 90_000_000))
         pon("voice/ggml-large-v3-turbo-q5_0.bin", turbo); pon("voice/ggml-large-v3-turbo-q8_0.bin", byteArrayOf(1))
         pon("voice/imported/123_ggml-large-v3-turbo-q5_0.bin", turbo); pon("voice/imported/abc_Mi voz.bin", byteArrayOf(1, 2))
-        pon("voice/cohere/cohere-transcribe-2.0-nano-Q8_0.gguf", gguf); pon("model-9.part", byteArrayOf(1))
+        pon("voice/cohere/cohere-transcribe-2.0-nano-Q4_K_M.gguf", gguf); pon("model-9.part", byteArrayOf(1))
         val m = modelos()
         val e = m.estado()
         assertEquals(mapOf(q to "chat", hf to "chat", "voice/ggml-large-v3-turbo-q5_0.bin" to "large-turbo"), e.ids("pendientes"))
-        assertEquals(mapOf("model-9.part" to "A_MEDIAS", "voice/cohere/cohere-transcribe-2.0-nano-Q8_0.gguf" to "NO_SIRVE", "voice/ggml-large-v3-turbo-q8_0.bin" to "NO_SIRVE",
+        assertEquals(mapOf("model-9.part" to "A_MEDIAS", "voice/cohere/cohere-transcribe-2.0-nano-Q4_K_M.gguf" to "NO_SIRVE", "voice/ggml-large-v3-turbo-q8_0.bin" to "NO_SIRVE",
             "voice/imported/123_ggml-large-v3-turbo-q5_0.bin" to "REPETIDO", "voice/imported/abc_Mi voz.bin" to "NO_SIRVE"), e.ids("sobran"))
         assertEquals("Otro.gguf", e.getJSONArray("enlazados").getJSONObject(0).getString("nombre")); assertEquals(1, e.getJSONArray("enlazados").length())
 
@@ -123,5 +123,28 @@ class ModelosAntiguosTest {
         assertTrue(fuera.exists()); assertTrue(File(raiz, "otro.gguf").exists())
         assertTrue(m.borrar("voice/cohere/x.gguf")); assertFalse(x.exists()); assertFalse(File(raiz, "voice").exists()); assertTrue(raiz.exists())
         fuera.delete()
+    }
+
+    /** Cohere son dos ficheros en la misma carpeta: van juntos o no van. */
+    @Test fun los_dos_de_cohere() {
+        val dos = listOf("dec.gguf" to "uno", "mmproj.gguf" to "el otro")
+        val voces = dos.map { (n, t) -> ModelosAntiguos.Voz("cohere", n, t.length.toLong(), suma(t.toByteArray())) }
+        fun m(mueve: (File, File) -> Unit = ModelosAntiguos::renombra) = ModelosAntiguos(app, voces, mueve)
+        val (dec, mmproj) = dos.map { "voice/cohere/${it.first}" }
+        pon(dec, "uno".toByteArray())
+        assertEquals(mapOf(dec to "A_MEDIAS"), m().estado().ids("sobran"))
+        pon(mmproj, "el otro".toByteArray())
+        assertEquals(mapOf(dec to "cohere", mmproj to "cohere"), m().estado().ids("pendientes"))
+
+        val a = File(app.filesDir, "asr/cohere"); val marca = File(a, "model-version.json")
+        m().mover(dec, 1); assertTrue(marca.exists())
+        assertThrows(ModelosAntiguos.Fallo::class.java) { m { _, _ -> throw IOException() }.mover(mmproj, 1) }
+        // Sin la marca, una descarga borraría el que ya está.
+        assertTrue(marca.exists()); assertEquals("uno", File(a, "dec.gguf").readText())
+        assertEquals(mapOf(dec to "cohere", mmproj to "cohere"), m().estado().ids("pendientes"))
+        m().mover(mmproj, 1); assertEquals("el otro", File(a, "mmproj.gguf").readText())
+        assertTrue(m().registrado(dec)); assertTrue(m().registrado(mmproj))
+        assertEquals(0, m().estado().getJSONArray("pendientes").length())
+        pon(dec, "uno".toByteArray()); assertEquals(mapOf(dec to "REPETIDO"), m().estado().ids("sobran"))
     }
 }

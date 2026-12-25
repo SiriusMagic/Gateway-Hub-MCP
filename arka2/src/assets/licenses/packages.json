@@ -224,6 +224,12 @@
    "text": 20
   },
   {
+   "name": "Cohere Transcribe 2.0 nano (model, downloaded on request)",
+   "version": null,
+   "license": "Apache-2.0",
+   "text": 9
+  },
+  {
    "name": "Fraunces (font)",
    "version": null,
    "license": "OFL-1.1",

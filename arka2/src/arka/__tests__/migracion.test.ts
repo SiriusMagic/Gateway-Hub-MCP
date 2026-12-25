@@ -134,6 +134,14 @@ it('el que el motor no abre vuelve a su sitio', async () => {
   expect(nativa.registrado).not.toHaveBeenCalled();
 });
 
+it('los dos ficheros de Cohere se dan por traídos cuando están los dos', async () => {
+  pendientes = [mas('dec', 'cohere'), mas('mmproj', 'cohere')];
+  (asrStore.tierInstalled as jest.Mock).mockResolvedValueOnce(false);
+  await traer();
+  expect(nativa.mover).toHaveBeenCalledTimes(2);
+  expect(nativa.registrado.mock.calls).toEqual([['dec'], ['mmproj']]);
+});
+
 it('no se cruza con una descarga de voz en marcha', async () => {
   pendientes = [mas('t', 'large-turbo')];
   runInAction(() => {

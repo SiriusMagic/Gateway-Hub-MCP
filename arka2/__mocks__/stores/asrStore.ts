@@ -3,7 +3,7 @@ import {makeAutoObservable, runInAction} from 'mobx';
 import {mockModelStore} from './modelStore';
 
 type DownloadState = 'not_installed' | 'downloading' | 'ready' | 'error';
-type AsrTier = 'base' | 'small' | 'large-turbo';
+type AsrTier = 'base' | 'small' | 'large-turbo' | 'cohere';
 type CaptureState =
   | 'idle'
   | 'requesting_perm'
@@ -28,16 +28,19 @@ class MockASRStore {
     base: 'not_installed',
     small: 'not_installed',
     'large-turbo': 'not_installed',
+    cohere: 'not_installed',
   };
   downloadProgress: Record<AsrTier, number> = {
     base: 0,
     small: 0,
     'large-turbo': 0,
+    cohere: 0,
   };
   downloadError: Record<AsrTier, string | null> = {
     base: null,
     small: null,
     'large-turbo': null,
+    cohere: null,
   };
   freeDiskBytes: number | null = null;
   captureState: CaptureState = 'idle';
