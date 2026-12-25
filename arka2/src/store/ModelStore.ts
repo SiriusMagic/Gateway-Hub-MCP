@@ -137,6 +137,9 @@ import {
   readLocalGGUFTensorNames,
   readLocalGGUFTensorTail,
 } from '../utils/ggufHeader';
+import {MotorDelWorkflow, salidaStore} from '../arka/salida';
+import {ID_DEL_WORKFLOW} from '../utils/arka';
+
 import {loadLlamaModelInfo} from 'llama.rn';
 
 /**
@@ -362,6 +365,7 @@ class ModelStore {
       contextId: computed,
       memoryEstimateSettings: computed,
       remoteModels: computed,
+      workflowModels: computed,
       activeDownloads: computed,
     });
     makePersistable(this, {
@@ -2780,7 +2784,8 @@ class ModelStore {
     // Look in local models first, then remote models
     return (
       this.models.find(model => model.id === this.activeModelId) ||
-      this.remoteModels.find(model => model.id === this.activeModelId)
+      this.remoteModels.find(model => model.id === this.activeModelId) ||
+      this.workflowModels.find(model => model.id === this.activeModelId)
     );
   }
 
@@ -2872,6 +2877,23 @@ class ModelStore {
     return models;
   }
 
+  /** «Tu Workflow», con la salida a internet encendida; si no, ninguno. */
+  get workflowModels(): Model[] {
+    const modelo = salidaStore.modelo;
+    if (!modelo) {
+      return [];
+    }
+    const nombre = uiStore.l10n.arka.exit.workflow;
+    return [
+      createRemoteModel({
+        serverId: ID_DEL_WORKFLOW,
+        serverName: nombre,
+        remoteModelId: modelo,
+        modelName: `${nombre} · ${modelo}`,
+      }),
+    ];
+  }
+
   setActiveModel(modelId: string) {
     this.activeModelId = modelId;
   }
@@ -2889,6 +2911,15 @@ class ModelStore {
 
     // Release any existing context (local or remote)
     await this.releaseContext();
+
+    if (model.serverId === ID_DEL_WORKFLOW) {
+      runInAction(() => {
+        this.engine = new MotorDelWorkflow(() => uiStore.l10n);
+        this.activeRemoteBinding = undefined;
+        this.setActiveModel(model.id);
+      });
+      return;
+    }
 
     const apiKey = await serverStore.getApiKey(model.serverId);
     const server = serverStore.servers.find(s => s.id === model.serverId);
@@ -3612,7 +3643,7 @@ class ModelStore {
           !isDraftOnlyModel(model),
       ),
     );
-    return [...localAvailable, ...this.remoteModels];
+    return [...localAvailable, ...this.remoteModels, ...this.workflowModels];
   }
 
   setInferencing(value: boolean) {

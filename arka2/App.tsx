@@ -20,6 +20,7 @@ import {
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
 
+import {avisarDelBorrado, salidaStore} from './src/arka/salida';
 import {asrStore, ttsStore, uiStore} from './src/store';
 import {useTheme} from './src/hooks';
 import {useNavigationBarAppearance} from './src/hooks/useNavigationBarAppearance';
@@ -44,6 +45,7 @@ import {
   SettingsScreen,
   BenchmarkScreen,
   AboutScreen,
+  ArkaScreen,
 
   // Dev tools screen. Only available in debug mode.
   DevToolsScreen,
@@ -97,6 +99,11 @@ const App = observer(() => {
     asrStore.init().catch(() => {
       // init() swallows its own errors; catch to satisfy no-floating-promises.
     });
+    // Solo lee lo guardado: no sale nada.
+    salidaStore
+      .cargar()
+      .then(() => avisarDelBorrado(uiStore.l10n))
+      .catch(() => {});
   }, []);
 
   return (
@@ -171,6 +178,12 @@ const App = observer(() => {
                             headerStyle: styles.headerWithoutDivider,
                             title: currentL10n.screenTitles.appInfo,
                           }}
+                        />
+
+                        <Drawer.Screen
+                          name={ROUTES.ARKA}
+                          component={gestureHandlerRootHOC(ArkaScreen)}
+                          options={{headerStyle: styles.headerWithoutDivider}}
                         />
 
                         {/* Only show Dev Tools screen in debug mode */}

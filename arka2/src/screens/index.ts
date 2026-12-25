@@ -1,4 +1,5 @@
 export * from './AboutScreen';
+export * from './ArkaScreen';
 export * from './BenchmarkScreen';
 export * from './ChatScreen';
 export * from './ModelsScreen';

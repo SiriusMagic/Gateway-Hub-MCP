@@ -7,6 +7,8 @@ export const ROUTES = {
   BENCHMARK: 'Benchmark',
   SETTINGS: 'Settings',
   APP_INFO: 'App Info',
+  /** Las páginas de Arka: se abren desde Ajustes, no están en el menú. */
+  ARKA: 'Arka',
 
   // Dev tools route. Only available in debug mode.
   DEV_TOOLS: 'Dev Tools',

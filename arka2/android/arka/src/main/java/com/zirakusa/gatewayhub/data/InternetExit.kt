@@ -102,9 +102,15 @@ object InternetExit {
         return true
     }
 
-    /** Guarda la clave que la persona escribió para la dirección ya guardada. Null si se guardó. */
-    fun saveKey(context: Context, key: String): ExitRules.Problem? =
-        if (key.isBlank()) ExitRules.Problem.KEY else save(context, address(context), model(context), key)
+    /** Scheme, host and port the key would go to, or empty when no address is saved. */
+    fun origin(context: Context): String = ExitRules.endpoint(address(context))?.let(ExitRules::origin).orEmpty()
+
+    /** Keeps the key typed for [origin]; refused when the saved address is another server's by now. Null when saved. */
+    fun saveKey(context: Context, key: String, origin: String): ExitRules.Problem? = when {
+        key.isBlank() -> ExitRules.Problem.KEY
+        origin.isEmpty() || origin != origin(context) -> ExitRules.Problem.ADDRESS
+        else -> save(context, address(context), model(context), key)
+    }
 
     /** Corta lo que esté en marcha sin apagar la salida («Detener»). */
     fun cut() = NetGate.cutExit()
@@ -117,14 +123,14 @@ object InternetExit {
 
     /**
      * One chat completions call with the person's model; blocking (off the main thread). [body] is the request without a
-     * model; its texts go through [ExitFilter] first ([ExitBody]).
+     * model; its texts go through [ExitFilter] first ([ExitBody]). [cortado]: the person stopped it before it was sent.
      */
-    fun chat(context: Context, body: String): String {
+    fun chat(context: Context, body: String, cortado: () -> Boolean = { false }): String {
         if (!on(context)) throw Failed(Failure.OFF)
         val endpoint = ExitRules.endpoint(address(context))?.takeIf { configured(context) } ?: throw Failed(Failure.OFF)
         val key = if (prefs(context).getString("key_origin", null) == ExitRules.origin(endpoint)) secret(context).load() else null
         try {
-            return NetGate.exit(context, URL(endpoint), ExitBody.chat(body, model(context)), { c ->
+            return NetGate.exit(context, URL(endpoint), ExitBody.chat(body, model(context)), cortado, { c ->
                 c.connectTimeout = 20_000
                 c.readTimeout = 180_000
                 key?.let { c.setRequestProperty("Authorization", "Bearer $it") }

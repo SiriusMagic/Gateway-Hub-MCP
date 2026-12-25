@@ -27,7 +27,10 @@ const sinComentarios = (texto: string) =>
   texto.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 
 const js = ['App.tsx', 'index.js', ...listar('src', /\.(ts|tsx|js)$/)];
-const nativo = listar('android/app/src/main', /\.(kt|java|cpp|h|xml)$/);
+const nativo = [
+  ...listar('android/app/src/main', /\.(kt|java|cpp|h|xml)$/),
+  ...listar('android/arka/src/main', /\.(kt|java|cpp|h|xml)$/),
+];
 
 const conPatron = (rutas: string[], patron: RegExp) =>
   rutas.filter(ruta => patron.test(sinComentarios(leer(ruta))));
@@ -96,6 +99,31 @@ describe('red', () => {
     );
   });
 
+  it('Android solo abre conexiones en sus puertas', () => {
+    expect(
+      conPatron(
+        nativo,
+        /openConnection\(|openStream\(|OkHttpClient\.Builder|\.newCall\(|\bSocket\(/,
+      ).sort(),
+    ).toEqual(NATIVO_CON_RED);
+  });
+
+  it('la salida a internet se prepara antes de cerrar java.net.URL', () => {
+    const app = leer(
+      'android/app/src/main/java/com/zirakusa/arka/MainApplication.kt',
+    );
+    const preparar = app.indexOf('Arranque.preparar(this)');
+    expect(preparar).toBeGreaterThan(app.indexOf('super.onCreate()'));
+    expect(preparar).toBeLessThan(app.indexOf('PuertaUrl.instalar()'));
+  });
+
+  it('la clave de la salida no pasa por JavaScript', () => {
+    expect(
+      conPatron(js, /Authorization|Bearer/i).filter(r => /arka/i.test(r)),
+    ).toEqual([]);
+    expect(leer('src/specs/NativeArkaSalida.ts')).not.toMatch(/clave: string/);
+  });
+
   it('no nombra servidores fuera de los revisados', () => {
     const hosts = new Set(
       js.flatMap(ruta =>
@@ -109,6 +137,15 @@ describe('red', () => {
     expect([...hosts].sort()).toEqual(HOSTS_REVISADOS);
   });
 });
+
+const NATIVO_CON_RED = [
+  // Hugging Face, tras un toque de la persona.
+  'android/app/src/main/java/com/zirakusa/arka/download/DownloadEngine.kt',
+  'android/app/src/main/java/com/zirakusa/arka/red/NetGate.kt',
+  'android/app/src/main/java/com/zirakusa/arka/red/PuertaUrl.kt',
+  // «Salida a internet»: el servidor de la persona, apagada de fábrica.
+  'android/arka/src/main/java/com/zirakusa/gatewayhub/data/NetGate.kt',
+];
 
 /** Los que no son de Hugging Face son enlaces que abre el navegador. */
 const HOSTS_REVISADOS = ['github.com', 'huggingface.co'];

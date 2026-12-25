@@ -53,6 +53,7 @@ import {
   removeThinkingParts,
   visibleStepContent,
 } from '../utils/chat';
+import {modeloDelWorkflow} from '../utils/arka';
 import {acquireKeepAwake} from '../utils/keepAwake';
 import {vtrace} from '../utils/voiceTrace';
 import {LLAMARN_ERROR_PATTERNS} from '../utils/llamaRnErrors';
@@ -165,13 +166,15 @@ const prepareCompletion = async ({
 
   // Talent-contributed system-prompt fragments (e.g. search grounding). Kept on
   // the initial messages array so they persist across every follow-up tool turn.
+  // Tu Workflow no tiene herramientas: tampoco se le habla de ellas.
+  const workflow = modeloDelWorkflow(modelStore.activeModel);
   const sessionToolNames = (
     (sessionCompletionSettings?.tools as ToolDefinition[] | undefined) ?? []
   ).map(tool => tool.function?.name ?? '');
-  const systemPromptFragments = collectSystemPromptFragments(sessionToolNames, {
-    now: new Date(),
-    maxToolTurns: DEFAULT_MAX_TURNS,
-  });
+  const systemPromptFragments = collectSystemPromptFragments(
+    workflow ? [] : sessionToolNames,
+    {now: new Date(), maxToolTurns: DEFAULT_MAX_TURNS},
+  );
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
     ...chatMessages,
@@ -268,6 +271,7 @@ const prepareCompletion = async ({
       // partial content.
       multimodal: hasImages,
       ...(spoken ? {spoken: true} : {}),
+      ...(workflow ? {workflow} : {}),
     },
   };
 

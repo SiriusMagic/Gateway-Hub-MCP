@@ -18,7 +18,9 @@ import com.zirakusa.arka.ordenes.ArkaBrainPackage
 import com.zirakusa.arka.red.ArkaNetGatePackage
 import com.zirakusa.arka.red.NetGate
 import com.zirakusa.arka.red.PuertaUrl
+import com.zirakusa.arka.salida.ArkaSalidaPackage
 import com.zirakusa.arka.speech.SpeechPlaybackPackage
+import com.zirakusa.gatewayhub.Arranque
 
 class MainApplication : Application(), ReactApplication {
 
@@ -35,6 +37,7 @@ class MainApplication : Application(), ReactApplication {
               add(SpeechPlaybackPackage())
               add(ArkaNetGatePackage())
               add(ArkaBrainPackage())
+              add(ArkaSalidaPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"
@@ -50,6 +53,9 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    // Lo primero: borrar las credenciales de versiones antiguas, y preparar la
+    // salida a internet antes de que PuertaUrl cierre java.net.URL.
+    Arranque.preparar(this)
     // La red va por una sola puerta. En desarrollo no se instala: Metro
     // necesita HTTP y WebSocket con el equipo.
     if (!BuildConfig.DEBUG) {

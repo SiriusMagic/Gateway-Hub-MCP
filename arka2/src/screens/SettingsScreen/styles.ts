@@ -55,6 +55,7 @@ export const createStyles = (theme: Theme) =>
       //marginVertical: 8,
       //height: 40,
     },
+    enlace: {paddingHorizontal: 0},
     textInput: {
       marginVertical: 8,
     },

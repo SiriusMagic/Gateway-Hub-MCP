@@ -24,6 +24,20 @@ export const ArkaNombre: React.FC<{message: MessageType.Any}> = ({message}) => {
   );
 };
 
+/** Lo contestó tu Workflow, fuera del teléfono: «Tu Workflow · mi-modelo». */
+export const WorkflowNombre: React.FC<{message: MessageType.Any}> = ({
+  message,
+}) => {
+  const l10n = useContext(L10nContext);
+  const estilos = crear(useTheme());
+  const modelo = message.metadata?.workflow;
+  return modelo ? (
+    <Text variant="labelSmall" style={estilos.nombre} testID="workflow-nombre">
+      {`${l10n.arka.exit.workflow} · ${modelo}`}
+    </Text>
+  ) : null;
+};
+
 /** Lo que falta. Lo hecho no lleva nada: solo lo dice el texto. */
 export const ArkaEstado: React.FC<{message: MessageType.Any}> = ({message}) => {
   const l10n = useContext(L10nContext);

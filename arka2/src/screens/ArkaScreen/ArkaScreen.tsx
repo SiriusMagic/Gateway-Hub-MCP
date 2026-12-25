@@ -1,0 +1,76 @@
+import React, {useContext, useEffect} from 'react';
+import {BackHandler, ScrollView} from 'react-native';
+
+import {
+  useIsFocused,
+  useNavigation,
+  useRoute,
+  type NavigationProp,
+  type ParamListBase,
+} from '@react-navigation/native';
+import {IconButton} from 'react-native-paper';
+
+import {L10nContext} from '../../utils';
+import {ROUTES} from '../../utils/navigationConstants';
+import type {Translations} from '../../locales/types';
+
+import {useEstilos} from './piezas';
+import {SalidaPage} from './SalidaPage';
+
+/** Las páginas que se abren desde Ajustes › Arka. */
+export const PAGINAS = {
+  salida: {Pagina: SalidaPage, titulo: (l: Translations) => l.arka.exit.title},
+};
+
+export type PaginaDeAjustes = keyof typeof PAGINAS;
+
+const Volver: React.FC<{texto: string; alTocar: () => void}> = ({
+  texto,
+  alTocar,
+}) => (
+  <IconButton
+    icon="arrow-left"
+    accessibilityLabel={texto}
+    testID="arka-volver"
+    onPress={alTocar}
+  />
+);
+
+export const ArkaScreen: React.FC = () => {
+  const l10n = useContext(L10nContext);
+  const estilos = useEstilos();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const enfocada = useIsFocused();
+  const pagina =
+    (useRoute().params as {pagina?: PaginaDeAjustes} | undefined)?.pagina ??
+    'salida';
+  const {Pagina, titulo} = PAGINAS[pagina];
+
+  useEffect(() => {
+    const volver = () => navigation.navigate(ROUTES.SETTINGS);
+    navigation.setOptions({
+      title: titulo(l10n),
+      headerLeft: () => (
+        <Volver texto={l10n.screenTitles.settings} alTocar={volver} />
+      ),
+    });
+    if (!enfocada) {
+      return;
+    }
+    const atras = BackHandler.addEventListener('hardwareBackPress', () => {
+      volver();
+      return true;
+    });
+    return () => atras.remove();
+  }, [navigation, titulo, l10n, enfocada]);
+
+  // Al salir se desmonta: la próxima vez se lee de nuevo lo guardado.
+  return enfocada ? (
+    <ScrollView
+      style={estilos.pantalla}
+      contentContainerStyle={estilos.lista}
+      keyboardShouldPersistTaps="handled">
+      <Pagina key={pagina} />
+    </ScrollView>
+  ) : null;
+};

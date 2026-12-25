@@ -13,7 +13,7 @@ const nativa = nativaReal as unknown as Record<string, jest.Mock>;
 
 it('enseña y guarda «Órdenes en el chat» y «Permitir MCP local»', async () => {
   nativa.mcpLocal.mockResolvedValue(true);
-  const {getByTestId} = render(<ArkaSettings />);
+  const {getByTestId} = render(<ArkaSettings />, {withNavigation: true});
   await act(async () => {});
   expect(getByTestId('arka-ordenes-switch').props.value).toBe(true);
   expect(getByTestId('arka-mcp-switch').props.value).toBe(true);
