@@ -46,7 +46,7 @@ servicios exigen a quien los llame:
 
 ## Cambios
 
-2.2.0-a2 no pide ninguno nuevo ni cambia qué apps ve Arka. «Revisar una app» usa las que
+2.2.0 no pide ninguno nuevo ni cambia qué apps ve Arka. «Revisar una app» usa las que
 ya veía (las que tienen icono) y el selector de Android. Quién tiene activa la
 Accesibilidad, la lectura de notificaciones o la administración lo puede leer
 cualquier app sin permiso.

@@ -1,3 +1,17 @@
+## 2.2.0 (versionCode 104)
+
+- **Revisar una app:** dice en palabras qué puede hacer una app instalada o un APK, APKS, APKM o XAPK, sin abrirla.
+- **Quién manda en tu teléfono ahora:** qué apps tienen la Accesibilidad, leen tus avisos o administran el teléfono.
+- **No dice si es un virus:** enseña lo que la app puede pedir y avisa de combinaciones que dan que pensar.
+- **Ocupa unos 270 MB instalada:** más el modelo, si lo usas. Solo teléfonos de 64 bits.
+- El detalle: firma, permisos, archivos, direcciones web y clases. El informe se copia o se comparte si tú quieres.
+- «Analiza un apk» y «qué puede hacer la app WhatsApp» la abren desde el chat.
+
+Sin internet y sin permisos nuevos. No mira el código, el JavaScript compilado ni las bibliotecas nativas por dentro, y no lista
+las apps sin icono.
+
+El propietario recibió la versión de prueba 2.2.0-a2 y dio el visto bueno para publicarla. Esta solo cambia el número de versión.
+
 ## 2.1.0 (versionCode 102)
 
 - **Código, un agente que escribe páginas web:** le dices qué quieres y el modelo del teléfono lo hace, sin internet.

@@ -4,6 +4,11 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.2.0 (versionCode 104)
+
+La 2.2.0-a2 con el número definitivo. El propietario la recibió y dio el visto bueno para
+publicarla.
+
 ## 2.2.0-a2 (versionCode 103), de prueba
 
 - **Revisar una app**, en el menú. Se elige un APK, APKS, APKM o XAPK, o una app

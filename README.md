@@ -7,7 +7,7 @@ Stone, Notas o Reloj, si se lo permites. No tiene cuentas, anuncios ni estadíst
 
 ## Descarga
 
-[Arka 2.1.0](arka2/android/Arka-2.1.0.apk) (versionCode 102, 91 MB). Android 8 o posterior, **solo teléfonos de 64 bits
+[Arka 2.2.0](arka2/android/Arka-2.2.0.apk) (versionCode 104, 91 MB). Android 8 o posterior, **solo teléfonos de 64 bits
 (arm64-v8a)**. Se instala encima de 1.1.2: mismo paquete `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256
 `63c0404f…f09df986cd`).
 
@@ -31,6 +31,8 @@ El propietario la probó en su teléfono y dice que todo funciona. Cambios: [`CH
   español e inglés; las órdenes se dan en español.
 - **Asistente del teléfono (opcional):** si la eliges en los ajustes de Android, el gesto del asistente abre un panel de voz
   desde abajo. Con el teléfono bloqueado no hace nada; llamar, escribir a alguien o borrar se confirma tocando «Sí».
+- **Revisar una app:** dice en palabras qué puede hacer una app instalada o un APK, sin abrirla ni instalarla, y qué apps
+  tienen ahora la Accesibilidad, las notificaciones o la administración del teléfono. No dice si es un virus.
 - **Código:** pides una página web y el modelo del teléfono escribe sus archivos, sin internet. Se ve funcionando y aislada,
   con los cambios línea a línea; nada se guarda solo y cada petición se puede deshacer. Abre y guarda ZIP.
 - **Voz sin conexión:** Whisper o Cohere Transcribe, que se descargan desde la app y se comprueban.
