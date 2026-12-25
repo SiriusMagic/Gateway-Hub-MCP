@@ -225,10 +225,36 @@ it('lo que acaba de crear no se borra ni se pregunta', async () => {
   const p = proyecto({}, true);
   const {engine} = modelo([
     {usa: [['write_file', {path: 'a.txt', content: '1'}]]},
-    {usa: [['delete_file', {path: 'a.txt'}]]},
+    {usa: [['delete_file', {path: './a.txt'}]]},
   ]);
   expect((await hacer(p, engine)).cambios).toHaveLength(1);
   expect(p.manos.borrar).not.toHaveBeenCalled();
+});
+
+it('una pregunta se contesta y no se repasa', async () => {
+  const p = proyecto({'a.txt': '1'});
+  const {engine, visto} = modelo([
+    {usa: [['read_file', {path: 'a.txt'}]]},
+    {dice: 'Pone 1.'},
+  ]);
+  expect(await hacer(p, engine, {pide: '¿Qué pone?'})).toMatchObject({
+    final: 'bien',
+    cambios: [],
+    dice: 'Pone 1.',
+  });
+  expect(visto).toHaveLength(2);
+});
+
+it('si el repaso dice que falta algo y no lo hace, se le pide una vez', async () => {
+  const p = proyecto({'a.txt': '1'});
+  const {engine, visto} = modelo([
+    {dice: 'Hecho.'},
+    {dice: '- El precio: FALTA'},
+    {usa: [['edit_file', {path: 'a.txt', old_text: '1', new_text: '2'}]]},
+    {dice: 'FALTA'},
+  ]);
+  expect((await hacer(p, engine)).cambios).toHaveLength(1);
+  expect(visto).toHaveLength(4);
 });
 
 it('una herramienta inventada no hace nada', async () => {

@@ -136,6 +136,8 @@ const QUE: Record<string, Paso['que']> = {
   delete_file: 'borra',
 };
 
+const sinPunto = (ruta: string) => ruta.replace(/^\.\//, '');
+
 /** Los archivos cambiados, como se le cuentan al modelo. */
 const contar = (cambios: Cambio[]): string =>
   cambios.length === 0
@@ -212,7 +214,7 @@ export async function trabajar({
       // se le pregunta a nadie.
       if (
         (await manos.cambiados()).some(
-          c => c.nombre === archivo && c.que === 'nuevo',
+          c => c.nombre === sinPunto(archivo) && c.que === 'nuevo',
         )
       ) {
         return {bien: false, texto: 'ERROR: lo acabas de crear; no se borra'};
@@ -246,7 +248,7 @@ export async function trabajar({
         return {type: 'error', summary: 'parado', errorMessage: 'parado'};
       }
       const {bien, texto} = await hacer(cual, datos);
-      const archivo = String(datos.path ?? '').replace(/^\.\//, '');
+      const archivo = sinPunto(String(datos.path ?? ''));
       if (bien) {
         ultimoError = '';
         veces = 0;
@@ -390,6 +392,16 @@ export async function trabajar({
     const dicho = primera.r?.content || primera.r?.text || '';
     if (primera.final !== 'bien' && primera.final !== 'cortado') {
       return await acabar(primera.final, dicho);
+    }
+
+    // Una pregunta contestada no se repasa: al repasar cambiaba algo.
+    if (
+      primera.final === 'bien' &&
+      !tocado &&
+      fallidos.size === 0 &&
+      /^\s*¿|\?\s*$/.test(pide)
+    ) {
+      return await acabar('bien', dicho);
     }
 
     // Un repaso, y solo uno, contra los archivos.
