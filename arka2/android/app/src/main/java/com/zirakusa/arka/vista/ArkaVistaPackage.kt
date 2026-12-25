@@ -25,10 +25,9 @@ class ArkaVistaManager : SimpleViewManager<VistaAislada>(), ArkaVistaAisladaMana
 
     override fun createViewInstance(context: ThemedReactContext) = VistaAislada(context).also { v ->
         pedidos[v] = Pedido()
-        v.alAvisar = { a ->
-            val superficie = UIManagerHelper.getSurfaceId(v)
-            UIManagerHelper.getEventDispatcherForReactTag(context, v.id)?.dispatchEvent(Aviso(superficie, v.id, a.name))
-        }
+        fun da(e: (Int) -> Event<*>) { UIManagerHelper.getEventDispatcherForReactTag(context, v.id)?.dispatchEvent(e(UIManagerHelper.getSurfaceId(v))) }
+        v.alAvisar = { a -> da { Aviso(it, v.id, a.name) } }
+        v.alFallar = { que, linea -> da { Fallo(it, v.id, que, linea) } }
     }
 
     override fun setHtml(view: VistaAislada, value: String?) { pedidos[view]?.let { if (it.html != value.orEmpty()) { it.html = value.orEmpty(); it.nuevo = true } } }
@@ -44,6 +43,12 @@ class ArkaVistaManager : SimpleViewManager<VistaAislada>(), ArkaVistaAisladaMana
     private class Aviso(superficie: Int, vista: Int, private val que: String) : Event<Aviso>(superficie, vista) {
         override fun getEventName() = "topAviso"
         override fun getEventData() = Arguments.createMap().apply { putString("que", que) }
+    }
+
+    private class Fallo(superficie: Int, vista: Int, private val que: String, private val linea: Int) : Event<Fallo>(superficie, vista) {
+        override fun getEventName() = "topFallo"
+        override fun canCoalesce() = false
+        override fun getEventData() = Arguments.createMap().apply { putString("que", que); putInt("linea", linea) }
     }
 
     companion object { const val NOMBRE = "ArkaVistaAislada" }

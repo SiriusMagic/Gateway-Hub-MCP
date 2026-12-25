@@ -37,6 +37,11 @@ class VistaAislada internal constructor(context: Context, private val sabe: (Str
     enum class Aviso { SIN_JS, CAIDA }
     var alAvisar: (Aviso) -> Unit = {}
 
+    /** Un error de la página ([Fallos]) y su línea, contando desde la primera de la página; 0 si no se sabe. */
+    var alFallar: (String, Int) -> Unit = { _, _ -> }
+    internal var fallos = Fallos { _, _ -> }
+        private set
+
     internal var web: WebView? = null
         private set
     private var vuelta = 0
@@ -44,6 +49,8 @@ class VistaAislada internal constructor(context: Context, private val sabe: (Str
     fun ensenar(html: String, conJs: Boolean) {
         val js = conJs && sabe(WebViewFeature.DOCUMENT_START_SCRIPT)
         quitar()
+        val delante = Documento.lineasDelante(html, js)
+        fallos = Fallos { que, linea -> alFallar(que, maxOf(0, linea - delante)) }
         val w = WebView(context).also { cerrar(it, js); web = it }
         addView(w, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         if (js) antes(w)
@@ -100,7 +107,7 @@ class VistaAislada internal constructor(context: Context, private val sabe: (Str
         w.setBackgroundColor(0)
         w.setDownloadListener { _, _, _, _, _ -> }
         w.webViewClient = Cliente()
-        w.webChromeClient = Ventana
+        w.webChromeClient = Ventana(fallos)
     }
 
     private inner class Cliente : WebViewClient() {
@@ -115,14 +122,32 @@ class VistaAislada internal constructor(context: Context, private val sabe: (Str
     }
 
     internal companion object {
+        const val MAX_FALLOS = 20
+        const val MAX_LETRAS = 300
+
         /** Lo que ya está dentro de la página sigue; a lo demás, nada. */
         fun respuesta(url: Uri): WebResourceResponse? =
             if (url.scheme?.lowercase() in setOf("data", "blob", "about")) null
             else WebResourceResponse("text/plain", "utf-8", 403, "No", emptyMap(), ByteArrayInputStream(ByteArray(0)))
     }
 
-    /** Ni permisos, ni archivos, ni ventanas, ni diálogos, ni registro. */
-    internal object Ventana : WebChromeClient() {
+    /**
+     * Los errores de la página, para enseñarlos. Es lo que el WebView ya escribe en su consola cuando nadie lo recoge: la
+     * página no recibe ningún objeto ni programa para hablar con Arka. Es texto de fuera: pocos, cortos y sin repetir.
+     */
+    internal class Fallos(private val dice: (String, Int) -> Unit) {
+        private val vistos = HashSet<Pair<String, Int>>()
+        fun oye(m: ConsoleMessage) {
+            if (m.messageLevel() != ConsoleMessage.MessageLevel.ERROR || vistos.size >= MAX_FALLOS) return
+            val que = m.message().orEmpty().take(MAX_LETRAS).replace(Regex("[\\p{Cntrl}\\p{Cf}\\s]+"), " ").trim()
+            // De un programa hecho al vuelo, la línea no es de la página.
+            val linea = if (m.sourceId().orEmpty().startsWith("about:")) m.lineNumber() else 0
+            if (que.isNotEmpty() && vistos.add(que to linea)) dice(que, linea)
+        }
+    }
+
+    /** Ni permisos, ni archivos, ni ventanas, ni diálogos. */
+    internal class Ventana(private val fallos: Fallos) : WebChromeClient() {
         override fun onPermissionRequest(request: PermissionRequest) = request.deny()
         override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) = callback.invoke(origin, false, false)
         override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean { callback.onReceiveValue(null); return true }
@@ -131,6 +156,6 @@ class VistaAislada internal constructor(context: Context, private val sabe: (Str
         override fun onJsConfirm(view: WebView, url: String?, message: String?, result: JsResult): Boolean { result.cancel(); return true }
         override fun onJsPrompt(view: WebView, url: String?, message: String?, defaultValue: String?, result: JsPromptResult): Boolean { result.cancel(); return true }
         override fun onJsBeforeUnload(view: WebView, url: String?, message: String?, result: JsResult): Boolean { result.confirm(); return true }
-        override fun onConsoleMessage(message: ConsoleMessage) = true
+        override fun onConsoleMessage(message: ConsoleMessage): Boolean { fallos.oye(message); return true }
     }
 }

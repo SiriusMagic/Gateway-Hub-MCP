@@ -22,8 +22,13 @@ internal object Documento {
         "<body><iframe sandbox=\"${if (conJs) "allow-scripts" else ""}\" srcdoc=\"${atributo(dentro(html, conJs))}\"></iframe></body></html>"
 
     /** Lo nuestro va lo primero, delante de lo que traiga la página: un `<head>` dentro de un comentario no lo esconde. */
-    fun dentro(html: String, conJs: Boolean): String = "<!DOCTYPE html>${cabeza(conJs)}" +
-        (if (conJs) "<script>$ANTES</script>" else "") + AJUSTE + (if (ENTERO.containsMatchIn(html)) "" else SUELTO) + limpia(html)
+    fun dentro(html: String, conJs: Boolean): String = delante(html, conJs) + limpia(html)
+
+    private fun delante(html: String, conJs: Boolean) = "<!DOCTYPE html>${cabeza(conJs)}" +
+        (if (conJs) "<script>$ANTES</script>" else "") + AJUSTE + (if (ENTERO.containsMatchIn(html)) "" else SUELTO)
+
+    /** Las líneas nuestras que van antes de la primera de la página: lo que hay que restar a la de un error. */
+    fun lineasDelante(html: String, conJs: Boolean) = delante(html, conJs).count { it == '\n' }
 
     /**
      * Ni enlaces de cabecera ni marcos: una `<link>` puede preguntar por un nombre de internet sin que la CSP lo impida, y

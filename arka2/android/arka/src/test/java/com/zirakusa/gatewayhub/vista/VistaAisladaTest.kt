@@ -2,6 +2,7 @@ package com.zirakusa.gatewayhub.vista
 
 import android.net.Uri
 import android.view.View
+import android.webkit.ConsoleMessage
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
@@ -109,5 +110,22 @@ class VistaAisladaTest {
         assertTrue(shadowOf(dos).webViewClient.onRenderProcessGone(dos, fin))
         assertNull(v.web); assertEquals(0, v.childCount); assertEquals(listOf(Aviso.CAIDA), avisos)
         v.quitar(); v.quitar()
+    }
+
+    /** Los errores salen por la consola del WebView: la página no recibe nada para hablar con Arka. */
+    @Test fun losErroresDeLaPagina() {
+        val v = moderna; val oidos = mutableListOf<Pair<String, Int>>(); v.alFallar = { q, l -> oidos += q to l }
+        val html = "<!DOCTYPE html>\n<script>x()</script>"
+        v.ensenar(html, true); val c = shadowOf(v.web!!).webChromeClient!!
+        val linea = v.doc().data!!.substringAfter("srcdoc=\"").lines().indexOfFirst { "x()" in it } + 1
+        fun dice(q: String, l: Int, de: String = "about:srcdoc", n: ConsoleMessage.MessageLevel = ConsoleMessage.MessageLevel.ERROR) = assertTrue(c.onConsoleMessage(ConsoleMessage(q, de, l, n)))
+        dice("Uncaught ReferenceError: x is not defined", linea); dice("Uncaught ReferenceError: x is not defined", linea)
+        dice("hola", 1, n = ConsoleMessage.MessageLevel.LOG); dice("ojo", 1, n = ConsoleMessage.MessageLevel.WARNING); dice("  \n", 1)
+        dice("al vuelo", 7, de = "blob:null/1"); dice("nuestro", 1); dice("largo\n\u202e" + "a".repeat(9999), linea)
+        assertEquals(listOf("Uncaught ReferenceError: x is not defined" to 2, "al vuelo" to 0, "nuestro" to 0, "largo " + "a".repeat(293) to 2), oidos)
+        repeat(500) { dice("e$it", 1) }; assertEquals(VistaAislada.MAX_FALLOS, oidos.size)
+        v.ensenar(html, true); shadowOf(v.web!!).webChromeClient!!.onConsoleMessage(ConsoleMessage("otra", "about:srcdoc", linea, ConsoleMessage.MessageLevel.ERROR))
+        assertEquals("otra" to 2, oidos.last())
+        assertTrue(antes.all { shadowOf(it).getJavascriptInterface("arka") == null })
     }
 }
