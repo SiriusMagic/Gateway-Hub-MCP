@@ -30,6 +30,7 @@ const estado = {
   nombre: 'El viejo',
   modelo: 'Qwen',
   contexto: 8192,
+  directo: false,
 };
 const usar = jest.fn();
 const motor = (hay = true) =>

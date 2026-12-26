@@ -68,10 +68,12 @@ export const ServidorPage: React.FC = observer(() => {
       try {
         dicho = await accion();
       } catch (e) {
-        dicho = {
-          texto: falloDelServidor(motivoDelServidor(e), l10n),
-          fallo: true,
-        };
+        const motivo = motivoDelServidor(e);
+        // «Cancelar» mientras se esperaba a entrar en la red.
+        dicho =
+          motivo === 'CUT'
+            ? undefined
+            : {texto: falloDelServidor(motivo, l10n), fallo: true};
       }
       await servidorStore.cargar().catch(() => {});
       if (viva.current) {
@@ -273,6 +275,13 @@ export const ServidorPage: React.FC = observer(() => {
           />
         ) : null}
       </Tarjeta>
+      {estado.emparejado && estado.directo ? (
+        <Tarjeta titulo={textos.directTitle}>
+          <Text variant="bodyMedium" style={estilos.detalle}>
+            {textos.directHow}
+          </Text>
+        </Tarjeta>
+      ) : null}
       <Tarjeta titulo={textos.useTitle}>
         <Text variant="bodyMedium" style={estilos.detalle}>
           {textos.useWhat}

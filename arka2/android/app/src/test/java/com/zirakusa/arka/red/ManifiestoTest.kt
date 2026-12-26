@@ -157,6 +157,8 @@ class ManifiestoTest {
         val DE_LA_BASE = listOf(
             "android.permission.ACCESS_NETWORK_STATE",
             "android.permission.CAMERA",
+            // La red directa del teléfono servidor. Sin ubicación ni «dispositivos cercanos».
+            "android.permission.CHANGE_NETWORK_STATE",
             "android.permission.FOREGROUND_SERVICE",
             "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
             "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",

@@ -2723,6 +2723,9 @@ class ModelStore {
   };
 
   private releaseEngine = async (clearActiveModel: boolean) => {
+    if (this.engine instanceof MotorDelServidor) {
+      servidorStore.soltar();
+    }
     if (!this.context) {
       // For remote models or deletion scenarios, clear engine and state
       if (this.engine || clearActiveModel) {

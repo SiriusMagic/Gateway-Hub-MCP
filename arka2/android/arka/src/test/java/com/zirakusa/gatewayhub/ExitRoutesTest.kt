@@ -58,7 +58,7 @@ class ExitRoutesTest {
     }
 
     /**
-     * The other door: the person's own paired phone, on the Wi-Fi of the house. It carries the chat as it is, so it stays shut to
+     * The other door: the person's own paired phone, on the Wi-Fi of the house or on the network that phone creates. It carries the chat as it is, so it stays shut to
      * everything else: one file opens the socket, one decides where to, and only what the interface was asked for goes through.
      */
     @Test fun theOtherPhoneIsTheOnlyOtherDoor() {
@@ -67,7 +67,11 @@ class ExitRoutesTest {
         assertEquals(listOf("Cliente.kt", "PortScanner.kt"), where("InetSocketAddress\\("))
         assertEquals(listOf("Cliente.kt", "TelefonoServidor.kt"), where("\\bLlamada\\("))
         assertEquals(emptyList<String>(), where("[^a-zA-Z]TelefonoServidor\\(").filter { it != "TelefonoServidor.kt" })
-        assertEquals(listOf("TelefonoServidor.kt"), where("[sS]ocketFactory(?!\\.createSocket)").filter { it != "Cliente.kt" && it != "NetGate.kt" })
+        assertEquals(listOf("RedDelServidor.kt", "TelefonoServidor.kt"), where("[sS]ocketFactory(?!\\.createSocket)").filter { it != "Cliente.kt" && it != "NetGate.kt" })
+        // One file picks the network, house Wi-Fi or the phone's own, and joins only what the QR named: never mobile data, never the whole app.
+        assertEquals(listOf("RedDelServidor.kt"), where("requestNetwork\\(|WifiNetworkSpecifier"))
+        assertEquals(listOf("RedDelServidor.kt", "TelefonoServidor.kt"), where("RedesDeAndroid\\("))
+        assertEquals(emptyList<String>(), where("bindProcessToNetwork|TRANSPORT_CELLULAR|setSsidPattern|WifiNetworkSuggestion"))
         // Nobody listens.
         assertEquals(emptyList<String>(), where("ServerSocket|DatagramSocket|ServerSocketChannel|LocalServerSocket"))
         assertFalse("permitida = " in files.single { it.name == "TelefonoServidor.kt" }.readText())

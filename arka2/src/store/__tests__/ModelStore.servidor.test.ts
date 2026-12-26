@@ -21,6 +21,7 @@ const estado = {
   nombre: 'El viejo',
   modelo: 'Qwen',
   contexto: 8192,
+  directo: false,
 };
 const poner = (emparejado: boolean) =>
   runInAction(() => {
@@ -66,11 +67,13 @@ it('se elige solo si contesta, y se deja cuando se pide', async () => {
   });
   expect(modelStore.activeModel?.author).toBe('Otro');
 
-  // Vuelve al que haya en este teléfono.
+  // Vuelve al que haya en este teléfono, y la red directa se suelta.
+  const suelta = jest.spyOn(servidorStore, 'soltar');
   const aqui = modelStore.modeloDeAqui;
   expect(aqui?.isDownloaded).toBe(true);
   expect(await dejarServidor()).toBe(aqui);
   expect(modelStore.activeModelId).toBe(aqui?.id);
+  expect(suelta).toHaveBeenCalled();
   await usarServidor();
 
   // Sin ninguno aquí, el chat se queda sin modelo.

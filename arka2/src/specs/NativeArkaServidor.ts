@@ -7,6 +7,8 @@ export type EstadoDelServidor = {
   nombre: string;
   modelo: string;
   contexto: number;
+  /** Por la red de Wi-Fi Direct que crea el otro teléfono, sin router. */
+  directo: boolean;
 };
 
 export type TextosDeEmparejar = {
@@ -37,6 +39,8 @@ export interface Spec extends TurboModule {
   /** La respuesta entera en JSON, o falla con el motivo. */
   generar(id: string, peticion: string): Promise<string>;
   cortar(): void;
+  /** El chat deja de usarlo: suelta la red directa, si la hay. */
+  soltar(): void;
   /** Falta tocar «Dejar entrar» en el otro teléfono. */
   readonly onEspera: CodegenTypes.EventEmitter<void>;
   readonly onTrozo: CodegenTypes.EventEmitter<TrozoDelServidor>;

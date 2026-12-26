@@ -2228,8 +2228,8 @@
     },
     "server": {
       "title": "Teléfono servidor",
-      "link": "Otro teléfono tuyo escribe y Arka lo usa por tu Wi-Fi.",
-      "intro": "Instala Arka Servidor en el otro teléfono, enciéndelo y toca allí «Emparejar un teléfono». Los dos tienen que estar en la misma Wi-Fi.",
+      "link": "Otro teléfono tuyo escribe y Arka lo usa por Wi-Fi.",
+      "intro": "Instala Arka Servidor en el otro teléfono, enciéndelo y toca allí «Emparejar un teléfono». Puede ser por la Wi-Fi de casa o, si allí eliges «Directo, sin router», por una red que crea el otro teléfono.",
       "modelOf": "Modelo de {{name}}",
       "none": "Todavía no hay ninguno.",
       "paired": "Emparejado con {{name}}",
@@ -2261,19 +2261,20 @@
       "forgetWhat": "Para usarlo otra vez habrá que emparejar de nuevo. En Arka Servidor puedes quitar también este teléfono de su lista.",
       "forgotten": "Olvidado.",
       "useTitle": "Qué va al otro teléfono",
-      "useWhat": "Lo que ves en ese chat: tus mensajes, las respuestas y las instrucciones del Pal. En Código, también los archivos del proyecto que lea el modelo. Va cifrado, por tu Wi-Fi y solo a ese teléfono, que no lo guarda.\n\nNo van tu memoria, los otros chats ni las imágenes.\n\nLo que contesta es solo texto: si pide una herramienta, la usa Arka aquí y te pregunta como siempre. Las apps que piden prestado el modelo siguen usando el de este teléfono.",
+      "useWhat": "Lo que ves en ese chat: tus mensajes, las respuestas y las instrucciones del Pal. En Código, también los archivos del proyecto que lea el modelo. Va cifrado, por Wi-Fi y solo a ese teléfono, que no lo guarda.\n\nNo van tu memoria, los otros chats ni las imágenes.\n\nLo que contesta es solo texto: si pide una herramienta, la usa Arka aquí y te pregunta como siempre. Las apps que piden prestado el modelo siguen usando el de este teléfono.",
       "fell": "{{name}} no contestó",
       "fellOffer": "Puedes seguir con el modelo de este teléfono y volver a enviar el mensaje.",
       "useHere": "Usar {{name}}",
       "close": "Cerrar",
+      "directTitle": "Directo, sin router",
+      "directHow": "La primera vez, Android pregunta si quieres conectarte a la red del otro teléfono; puede volver a preguntarlo. Solo Arka usa esa red, y la suelta dos minutos después de la última respuesta, o antes si dejas de usarlo. En algunos teléfonos, mientras tanto, la Wi-Fi de casa se desconecta e internet va por tus datos.\n\nPara volver a la Wi-Fi de casa, cambia el modo en Arka Servidor y escanea el QR. No hay que emparejar otra vez.",
       "failures": {
         "NO_ES": "Ese código no es de Arka Servidor.",
         "OTRA_VERSION": "Ese código es de otra versión. Actualiza Arka y Arka Servidor.",
-        "WIFI_DIRECT": "Ese código es para Wi-Fi Direct y esta versión de Arka aún no lo usa. Conecta los dos teléfonos a la misma Wi-Fi.",
-        "NO_ES_DE_CASA": "Ese código lleva a una dirección que no es de tu Wi-Fi. No se usó.",
+        "NO_ES_DE_CASA": "Ese código lleva a una dirección que no es privada. No se usó.",
         "SIN_WIFI": "Este teléfono no está conectado a una Wi-Fi.",
-        "DIRECCION": "La dirección guardada no sirve. Escanea el QR otra vez.",
-        "NO_ESTA": "No se encontró el otro teléfono. Mira que esté encendido Arka Servidor y en la misma Wi-Fi. Si cambió de dirección, escanea el QR otra vez.",
+        "DIRECCION": "Lo guardado para conectar no sirve. Escanea el QR otra vez.",
+        "NO_ESTA": "No se encontró el otro teléfono. Mira que esté encendido Arka Servidor y en la misma Wi-Fi. Si cambió de dirección o de modo, escanea el QR otra vez.",
         "SE_CORTO": "Se cortó la conexión con el otro teléfono.",
         "HUELLA": "Quien contestó en esa dirección no es tu teléfono servidor. No se le envió nada. Si reinstalaste Arka Servidor, escanea el QR otra vez.",
         "KEYSTORE": "Este teléfono no pudo cifrar la llave. No se guardó.",
@@ -2286,7 +2287,9 @@
         "APAGADO": "Apagaron Arka Servidor en el otro teléfono.",
         "MOTOR": "El modelo del otro teléfono falló. Prueba otra vez.",
         "PETICION": "El otro teléfono no aceptó el mensaje: puede ser demasiado largo.",
-        "RESPUESTA": "El otro teléfono contestó algo que no se entiende."
+        "RESPUESTA": "El otro teléfono contestó algo que no se entiende.",
+        "SIN_DIRECTO": "Ese código es de una red directa, y este teléfono no puede entrar en ella: hace falta Android 10 o posterior. En Arka Servidor, elige «Wi-Fi de casa».",
+        "RED_DIRECTA": "No se pudo entrar en la red del otro teléfono, o se perdió. Mira que esté cerca y encendido, que este tenga la Wi-Fi encendida, y acepta cuando Android pregunte. Si allí quitaste un teléfono o cambiaste de modo, escanea el QR otra vez."
       }
     }
   }

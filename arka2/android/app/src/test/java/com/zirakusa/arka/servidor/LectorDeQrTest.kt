@@ -14,7 +14,7 @@ import org.junit.Test
 
 /** La imagen como la da la cámara: solo la luz, con relleno al final de cada fila y la última sin él. */
 class LectorDeQrTest {
-    private val codigo = CodigoDeEmparejar("192.168.100.141", 51234, ByteArray(32) { (it * 11).toByte() }, ByteArray(16) { (it * 13).toByte() }).toString()
+    private val codigo = CodigoDeEmparejar("192.168.100.141", 51234, ByteArray(32) { (it * 11).toByte() }, ByteArray(16) { (it * 13).toByte() }).escrito()
 
     private fun foto(texto: String, girada: Boolean, ruido: Int, lado: Int = 420): ByteBuffer {
         val m = QRCodeWriter().encode(texto, BarcodeFormat.QR_CODE, lado, lado, mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L))

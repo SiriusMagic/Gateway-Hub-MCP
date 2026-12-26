@@ -2228,8 +2228,8 @@
     },
     "server": {
       "title": "Server phone",
-      "link": "Another phone of yours does the writing and Arka uses it over your Wi-Fi.",
-      "intro": "Install Arka Server on the other phone, turn it on and tap “Pair a phone” there. Both must be on the same Wi-Fi.",
+      "link": "Another phone of yours does the writing and Arka uses it over Wi-Fi.",
+      "intro": "Install Arka Server on the other phone, turn it on and tap “Pair a phone” there. It can go over your home Wi-Fi or, if you choose “Direct, no router” there, over a network that the other phone creates.",
       "modelOf": "{{name}}’s model",
       "none": "None yet.",
       "paired": "Paired with {{name}}",
@@ -2261,19 +2261,20 @@
       "forgetWhat": "To use it again you will have to pair once more. In Arka Server you can also remove this phone from its list.",
       "forgotten": "Forgotten.",
       "useTitle": "What goes to the other phone",
-      "useWhat": "What you see in that chat: your messages, the answers and the Pal’s instructions. In Code, also the project files the model reads. It goes encrypted, over your Wi-Fi and only to that phone, which does not keep it.\n\nYour memory, other chats and images do not go.\n\nWhat it answers is only text: if it asks for a tool, Arka uses it here and asks you as always. Apps that borrow the model still use the one on this phone.",
+      "useWhat": "What you see in that chat: your messages, the answers and the Pal’s instructions. In Code, also the project files the model reads. It goes encrypted, over Wi-Fi and only to that phone, which does not keep it.\n\nYour memory, other chats and images do not go.\n\nWhat it answers is only text: if it asks for a tool, Arka uses it here and asks you as always. Apps that borrow the model still use the one on this phone.",
       "fell": "{{name}} did not answer",
       "fellOffer": "You can go on with this phone’s model and send the message again.",
       "useHere": "Use {{name}}",
       "close": "Close",
+      "directTitle": "Direct, no router",
+      "directHow": "The first time, Android asks whether you want to connect to the other phone’s network; it may ask again. Only Arka uses that network, and lets go of it two minutes after the last answer, or sooner if you stop using it. On some phones, the home Wi-Fi disconnects meanwhile and internet goes over your mobile data.\n\nTo go back to the home Wi-Fi, change the mode in Arka Server and scan the QR. You do not have to pair again.",
       "failures": {
         "NO_ES": "That code is not from Arka Server.",
         "OTRA_VERSION": "That code is from another version. Update Arka and Arka Server.",
-        "WIFI_DIRECT": "That code is for Wi-Fi Direct, which this version of Arka does not use yet. Connect both phones to the same Wi-Fi.",
-        "NO_ES_DE_CASA": "That code points to an address outside your Wi-Fi. It was not used.",
+        "NO_ES_DE_CASA": "That code points to an address that is not a private one. It was not used.",
         "SIN_WIFI": "This phone is not connected to Wi-Fi.",
-        "DIRECCION": "The saved address is not valid. Scan the QR again.",
-        "NO_ESTA": "The other phone was not found. Check that Arka Server is on and on the same Wi-Fi. If its address changed, scan the QR again.",
+        "DIRECCION": "What was saved to connect is not valid. Scan the QR again.",
+        "NO_ESTA": "The other phone was not found. Check that Arka Server is on and on the same Wi-Fi. If its address or mode changed, scan the QR again.",
         "SE_CORTO": "The connection to the other phone was cut.",
         "HUELLA": "Whoever answered at that address is not your server phone. Nothing was sent. If you reinstalled Arka Server, scan the QR again.",
         "KEYSTORE": "This phone could not encrypt the key. It was not saved.",
@@ -2286,7 +2287,9 @@
         "APAGADO": "Arka Server was turned off on the other phone.",
         "MOTOR": "The other phone’s model failed. Try again.",
         "PETICION": "The other phone did not accept the message: it may be too long.",
-        "RESPUESTA": "The other phone answered something that makes no sense."
+        "RESPUESTA": "The other phone answered something that makes no sense.",
+        "SIN_DIRECTO": "That code is for a direct connection, and this phone cannot use it: it needs Android 10 or later. In Arka Server, choose “Home Wi-Fi”.",
+        "RED_DIRECTA": "Could not join the other phone’s own Wi-Fi, or it was lost. Check that it is close by and on, that this phone has Wi-Fi on, and accept when Android asks. If you removed a phone there or changed mode, scan the QR again."
       }
     }
   }

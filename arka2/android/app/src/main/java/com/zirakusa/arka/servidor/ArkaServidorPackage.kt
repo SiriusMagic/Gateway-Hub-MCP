@@ -25,6 +25,7 @@ class ArkaServidorModule(context: ReactApplicationContext) : NativeArkaServidorS
     override fun mirar(promise: Promise) = servidor.en({ mirar() }) { promise.termina(it) { e -> e.aMapa() } }
     override fun olvidar(promise: Promise) = servidor.en({ olvidar() }) { promise.termina(it) { null } }
     override fun cortar() = servidor.cortar()
+    override fun soltar() = servidor.soltar()
 
     override fun generar(id: String, peticion: String, promise: Promise) = servidor.generar(peticion, { tipo, dice ->
         emitOnTrozo(Arguments.createMap().apply { putString("id", id); putBoolean("texto", tipo == Tramas.TROZO); putString("dice", dice.toString()) })
@@ -48,6 +49,7 @@ class ArkaServidorModule(context: ReactApplicationContext) : NativeArkaServidorS
     override fun invalidate() {
         // La interfaz se va: nadie leería lo que siga llegando.
         servidor.cortar()
+        servidor.soltar()
         super.invalidate()
     }
 
@@ -57,7 +59,7 @@ class ArkaServidorModule(context: ReactApplicationContext) : NativeArkaServidorS
     private fun <T> Promise.termina(r: Result<T>, forma: (T) -> Any?) = r.fold({ resolve(forma(it)) }, { reject("SERVIDOR", TelefonoServidor.motivo(it)) })
 
     private fun EstadoDelServidor.aMapa() = Arguments.createMap().apply {
-        putBoolean("emparejado", emparejado); putString("nombre", nombre); putString("modelo", modelo); putInt("contexto", contexto)
+        putBoolean("emparejado", emparejado); putString("nombre", nombre); putString("modelo", modelo); putInt("contexto", contexto); putBoolean("directo", directo)
     }
 
     private companion object { const val CANCELADA = "CANCEL" }

@@ -26,6 +26,7 @@ const NINGUNO: EstadoDelServidor = {
   nombre: '',
   modelo: '',
   contexto: 0,
+  directo: false,
 };
 
 class ServidorStore {
@@ -49,6 +50,11 @@ class ServidorStore {
   async cargar(): Promise<EstadoDelServidor> {
     const estado = (await nativa?.estado()) ?? NINGUNO;
     return runInAction(() => this.poner(estado));
+  }
+
+  /** Ya no se usa: la red directa, si la hay, se suelta en el acto. */
+  soltar(): void {
+    nativa?.soltar();
   }
 
   /** Pregunta al otro teléfono. Falla con el motivo. */

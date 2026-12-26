@@ -42,9 +42,17 @@ const viejo = {
   nombre: 'El viejo',
   modelo: 'Qwen',
   contexto: 8192,
+  directo: false,
 };
 const abrir = async (e: Partial<typeof estado> = {}) => {
-  estado = {emparejado: false, nombre: '', modelo: '', contexto: 0, ...e};
+  estado = {
+    emparejado: false,
+    nombre: '',
+    modelo: '',
+    contexto: 0,
+    directo: false,
+    ...e,
+  };
   const p = render(<ServidorPage />);
   await act(async () => {});
   return p;
@@ -106,6 +114,23 @@ it('usarlo falla sin cambiar nada, y se dice', async () => {
   expect(p.getByText(textos.failures.NO_ESTA)).toBeTruthy();
   await toca(p, 'servidor-usar');
   expect(p.getByText('Now Qwen answers, on the other phone.')).toBeTruthy();
+});
+
+it('por la red directa: se explica, y sus fallos no cambian nada', async () => {
+  const p = await abrir({...viejo, directo: true});
+  expect(p.getByText(textos.directHow)).toBeTruthy();
+  for (const motivo of ['RED_DIRECTA', 'SIN_DIRECTO'] as const) {
+    (quien.usarServidor as jest.Mock).mockRejectedValueOnce(new Error(motivo));
+    await toca(p, 'servidor-usar');
+    expect(p.getByText(textos.failures[motivo])).toBeTruthy();
+  }
+  expect(quien.dejarServidor).not.toHaveBeenCalled();
+  // «Cancelar» mientras Android pregunta no es un fallo.
+  (quien.usarServidor as jest.Mock).mockRejectedValueOnce(new Error('CUT'));
+  await toca(p, 'servidor-usar');
+  expect(p.queryByTestId('servidor-aviso')).toBeNull();
+  p.unmount();
+  expect((await abrir(viejo)).queryByText(textos.directHow)).toBeNull();
 });
 
 it('«usa» y «deja de usar» se hacen una vez al abrir', async () => {
