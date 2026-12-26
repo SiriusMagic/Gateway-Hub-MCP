@@ -24,6 +24,22 @@ El 9B se midió una vez, con 12 tokens; el 2B, dos o tres veces, con 32.
 - **Respuesta:** de tres preguntas sin azar, dos salieron idénticas y una con otras palabras (mismo resultado, 391). Quitar la
   optimización `repack` también cambia el texto en un solo aparato; la parte remota no la usa.
 
+## Con un modelo de expertos (MoE)
+
+LFM2.5-8B-A1B Q4_K_M (5,16 GB): 32 expertos por capa, 24 capas; en cada token y en cada capa se eligen 4. Mismo montaje, dos
+repeticiones; no se comparó el texto de las respuestas.
+
+| Red                      | Reparto por capas | Todos los expertos en el otro aparato |
+| ------------------------ | ----------------- | ------------------------------------- |
+| Un solo aparato          | 9,87              | —                                     |
+| Dos, sin freno           | 9,03              | 6,53                                  |
+| Dos, 1,5 ms y 250 Mbit/s | 8,73              | 3,97                                  |
+| Dos, 5 ms y 60 Mbit/s    | 7,17              | 2,12                                  |
+| Dos, 20 ms y 15 Mbit/s   | 4,91              | 0,75                                  |
+
+Se reparte por capas: así se cruza la red una vez por token. Con los expertos fuera, se cruza en cada capa. En el segundo
+proceso, por capas: 2,4 GB.
+
 ## Antes de llevarlo a la app
 
 - Medir en teléfonos: la parte remota va sin `repack`, que en ARM puede pesar bastante más que aquí, y el calor.
