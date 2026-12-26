@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.zirakusa.arkaservidor.modelo.Descarga
 import com.zirakusa.arkaservidor.modelo.Modelos
 import com.zirakusa.arkaservidor.modelo.Ofrecido
+import com.zirakusa.arkaservidor.red.PermisosDelDirecto
 import com.zirakusa.arkaservidor.red.Sitio
 import com.zirakusa.telefonoservidor.Tramas
 import java.io.ByteArrayInputStream
@@ -39,7 +40,8 @@ class PartesTest {
     @Test fun losPermisosYLoExportadoSonEstos() {
         val p = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS or PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS)
         assertEquals(setOf(Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE, Manifest.permission.WAKE_LOCK, Manifest.permission.FOREGROUND_SERVICE,
-            Manifest.permission.FOREGROUND_SERVICE_SPECIAL_USE, Manifest.permission.POST_NOTIFICATIONS, "${app.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"), p.requestedPermissions!!.toSet())
+            Manifest.permission.FOREGROUND_SERVICE_SPECIAL_USE, Manifest.permission.POST_NOTIFICATIONS,
+            Manifest.permission.ACCESS_WIFI_STATE, Manifest.permission.CHANGE_WIFI_STATE, Manifest.permission.NEARBY_WIFI_DEVICES, "${app.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"), p.requestedPermissions!!.toSet())
         val mios = p.packageName
         assertEquals(listOf("$mios.Pantalla"), p.activities!!.filter { it.exported && it.name.startsWith(mios) }.map { it.name })
         assertTrue(p.services.orEmpty().none { it.exported })
@@ -47,6 +49,19 @@ class PartesTest {
         assertEquals(0, app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP)
         // Nada que se despierte con el teléfono.
         assertFalse(File("src/main/AndroidManifest.xml").readText().contains("<receiver"))
+    }
+
+    /** En Android 13 y posteriores la ubicación ni se pide; antes del 10 no se pregunta nada. */
+    @Test fun losPermisosDelDirecto() {
+        assertEquals(listOf(Manifest.permission.NEARBY_WIFI_DEVICES), PermisosDelDirecto.pide(33)); assertEquals(PermisosDelDirecto.pide(33), PermisosDelDirecto.pide(36))
+        for (v in 29..32) assertEquals(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), PermisosDelDirecto.pide(v))
+        for (v in 26..28) assertTrue(PermisosDelDirecto.pide(v).isEmpty())
+        val m = File("src/main/AndroidManifest.xml").readText()
+        for (p in listOf("FINE", "COARSE")) assertTrue("ACCESS_${p}_LOCATION\" android:maxSdkVersion=\"32\"" in m)
+        assertTrue("NEARBY_WIFI_DEVICES\" android:usesPermissionFlags=\"neverForLocation\"" in m)
+        assertFalse(PermisosDelDirecto.hay(app)); assertEquals(1, PermisosDelDirecto.faltan(app).size)
+        shadowOf(app as android.app.Application).grantPermissions(Manifest.permission.NEARBY_WIFI_DEVICES)
+        assertTrue(PermisosDelDirecto.hay(app)); assertEquals(0, PermisosDelDirecto.faltan(app).size)
     }
 
     @Test fun sinEncenderNoHayServidorNiAviso() {

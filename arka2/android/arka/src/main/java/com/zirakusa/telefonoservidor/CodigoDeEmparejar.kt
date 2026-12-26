@@ -2,14 +2,30 @@ package com.zirakusa.telefonoservidor
 
 import java.net.InetAddress
 
-/**
- * Lo que lleva el QR. `m=w`: la Wi-Fi de casa. `m=d` queda guardado para Wi-Fi Direct, con el nombre de la red en `r` y su
- * clave en `k`: esta versión lo reconoce y no lo usa. Una clave que no se conoce se ignora.
- */
-class CodigoDeEmparejar(val direccion: String, val puerto: Int, val huella: ByteArray, val codigo: ByteArray) {
-    override fun toString() = "$INICIO$VERSION?m=w&d=$direccion&p=$puerto&h=${B64.escribe(huella)}&c=${B64.escribe(codigo)}"
+/** La red que crea el servidor cuando no hay router. La clave no sale en [toString] ni en ningún error. */
+class RedDirecta private constructor(val nombre: String, val clave: String) {
+    override fun toString() = "RedDirecta"
+    override fun equals(other: Any?) = other is RedDirecta && other.nombre == nombre && other.clave == clave
+    override fun hashCode() = nombre.hashCode()
 
-    enum class Problema { NO_ES, OTRA_VERSION, WIFI_DIRECT, NO_ES_DE_CASA }
+    companion object {
+        /** Null si no es una red de Wi-Fi Direct con una clave WPA2: así un QR no puede meter el teléfono en otra Wi-Fi. */
+        fun de(nombre: String, clave: String): RedDirecta? =
+            if (nombre.startsWith("DIRECT-") && nombre.toByteArray().size <= 32 && nombre.none { it.isISOControl() || it == '\uFFFD' } && clave.length in 8..63 && clave.all { it in ' '..'~' }) RedDirecta(nombre, clave) else null
+    }
+}
+
+/**
+ * Lo que lleva el QR. `m=w`: la Wi-Fi de casa. `m=d`: Wi-Fi Direct, con el nombre de la red en `r` y su clave en `k`, los dos
+ * en Base64 porque pueden llevar cualquier signo. Una clave que no se conoce se ignora.
+ */
+class CodigoDeEmparejar(val direccion: String, val puerto: Int, val huella: ByteArray, val codigo: ByteArray, val red: RedDirecta? = null) {
+    /** Lo que se enseña y se copia. Es secreto: con esto se puede pedir entrar. */
+    fun escrito() = "$INICIO$VERSION?m=${if (red == null) "w" else "d"}&d=$direccion&p=$puerto&h=${B64.escribe(huella)}&c=${B64.escribe(codigo)}" +
+        red?.let { "&r=${B64.escribe(it.nombre.toByteArray())}&k=${B64.escribe(it.clave.toByteArray())}" }.orEmpty()
+    override fun toString() = "CodigoDeEmparejar"
+
+    enum class Problema { NO_ES, OTRA_VERSION, NO_ES_DE_CASA }
     class Malo(val problema: Problema) : Exception(problema.name)
 
     companion object {
@@ -23,15 +39,18 @@ class CodigoDeEmparejar(val direccion: String, val puerto: Int, val huella: Byte
             val version = texto.substring(INICIO.length).substringBefore('?')
             if (version != "$VERSION") throw Malo(if (version.isNotEmpty() && version.all(Char::isDigit)) Problema.OTRA_VERSION else Problema.NO_ES)
             val claves = texto.substringAfter('?', "").split('&').associate { it.substringBefore('=') to it.substringAfter('=', "") }
-            if (claves["m"] == "d") throw Malo(Problema.WIFI_DIRECT)
-            if (claves["m"] != "w") throw Malo(Problema.OTRA_VERSION)
+            if (claves["m"] != "w" && claves["m"] != "d") throw Malo(Problema.OTRA_VERSION)
             val direccion = claves["d"].orEmpty()
             val puerto = claves["p"]?.toIntOrNull() ?: 0
             val huella = B64.lee(claves["h"].orEmpty())
             val codigo = B64.lee(claves["c"].orEmpty())
             if (puerto !in 1024..65535 || huella?.size != 32 || codigo == null || codigo.size !in 16..32) throw Malo(Problema.NO_ES)
+            val red = if (claves["m"] == "w") null else {
+                fun texto(k: String) = B64.lee(claves[k].orEmpty())?.let { String(it) }.orEmpty()
+                RedDirecta.de(texto("r"), texto("k")) ?: throw Malo(Problema.NO_ES)
+            }
             if (ip(direccion)?.let(Tramas::deCasa) != true) throw Malo(Problema.NO_ES_DE_CASA)
-            return CodigoDeEmparejar(direccion, puerto, huella, codigo)
+            return CodigoDeEmparejar(direccion, puerto, huella, codigo, red)
         }
 
         /** Solo una IPv4 escrita con números: un nombre habría que preguntárselo a alguien. */

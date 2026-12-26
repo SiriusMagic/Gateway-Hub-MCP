@@ -1,8 +1,10 @@
 package com.zirakusa.arkaservidor
 
 import com.zirakusa.arkaservidor.motor.Peticion
+import com.zirakusa.telefonoservidor.B64
 import com.zirakusa.telefonoservidor.CodigoDeEmparejar
 import com.zirakusa.telefonoservidor.CodigoDeEmparejar.Problema
+import com.zirakusa.telefonoservidor.RedDirecta
 import com.zirakusa.telefonoservidor.Tramas
 import java.io.File
 import java.net.InetAddress
@@ -26,25 +28,50 @@ class ReglasTest {
     // ——— el QR ———
 
     @Test fun elCodigoVaYVuelve() {
-        val c = CodigoDeEmparejar.lee(" $bueno\n")
+        val c = CodigoDeEmparejar.lee(" ${bueno.escrito()}\n")
         assertEquals("192.168.1.41", c.direccion); assertEquals(41234, c.puerto)
         assertArrayEquals(bueno.huella, c.huella); assertArrayEquals(bueno.codigo, c.codigo)
         // Una versión que añada algo que no obliga sigue valiendo.
-        assertEquals(41234, CodigoDeEmparejar.lee("$bueno&nuevo=si").puerto)
+        assertEquals(41234, CodigoDeEmparejar.lee("${bueno.escrito()}&nuevo=si").puerto)
+        assertEquals(null, c.red)
     }
 
     @Test fun losCodigosMalos() {
         fun malo(p: Problema, s: String) = assertEquals(s, p, assertThrows(CodigoDeEmparejar.Malo::class.java) { CodigoDeEmparejar.lee(s) }.problema)
-        val b = bueno.toString()
+        val b = bueno.escrito()
         malo(Problema.NO_ES, ""); malo(Problema.NO_ES, "https://ejemplo.com"); malo(Problema.NO_ES, "arkaservidor:x?m=w"); malo(Problema.NO_ES, "a".repeat(5000))
         malo(Problema.OTRA_VERSION, b.replace(":1?", ":2?"))
-        malo(Problema.WIFI_DIRECT, b.replace("m=w", "m=d") + "&r=DIRECT-xy&k=clave")
         malo(Problema.OTRA_VERSION, b.replace("m=w", "m=z"))
         for (d in listOf("8.8.8.8", "127.0.0.1", "ejemplo.com", "0.0.0.0", "192.168.1", "192.168.1.256", "192.168.01.4", "3232235777", "169.254.2.2", "100.64.1.1", "172.32.0.1", "")) malo(Problema.NO_ES_DE_CASA, b.replace("192.168.1.41", d))
         malo(Problema.NO_ES, b.replace("p=41234", "p=80")); malo(Problema.NO_ES, b.replace("p=41234", "p=99999"))
         malo(Problema.NO_ES, b.replace(Regex("h=[^&]*"), "h=AAAA")); malo(Problema.NO_ES, b.replace(Regex("c=.*"), "c=AAAA"))
         val azar = Random(3)
         repeat(3000) { val x = StringBuilder(b); repeat(1 + azar.nextInt(4)) { x.setCharAt(azar.nextInt(x.length), azar.nextInt(256).toChar()) }; try { CodigoDeEmparejar.lee(x.toString()) } catch (_: CodigoDeEmparejar.Malo) {} }
+    }
+
+    @Test fun elCodigoDirecto() {
+        for ((n, k) in listOf("DIRECT-ab" to "12345678", "DIRECT-ab-Infinix de José & hijos=?" .take(30) to "a &=?#%+/\"'~ 123", "DIRECT-" + "€".repeat(8) to "~".repeat(63))) {
+            val red = checkNotNull(RedDirecta.de(n, k))
+            val c = CodigoDeEmparejar("192.168.49.1", 41234, bueno.huella, bueno.codigo, red)
+            val leido = CodigoDeEmparejar.lee(c.escrito())
+            assertEquals(n, leido.red?.nombre); assertEquals(k, leido.red?.clave); assertArrayEquals(bueno.huella, leido.huella)
+            // La clave no se escapa por donde se escriben los errores.
+            for (dice in listOf("$c", "$red", "$leido", "${Estado(codigo = c.escrito())}")) assertFalse(dice, k in dice || B64.escribe(k.toByteArray()) in dice || n in dice)
+        }
+        val red = RedDirecta.de("DIRECT-ab-Arka", "clave-secreta-123")!!
+        val b = CodigoDeEmparejar("192.168.49.1", 41234, bueno.huella, bueno.codigo, red).escrito()
+        fun con(r: String, k: String) = b.replace(Regex("&r=[^&]*&k=.*"), "&r=$r&k=$k")
+        fun e(s: String) = B64.escribe(s.toByteArray())
+        val clave = e("clave-secreta-123"); val nombre = e("DIRECT-ab-Arka")
+        // Falta algo, no es Base64, no es de Wi-Fi Direct, clave corta, larga, con controles o que no es ASCII.
+        for (malo in listOf(b.replace(Regex("&k=.*"), ""), b.replace(Regex("&r=[^&]*"), ""), con("*", clave), con(nombre, "*"), con(e("MiCasa"), clave), con(e("DIRECT-" + "x".repeat(26)), clave), con(e("DIRECT-a\nb"), clave),
+            con(B64.escribe("DIRECT-ab".toByteArray() + byteArrayOf(-1, -2)), clave), con(nombre, e("corta")), con(nombre, e("x".repeat(64))), con(nombre, e("clave\n12345")), con(nombre, e("contraseña")))) {
+            val f = assertThrows(malo, CodigoDeEmparejar.Malo::class.java) { CodigoDeEmparejar.lee(malo) }
+            assertEquals(malo, Problema.NO_ES, f.problema); assertEquals("NO_ES", f.message)
+        }
+        assertEquals(Problema.NO_ES_DE_CASA, assertThrows(CodigoDeEmparejar.Malo::class.java) { CodigoDeEmparejar.lee(b.replace("192.168.49.1", "8.8.8.8")) }.problema)
+        val azar = Random(9)
+        repeat(3000) { val x = StringBuilder(b); repeat(1 + azar.nextInt(4)) { x.setCharAt(azar.nextInt(x.length), azar.nextInt(256).toChar()) }; try { CodigoDeEmparejar.lee(x.toString()) } catch (m: CodigoDeEmparejar.Malo) { assertEquals(m.problema.name, m.message) } }
     }
 
     @Test fun deCasa() {

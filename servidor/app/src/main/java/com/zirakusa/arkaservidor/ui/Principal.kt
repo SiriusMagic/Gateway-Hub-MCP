@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.zirakusa.arkaservidor.Aviso
 import com.zirakusa.arkaservidor.Estado
 import com.zirakusa.arkaservidor.Fase
+import com.zirakusa.arkaservidor.Modo
 import com.zirakusa.arkaservidor.R
 import com.zirakusa.arkaservidor.Ritmo
 import com.zirakusa.arkaservidor.modelo.Modelos
@@ -71,6 +73,7 @@ import kotlinx.coroutines.delay
 interface Manos {
     val nombre: String
     fun llamar(nombre: String)
+    fun modo(m: Modo)
     fun enciende()
     fun apaga()
     fun ensena()
@@ -151,7 +154,7 @@ private fun Interruptor(e: Estado, m: Manos) = Tarjeta(null) {
     val (color, titulo, dice) = when (e.fase) {
         Fase.APAGADO -> Triple(MaterialTheme.colorScheme.outline, R.string.apagado, R.string.apagado_dice)
         Fase.ENCENDIENDO -> Triple(Ambar, R.string.encendiendo, R.string.encendiendo_dice)
-        Fase.ENCENDIDO -> Triple(Verde, if (e.contesta) R.string.contestando else R.string.encendido, R.string.encendido_dice)
+        Fase.ENCENDIDO -> Triple(Verde, if (e.contesta) R.string.contestando else R.string.encendido, if (e.modo == Modo.DIRECTO) R.string.encendido_dice_directo else R.string.encendido_dice)
     }
     Row(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(color))
@@ -164,9 +167,21 @@ private fun Interruptor(e: Estado, m: Manos) = Tarjeta(null) {
         Text(stringResource(when (it) {
             Aviso.SIN_WIFI -> R.string.fallo_sin_wifi; Aviso.SIN_WIFI_YA -> R.string.fallo_sin_wifi_ya; Aviso.CALOR -> R.string.fallo_calor; Aviso.BATERIA -> R.string.fallo_bateria
             Aviso.MODELO -> R.string.fallo_modelo; Aviso.MEMORIA -> R.string.fallo_memoria; Aviso.PLANTILLA -> R.string.fallo_plantilla; Aviso.PUERTO -> R.string.fallo_puerto; Aviso.FALLO -> R.string.fallo_otro
+            Aviso.WIFI_APAGADA -> R.string.fallo_wifi_apagada; Aviso.DIRECTO_NO -> R.string.fallo_directo_no; Aviso.DIRECTO_OCUPADO -> R.string.fallo_directo_ocupado
+            Aviso.DIRECTO_FALLO -> R.string.fallo_directo; Aviso.DIRECTO_YA -> R.string.fallo_directo_ya; Aviso.PERMISO -> R.string.fallo_permiso
         }), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
     }
     if (e.ritmo == Ritmo.SUAVE) Text(stringResource(R.string.ritmo_suave), color = Ambar)
+    if (e.fase == Fase.APAGADO) Column(Modifier.selectableGroup()) {
+        Text(stringResource(R.string.modo), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Modo.entries.forEach { x ->
+            val (que, detalle) = if (x == Modo.CASA) R.string.modo_casa to R.string.modo_casa_dice else R.string.modo_directo to R.string.modo_directo_dice
+            Row(Modifier.fillMaxWidth().selectable(x == e.modo, role = Role.RadioButton) { m.modo(x) }.heightIn(min = 56.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(x == e.modo, null, Modifier.padding(end = 12.dp))
+                Column(Modifier.weight(1f)) { Text(stringResource(que)); if (x == e.modo) Nota(stringResource(detalle)) }
+            }
+        }
+    }
     if (e.fase == Fase.APAGADO) Boton(stringResource(R.string.encender), e.elegido.isNotEmpty() && e.bajada == null) { m.enciende() }
     else OutlinedButton(m::apaga, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.apagar)) }
 }

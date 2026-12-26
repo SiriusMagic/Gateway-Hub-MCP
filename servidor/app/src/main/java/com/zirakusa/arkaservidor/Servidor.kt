@@ -14,20 +14,32 @@ import com.zirakusa.arkaservidor.modelo.Modelo
 import com.zirakusa.arkaservidor.modelo.Modelos
 import com.zirakusa.arkaservidor.modelo.Ofrecido
 import com.zirakusa.arkaservidor.motor.FalloDelMotor
+import com.zirakusa.arkaservidor.motor.Maquina
 import com.zirakusa.arkaservidor.motor.Motor
 import com.zirakusa.arkaservidor.motor.Oyente
 import com.zirakusa.arkaservidor.red.Cerebro
+import com.zirakusa.arkaservidor.red.Cofre
+import com.zirakusa.arkaservidor.red.CofreDelKeystore
 import com.zirakusa.arkaservidor.red.Emparejado
 import com.zirakusa.arkaservidor.red.Emparejados
 import com.zirakusa.arkaservidor.red.Escucha
+import com.zirakusa.arkaservidor.red.GrupoDirecto
 import com.zirakusa.arkaservidor.red.Identidad
+import com.zirakusa.arkaservidor.red.P2p
+import com.zirakusa.arkaservidor.red.P2pDeAndroid
+import com.zirakusa.arkaservidor.red.PermisosDelDirecto
 import com.zirakusa.arkaservidor.red.Puerta
 import com.zirakusa.arkaservidor.red.RedLocal
 import com.zirakusa.arkaservidor.red.Sitio
 import com.zirakusa.arkaservidor.red.Tls
 import com.zirakusa.telefonoservidor.CodigoDeEmparejar
+import com.zirakusa.telefonoservidor.RedDirecta
 import com.zirakusa.telefonoservidor.Tramas
+import java.net.InetAddress
+import java.security.MessageDigest
+import java.security.PrivateKey
 import java.security.SecureRandom
+import java.security.cert.X509Certificate
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -42,7 +54,10 @@ import org.json.JSONObject
 enum class Fase { APAGADO, ENCENDIENDO, ENCENDIDO }
 
 /** Por qué no se encendió o por qué se apagó solo. */
-enum class Aviso { SIN_WIFI, SIN_WIFI_YA, CALOR, BATERIA, MODELO, MEMORIA, PLANTILLA, PUERTO, FALLO }
+enum class Aviso { SIN_WIFI, SIN_WIFI_YA, CALOR, BATERIA, MODELO, MEMORIA, PLANTILLA, PUERTO, FALLO, WIFI_APAGADA, DIRECTO_NO, DIRECTO_OCUPADO, DIRECTO_FALLO, DIRECTO_YA, PERMISO }
+
+/** Por dónde entra Arka: la Wi-Fi que da el router, o una red que crea este teléfono. */
+enum class Modo { CASA, DIRECTO }
 
 class Pregunta(val nombre: String, private val si: CompletableFuture<Boolean>) { fun contesta(entra: Boolean) { si.complete(entra) } }
 
@@ -51,6 +66,7 @@ data class Bajada(val que: String, val van: Long, val total: Long)
 
 data class Estado(
     val fase: Fase = Fase.APAGADO,
+    val modo: Modo = Modo.CASA,
     val sitio: String = "",
     val aviso: Aviso? = null,
     val salud: Salud = Salud(),
@@ -68,17 +84,33 @@ data class Estado(
     val codigo: String = "",
     val bajada: Bajada? = null,
     val falloDeBajada: String? = null,
-)
+) {
+    /** Sin el código: lleva la clave de la red y lo que hace falta para pedir entrar. */
+    override fun toString() = "Estado($fase, $modo, $aviso)"
+}
+
+/** Lo que solo existe en un teléfono. Las pruebas ponen lo suyo. */
+internal open class Piezas(private val app: Context) {
+    open fun permiso() = PermisosDelDirecto.hay(app)
+    open fun p2p(): P2p = P2pDeAndroid(app)
+    open fun cofre(donde: android.content.SharedPreferences): Cofre = CofreDelKeystore(donde, "red")
+    open fun sitioDe(interfaz: String): Sitio? = P2pDeAndroid.sitio(interfaz)
+    open fun tiempos() = GrupoDirecto.Tiempos()
+    open fun motor(ruta: String, contexto: Int, hilos: Int): Maquina = Motor.abrir(ruta, contexto, hilos)
+    open fun identidad(): Pair<PrivateKey, X509Certificate> = Identidad.abre().let { it.clave to it.certificado }
+    /** Dónde se ata el puerto y a quién se atiende. */
+    open fun puerta(s: Sitio): Pair<InetAddress, (InetAddress) -> Boolean> = s.direccion to s::vecino
+}
 
 /** Todo lo que pasa en la app. El puerto solo existe entre [enciende] y [apaga], y los dos los toca la persona. */
-class Servidor private constructor(private val app: Context) {
+class Servidor internal constructor(private val app: Context, private val piezas: Piezas = Piezas(app)) {
     private val modelos = Modelos(app)
     private val emparejados = Emparejados(app.getSharedPreferences("telefonos", Context.MODE_PRIVATE))
     private val ajustes = app.getSharedPreferences("servidor", Context.MODE_PRIVATE)
     private val puerta = Puerta()
     private val hilo = Executors.newSingleThreadExecutor { Thread(it, "servidor").apply { isDaemon = true } }
     private val cargas = Executors.newSingleThreadExecutor { Thread(it, "servidor-modelos").apply { isDaemon = true } }
-    private val estado = MutableStateFlow(Estado(telefonos = emparejados.lista(), modelos = modelos.lista(), elegido = modelos.elegido))
+    private val estado = MutableStateFlow(Estado(telefonos = emparejados.lista(), modelos = modelos.lista(), elegido = modelos.elegido, modo = Modo.entries.find { it.name == ajustes.getString("modo", null) } ?: Modo.CASA))
     private val quiere = AtomicBoolean()
     private val bajando = AtomicBoolean()
     @Volatile private var abierto: Abierto? = null
@@ -87,11 +119,32 @@ class Servidor private constructor(private val app: Context) {
     val nombre: String get() = ajustes.getString("nombre", null) ?: Tramas.nombre(Build.MODEL.orEmpty(), "Android")
     fun llamar(nombre: String) = ajustes.edit { putString("nombre", Tramas.nombre(nombre, Build.MODEL.orEmpty().ifEmpty { "Android" })) }
 
+    /** Nombre del grupo que creó esta app: no es secreto, se ve en el aire. */
+    private val marca = object : GrupoDirecto.Marca {
+        override var nombre: String?
+            get() = ajustes.getString("grupo", null)
+            // En el acto: tiene que sobrevivir a que Android mate la app justo después.
+            set(v) = ajustes.edit(commit = true) { if (v == null) remove("grupo") else putString("grupo", v) }
+    }
+    private fun directo(seFue: () -> Unit = {}) = GrupoDirecto(piezas.p2p(), piezas.cofre(ajustes), marca, piezas::sitioDe, piezas.tiempos(), seFue)
+
+    init { if (marca.nombre != null) hilo.execute { if (piezas.permiso()) directo().limpia() } }
+
     // ——— encender y apagar ———
+
+    /** Solo apagado. Quien ya está emparejado lo sigue estando en los dos modos; solo tiene que escanear otra vez. */
+    fun modo(m: Modo) {
+        if (estado.value.fase != Fase.APAGADO) return
+        ajustes.edit { putString("modo", m.name) }
+        estado.update { it.copy(modo = m, aviso = null) }
+    }
+
+    fun avisa(a: Aviso) = estado.update { if (it.fase == Fase.APAGADO) it.copy(aviso = a) else it }
 
     /** Vuelve en el acto; lo demás se ve en [mira]. */
     fun enciende() {
-        if (!quiere.compareAndSet(false, true)) return
+        // Mientras acaba de apagarse tampoco: el puerto y la red de antes se están yendo.
+        if (estado.value.fase != Fase.APAGADO || !quiere.compareAndSet(false, true)) return
         estado.update { it.copy(fase = Fase.ENCENDIENDO, aviso = null) }
         hilo.execute {
             val m = modelos.lista().find { it.id == modelos.elegido }
@@ -106,6 +159,10 @@ class Servidor private constructor(private val app: Context) {
             } catch (e: Exception) {
                 cierra(a, if (!quiere.get()) null else when (e) {
                     is NoSePuede -> e.aviso
+                    is GrupoDirecto.Fallo -> when (e.por) {
+                        GrupoDirecto.Por.NO_TIENE -> Aviso.DIRECTO_NO; GrupoDirecto.Por.WIFI_APAGADA -> Aviso.WIFI_APAGADA; GrupoDirecto.Por.OCUPADO -> Aviso.DIRECTO_OCUPADO
+                        GrupoDirecto.Por.PERMISO -> Aviso.PERMISO; GrupoDirecto.Por.FALLO -> Aviso.DIRECTO_FALLO; GrupoDirecto.Por.DEJADO -> null
+                    }
                     is FalloDelMotor -> when (e.message) { "MEMORIA" -> Aviso.MEMORIA; "PLANTILLA" -> Aviso.PLANTILLA; else -> Aviso.MODELO }
                     is java.io.IOException -> Aviso.PUERTO
                     else -> Aviso.FALLO
@@ -134,11 +191,13 @@ class Servidor private constructor(private val app: Context) {
     private inner class Abierto : Cerebro {
         val escucha = AtomicReference<Escucha?>()
         private val cierres = ArrayDeque<() -> Unit>()
-        @Volatile private var motor: Motor? = null
+        @Volatile private var motor: Maquina? = null
         @Volatile private var ritmo = Ritmo.NORMAL
         private var llamado = ""; private var modelo = ""
         var contexto = 0; var sitio = ""
         lateinit var huella: ByteArray
+        /** La que se creó, en modo directo. */
+        var red: RedDirecta? = null
 
         fun abre(m: Modelo) {
             val vigia = Vigia(app, ::salud)
@@ -146,35 +205,50 @@ class Servidor private constructor(private val app: Context) {
             if (ritmo == Ritmo.CALOR) throw NoSePuede(Aviso.CALOR)
             if (ritmo == Ritmo.BATERIA) throw NoSePuede(Aviso.BATERIA)
 
-            val donde = AtomicReference<Sitio?>(); val hay = CountDownLatch(1); val atado = AtomicReference<Sitio?>()
+            val donde = AtomicReference<Sitio?>(); val atado = AtomicReference<Sitio?>()
+            if (estado.value.modo == Modo.DIRECTO) creaRed(donde) else buscaRed(donde, atado)
+
+            despierto()
+            val memoria = Modelos.memoria(app)
+            contexto = Modelos.contexto(memoria, m.archivo.length())
+            motor = piezas.motor(m.archivo.path, contexto, Modelos.hilos()).also { contexto = it.contexto }
+            motor?.ritmo(ritmo == Ritmo.SUAVE)
+            llamado = nombre; modelo = m.nombre
+
+            val (clave, certificado) = piezas.identidad()
+            // Lo que Arka comprueba antes de decir nada.
+            huella = MessageDigest.getInstance("SHA-256").digest(certificado.encoded)
+            val s = donde.get() ?: throw NoSePuede(if (red == null) Aviso.SIN_WIFI else Aviso.DIRECTO_YA)
+            atado.set(s)
+            val tls = Tls.contexto(clave, certificado)
+            val (direccion, vecina) = piezas.puerta(s)
+            // Si otra app tiene ese puerto, otro la próxima vez: Arka lo aprende escaneando de nuevo, sin volver a emparejar.
+            val e = try { Escucha(direccion, puerto(), tls, vecina, emparejados, puerta, this, ::pregunta, ::cambio) }
+                catch (x: java.io.IOException) { ajustes.edit { remove("puerto") }; throw x }
+            escucha.set(e)
+            // Cambió mientras se ataba, o tocaron «Apagar»: no se queda abierto.
+            if (donde.get() != s) throw NoSePuede(if (red == null) Aviso.SIN_WIFI_YA else Aviso.DIRECTO_YA)
+            if (!quiere.get()) throw NoSePuede(null)
+            ajustes.edit { putInt("puerto", e.puerto) }
+            sitio = "${s.direccion.hostAddress}:${e.puerto}"
+        }
+
+        private fun buscaRed(donde: AtomicReference<Sitio?>, atado: AtomicReference<Sitio?>) {
+            val hay = CountDownLatch(1)
             val red = RedLocal(app.getSystemService(ConnectivityManager::class.java)) { s ->
                 donde.set(s); if (s != null) hay.countDown()
                 atado.get()?.let { if (it != s) apaga(Aviso.SIN_WIFI_YA) }
             }
             red.empieza(); cierres += red::acaba
             if (!hay.await(4, TimeUnit.SECONDS)) throw NoSePuede(Aviso.SIN_WIFI)
+        }
 
-            despierto()
-            val memoria = Modelos.memoria(app)
-            contexto = Modelos.contexto(memoria, m.archivo.length())
-            motor = Motor.abrir(m.archivo.path, contexto, Modelos.hilos()).also { contexto = it.contexto }
-            motor?.ritmo(ritmo == Ritmo.SUAVE)
-            llamado = nombre; modelo = m.nombre
-
-            val yo = Identidad.abre()
-            huella = yo.huella
-            val s = donde.get() ?: throw NoSePuede(Aviso.SIN_WIFI)
-            atado.set(s)
-            val tls = Tls.contexto(yo.clave, yo.certificado)
-            // Si otra app tiene ese puerto, otro la próxima vez: Arka lo aprende escaneando de nuevo, sin volver a emparejar.
-            val e = try { Escucha(s.direccion, puerto(), tls, s::vecino, emparejados, puerta, this, ::pregunta, ::cambio) }
-                catch (x: java.io.IOException) { ajustes.edit { remove("puerto") }; throw x }
-            escucha.set(e)
-            // Cambió mientras se ataba, o tocaron «Apagar»: no se queda abierto.
-            if (donde.get() != s) throw NoSePuede(Aviso.SIN_WIFI_YA)
-            if (!quiere.get()) throw NoSePuede(null)
-            ajustes.edit { putInt("puerto", e.puerto) }
-            sitio = "${s.direccion.hostAddress}:${e.puerto}"
+        private fun creaRed(donde: AtomicReference<Sitio?>) {
+            if (!piezas.permiso()) throw NoSePuede(Aviso.PERMISO)
+            val g = directo { donde.set(null); apaga(Aviso.DIRECTO_YA) }
+            cierres += g::acaba
+            val (r, s) = g.empieza(quiere::get)
+            red = r; donde.set(s)
         }
 
         /** Siempre el mismo, para no emparejar de nuevo cada vez; elegido al azar la primera. */
@@ -234,14 +308,14 @@ class Servidor private constructor(private val app: Context) {
         val a = abierto ?: return
         val e = a.escucha.get() ?: return
         if (estado.value.fase != Fase.ENCENDIDO || estado.value.pregunta != null) return
-        estado.update { it.copy(codigo = CodigoDeEmparejar(a.sitio.substringBefore(':'), e.puerto, a.huella, puerta.nuevo()).toString()) }
+        estado.update { it.copy(codigo = CodigoDeEmparejar(a.sitio.substringBefore(':'), e.puerto, a.huella, puerta.nuevo(), a.red).escrito()) }
     }
 
     fun esconde() { puerta.cerrar(); estado.update { it.copy(codigo = "") } }
 
     fun quitar(id: String) {
         val e = abierto?.escucha?.get()
-        hilo.execute { if (e != null) e.quitar(id) else emparejados.quitar(id); estado.update { it.copy(telefonos = emparejados.lista()) } }
+        hilo.execute { if (e != null) e.quitar(id) else emparejados.quitar(id); directo().renueva(); estado.update { it.copy(telefonos = emparejados.lista()) } }
     }
 
     // ——— modelos ———

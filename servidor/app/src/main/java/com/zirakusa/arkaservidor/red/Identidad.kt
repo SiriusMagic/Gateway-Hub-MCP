@@ -6,7 +6,6 @@ import com.zirakusa.telefonoservidor.B64
 import java.math.BigInteger
 import java.security.KeyPairGenerator
 import java.security.KeyStore
-import java.security.MessageDigest
 import java.security.PrivateKey
 import java.security.cert.X509Certificate
 import java.security.spec.ECGenParameterSpec
@@ -15,9 +14,6 @@ import javax.security.auth.x500.X500Principal
 
 /** La clave del servidor: la crea el Keystore de Android, no sale de él, y con ella un certificado propio. */
 class Identidad private constructor(val clave: PrivateKey, val certificado: X509Certificate) {
-    /** Lo que Arka comprueba antes de decir nada. */
-    val huella: ByteArray get() = MessageDigest.getInstance("SHA-256").digest(certificado.encoded)
-
     companion object {
         private const val ALIAS = "arka-servidor-1"
 

@@ -19,6 +19,7 @@ import com.zirakusa.arkaservidor.ui.Principal
 import com.zirakusa.arkaservidor.ui.Tema
 import com.zirakusa.arkaservidor.ui.cuadros
 import com.zirakusa.telefonoservidor.CodigoDeEmparejar
+import com.zirakusa.telefonoservidor.RedDirecta
 import java.io.File
 import java.util.concurrent.CompletableFuture
 import org.junit.Assert.assertEquals
@@ -40,6 +41,7 @@ class PantallaTest {
     private val manos = object : Manos {
         override val nombre = "El viejo del cajón"
         override fun llamar(nombre: String) { hecho += "llamar" }
+        override fun modo(m: Modo) { hecho += "modo $m" }
         override fun enciende() { hecho += "enciende" }
         override fun apaga() { hecho += "apaga" }
         override fun ensena() { hecho += "ensena" }
@@ -56,7 +58,7 @@ class PantallaTest {
         override fun aMedias(o: Ofrecido) = if (o.id == "qwen35-2b") 5L else 0L
         override fun licencias() { hecho += "licencias" }
     }
-    private val codigo = CodigoDeEmparejar("192.168.1.41", 41234, ByteArray(32) { (it * 5).toByte() }, ByteArray(16) { (it * 9).toByte() }).toString()
+    private val codigo = CodigoDeEmparejar("192.168.1.41", 41234, ByteArray(32) { (it * 5).toByte() }, ByteArray(16) { (it * 9).toByte() }).escrito()
     private val modelo = Modelo("qwen35-08b", "Qwen3.5 0.8B", File("/nada"))
     private val encendido = Estado(Fase.ENCENDIDO, salud = Salud(36.5f, 82, true), modelos = listOf(modelo), elegido = modelo.id, contexto = 8192, respuestas = 3, velocidad = 7.4,
         telefonos = listOf(Emparejado("a", "Infinix de casa", ByteArray(32), 1_766_000_000_000)))
@@ -82,6 +84,21 @@ class PantallaTest {
         assertEquals(listOf("ensena", "apaga"), hecho)
     }
 
+    @Test fun elegirElModo() {
+        pon(encendido.copy(fase = Fase.APAGADO, modo = Modo.DIRECTO, aviso = Aviso.WIFI_APAGADA), foto = "directo")
+        compose.onNodeWithText("Wi-Fi de casa").performClick()
+        assertEquals(listOf("modo CASA"), hecho)
+    }
+
+    /** El QR más largo que puede salir sigue leyéndose. */
+    @Test fun elQrDirectoSeLee() {
+        compose.mainClock.autoAdvance = false
+        val largo = CodigoDeEmparejar("192.168.249.141", 51234, ByteArray(32) { -1 }, ByteArray(16) { -1 }, RedDirecta.de("DIRECT-xy-" + "ñ".repeat(11), "~".repeat(63))).escrito()
+        assertTrue(largo.length <= CodigoDeEmparejar.MAX)
+        pon(encendido.copy(modo = Modo.DIRECTO, codigo = largo), foto = "qr-directo")
+        assertEquals(largo, leido(largo))
+    }
+
     @Test fun oscuraYCaliente() = pon(encendido.copy(ritmo = Ritmo.SUAVE, contesta = true), true, "caliente")
     @Test fun apagadaSola() = pon(encendido.copy(fase = Fase.APAGADO, aviso = Aviso.BATERIA), foto = "bateria")
 
@@ -90,10 +107,14 @@ class PantallaTest {
     @Test fun elQrSeLee() {
         compose.mainClock.autoAdvance = false
         pon(encendido.copy(codigo = codigo), foto = "qr")
+        assertEquals(codigo, leido(codigo))
+    }
+
+    private fun leido(codigo: String): String {
         val m = cuadros(codigo)
         val lado = (m.width + 8) * 4
         val puntos = IntArray(lado * lado) { i -> val x = i % lado / 4 - 4; val y = i / lado / 4 - 4; if (x in 0 until m.width && y in 0 until m.height && m[x, y]) 0xff000000.toInt() else -1 }
-        assertEquals(codigo, QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(lado, lado, puntos)))).text)
+        return QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(lado, lado, puntos)))).text
     }
 
     /** Lo ajeno va entre comillas y no hay nada debajo que tocar. */

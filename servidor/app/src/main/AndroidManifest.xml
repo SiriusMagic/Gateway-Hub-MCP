@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- Escuchar en la Wi-Fi y descargar un modelo. Android no separa una cosa de la otra. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Saber cuál es la Wi-Fi y enterarse de que se fue. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- «Directo, sin router»: crear y quitar la red de Wi-Fi Direct. Los dos primeros no se preguntan. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- Se piden al tocar «Encender» en ese modo. Android 13 o posterior: «Dispositivos cercanos». -->
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" tools:targetApi="33" />
+    <!-- De Android 10 a 12 no hay otro: exige la ubicación exacta, y el 12 solo la pregunta junto a la aproximada. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
+    <uses-feature android:name="android.hardware.wifi.direct" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <!-- Contestar con la pantalla apagada, solo mientras está encendido. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- El aviso fijo con el botón «Apagar». -->
@@ -40,7 +52,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Runs a language model that the user turned on, for the user's own paired phones on the same Wi-Fi, until the user turns it off; or downloads the model the user asked for." />
+                android:value="Runs a language model that the user turned on, for the user's own paired phones on the same Wi-Fi or over Wi-Fi Direct, until the user turns it off; or downloads the model the user asked for." />
         </service>
     </application>
 </manifest>

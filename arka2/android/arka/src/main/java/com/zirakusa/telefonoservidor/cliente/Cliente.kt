@@ -34,6 +34,9 @@ class Llamada(private val red: SocketFactory, private val conectarMs: Int = 6_00
     /** Cierra sin despedirse; el servidor lo nota y deja de escribir. Se puede llamar desde cualquier hilo menos el de la pantalla. */
     fun cortar() { cortada.set(true); runCatching { cruda?.close() } }
 
+    /** La red por la que iba se perdió: se cierra ya, sin esperar a que se note, y se dice que se cortó. */
+    fun caida() { runCatching { cruda?.close() } }
+
     /** El token y el nombre del servidor. [espera] avisa de que falta tocar «Dejar entrar» allí. */
     fun emparejar(codigo: CodigoDeEmparejar, nombre: String, espera: () -> Unit): Pair<String, String> = con(Destino(codigo.direccion, codigo.puerto, codigo.huella)) { s, entrada ->
         manda(s, Tramas.EMPAREJAR, JSONObject().put("v", Tramas.VERSION).put("codigo", B64.escribe(codigo.codigo)).put("nombre", nombre.take(64)))

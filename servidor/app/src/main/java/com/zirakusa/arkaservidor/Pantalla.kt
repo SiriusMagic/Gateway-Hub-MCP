@@ -21,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import com.zirakusa.arkaservidor.modelo.Ofrecido
+import com.zirakusa.arkaservidor.red.PermisosDelDirecto
 import com.zirakusa.arkaservidor.ui.Manos
 import com.zirakusa.arkaservidor.ui.Principal
 import com.zirakusa.arkaservidor.ui.Tema
@@ -32,6 +33,8 @@ class Pantalla : ComponentActivity(), Manos {
     private var despues: (() -> Unit)? = null
     private val avisos = registerForActivityResult(ActivityResultContracts.RequestPermission()) { despues?.invoke(); despues = null }
     private val elegir = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { servidor.copia(it); Servicio.empieza(this) } }
+
+    private val permisoDelDirecto = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (PermisosDelDirecto.hay(this)) enciendeYa() else servidor.avisa(Aviso.PERMISO) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,7 +58,15 @@ class Pantalla : ComponentActivity(), Manos {
 
     override val nombre get() = servidor.nombre
     override fun llamar(nombre: String) = servidor.llamar(nombre)
-    override fun enciende() = conAvisos { servidor.enciende(); Servicio.empieza(this) }
+    override fun modo(m: Modo) = servidor.modo(m)
+    override fun enciende() {
+        if (servidor.mira().value.modo == Modo.CASA || PermisosDelDirecto.hay(this)) return enciendeYa()
+        // Android lo llama de una manera que asusta: primero se dice para qué es.
+        AlertDialog.Builder(this).setTitle(R.string.permiso).setMessage(if (Build.VERSION.SDK_INT >= 33) R.string.permiso_cercanos else R.string.permiso_ubicacion)
+            .setPositiveButton(R.string.permiso_seguir) { _, _ -> permisoDelDirecto.launch(PermisosDelDirecto.faltan(this)) }
+            .setNegativeButton(R.string.permiso_no) { _, _ -> servidor.avisa(Aviso.PERMISO) }.setOnCancelListener { servidor.avisa(Aviso.PERMISO) }.show()
+    }
+    private fun enciendeYa() = conAvisos { servidor.enciende(); Servicio.empieza(this) }
     override fun apaga() = servidor.apaga()
     override fun ensena() = servidor.ensena()
     override fun esconde() = servidor.esconde()

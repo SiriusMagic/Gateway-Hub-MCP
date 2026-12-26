@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">Arka Servidor</string>
-    <string name="lema">Este teléfono escribe; Arka, en otro teléfono, lo usa por tu Wi-Fi.</string>
+    <string name="lema">Este teléfono escribe; Arka, en otro teléfono, lo usa por Wi-Fi.</string>
     <string name="canal">Servidor encendido y descargas</string>
     <string name="apagado">Apagado</string>
     <string name="encendiendo">Encendiendo…</string>
@@ -13,7 +13,7 @@
     <string name="encendido_dice">Solo entran los teléfonos emparejados, y solo por esta Wi-Fi.</string>
     <string name="contestando">Contestando</string>
     <string name="aviso_modelo">Abriendo el modelo</string>
-    <string name="aviso_espera">Esperando a Arka por tu Wi-Fi</string>
+    <string name="aviso_espera">Esperando a Arka</string>
     <string name="aviso_suave">Caliente: va más despacio</string>
     <string name="aviso_pregunta">¿Dejar entrar a %1$s?</string>
     <string name="aviso_toca">Toca para contestar</string>
@@ -62,7 +62,7 @@
     <string name="desde">Desde el %1$s</string>
     <string name="quitar">Quitar</string>
     <string name="quitar_pregunta">¿Quitar «%1$s»?</string>
-    <string name="quitar_dice">Se le corta lo que tenga a medias y no podrá volver a entrar sin emparejarse de nuevo.</string>
+    <string name="quitar_dice">Se le corta lo que tenga a medias y no podrá volver a entrar sin emparejarse de nuevo. Si usas «Directo», la red cambia de clave la próxima vez que enciendas: en los demás teléfonos habrá que escanear otra vez.</string>
     <string name="telefono">Este teléfono</string>
     <string name="nombre">Nombre que verá Arka</string>
     <string name="guardar">Guardar</string>
@@ -76,7 +76,24 @@
     <string name="uso_dice">%1$d · la última a %2$.1f tokens/s</string>
     <string name="memoria">Memoria de la conversación</string>
     <string name="memoria_dice">%1$s tokens</string>
-    <string name="privado">Las conversaciones no se guardan ni salen de tu Wi-Fi. Viajan cifradas entre tus teléfonos.</string>
+    <string name="privado">Las conversaciones no se guardan ni salen a internet. Viajan cifradas entre tus teléfonos.</string>
     <string name="consejo">Con la pantalla apagada sigue funcionando. Mejor enchufado y sin funda.</string>
     <string name="licencias">Licencias</string>
+    <string name="encendido_dice_directo">Solo entran los teléfonos emparejados, y solo por la red de este teléfono.</string>
+    <string name="modo">Cómo se conecta Arka</string>
+    <string name="modo_casa">Wi-Fi de casa</string>
+    <string name="modo_casa_dice">Los dos teléfonos, en la misma Wi-Fi.</string>
+    <string name="modo_directo">Directo, sin router</string>
+    <string name="modo_directo_dice">Este teléfono crea su propia red, sin internet, con Wi-Fi Direct. Los dos tienen que estar cerca, y el de Arka necesita Android 10 o posterior. Al cambiar de modo hay que escanear el QR otra vez.</string>
+    <string name="permiso">Un permiso para crear la red</string>
+    <string name="permiso_cercanos">Para crear una red directa, Android pide el permiso «Dispositivos cercanos». Arka Servidor lo usa solo para eso: no busca otros aparatos ni sabe dónde estás.</string>
+    <string name="permiso_ubicacion">Para crear una red directa, este Android pide el permiso de ubicación, y tiene que ser «Precisa». Arka Servidor lo usa solo para eso: no mira dónde estás ni lo guarda.</string>
+    <string name="permiso_seguir">Seguir</string>
+    <string name="permiso_no">Ahora no</string>
+    <string name="fallo_wifi_apagada">La Wi-Fi está apagada. Enciéndela tú: Android no deja que lo haga una app. No hace falta conectarla a ninguna red.</string>
+    <string name="fallo_directo_no">Este teléfono no tiene Wi-Fi Direct. Usa la Wi-Fi de casa.</string>
+    <string name="fallo_directo_ocupado">Este teléfono ya está usando Wi-Fi Direct para otra cosa. Desconéctala en los ajustes de Wi-Fi y prueba otra vez.</string>
+    <string name="fallo_directo">No se pudo crear la red directa. Prueba otra vez, o usa la Wi-Fi de casa.</string>
+    <string name="fallo_directo_ya">Se apagó: se perdió la red directa.</string>
+    <string name="fallo_permiso">Sin ese permiso no se puede crear la red directa. Puedes darlo en los ajustes de Android, en los permisos de Arka Servidor, o usar la Wi-Fi de casa.</string>
 </resources>

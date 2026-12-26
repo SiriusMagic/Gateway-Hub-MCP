@@ -22,8 +22,8 @@ class Sitio(val direccion: InetAddress, val prefijo: Int) {
 
     companion object {
         /** Solo una IPv4 de casa. Una Wi-Fi que dé otra cosa no es de casa. */
-        fun de(l: LinkProperties?): Sitio? = l?.linkAddresses?.firstOrNull { it.address is Inet4Address && Tramas.deCasa(it.address) && it.prefixLength in 8..30 }
-            ?.let { Sitio(it.address, it.prefixLength) }
+        fun de(l: LinkProperties?): Sitio? = l?.linkAddresses?.firstNotNullOfOrNull { de(it.address, it.prefixLength) }
+        fun de(a: InetAddress?, prefijo: Int): Sitio? = if (a is Inet4Address && Tramas.deCasa(a) && prefijo in 8..30) Sitio(a, prefijo) else null
     }
 }
 

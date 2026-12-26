@@ -23,31 +23,40 @@ internal object Nativo {
     external fun soltar(motor: Long)
 }
 
-/** Un modelo abierto. Las generaciones van de una en una; [soltar] espera a que acabe la que haya. */
-class Motor private constructor(private var asa: Long, private val hilos: Int) {
+/** Un modelo abierto, o en las pruebas uno de mentira. */
+interface Maquina {
+    val contexto: Int
+    fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray
+    fun parar()
+    fun ritmo(suave: Boolean)
+    fun soltar()
+}
+
+/** El de llama.cpp. Las generaciones van de una en una; [soltar] espera a que acabe la que haya. */
+class Motor private constructor(private var asa: Long, private val hilos: Int) : Maquina {
     private val cerrojo = Any()
     private val soltado = AtomicBoolean()
     /** Para lo que se toca sin esperar a que acabe la generación: nadie usa [asa] mientras se suelta. */
     private val viva = Any()
     private var ultimo: String? = null
-    val contexto = Nativo.contexto(asa)
+    override val contexto = Nativo.contexto(asa)
 
     /**
      * Lo leído se aprovecha solo para el mismo [quien]: cuánto se aprovechó se le dice al que pregunta, y otro teléfono
      * podría ir probando frases para saber qué se habló antes.
      */
-    fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray = synchronized(cerrojo) {
+    override fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray = synchronized(cerrojo) {
         if (soltado.get()) throw FalloDelMotor("PARADO")
         if (quien != ultimo) { Nativo.olvidar(asa); ultimo = quien }
         Nativo.generar(asa, peticion, oyente)
     }
 
     /** Deja la generación que esté en marcha. Quien la pidió comprueba también su propia señal: aquí no se sabe de quién es. */
-    fun parar() = synchronized(viva) { if (asa != 0L) Nativo.parar(asa) }
+    override fun parar() = synchronized(viva) { if (asa != 0L) Nativo.parar(asa) }
 
-    fun ritmo(suave: Boolean) = synchronized(viva) { if (asa != 0L) if (suave) Nativo.ritmo(asa, maxOf(1, hilos / 2), PAUSA_MS) else Nativo.ritmo(asa, hilos, 0) }
+    override fun ritmo(suave: Boolean) = synchronized(viva) { if (asa != 0L) if (suave) Nativo.ritmo(asa, maxOf(1, hilos / 2), PAUSA_MS) else Nativo.ritmo(asa, hilos, 0) }
 
-    fun soltar() {
+    override fun soltar() {
         parar()
         if (!soltado.compareAndSet(false, true)) return
         synchronized(cerrojo) { synchronized(viva) { Nativo.soltar(asa); asa = 0 } }
