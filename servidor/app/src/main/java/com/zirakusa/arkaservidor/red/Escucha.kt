@@ -79,6 +79,7 @@ class Escucha(
     private val reloj = Executors.newScheduledThreadPool(1) { hilo(it, "servidor-reloj") }
     private val manos = ThreadPoolExecutor(0, limites.conexiones * 3, 5, TimeUnit.SECONDS, SynchronousQueue()) { hilo(it, "servidor-conexion") }
     private val socket = ServerSocket()
+    private val portero = hilo({ acepta() }, "servidor-puerta")
 
     val puerto: Int
     val ocupada get() = turnos.ocupado
@@ -90,7 +91,7 @@ class Escucha(
             socket.bind(InetSocketAddress(direccion, puerto), 16)
         } catch (e: IOException) { runCatching { socket.close() }; reloj.shutdownNow(); manos.shutdownNow(); throw e }
         this.puerto = socket.localPort
-        hilo({ acepta() }, "servidor-puerta").start()
+        portero.start()
     }
 
     private fun hilo(r: Runnable, nombre: String) = Thread(r, nombre).apply { isDaemon = true }
@@ -128,6 +129,8 @@ class Escucha(
         puerta.cerrar()
         runCatching { socket.close() }
         for (c in conexiones) c.corta()
+        // Mientras ese hilo no salga de esperar, el sistema mantiene el puerto unos milisegundos más.
+        portero.join(1_000)
         reloj.shutdownNow()
         manos.shutdown()
     }

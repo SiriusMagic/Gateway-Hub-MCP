@@ -200,6 +200,19 @@ class EscuchaTest {
         c.escucha.apagar()
     }
 
+    /** Con el procesador ocupado, el sistema tardaba en soltar el puerto después de volver. */
+    @Test fun alVolverDeApagarElPuertoYaNoExiste() {
+        val sigue = java.util.concurrent.atomic.AtomicBoolean(true)
+        val ruido = List(Runtime.getRuntime().availableProcessors() * 2) { Thread { while (sigue.get()) Math.random() }.apply { isDaemon = true; start() } }
+        try {
+            repeat(150) {
+                val c = Casa()
+                c.escucha.apagar()
+                assertThrows(ConnectException::class.java) { c.crudo().close() }
+            }
+        } finally { sigue.set(false); ruido.forEach(Thread::join) }
+    }
+
     @Test fun apagarCortaTambienALosQueNoHanEntrado() {
         val c = Casa()
         val s = c.crudo().apply { soTimeout = 3000 }

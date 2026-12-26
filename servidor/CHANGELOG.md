@@ -9,6 +9,7 @@
 - Permisos nuevos, solo para «Directo» y pedidos al encender: «Dispositivos cercanos» (Android 13 o posterior) o la ubicación
   (del 10 al 12).
 - Sirve con Arka 2.3.0-a1 en la Wi-Fi de casa; «Directo» necesita la 2.3.0-a2.
+- Al apagar se espera a que el puerto deje de existir: con el teléfono ocupado, tardaba unos milisegundos más.
 
 Wi-Fi Direct no se ha probado en ningún teléfono.
 
