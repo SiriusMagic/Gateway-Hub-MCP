@@ -1,5 +1,16 @@
 # Arka Servidor: cambios
 
+## 1.0.0 (versionCode 3)
+
+- **Tu teléfono viejo ejecuta el modelo:** y Arka lo usa desde otro teléfono.
+- **Por la Wi-Fi de casa o sin router:** en «Directo», este teléfono crea su propia red.
+- **Se empareja con un QR:** vale una vez y dos minutos, y hay que tocar «Dejar entrar».
+- **Solo escucha encendido:** al apagar, el puerto deja de existir. No guarda las conversaciones.
+- Necesita Arka 2.3.0 en el otro teléfono; para ir sin router, con Android 10 o posterior.
+
+El propietario recibió las versiones de prueba (Arka 2.3.0-a2 y Arka Servidor 1.0.0-a2) y dio el visto bueno para publicarlas; estas
+solo cambian el número de versión. No consta con qué teléfonos ni en qué modo las probó.
+
 ## 1.0.0-a2 (versionCode 2), de prueba
 
 - **Directo, sin router:** se elige antes de encender. Este teléfono crea su propia red con Wi-Fi Direct y Arka entra con el

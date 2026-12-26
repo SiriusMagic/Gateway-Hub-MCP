@@ -1,3 +1,5 @@
 *.apk filter=lfs diff=lfs merge=lfs -text
 # Arka 2 va como fichero normal: en LFS, sus descargas agotarían el cupo gratis de la familia.
 arka2/android/Arka-*.apk !filter !merge -diff -text
+# La de Arka Servidor también: 6 MB.
+servidor/Arka-Servidor-*.apk !filter !merge -diff -text

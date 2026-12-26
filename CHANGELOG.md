@@ -1,3 +1,17 @@
+## 2.3.0 (versionCode 107)
+
+- **Teléfono servidor:** un teléfono viejo ejecuta el modelo y Arka lo usa. Hace falta la app Arka Servidor 1.0.0 en el otro.
+- **Por tu Wi-Fi o sin router:** en «Directo», el otro teléfono crea su propia red (Android 10 o posterior en este).
+- **Se empareja con un QR:** y un toque en el otro teléfono. Va cifrado y solo a ese teléfono.
+- **Arka sigue sin puertos:** escucha la otra app, y solo mientras está encendida.
+- El chat dice siempre quién contesta y nunca cambia solo. Si el otro no contesta, ofrece el modelo de aquí.
+- «Usa el teléfono servidor» y «deja de usar el teléfono servidor», desde el chat.
+
+Un permiso nuevo que Android no pregunta: `CHANGE_NETWORK_STATE`, para entrar en la red directa.
+
+El propietario recibió las versiones de prueba (Arka 2.3.0-a2 y Arka Servidor 1.0.0-a2) y dio el visto bueno para publicarlas; estas
+solo cambian el número de versión. No consta con qué teléfonos ni en qué modo las probó.
+
 ## 2.3.0-a2 (versionCode 106), de prueba
 
 - **Teléfono servidor sin router:** el otro teléfono crea su propia red.

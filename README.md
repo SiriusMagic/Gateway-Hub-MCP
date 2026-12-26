@@ -7,9 +7,12 @@ Stone, Notas o Reloj, si se lo permites. No tiene cuentas, anuncios ni estadíst
 
 ## Descarga
 
-[Arka 2.2.0](arka2/android/Arka-2.2.0.apk) (versionCode 104, 91 MB). Android 8 o posterior, **solo teléfonos de 64 bits
+[Arka 2.3.0](arka2/android/Arka-2.3.0.apk) (versionCode 107, 91 MB). Android 8 o posterior, **solo teléfonos de 64 bits
 (arm64-v8a)**. Se instala encima de 1.1.2: mismo paquete `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256
 `63c0404f…f09df986cd`).
+
+[Arka Servidor 1.0.0](servidor/Arka-Servidor-1.0.0.apk) (6 MB) es otra app, para un teléfono viejo que ejecuta el modelo para Arka:
+[`servidor/README.md`](servidor/README.md).
 
 Antes de actualizar:
 
@@ -21,7 +24,7 @@ Antes de actualizar:
   ampliaron con IA, ni los ajustes de voz, tono y modelo elegido. Sus ficheros no se borran. La lista completa está en
   [`arka2/ARQUITECTURA.md`](arka2/ARQUITECTURA.md).
 
-El propietario la probó en su teléfono y dice que todo funciona. Cambios: [`CHANGELOG.md`](CHANGELOG.md).
+El propietario dio el visto bueno para publicarla. Cambios: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Qué hace
 

@@ -4,8 +4,7 @@ Solo lo pendiente; lo hecho está en `CHANGELOG.md`.
 
 ## Siguiente
 
-- **Arka Servidor:** hechas la Wi-Fi de casa (1.0.0-a1) y «Directo, sin router» (1.0.0-a2, con Arka 2.3.0-a2). Falta probarlas
-  entre dos teléfonos de verdad.
+- **Arka Servidor:** repartir los pesos de un modelo entre varios teléfonos (experimento). Anotar qué teléfonos valen en cada modo.
 - **Revisar una app:** no mira el JavaScript compilado ni las bibliotecas nativas por dentro.
 - **Código:** devolver los cambios a la carpeta importada, `import` entre archivos de JavaScript y pasar de una página a otra
   tocando un enlace.

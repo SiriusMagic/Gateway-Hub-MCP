@@ -1,8 +1,8 @@
 # Arka Servidor
 
 Un teléfono viejo ejecuta el modelo y Arka, en otro teléfono, lo usa por la Wi-Fi de casa o por una red
-que crea el viejo, sin router. Versión 1.0.0-a2 (versionCode 2), de prueba. `com.zirakusa.arkaservidor`, Android 8 o posterior, solo teléfonos de 64 bits (arm64-v8a).
-Necesita Arka 2.3 en el otro teléfono; para ir sin router, la 2.3.0-a2 y Android 10 o posterior.
+que crea el viejo, sin router. Versión [1.0.0](Arka-Servidor-1.0.0.apk) (versionCode 3). `com.zirakusa.arkaservidor`, Android 8 o posterior, solo teléfonos de 64 bits (arm64-v8a).
+Necesita Arka 2.3 en el otro teléfono; para ir sin router, Android 10 o posterior.
 
 Arka no abre ningún puerto. El que escucha es esta app, y solo mientras la enciendes.
 

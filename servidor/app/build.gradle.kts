@@ -14,8 +14,8 @@ android {
         minSdk = 26
         // No subir a 37 sin pedir el permiso de red local de Android 17.
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.0-a2"
+        versionCode = 3
+        versionName = "1.0.0"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
             cmake {
