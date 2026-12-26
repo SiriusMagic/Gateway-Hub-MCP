@@ -20,7 +20,7 @@ ejemplo y opcional: Arka no lo usa y no se despliega solo). Contrato de la famil
 - Intenciones: toda herramienta de la familia tiene la suya (`Skill`, `Examples`, `SkillWords`, `SkillEffects` y
   `AllToolsTest`, en `arka2/android/arka`) o su motivo en el mapa: `laucher-mcp/MCP-MAPA.md` (`FAMILIA.md` §13).
 - Ninguna app tiene relay ni enlace público, y ninguna abre un puerto salvo Arka Servidor, encendido a mano y solo en la
-  Wi-Fi: no lo vuelvas a abrir en otra. Lo que una app deja propuesto nunca se dice
+  Wi-Fi o en su red directa: no lo vuelvas a abrir en otra. Lo que una app deja propuesto nunca se dice
   como hecho.
 - Documenta solo lo hecho y probado; lo no probado en un teléfono se dice.
 - Cada módulo nuevo del Worker lleva su prueba en `worker/test/`, con al menos: lista de herramientas, una llamada correcta, una

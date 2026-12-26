@@ -1,3 +1,13 @@
+## 2.3.0-a2 (versionCode 106), de prueba
+
+- **Teléfono servidor sin router:** el otro teléfono crea su propia red.
+- **Un QR basta:** cambiar de modo no obliga a emparejar otra vez.
+- **Tu internet no pasa por ahí:** esa red es solo para Arka.
+- **Se suelta sola:** a los dos minutos sin uso.
+- Necesita Arka Servidor 1.0.0-a2 en el otro teléfono y Android 10 o posterior en este. La Wi-Fi de casa sigue igual.
+
+Un permiso nuevo que Android no pregunta: `CHANGE_NETWORK_STATE`. La red directa no se ha probado en ningún teléfono. Sin publicar.
+
 ## 2.3.0-a1 (versionCode 105), de prueba
 
 - **Teléfono servidor:** un teléfono viejo ejecuta el modelo y Arka lo usa por tu Wi-Fi.

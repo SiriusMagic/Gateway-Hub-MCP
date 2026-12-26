@@ -21,7 +21,8 @@ Parte de PocketPal 1.25.1 (MIT, commit `ae0e943`). Su aviso está en
 - **Revisar una app** (2.2): qué puede hacer una app instalada o un APK, sin
   abrirlo ni instalarlo.
 - **Teléfono servidor** (2.3, de prueba): otro teléfono tuyo, con Arka Servidor
-  (`servidor/`), ejecuta el modelo y Arka lo usa por la Wi-Fi.
+  (`servidor/`), ejecuta el modelo y Arka lo usa por la Wi-Fi de casa o
+  por una red que crea ese teléfono, sin router.
 - **Ajustes › Arka**: apps conectadas, frases, memoria, salida a internet,
   tareas, seguridad y lo que viene de la versión anterior.
 - **Tu Workflow**: un servidor propio de la persona, apagado de fábrica.

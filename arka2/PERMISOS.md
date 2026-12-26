@@ -19,6 +19,7 @@
 | Permiso                                                                         | Para qué                                                             |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `INTERNET`, `ACCESS_NETWORK_STATE`                                              | Descargar modelos y, si los usas, tu Workflow y el teléfono servidor |
+| `CHANGE_NETWORK_STATE`                                                          | Pedir la red directa del teléfono servidor (Android 10 o posterior)  |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `RUN_USER_INITIATED_JOBS` | Descargas largas y transcripciones                                   |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK`                                             | Leer en voz alta con la pantalla apagada                             |
 | `WAKE_LOCK`                                                                     | Acabar una descarga o una transcripción                              |
@@ -45,6 +46,13 @@ servicios exigen a quien los llame:
 | `SinDictado`                            | `RECORD_AUDIO`: no reconoce ni oye a nadie |
 
 ## Cambios
+
+2.3.0-a2 añade `CHANGE_NETWORK_STATE`. Sin él, Android no deja pedir la red directa del
+teléfono servidor (`ConnectivityManager.requestNetwork`). No se pregunta, porque Android ya
+pregunta por esa red en concreto cuando Arka la pide. Arka no pide la ubicación ni
+«Dispositivos cercanos»: no busca redes, pide una por su nombre.
+
+2.3.0-a1 no pide ninguno nuevo. La cámara sirve además para leer el QR.
 
 2.2.0 no pide ninguno nuevo ni cambia qué apps ve Arka. «Revisar una app» usa las que
 ya veía (las que tienen icono) y el selector de Android. Quién tiene activa la

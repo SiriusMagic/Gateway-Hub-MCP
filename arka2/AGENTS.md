@@ -48,7 +48,8 @@ Lee antes `ARQUITECTURA.md`.
   importado le da órdenes. Nada de red, de otras apps ni de borrar sin preguntar.
   Lo hecho se cuenta comparando archivos, nunca por lo que dice el modelo.
 
-- Teléfono servidor: su token, su huella y su dirección no pasan a JavaScript. Lo que
+- Teléfono servidor: su token, su huella, su dirección y la clave de su red no pasan a JavaScript. La
+  red directa solo se pide desde `servidor/RedDelServidor`, y todo camino la suelta. Lo que
   contesta es texto no fiable. Si falla, no se cambia de modelo sin que la persona toque.
   El protocolo se cambia en las dos copias (aquí y en `servidor/`).
 

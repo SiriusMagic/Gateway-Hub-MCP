@@ -9,7 +9,7 @@ Los chats, la memoria, los proyectos de Código, las frases enseñadas, las tare
 últimos cierres. Está en el espacio privado de Arka y fuera de las copias de
 seguridad de Android. Al desinstalar se borra.
 
-La clave de tu Workflow y la del teléfono servidor se cifran con el almacén de claves
+La clave de tu Workflow, la del teléfono servidor y la de su red directa se cifran con el almacén de claves
 de Android.
 
 ## Qué sale del teléfono
@@ -22,7 +22,7 @@ de Android.
   órdenes que hizo Arka ni las imágenes.
 - **Teléfono servidor**: solo si lo emparejas y lo eliges. Ese teléfono recibe lo que
   se ve en el chat y las instrucciones del Pal y, en Código, los archivos que lea el
-  modelo. Va cifrado por tu Wi-Fi, sin pasar por internet, y solo al teléfono del QR,
+  modelo. Va cifrado por tu Wi-Fi o por la red que crea ese teléfono, sin pasar por internet, y solo al teléfono del QR,
   que no lo guarda ni lo registra. No recibe la memoria, los otros chats ni las
   imágenes. Aquí no se tapa nada: es un teléfono tuyo.
 - **Tareas**: solo mandan su pregunta a tu Workflow, a la hora que pusiste.

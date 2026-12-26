@@ -22,9 +22,9 @@ gateway-hub-mcp/
 
 1. **Una sola puerta de red.** `src/net/` y `red/NetGate.kt` solo dejan leer de Hugging Face, por HTTPS y tras una acción de
    la persona. La salida a internet (`data/InternetExit.kt`) es la única que envía contenido a internet, a la dirección que
-   puso la persona y si la encendió. Al teléfono servidor se llega solo por la Wi-Fi, con la huella y el token de su QR. Nada de direcciones fijas de un proveedor de IA.
+   puso la persona y si la encendió. Al teléfono servidor se llega solo por la Wi-Fi de casa o por la red que crea ese teléfono, con la huella y el token de su QR. Nada de direcciones fijas de un proveedor de IA.
 2. **Arka no abre ningún puerto.** El único puerto es de Arka Servidor, otra app, mientras la persona lo tiene encendido y
-   solo en su Wi-Fi. Las apps de la familia hablan con Arka por un canal firmado (`FAMILIA.md` §3), nunca por un
+   solo en su Wi-Fi o en la red directa que crea. Las apps de la familia hablan con Arka por un canal firmado (`FAMILIA.md` §3), nunca por un
    puerto, un relay ni el Worker. `scripts/analizar-apk.js` lo busca en el APK compilado.
 3. **Lo que se puede abrir desde fuera** está en la lista de `ManifiestoTest`, cada cosa con su permiso de firma o del
    sistema; añadir algo exige cambiar esa prueba y decir quién lo llama.

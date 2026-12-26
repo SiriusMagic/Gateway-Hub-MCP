@@ -4,6 +4,20 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.0-a2 (versionCode 106), de prueba
+
+- **Teléfono servidor sin router.** Con Arka Servidor 1.0.0-a2 en «Directo», Arka entra en
+  la red que crea el otro teléfono. Hace falta Android 10 o posterior aquí; en el 8 y el 9
+  se dice que solo vale la Wi-Fi de casa.
+- Solo Arka usa esa red. La suelta a los dos minutos sin uso o al elegir otro modelo.
+- Pasar de la Wi-Fi de casa a «Directo», o al revés: se escanea el QR, sin emparejar otra vez.
+- Si no se puede entrar o la red se pierde, se dice y se ofrece el modelo de aquí.
+- «Cancelar» también vale mientras se comprueba la conexión.
+- Las órdenes son las mismas y valen para los dos modos.
+- Permiso nuevo: `CHANGE_NETWORK_STATE`, que Android no pregunta (`PERMISOS.md`).
+
+La red directa no se ha probado en ningún teléfono.
+
 ## 2.3.0-a1 (versionCode 105), de prueba
 
 - **Teléfono servidor**, en Ajustes. Otro teléfono tuyo con Arka Servidor 1.0.0-a1

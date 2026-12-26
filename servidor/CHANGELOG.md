@@ -1,5 +1,17 @@
 # Arka Servidor: cambios
 
+## 1.0.0-a2 (versionCode 2), de prueba
+
+- **Directo, sin router:** se elige antes de encender. Este teléfono crea su propia red con Wi-Fi Direct y Arka entra con el
+  mismo QR. La Wi-Fi de casa sigue siendo lo de fábrica.
+- La red se quita al apagar, si algo falla y, si Android cerró la app, al volver a abrirla. La de otra app no se toca.
+- Cambiar de modo no obliga a emparejar otra vez; solo a escanear.
+- Permisos nuevos, solo para «Directo» y pedidos al encender: «Dispositivos cercanos» (Android 13 o posterior) o la ubicación
+  (del 10 al 12).
+- Sirve con Arka 2.3.0-a1 en la Wi-Fi de casa; «Directo» necesita la 2.3.0-a2.
+
+Wi-Fi Direct no se ha probado en ningún teléfono.
+
 ## 1.0.0-a1 (versionCode 1), de prueba
 
 - Un teléfono viejo ejecuta el modelo y Arka 2.3 lo usa por la Wi-Fi de casa, cifrado.

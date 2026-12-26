@@ -88,15 +88,17 @@ JavaScript entre archivos (`import`), ni pasar de página tocando un enlace.
 ## Teléfono servidor
 
 Otro teléfono de la persona, con la app Arka Servidor (`servidor/`), ejecuta el modelo y
-Arka lo usa por la Wi-Fi de casa. **Arka solo llama; el puerto es de la otra app.** El
+Arka lo usa por la Wi-Fi de casa o por una red que crea ese teléfono. **Arka solo llama; el puerto es de la otra app.** El
 protocolo, sus límites y sus ataques están en `servidor/ARQUITECTURA.md`.
 
 - **`telefonoservidor/`** (`:arka`): el protocolo y el cliente, sin Android. `Tramas` y
   `CodigoDeEmparejar` son la misma copia que en el servidor, y una prueba las compara.
 - **`servidor/TelefonoServidor`**: guarda a quién llamar. El token está cerrado en el
   Keystore y JavaScript no puede pedirlo, ni la huella ni la dirección. Llama siempre por
-  la red Wi-Fi, aunque haya datos o VPN, y solo a una dirección privada. Durante el saludo
+  la red Wi-Fi que toca, aunque haya datos o VPN, y solo a una dirección privada. Durante el saludo
   compara la huella del certificado con la del QR; si no es, no envía nada.
+- **`servidor/RedDelServidor`**: las dos redes. `Redes` es lo que hace Android; `Enlaces`
+  decide cuándo pedir la directa y cuándo soltarla.
 - **`src/arka/servidor.ts`**: un motor más de `completionEngines`, y «Modelo de <nombre>»
   en el selector. El QR se lee en `:app` (`LectorDeQr`, cámara y ZXing), sin pasar por
   JavaScript, y su pantalla no se puede capturar.
@@ -117,7 +119,24 @@ Hay órdenes: «usa el teléfono servidor», «deja de usar el teléfono servido
 teléfono servidor». Usar y dejar solo valen dichas dentro de Arka; en el panel del
 asistente se ofrece ir a Arka, y desde otra app no hacen nada.
 
-Todavía no hay Wi-Fi Direct: Arka reconoce ese QR y dice que no lo usa.
+### Directo, sin router
+
+El otro teléfono crea una red de Wi-Fi Direct y su QR trae el nombre y la clave. Arka la
+pide con `WifiNetworkSpecifier` (Android 10 o posterior): es una red solo para Arka y sin
+internet, y las conexiones van por ese `Network`. Android le pregunta a la persona.
+
+- **Se pide al usarla y se suelta siempre**: a los dos minutos de la última respuesta, al
+  elegir otro modelo, al olvidar el teléfono, si no se logra entrar y al cerrar la interfaz.
+- **La clave de la red** está cerrada en el Keystore, junto al token. No llega a
+  JavaScript, a un registro ni a un error.
+- **Si no se entra o se pierde**, se corta en el acto y se dice. No se prueba por la Wi-Fi
+  de casa ni se cambia de modelo.
+- **Un solo modo guardado.** Para pasar de uno a otro se escanea el QR; si la huella es la
+  misma y el token vale, no hay que emparejar otra vez.
+- **Android 8 y 9** no tienen esa función: solo la Wi-Fi de casa, y se dice.
+
+El resto del teléfono no usa esa red. Pero si su Wi-Fi no puede estar en dos redes a la
+vez, Android deja la de casa mientras tanto e internet va por los datos.
 
 ## Revisar una app
 
@@ -169,7 +188,7 @@ dentro ni lo que la app descargue después.
 - La salida a internet (`data/InternetExit.kt`) es la única que envía contenido a
   internet: a la dirección que puso la persona, si la encendió.
 - El teléfono servidor (`telefonoservidor/cliente`) es la única otra salida, y no
-  va a internet: por la Wi-Fi, a la dirección privada y a la huella del QR.
+  va a internet: por la Wi-Fi o la red directa, a la dirección privada y a la huella del QR.
   `ExitRoutesTest` y `guardia.test.ts` fallan si aparece otra.
 - La vista previa de páginas HTML es propia (`:arka`, `vista/`). La CSP no cubre
   ni los formularios POST en Android ni WebRTC ni `dns-prefetch`, así que va en
