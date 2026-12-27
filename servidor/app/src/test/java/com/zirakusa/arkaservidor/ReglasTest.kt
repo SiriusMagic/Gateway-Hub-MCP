@@ -131,6 +131,14 @@ class ReglasTest {
         for (f in fuente) for (no in listOf("android.util.Log", "println(", "printStackTrace", "0.0.0.0", "BOOT_COMPLETED")) assertFalse("${f.name}: $no", f.readText().contains(no))
         val cpp = File("src/main/cpp/motor.cpp").readText()
         for (no in listOf("socket", "printf", "__android_log", "std::cout", "std::cerr", "fopen")) assertFalse(no, cpp.contains(no))
+        // El reparto usa el RPC de ggml sin su transporte: por ahí no se abre, ni se llama a, ningún sitio.
+        for (f in listOf("reparto.cpp", "reparto.h")) File("src/main/cpp/$f").readText().let { t -> for (no in listOf("getaddrinfo", "listen(", "bind(", "sys/socket", "netinet", "/transport.cpp", "rpc_start_server(", " printf(", "fprintf", "__android_log", "std::cout", "std::cerr")) assertFalse("$f: $no", t.contains(no)) }
+    }
+
+    /** Los dos teléfonos tienen que llevar el mismo motor: si cambia el de aquí, cambia lo que se dicen al empezar. */
+    @Test fun laVersionDelRepartoEsLaDelMotor() {
+        val commit = Regex("[0-9a-f]{40}").find(File("src/main/cpp/CMakeLists.txt").readText())!!.value
+        assertTrue(com.zirakusa.arkaservidor.red.Puente.VERSION, com.zirakusa.arkaservidor.red.Puente.VERSION.endsWith("-" + commit.take(12)))
     }
 
     @Test fun lasDosAppsHablanLoMismo() {

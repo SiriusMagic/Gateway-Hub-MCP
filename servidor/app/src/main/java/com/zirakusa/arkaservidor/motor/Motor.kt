@@ -1,8 +1,9 @@
 package com.zirakusa.arkaservidor.motor
 
+import com.zirakusa.arkaservidor.red.Tubo
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** El motivo es un nombre: MODELO, MEMORIA, PLANTILLA, CONTEXTO, PETICION, PARADO o MOTOR. */
+/** El motivo es un nombre: MODELO, MEMORIA, PLANTILLA, CONTEXTO, PETICION, PARADO, MOTOR o AYUDANTE (el otro teléfono de un modelo repartido se cortó). */
 class FalloDelMotor(motivo: String) : Exception(motivo)
 
 /** Lo que va saliendo. Lanzar algo desde aquí deja la generación. */
@@ -14,13 +15,35 @@ interface Oyente {
 
 internal object Nativo {
     external fun preparar(variantes: Array<String>): String?
-    external fun cargar(ruta: ByteArray, contexto: Int, hilos: Int): Long
+    external fun cargar(ruta: ByteArray, contexto: Int, hilos: Int, enlace: Int, prestado: Long, aqui: Long): Long
     external fun contexto(motor: Long): Int
     external fun generar(motor: Long, peticion: ByteArray, oyente: Oyente): ByteArray
     external fun parar(motor: Long)
     external fun ritmo(motor: Long, hilos: Int, pausa: Int)
     external fun olvidar(motor: Long)
     external fun soltar(motor: Long)
+
+    // El reparto: reparto.h.
+    external fun enlaceAbre(): Int
+    external fun enlaceSaca(enlace: Int, a: ByteArray, ms: Int): Int
+    external fun enlaceMete(enlace: Int, de: ByteArray, cuanto: Int): Boolean
+    external fun enlaceCorta(enlace: Int)
+    external fun enlaceSuelta(enlace: Int)
+    external fun enlaceRitmo(enlace: Int, hilos: Int, pausa: Int)
+    external fun enlaceAvance(enlace: Int): LongArray
+    external fun servir(enlace: Int, hilos: Int, tope: Long, carpeta: ByteArray, disco: Long)
+}
+
+/** El del motor de verdad. Después de [suelta], todo contesta como si estuviera cortado. */
+class TuboDelMotor : Tubo {
+    init { Motor.preparar() }
+    internal val enlace = Nativo.enlaceAbre()
+    override fun saca(a: ByteArray, ms: Int) = Nativo.enlaceSaca(enlace, a, ms)
+    override fun mete(de: ByteArray, cuanto: Int) = Nativo.enlaceMete(enlace, de, cuanto)
+    override fun corta() = Nativo.enlaceCorta(enlace)
+    override fun suelta() = Nativo.enlaceSuelta(enlace)
+    override fun avance() = Nativo.enlaceAvance(enlace).let { it[0] to it[1] }
+    override fun ritmo(suave: Boolean, hilos: Int) = if (suave) Nativo.enlaceRitmo(enlace, maxOf(1, hilos / 2), Motor.PAUSA_MS) else Nativo.enlaceRitmo(enlace, hilos, 0)
 }
 
 /** Un modelo abierto, o en las pruebas uno de mentira. */
@@ -63,7 +86,7 @@ class Motor private constructor(private var asa: Long, private val hilos: Int) :
     }
 
     companion object {
-        private const val PAUSA_MS = 60
+        internal const val PAUSA_MS = 60
         // De la mejor a la peor; ggml rechaza la que el teléfono no entiende.
         private val VARIANTES = arrayOf("libggml-cpu-android_armv8.6_1.so", "libggml-cpu-android_armv8.2_2.so", "libggml-cpu-android_armv8.0_1.so")
 
@@ -80,7 +103,15 @@ class Motor private constructor(private var asa: Long, private val hilos: Int) :
 
         fun abrir(ruta: String, contexto: Int, hilos: Int): Motor {
             preparar()
-            return Motor(Nativo.cargar(ruta.toByteArray(), contexto, hilos), hilos)
+            return Motor(Nativo.cargar(ruta.toByteArray(), contexto, hilos, 0, 0, 0), hilos)
         }
+
+        /** Las últimas capas, en el ayudante del otro lado de [tubo], que presta [prestado] bytes; aquí caben [aqui] de pesos. */
+        fun abrirRepartido(ruta: String, contexto: Int, hilos: Int, tubo: TuboDelMotor, prestado: Long, aqui: Long): Motor =
+            Motor(Nativo.cargar(ruta.toByteArray(), contexto, hilos, tubo.enlace, prestado, aqui), hilos)
+
+        /** Trabaja para el principal del otro lado de [tubo] hasta que se corta. [carpeta]: donde guarda los pesos, hasta [disco] bytes. */
+        fun ayudar(tubo: TuboDelMotor, hilos: Int, tope: Long, carpeta: String, disco: Long) =
+            Nativo.servir(tubo.enlace, hilos, tope, carpeta.toByteArray(), disco)
     }
 }

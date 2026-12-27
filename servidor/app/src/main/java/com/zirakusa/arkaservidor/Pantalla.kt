@@ -73,6 +73,11 @@ class Pantalla : ComponentActivity(), Manos {
     /** Otro, solo si se sigue mirando: sin nadie delante no se queda la puerta abierta. */
     override fun caduco() = if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) servidor.ensena() else servidor.esconde()
     override fun quitar(id: String) = servidor.quitar(id)
+    override fun papel(p: Papel) = servidor.papel(p)
+    override fun ponAyudante(codigo: String) = servidor.ponAyudante(codigo)
+    override fun quitaAyudante() = servidor.quitaAyudante()
+    override fun reparte(si: Boolean) = servidor.reparte(si)
+    override fun borraPesos() = servidor.borraPesos()
     override fun baja(o: Ofrecido) = conAvisos { servidor.baja(o); Servicio.empieza(this) }
     override fun dejaDeBajar() = servidor.dejaDeBajar()
     override fun archivo() = elegir.launch(arrayOf("*/*"))

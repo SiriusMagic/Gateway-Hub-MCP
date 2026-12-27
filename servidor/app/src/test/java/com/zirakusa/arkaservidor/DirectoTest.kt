@@ -256,7 +256,7 @@ class DirectoTest {
     }
 
     @Test fun quitarUnTelefonoCambiaLaClave() {
-        enciende(); val c = escanea(); empareja(c)
+        enciende(); val c = escanea(); empareja(c); Casa.hasta("sale en la lista") { s.mira().value.telefonos.isNotEmpty() }
         s.quitar(s.mira().value.telefonos.single().id); Casa.hasta("quitado") { s.mira().value.telefonos.isEmpty() }
         s.apaga(); fase(Fase.APAGADO); enciende()
         assertNotEquals(c.red, escanea().red)

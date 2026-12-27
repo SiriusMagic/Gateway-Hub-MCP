@@ -107,7 +107,7 @@ class Casa(val limites: Limites = Limites(), val vecina: (InetAddress) -> Boolea
     companion object {
         val aqui: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
         init { Llamada.permitida = { it.isLoopbackAddress } }
-        fun llama(silencioMs: Int = 5000) = Llamada(SocketFactory.getDefault(), silencioMs = silencioMs)
+        fun llama(silencioMs: Int = 5000, para: String = "") = Llamada(SocketFactory.getDefault(), silencioMs = silencioMs, para = para)
         fun pide(texto: String = "hola") = JSONObject().put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", texto))).toString().toByteArray()
         fun hasta(que: String, ms: Long = 5000, si: () -> Boolean) {
             val fin = System.nanoTime() + ms * 1_000_000

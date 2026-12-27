@@ -15,6 +15,7 @@
 #include "ggml-backend.h"
 #include "llama-cpp.h"
 #include "log.h"
+#include "reparto.h"
 #include "sampling.h"
 
 namespace {
@@ -30,6 +31,7 @@ struct Fallo : std::runtime_error { using std::runtime_error::runtime_error; };
 struct Punto { int en; std::vector<uint8_t> estado; };
 
 struct Motor {
+    std::unique_ptr<reparto::Lado> lado;   // el otro teléfono, si el modelo está repartido; se va el último
     llama_model_ptr modelo;
     llama_context_ptr ctx;
     common_chat_templates_ptr plantilla;
@@ -40,6 +42,7 @@ struct Motor {
     std::atomic<int> hilos{4};
     std::mutex uno;
 
+    bool roto() const { return lado && lado->roto(); }
     void olvidar() { llama_memory_clear(llama_get_memory(ctx.get()), true); memoria.clear(); puntos.clear(); }
 };
 
@@ -92,6 +95,8 @@ size_t enteras(const std::string & s) {
 
 void decodifica(Motor & m, const llama_token * t, int n) {
     const int r = llama_process(m.ctx.get(), LLAMA_PROCESS_TYPE_DECODE, common_batch_get_one(m.ctx.get(), t, n).get());
+    if (m.lado) llama_synchronize(m.ctx.get());
+    if (m.roto()) throw Fallo("AYUDANTE");   // aunque diga que fue bien: lo que se calculó sin el otro teléfono no vale
     if (r == 0) { m.memoria.insert(m.memoria.end(), t, t + n); return; }
     // A medias no se sabe qué quedó leído: la próxima vez se empieza de cero.
     m.olvidar();
@@ -133,6 +138,8 @@ int aprovecha(Motor & m, const std::vector<llama_token> & t) {
 
 std::string genera(Motor & m, const json & p, const Oyente & oye) {
     m.parar = false;
+    if (m.lado) m.lado->limpia();
+    if (m.roto()) throw Fallo("AYUDANTE");
     const auto * vocab = llama_model_get_vocab(m.modelo.get());
     const int n_ctx = (int) llama_n_ctx(m.ctx.get());
     llama_set_n_threads(m.ctx.get(), m.hilos, m.hilos);
@@ -314,12 +321,34 @@ JNI(jstring, preparar)(JNIEnv * env, jobject, jobjectArray variantes) {
     return nullptr;
 }
 
-JNI(jlong, cargar)(JNIEnv * env, jobject, jbyteArray ruta, jint contexto, jint hilos) {
+JNI(jlong, cargar)(JNIEnv * env, jobject, jbyteArray ruta, jint contexto, jint hilos, jint enlace, jlong prestado, jlong aqui) {
     try {
         auto m = std::make_unique<Motor>();
+        const std::string archivo = texto(env, ruta);
         auto mp = llama_model_default_params();
         mp.n_gpu_layers = 0;
-        m->modelo.reset(llama_model_load_from_file(texto(env, ruta).c_str(), mp));
+        // Repartido: las últimas capas, allí. Las palabras de entrada y de salida, aquí: si no, vuelve 1 MB por palabra.
+        ggml_backend_dev_t aparatos[2] = {nullptr, nullptr};
+        const float todo = 1;
+        auto * cpu = ggml_backend_dev_buffer_type(ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU));
+        const llama_model_tensor_buft_override en_casa[] = {{"token_embd", cpu}, {"^output", cpu}, {nullptr, nullptr}};
+        if (enlace != 0) {
+            const auto plan = reparto::plan(archivo, prestado, aqui);
+            if (plan.capas == 0) throw Fallo("MEMORIA");
+            m->lado = reparto::une(enlace);
+            if (!m->lado) throw Fallo("AYUDANTE");
+            m->lado->espera(plan.bytes);
+            aparatos[0] = m->lado->aparato();
+            mp.devices = aparatos;
+            mp.tensor_split = &todo;
+            mp.tensor_buft_overrides = en_casa;
+            mp.n_gpu_layers = plan.capas + 1;
+            mp.progress_callback = [](float, void * d) { return !static_cast<reparto::Lado *>(d)->roto(); };
+            mp.progress_callback_user_data = m->lado.get();
+        }
+        m->modelo.reset(llama_model_load_from_file(archivo.c_str(), mp));
+        if (m->roto()) throw Fallo("AYUDANTE");
+        if (m->lado && !m->modelo) throw Fallo("MEMORIA");
         if (!m->modelo || !llama_model_has_decoder(m->modelo.get())) throw Fallo("MODELO");
         auto cp = llama_context_default_params();
         const int entrenado = llama_model_n_ctx_train(m->modelo.get());
@@ -332,6 +361,7 @@ JNI(jlong, cargar)(JNIEnv * env, jobject, jbyteArray ruta, jint contexto, jint h
         cp.abort_callback = [](void * d) { return static_cast<Motor *>(d)->parar.load(); };
         cp.abort_callback_data = m.get();
         m->ctx.reset(llama_init_from_model(m->modelo.get(), cp));
+        if (m->roto()) throw Fallo("AYUDANTE");
         if (!m->ctx) throw Fallo("MEMORIA");
         m->plantilla = common_chat_templates_init(m->modelo.get(), "");
         if (!common_chat_templates_was_explicit(m->plantilla.get())) throw Fallo("PLANTILLA");
@@ -363,4 +393,38 @@ JNI(jbyteArray, generar)(JNIEnv * env, jobject, jlong h, jbyteArray peticion, jo
     catch (const std::bad_alloc &) { m.olvidar(); lanza(env, "MEMORIA"); }
     catch (...) { lanza(env, "PETICION"); }
     return nullptr;
+}
+
+// ——— El reparto (reparto.h) ———
+
+JNI(jint, enlaceAbre)(JNIEnv *, jobject) { return reparto::abre(); }
+JNI(void, enlaceCorta)(JNIEnv *, jobject, jint n) { reparto::corta(n); }
+JNI(void, enlaceSuelta)(JNIEnv *, jobject, jint n) { reparto::suelta(n); }
+JNI(void, enlaceRitmo)(JNIEnv *, jobject, jint n, jint hilos, jint pausa) { reparto::ritmo(n, hilos, pausa); }
+JNI(jint, enlaceSaca)(JNIEnv * env, jobject, jint n, jbyteArray a, jint ms) {
+    uint8_t b[16384];
+    const int k = reparto::saca(n, b, std::min<int>(sizeof b, env->GetArrayLength(a)), ms);
+    if (k > 0) env->SetByteArrayRegion(a, 0, k, (const jbyte *) b);
+    return k;
+}
+JNI(jboolean, enlaceMete)(JNIEnv * env, jobject, jint n, jbyteArray de, jint cuanto) {
+    uint8_t b[16384];
+    for (jint van = 0; van < cuanto;) {
+        const jint k = std::min<jint>(sizeof b, cuanto - van);
+        env->GetByteArrayRegion(de, van, k, (jbyte *) b);
+        if (env->ExceptionCheck() || !reparto::mete(n, b, k)) return JNI_FALSE;
+        van += k;
+    }
+    return JNI_TRUE;
+}
+JNI(jlongArray, enlaceAvance)(JNIEnv * env, jobject, jint n) {
+    const auto a = reparto::avance(n);
+    const jlong x[] = {a.hechos, a.total};
+    jlongArray r = env->NewLongArray(2);
+    if (r) env->SetLongArrayRegion(r, 0, 2, x);
+    return r;
+}
+JNI(void, servir)(JNIEnv * env, jobject, jint n, jint hilos, jlong tope, jbyteArray carpeta, jlong disco) {
+    try { reparto::sirve(n, ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_CPU), hilos, tope, texto(env, carpeta), disco); }
+    catch (...) { reparto::corta(n); }
 }

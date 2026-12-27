@@ -5,6 +5,7 @@ app/src/main/java/com/zirakusa/
 ├── telefonoservidor/    Tramas y CodigoDeEmparejar: el protocolo. Copia exacta de la de Arka (lo mira una prueba)
 └── arkaservidor/
     ├── red/             Escucha (el puerto), Tls, Identidad, Emparejados, Puerta, Freno, Turnos, RedLocal;
+    │                    Puente (un modelo entre dos teléfonos);
     │                    GrupoDirecto (qué hacer con Wi-Fi Direct), P2p (lo que hace Android) y Cofre
     ├── motor/           Motor (JNI) y Peticion (la lista cerrada de lo que llega al motor)
     ├── modelo/          Catálogo, descarga y archivo elegido
@@ -12,10 +13,11 @@ app/src/main/java/com/zirakusa/
     ├── Servidor.kt      Encender y apagar: une todo lo anterior
     ├── Servicio.kt      El aviso fijo con «Apagar»
     └── Vigia.kt         Batería y temperatura
-app/src/main/cpp/        llama.cpp (sin copiar), solo la plantilla, las herramientas y el muestreo
+app/src/main/cpp/        llama.cpp (sin copiar), solo la plantilla, las herramientas y el muestreo; reparto.cpp, su RPC sin puerto
 ```
 
-El cliente está en Arka: `arka2/android/arka/.../telefonoservidor/cliente`. Las pruebas de aquí lo compilan y hablan con él.
+El cliente está en Arka: `arka2/android/arka/.../telefonoservidor/cliente`. Se compila también aquí, sin copiarlo: con él
+habla el principal de un modelo repartido con su ayudante, y las pruebas con este servidor.
 
 ## El puerto
 
@@ -62,6 +64,38 @@ falta una versión más nueva; `m=w` no ha cambiado, así que las a1 siguen func
 entrar», el teléfono recibe un token de 256 bits; aquí se guarda solo su SHA-256 y se compara en tiempo constante. Caben ocho
 teléfonos. Quitar uno corta lo que tenga abierto. Escanear otra vez a un servidor ya conocido solo cambia su dirección o
 su modo: si la huella es la misma y el token vale, no hay que tocar nada aquí.
+
+## Un modelo entre dos teléfonos (1.1.0-a1, de prueba)
+
+El **principal** es el servidor de siempre: tiene el archivo y contesta a Arka. El **ayudante** presta memoria y procesador, con el
+mismo puerto, cifrado, código y «Dejar entrar». Le llegan números y no texto, pero no es un secreto para él: con las capas en la
+mano se puede deducir parte de lo escrito.
+
+**Quién entra.** El código del ayudante empieza por `arkaayudante:`: Arka 2.3 dice que no es de Arka Servidor, y el principal
+rechaza uno de `arkaservidor:`. Emparejar un principal lleva `para: "repartir"`; cada papel rechaza lo del otro, y tienen listas de
+emparejados distintas.
+
+| Del principal   |                                       | Del ayudante |                                               |
+| --------------- | ------------------------------------- | ------------ | --------------------------------------------- |
+| 6 `REPARTIR`    | versión del RPC y commit de llama.cpp | 18 `ESTADO`  | tras entrar: que es ayudante y cuánto presta  |
+| 7 `DATOS`       | bytes del RPC, hasta 64 KB            | 22 `LISTO`   | desde aquí, `DATOS` en los dos sentidos       |
+| 8 `PULSO`       | cada 4 s: las medidas                 | 23 `ECO`     | contesta al pulso con su temperatura          |
+
+Sin nada en 30 s, la conexión se corta. `Tramas.VERSION` no cambia: Arka no usa estas tramas.
+
+**El motor.** `reparto.cpp` incluye `ggml-rpc.cpp` sin modificarlo y pone, en lugar de su transporte, dos tubos en memoria de 1 MB;
+`Puente` los une a la conexión TLS. No hay puerto, ni descriptor que otra app pueda abrir.
+
+- **Reparto por capas:** al ayudante van las últimas, la mitad o las que hagan falta para que el resto quepa aquí, sin pasar de lo que
+  presta (la mitad de su memoria). La entrada y la salida se quedan en el principal.
+- **Corte:** donde ggml cerraría la app, se marca el enlace como roto. Se mira al cargar y tras cada paso, y sale `AYUDANTE`; a Arka
+  le llega «el modelo falló». Tras un corte el modelo se suelta y se vuelve a abrir entero.
+- **Lo que llega al ayudante** pasa antes por una lista cerrada de órdenes con topes, y la memoria se cuenta al pedirla.
+- **Lo guardado:** ggml ofrece guardar los trozos de más de 10 MB. Van a `noBackupFilesDir`, con su hash por nombre, escritos aparte y
+  renombrados al acabar; al leer se comprueba el hash. Tope: lo que presta, y siempre 500 MB libres.
+
+**Riesgo conocido:** un principal al que se dejó entrar y con mala intención podría mandar un cálculo que cierre la app del ayudante.
+El código RPC de llama.cpp es experimental.
 
 ## Límites
 
@@ -110,6 +144,6 @@ Otra app no debe poder encender un puerto ni decidir quién entra. Tampoco Arka:
 
 ## Sin probar en un teléfono
 
-La clave del Keystore dentro del TLS de Android, la Wi-Fi real, Wi-Fi Direct entero (qué hace cada fabricante, si convive con
+Todo lo de repartir un modelo entre dos, y LFM2.5 8B. La clave del Keystore dentro del TLS de Android, la Wi-Fi real, Wi-Fi Direct entero (qué hace cada fabricante, si convive con
 la Wi-Fi de casa, la dirección que da al grupo), la velocidad, y si cada fabricante deja el servicio vivo con la
 pantalla apagada. Las pruebas usan Conscrypt, el TLS de Android, en el ordenador.

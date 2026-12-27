@@ -1,6 +1,6 @@
 # Experimento: un modelo repartido entre dos teléfonos
 
-No está en ninguna app. Medido el 26-12-2026 en un ordenador, **no en teléfonos**: dos procesos con dos núcleos cada uno (Xeon
+Estas primeras medidas no usan la app. Medido el 26-12-2026 en un ordenador, **no en teléfonos**: dos procesos con dos núcleos cada uno (Xeon
 2,1 GHz) y un intermediario que retrasa y frena la red. llama.cpp `e922afc6e` con su RPC experimental (`GGML_RPC`), modelos
 Qwen3.5 Q4_K_M. La mitad de las capas va en cada proceso y la capa de salida se queda en el principal.
 
@@ -40,7 +40,23 @@ repeticiones; no se comparó el texto de las respuestas.
 Se reparte por capas: así se cruza la red una vez por token. Con los expertos fuera, se cruza en cada capa. En el segundo
 proceso, por capas: 2,4 GB.
 
-## Antes de llevarlo a la app
+## Ya en la app (1.1.0-a1), también en el ordenador
+
+Medido el 27-12-2026 con el motor de la app, sin freno en la red:
+
+- **Cortes:** 60 al azar por el TLS de verdad, con los dos lados en un proceso (30 al abrir y 30 al contestar, de cuatro maneras), y antes 160
+  entre dos procesos con un programa aparte. Siempre salió `AYUDANTE`, ningún proceso se cerró y el modelo se volvió a abrir. Se
+  tarda en notar 0,5 s como mucho, si la conexión se cierra; si solo calla, 30 s.
+- **Mismo texto:** sin `repack`, 3 de 3 respuestas idénticas a las del modelo entero, con Qwen3.5 0.8B y con LFM2.5 8B. Con `repack`,
+  1 de 3: cambia el redondeo.
+- **LFM2.5 8B:** 2,7 GB de pesos en el ayudante. Abrir tarda 11 s la primera vez y 10 s con 1 GB guardado. Unos 8 tokens por segundo,
+  y 5,5 MB por la red en una respuesta corta.
+- **Memoria del principal:** sin `repack`, 0,14 GB propios más lo que lee del archivo. Con `repack` su mitad se copia a memoria
+  propia; cuánto, no se ha medido aparte.
+- **Topes:** con 60 MB de memoria no pasa de ahí y lo dice; con 200 MB de disco guardó 198. Un archivo guardado con un byte cambiado se
+  descarta y se vuelve a pedir.
+
+## Lo que se veía antes de llevarlo a la app
 
 - Medir en teléfonos: la parte remota va sin `repack`, que en ARM puede pesar bastante más que aquí, y el calor.
 - El RPC de llama.cpp no tiene clave ni cifrado, y sus autores piden no abrirlo a una red. Tendría que ir dentro del canal

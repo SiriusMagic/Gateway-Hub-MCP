@@ -14,8 +14,8 @@ android {
         minSdk = 26
         // No subir a 37 sin pedir el permiso de red local de Android 17.
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.1.0-a1"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
             cmake {
@@ -56,8 +56,8 @@ android {
         }
     }
     sourceSets {
-        // El cliente de verdad de Arka habla con este servidor en las pruebas.
-        getByName("test").java.srcDir("../../arka2/android/arka/src/main/java/com/zirakusa/telefonoservidor/cliente")
+        // El cliente es el de Arka, sin copiarlo: con él habla el principal de un modelo repartido con su ayudante, y las pruebas con este servidor.
+        getByName("main").java.srcDir("../../arka2/android/arka/src/main/java/com/zirakusa/telefonoservidor/cliente")
         // El motor de verdad, compilado para este equipo: solo si se dice dónde está (README, «Medir el motor»).
         if (project.hasProperty("motor.x86")) getByName("test").java.srcDir("src/testMotor/java")
     }

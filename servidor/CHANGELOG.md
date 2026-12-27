@@ -1,5 +1,17 @@
 # Arka Servidor: cambios
 
+## 1.1.0-a1 (versionCode 4), de prueba, sin publicar
+
+- **Un modelo entre dos teléfonos:** uno presta memoria y procesador al otro, por la Wi-Fi de casa. No va más rápido; sirve para que
+  quepa un modelo mayor.
+- **LFM2.5 8B**, un modelo de expertos (5,2 GB). Gratis; para uso comercial, solo por debajo de 10 millones de USD al año.
+- Medidas en pantalla: tokens por segundo al leer y al escribir, el retraso de la red y la temperatura del otro teléfono.
+- Si el otro teléfono se va, se dice, y se sigue solo si el modelo cabe.
+- Al encender por primera vez, si el puerto elegido al azar está ocupado, se prueba otro.
+- Sirve con Arka 2.3.0, sin cambios.
+
+Probado en el ordenador con el motor de verdad. El reparto no se ha probado en ningún teléfono.
+
 ## 1.0.0 (versionCode 3)
 
 - **Tu teléfono viejo ejecuta el modelo:** y Arka lo usa desde otro teléfono.

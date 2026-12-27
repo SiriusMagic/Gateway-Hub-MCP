@@ -57,10 +57,15 @@ class PantallaTest {
         override fun cabe(bytes: Long) = bytes < 2_000_000_000
         override fun aMedias(o: Ofrecido) = if (o.id == "qwen35-2b") 5L else 0L
         override fun licencias() { hecho += "licencias" }
+        override fun papel(p: Papel) { hecho += "papel $p" }
+        override fun ponAyudante(codigo: String) { hecho += "pon $codigo" }
+        override fun quitaAyudante() { hecho += "olvida" }
+        override fun reparte(si: Boolean) { hecho += "reparte $si" }
+        override fun borraPesos() { hecho += "pesos" }
     }
     private val codigo = CodigoDeEmparejar("192.168.1.41", 41234, ByteArray(32) { (it * 5).toByte() }, ByteArray(16) { (it * 9).toByte() }).escrito()
     private val modelo = Modelo("qwen35-08b", "Qwen3.5 0.8B", File("/nada"))
-    private val encendido = Estado(Fase.ENCENDIDO, salud = Salud(36.5f, 82, true), modelos = listOf(modelo), elegido = modelo.id, contexto = 8192, respuestas = 3, velocidad = 7.4,
+    private val encendido = Estado(Fase.ENCENDIDO, salud = Salud(36.5f, 82, true), modelos = listOf(modelo), elegido = modelo.id, contexto = 8192, respuestas = 3, medidas = Medidas(41.0, 7.4),
         telefonos = listOf(Emparejado("a", "Infinix de casa", ByteArray(32), 1_766_000_000_000)))
 
     private fun pon(e: Estado, oscuro: Boolean = false, foto: String) { compose.setContent { Tema(oscuro) { Principal(e, manos) } }; compose.waitForIdle(); compose.onRoot().captureRoboImage("build/capturas/$foto.png") }
@@ -97,6 +102,52 @@ class PantallaTest {
         assertTrue(largo.length <= CodigoDeEmparejar.MAX)
         pon(encendido.copy(modo = Modo.DIRECTO, codigo = largo), foto = "qr-directo")
         assertEquals(largo, leido(largo))
+    }
+
+    // ——— repartir un modelo ———
+
+    private val ayudante = Estado(papel = Papel.AYUDANTE, salud = encendido.salud, guardado = 1_300_000_000, telefonos = listOf(Emparejado("a", "Mi teléfono nuevo", ByteArray(32), 1_766_000_000_000)))
+
+    @Test fun ayudar() {
+        pon(ayudante.copy(fase = Fase.ENCENDIDO, sitio = "192.168.1.41:41234", contesta = true, ayudaA = "Mi teléfono nuevo", presta = 3_000_000_000, medidas = Medidas(41.0, 7.4)), foto = "ayudante")
+        // Un ayudante no necesita modelo, y con él encendido no se borra lo guardado.
+        compose.onNodeWithText("Modelos").assertDoesNotExist()
+        compose.onNodeWithText("Ayudando").assertExists()
+        compose.onNodeWithText("Borrar lo guardado").assertIsNotEnabled()
+    }
+
+    @Test fun ayudanteApagado() {
+        pon(ayudante, foto = "ayudante-apagado")
+        compose.onNodeWithText("Encender").performClick()
+        compose.onNodeWithText("Contestar a Arka").performClick()
+        compose.onNodeWithText("Borrar lo guardado").performScrollTo().performClick()
+        assertEquals(listOf("enciende", "papel SERVIDOR"), hecho)
+        compose.onNodeWithText("Borrar").performClick()
+        assertEquals("pesos", hecho.last())
+    }
+
+    @Test fun repartido() {
+        pon(encendido.copy(reparte = true, ayudante = "El viejo", repartido = true, retraso = 9, gradosDeAlli = 38.5f), foto = "repartido")
+        compose.onNodeWithText("9 ms").assertExists(); compose.onNodeWithText("Olvidar el otro teléfono").assertDoesNotExist()
+    }
+
+    @Test fun mandandoLosPesos() {
+        pon(encendido.copy(fase = Fase.ENCENDIENDO, reparte = true, ayudante = "El viejo", envio = Bajada("", 1_200_000_000, 2_500_000_000)), foto = "enviando")
+        compose.onNodeWithText("Enviando parte del modelo: 1.2 GB de 2.5 GB".replace('.', ',')).assertExists()
+    }
+
+    @Test fun seFueElAyudante() {
+        pon(encendido.copy(fase = Fase.APAGADO, reparte = true, ayudante = "El viejo", aviso = Aviso.AYUDANTE), foto = "sin-ayudante")
+        compose.onNodeWithText("Wi-Fi de casa").assertDoesNotExist()
+        compose.onNodeWithText("Usar Qwen3.5 0.8B solo en este teléfono").performClick()
+        compose.onNodeWithText("Olvidar el otro teléfono").performScrollTo().performClick()
+        assertEquals(listOf("reparte false", "elegir qwen35-08b", "olvida"), hecho)
+    }
+
+    @Test fun faltaTocarAlli() {
+        pon(encendido.copy(fase = Fase.APAGADO, buscando = Buscando.PREGUNTA), foto = "toca-alli")
+        compose.onNodeWithText("Toca «Dejar entrar» en el otro teléfono.").assertExists()
+        compose.onNodeWithText("Encender").assertIsNotEnabled()
     }
 
     @Test fun oscuraYCaliente() = pon(encendido.copy(ritmo = Ritmo.SUAVE, contesta = true), true, "caliente")

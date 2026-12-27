@@ -8,6 +8,7 @@ import android.net.NetworkRequest
 import com.zirakusa.telefonoservidor.Tramas
 import java.net.Inet4Address
 import java.net.InetAddress
+import javax.net.SocketFactory
 
 /** La dirección de este teléfono en la Wi-Fi y quién es vecino suyo. */
 class Sitio(val direccion: InetAddress, val prefijo: Int) {
@@ -30,6 +31,9 @@ class Sitio(val direccion: InetAddress, val prefijo: Int) {
 /** Vigila la Wi-Fi, y solo la Wi-Fi: ni datos móviles ni VPN. [cambia] dice dónde está el teléfono ahora, o null si ya no hay. */
 class RedLocal(private val cm: ConnectivityManager, private val cambia: (Sitio?) -> Unit) : ConnectivityManager.NetworkCallback() {
     private val sitios = LinkedHashMap<Network, Sitio>()
+
+    /** Para llamar solo por esa Wi-Fi, aunque Android prefiera otra red para internet. */
+    val enchufes: SocketFactory? get() = synchronized(sitios) { sitios.keys.firstOrNull() }?.socketFactory
 
     fun empieza() = cm.registerNetworkCallback(PETICION, this)
     fun acaba() { runCatching { cm.unregisterNetworkCallback(this) } }

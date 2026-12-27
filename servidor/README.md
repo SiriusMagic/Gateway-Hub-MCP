@@ -23,6 +23,10 @@ dice.
 | Qwen3.5 2B   | 1,3 GB   | Más despacio, mejor        |
 | Qwen3.5 4B   | 2,7 GB   | Teléfonos con 6 GB o más   |
 
+En la versión de prueba 1.1.0-a1 hay además **LFM2.5 8B** (5,2 GB), un modelo de expertos. Suele necesitar un teléfono con mucha
+memoria o dos (abajo). Su licencia es gratis; para uso comercial, solo por debajo de 10 millones de USD de ingresos al año. En las
+pruebas pensaba, y en inglés, aunque se le pidiera que no.
+
 ## Los dos modos
 
 | Modo                    | Qué hace falta                                                                                    |
@@ -40,13 +44,24 @@ En «Directo»:
 - Pasar de un modo al otro no obliga a emparejar otra vez, pero sí a escanear el QR. Al quitar un teléfono, la red cambia de
   clave en el siguiente encendido y los demás tienen que escanear (con Android 8 y 9 la clave la pone el sistema).
 
+## Repartir un modelo entre dos teléfonos (de prueba, 1.1.0-a1)
+
+Para un modelo que no cabe en un teléfono. No va más rápido: los dos trabajan por turnos. Solo por la Wi-Fi de casa.
+
+1. En el teléfono que ayuda: **Ayudar a otro teléfono**, Encender y Emparejar un teléfono. No necesita modelo.
+2. Lee su QR con la cámara del que tiene el modelo, copia el texto y pégalo en **Repartir con otro teléfono**.
+3. En el que ayuda, toca «Dejar entrar». Después, enciende el del modelo. Arka se conecta a este, como siempre.
+
+La primera vez se manda más o menos la mitad del modelo; el que ayuda guarda las partes grandes y hay un botón para borrarlas.
+Si el que ayuda se va, la respuesta a medias se pierde y se dice: el otro sigue solo si el modelo le cabe, y si no, se apaga. Los
+dos teléfonos necesitan la misma versión. No se ha probado en teléfonos.
+
 ## Lo que no hace
 
 - Solo genera texto. Ni archivos, ni órdenes, ni ajustes, ni imágenes. Las herramientas las ejecuta Arka, con sus preguntas.
 - No guarda ni registra las conversaciones. La última queda en la memoria del modelo hasta que se apaga o llega otra.
 - No arranca con el teléfono, no sale por datos móviles ni por una VPN, y se apaga si cae la Wi-Fi o la red directa.
 - Algunas Wi-Fi (de invitados, hoteles) no dejan que sus aparatos se hablen: ahí sirve «Directo».
-- No reparte un modelo entre varios teléfonos.
 
 ## Compilar y comprobar
 
@@ -68,11 +83,12 @@ servidor y el modelo juntos:
 ```sh
 cmake -S app/src/main/cpp -B /ruta/motor -DLLAMA_DIR=/ruta/llama.cpp -DCMAKE_BUILD_TYPE=Release
 cmake --build /ruta/motor -j4
-./gradlew :app:testDebugUnitTest --tests '*MotorDeVerdad*' --tests '*PorLaRed*' \
+./gradlew :app:testDebugUnitTest --tests '*MotorDeVerdad*' --tests '*PorLaRed*' --tests '*RepartoDeVerdad*' \
   -Pmotor.x86=/ruta/motor -Pmotor.modelo=/ruta/modelo.gguf
 ```
 
-La prueba carga la variante `icelake` de ggml: en otro procesador hay que cambiarla.
+La prueba carga la variante `icelake` de ggml: en otro procesador hay que cambiarla. `RepartoDeVerdad` tiene los dos lados en un
+proceso: con LFM2.5 8B, compila con `-DGGML_CPU_REPACK=OFF` o hacen falta más de 16 GB.
 
 ## Más
 

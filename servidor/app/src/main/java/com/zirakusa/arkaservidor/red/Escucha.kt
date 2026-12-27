@@ -3,6 +3,7 @@ package com.zirakusa.arkaservidor.red
 import com.zirakusa.arkaservidor.motor.FalloDelMotor
 import com.zirakusa.arkaservidor.motor.Oyente
 import com.zirakusa.arkaservidor.motor.Peticion
+import com.zirakusa.telefonoservidor.Trama
 import com.zirakusa.telefonoservidor.Tramas
 import com.zirakusa.telefonoservidor.Tramas.Motivo
 import java.io.DataInputStream
@@ -36,6 +37,17 @@ interface Cerebro {
     /** [quien] es el teléfono emparejado que pregunta. */
     fun generar(quien: String, peticion: ByteArray, oyente: Oyente): ByteArray
     fun parar()
+    /** Solo en un ayudante. Con esto no se contesta a Arka, y sin esto no se reparte nada. */
+    val prestamo: Prestamo? get() = null
+}
+
+/** Memoria y procesador para el modelo de otro Arka Servidor. Por aquí pasan números, no texto. */
+interface Prestamo {
+    fun tubo(): Tubo
+    /** Trabaja hasta que [tubo] se corta. */
+    fun atiende(quien: String, tubo: Tubo)
+    /** Lo que el principal cuenta en cada latido, y lo que se le contesta. */
+    fun pulso(dice: JSONObject): JSONObject
 }
 
 /** Los topes, juntos: las pruebas los encogen para no esperar. */
@@ -51,6 +63,8 @@ class Limites(
     val sinEntregar: Int = 2 * 1024 * 1024,
     val latidoMs: Long = Tramas.LATIDO_MS,
     val enCola: Int = 2,
+    /** De un principal que no dice nada en este tiempo, ni un latido, se da por hecho que se fue. */
+    val silencioMs: Int = Tramas.SILENCIO_MS,
 )
 
 /**
@@ -70,19 +84,22 @@ class Escucha(
     private val cambio: () -> Unit = {},
     private val limites: Limites = Limites(),
     private val freno: Freno = Freno(),
+    /** Los del otro papel de este teléfono: se les dice que ahora no, sin tomarlos por desconocidos. */
+    private val delOtroPapel: Emparejados? = null,
 ) {
     private val apagada = AtomicBoolean()
     private val conexiones: MutableSet<Conexion> = ConcurrentHashMap.newKeySet()
     private val sinPase = HashMap<InetAddress, Int>()
     private val turnos = Turnos(limites.enCola)
     private val preguntando = AtomicBoolean()
+    private val prestando = AtomicBoolean()
     private val reloj = Executors.newScheduledThreadPool(1) { hilo(it, "servidor-reloj") }
     private val manos = ThreadPoolExecutor(0, limites.conexiones * 3, 5, TimeUnit.SECONDS, SynchronousQueue()) { hilo(it, "servidor-conexion") }
     private val socket = ServerSocket()
     private val portero = hilo({ acepta() }, "servidor-puerta")
 
     val puerto: Int
-    val ocupada get() = turnos.ocupado
+    val ocupada get() = turnos.ocupado || prestando.get()
 
     init {
         require(!direccion.isAnyLocalAddress) { "TODAS" }
@@ -195,6 +212,8 @@ class Escucha(
         }
 
         private fun empareja(s: SSLSocket, dice: JSONObject) {
+            // El código de un ayudante es para otro Arka Servidor, y el de un servidor, para Arka.
+            if ((dice.optString("para") == Puente.PARA) != (cerebro.prestamo != null)) return error(s, Motivo.PETICION)
             if (!puerta.gasta(dice.optString("codigo"))) { freno.fallo(de); return error(s, Motivo.CODIGO) }
             if (!preguntando.compareAndSet(false, true)) return error(s, Motivo.OCUPADO)
             val nombre = Tramas.nombre(dice.optString("nombre"), "Arka")
@@ -226,21 +245,46 @@ class Escucha(
 
         private fun entra(s: SSLSocket, entrada: DataInputStream, dice: JSONObject) {
             val yo = emparejados.de(dice.optString("token"))
+            if (yo == null && delOtroPapel?.de(dice.optString("token")) != null) return error(s, Motivo.APAGADO)
             if (yo == null) { freno.fallo(de); return error(s, Motivo.NO_EMPAREJADO) }
             quien = yo.id
             // Otra vez, ya apuntado: si lo quitaron entre medias, [quitar] no vio esta conexión.
             if (!emparejados.esta(yo.id)) return
             freno.bien(de)
             if (conPase.compareAndSet(false, true)) libera(de)
-            Tramas.escribe(s.outputStream, Tramas.ESTADO, cerebro.estado().put("ocupado", turnos.ocupado).toString().toByteArray())
+            Tramas.escribe(s.outputStream, Tramas.ESTADO, cerebro.estado().put("ocupado", ocupada).toString().toByteArray())
             val plazo = plazo(limites.peticionMs)
             val t = Tramas.lee(entrada, Tramas.MAX_PETICION)
             plazo.cancel(false)
             if (t == null) return
+            val prestamo = cerebro.prestamo
+            if (prestamo != null) return if (t.tipo == Tramas.REPARTIR) reparte(s, entrada, t, prestamo) else error(s, Motivo.PETICION)
             if (t.tipo != Tramas.GENERAR) return error(s, Motivo.PETICION)
             val limpia = try { Peticion.limpia(t.datos) } catch (_: Peticion.Mala) { return error(s, Motivo.PETICION) }
             cerebro.impide()?.let { return error(s, it) }
             genera(s, entrada, limpia)
+        }
+
+        private fun reparte(s: SSLSocket, entrada: DataInputStream, t: Trama, prestamo: Prestamo) {
+            val version = if (Tramas.honda(t.datos, 4)) null else runCatching { JSONObject(String(t.datos)).optString("reparto") }.getOrNull()
+            if (version != Puente.VERSION) return error(s, Motivo.VERSION)
+            cerebro.impide()?.let { return error(s, it) }
+            // Un principal a la vez.
+            if (!prestando.compareAndSet(false, true)) return error(s, Motivo.OCUPADO)
+            var tubo: Tubo? = null
+            try {
+                tubo = prestamo.tubo()
+                Tramas.escribe(s.outputStream, Tramas.LISTO, NADA)
+                s.soTimeout = limites.silencioMs
+                val puente = Puente(tubo, entrada, s.outputStream, limites.latidoMs, ::corta)
+                puente.empieza(manos, null) { _, dice -> prestamo.pulso(dice) }
+                cambio()
+                if (!cortada.get()) prestamo.atiende(quien.orEmpty(), tubo)
+            } finally {
+                tubo?.corta(); corta(); tubo?.suelta()
+                prestando.set(false)
+                cambio()
+            }
         }
 
         private fun genera(s: SSLSocket, entrada: DataInputStream, peticion: ByteArray) {

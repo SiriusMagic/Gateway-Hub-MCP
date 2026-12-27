@@ -34,18 +34,18 @@ class Servicio : Service() {
         super.onCreate()
         avisos.createNotificationChannel(NotificationChannel(CANAL, getString(R.string.canal), NotificationManager.IMPORTANCE_LOW))
         ambito.launch {
-            servidor.mira().map { Visto(it.fase, it.ritmo, it.pregunta?.nombre, it.bajada?.let { b -> b.que to if (b.total > 0) (b.van * 100 / b.total).toInt() else -1 }, it.contesta) }
+            servidor.mira().map { Visto(it.fase, it.ritmo, it.pregunta?.nombre, it.bajada?.let { b -> b.que to if (b.total > 0) (b.van * 100 / b.total).toInt() else -1 }, it.contesta, it.papel == Papel.AYUDANTE, it.envio != null) }
                 .distinctUntilChanged().collect { if (empezado) if (it.nada) termina() else avisos.notify(AVISO, aviso(it)) }
         }
     }
 
     private var empezado = false
-    private data class Visto(val fase: Fase, val ritmo: Ritmo, val pregunta: String?, val bajada: Pair<String, Int>?, val contesta: Boolean) { val nada get() = fase == Fase.APAGADO && bajada == null }
+    private data class Visto(val fase: Fase, val ritmo: Ritmo, val pregunta: String?, val bajada: Pair<String, Int>?, val contesta: Boolean, val ayuda: Boolean, val envia: Boolean = false) { val nada get() = fase == Fase.APAGADO && bajada == null }
 
     override fun onStartCommand(i: Intent?, banderas: Int, id: Int): Int {
         if (i?.action == APAGAR) { servidor.apaga(); servidor.dejaDeBajar(); if (!empezado) stopSelf(); return START_NOT_STICKY }
         val e = servidor.mira().value
-        val v = Visto(e.fase, e.ritmo, null, e.bajada?.let { it.que to 0 }, false)
+        val v = Visto(e.fase, e.ritmo, null, e.bajada?.let { it.que to 0 }, false, e.papel == Papel.AYUDANTE)
         val a = aviso(v)
         if (Build.VERSION.SDK_INT >= 34) startForeground(AVISO, a, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(AVISO, a)
         empezado = true
@@ -68,8 +68,8 @@ class Servicio : Service() {
         val apagar = PendingIntent.getService(this, 1, Intent(this, Servicio::class.java).setAction(APAGAR), PendingIntent.FLAG_IMMUTABLE)
         val (titulo, texto) = when {
             v.pregunta != null -> getString(R.string.aviso_pregunta, v.pregunta) to getString(R.string.aviso_toca)
-            v.fase == Fase.ENCENDIENDO -> getString(R.string.encendiendo) to getString(R.string.aviso_modelo)
-            v.fase == Fase.ENCENDIDO -> getString(R.string.encendido) to getString(if (v.ritmo == Ritmo.SUAVE) R.string.aviso_suave else if (v.contesta) R.string.contestando else R.string.aviso_espera)
+            v.fase == Fase.ENCENDIENDO -> getString(R.string.encendiendo) to if (v.ayuda) "" else getString(if (v.envia) R.string.aviso_envio else R.string.aviso_modelo)
+            v.fase == Fase.ENCENDIDO -> getString(R.string.encendido) to getString(if (v.ritmo == Ritmo.SUAVE) R.string.aviso_suave else if (v.contesta) if (v.ayuda) R.string.ayudando else R.string.contestando else if (v.ayuda) R.string.aviso_espera_ayuda else R.string.aviso_espera)
             v.bajada?.first?.isNotEmpty() == true -> getString(R.string.bajando, v.bajada.first) to if (v.bajada.second >= 0) "${v.bajada.second} %" else ""
             else -> getString(R.string.copiando) to ""
         }

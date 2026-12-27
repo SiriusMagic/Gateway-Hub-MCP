@@ -44,10 +44,18 @@ set_target_properties(charla PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBIL
 target_include_directories(charla PUBLIC ${C} ${LLAMA_DIR}/vendor)
 target_link_libraries(charla PUBLIC llama ggml)
 
+# El RPC de ggml sin su transporte: reparto.cpp lo incluye y pone uno que no abre conexiones.
+set(RPC ${LLAMA_DIR}/ggml/src/ggml-rpc)
+add_library(reparto STATIC reparto.cpp ${RPC}/log.cpp)
+set_target_properties(reparto PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
+target_include_directories(reparto PRIVATE ${RPC} ${LLAMA_DIR}/ggml/src)
+target_compile_options(reparto PRIVATE -Wno-return-type)   # tras un GGML_ABORT que ahora lanza
+target_link_libraries(reparto PUBLIC ggml)
+
 add_library(arka_motor SHARED motor.cpp)
 set_target_properties(arka_motor PROPERTIES CXX_VISIBILITY_PRESET hidden)
 target_compile_options(arka_motor PRIVATE -Wall -Wextra)
-target_link_libraries(arka_motor PRIVATE charla)
+target_link_libraries(arka_motor PRIVATE charla reparto)
 if(ANDROID)
     target_link_options(arka_motor PRIVATE -Wl,--exclude-libs,ALL -Wl,--no-undefined)
 else()

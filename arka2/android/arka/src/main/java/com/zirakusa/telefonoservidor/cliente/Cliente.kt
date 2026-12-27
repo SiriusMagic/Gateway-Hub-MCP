@@ -5,6 +5,7 @@ import com.zirakusa.telefonoservidor.CodigoDeEmparejar
 import com.zirakusa.telefonoservidor.Tramas
 import java.io.DataInputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.MessageDigest
@@ -26,8 +27,9 @@ class Destino(val direccion: String, val puerto: Int, val huella: ByteArray)
 /**
  * Una petición a Arka Servidor. Solo llama, a una dirección de casa y a la huella que vino en el QR: hasta que el otro
  * lado demuestra que es él, por aquí no sale nada. Una por conexión, y [cortar] la deja en cualquier momento.
+ * [para]: vacío si quien llama es Arka; otro Arka Servidor dice para qué se empareja.
  */
-class Llamada(private val red: SocketFactory, private val conectarMs: Int = 6_000, private val silencioMs: Int = Tramas.SILENCIO_MS) {
+class Llamada(private val red: SocketFactory, private val conectarMs: Int = 6_000, private val silencioMs: Int = Tramas.SILENCIO_MS, private val para: String = "") {
     private val cortada = AtomicBoolean()
     @Volatile private var cruda: Socket? = null
 
@@ -39,7 +41,7 @@ class Llamada(private val red: SocketFactory, private val conectarMs: Int = 6_00
 
     /** El token y el nombre del servidor. [espera] avisa de que falta tocar «Dejar entrar» allí. */
     fun emparejar(codigo: CodigoDeEmparejar, nombre: String, espera: () -> Unit): Pair<String, String> = con(Destino(codigo.direccion, codigo.puerto, codigo.huella)) { s, entrada ->
-        manda(s, Tramas.EMPAREJAR, JSONObject().put("v", Tramas.VERSION).put("codigo", B64.escribe(codigo.codigo)).put("nombre", nombre.take(64)))
+        manda(s, Tramas.EMPAREJAR, JSONObject().put("v", Tramas.VERSION).put("codigo", B64.escribe(codigo.codigo)).put("nombre", nombre.take(64)).apply { if (para.isNotEmpty()) put("para", para) })
         while (true) {
             val (tipo, dice) = recibe(entrada, Tramas.MAX_PRIMERA)
             when (tipo) {
@@ -76,6 +78,14 @@ class Llamada(private val red: SocketFactory, private val conectarMs: Int = 6_00
             }
         }
         @Suppress("UNREACHABLE_CODE") error("")
+    }
+
+    /** De un Arka Servidor a otro: tras [Tramas.LISTO], [hacer] se queda con la conexión. [vale] mira lo que el otro dice de sí. */
+    fun <T> repartir(a: Destino, token: String, version: String, vale: (JSONObject) -> Unit, hacer: (DataInputStream, OutputStream) -> T): T = con(a) { s, entrada ->
+        vale(entra(s, entrada, token))
+        manda(s, Tramas.REPARTIR, JSONObject().put("reparto", version))
+        if (recibe(entrada, Tramas.MAX_PRIMERA).first != Tramas.LISTO) throw FalloDelServidor("RESPUESTA")
+        hacer(entrada, s.outputStream)
     }
 
     private fun entra(s: SSLSocket, entrada: DataInputStream, token: String): JSONObject {

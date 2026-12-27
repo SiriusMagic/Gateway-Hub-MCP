@@ -137,6 +137,10 @@ class PartesTest {
         val (chico, medio, grande) = Modelos.OFRECIDOS.map { it.bytes }
         assertTrue(Modelos.cabe(3 * gb, chico)); assertFalse(Modelos.cabe(2 * gb, medio)); assertFalse(Modelos.cabe(4 * gb, grande)); assertTrue(Modelos.cabe(56 * gb / 10, grande))
         assertEquals(8192, Modelos.contexto(37 * gb / 10, chico)); assertEquals(4096, Modelos.contexto(37 * gb / 10, medio)); assertEquals(8192, Modelos.contexto(8 * gb, medio))
+        // El de expertos: ni en 8 GB solo, y sí entre dos de 6.
+        val lfm = Modelos.OFRECIDOS.last().bytes
+        assertFalse(Modelos.cabe(56 * gb / 10, lfm)); fun juntos(m: Long) = Modelos.caben(m) + Modelos.presta(m) - 400L * 1024 * 1024
+        assertFalse(juntos(3 * gb) > lfm); assertTrue(juntos(56 * gb / 10) > lfm)
         assertEquals(2, Modelos.hilos(listOf(1800, 1800, 1800, 1800, 1800, 1800, 2200, 2200)))
         assertEquals(4, Modelos.hilos(listOf(1800, 1800, 1800, 1800, 2400, 2400, 2400, 3000)))
         assertEquals(4, Modelos.hilos(List(8) { 1500 })); assertEquals(2, Modelos.hilos(List(4) { 1500 })); assertEquals(4, Modelos.hilos(emptyList()))

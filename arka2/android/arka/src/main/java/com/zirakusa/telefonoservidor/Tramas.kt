@@ -12,7 +12,7 @@ import java.net.InetAddress
  * (lo comprueba una prueba). Va dentro de TLS y no es HTTP: una página web no puede hablarlo.
  */
 
-/** Una trama: su tipo y, dentro, JSON en UTF-8. */
+/** Una trama: su tipo y, dentro, JSON en UTF-8. En [Tramas.DATOS] son bytes. */
 class Trama(val tipo: Int, val datos: ByteArray)
 
 object Tramas {
@@ -23,6 +23,13 @@ object Tramas {
     const val ENTRAR = 2
     const val GENERAR = 4
     const val PARAR = 5
+
+    // Entre dos Arka Servidor, un modelo repartido. Arka no las usa.
+    const val REPARTIR = 6
+    const val DATOS = 7
+    const val PULSO = 8
+    const val LISTO = 22
+    const val ECO = 23
 
     // Del servidor a Arka.
     const val ESPERA = 16
@@ -36,6 +43,7 @@ object Tramas {
     const val MAX_PRIMERA = 1024
     const val MAX_PETICION = 1024 * 1024
     const val MAX_RESPUESTA = 4 * 1024 * 1024
+    const val MAX_DATOS = 64 * 1024
 
     /** El servidor da señales de vida al menos cada tanto; si Arka no oye nada en [SILENCIO_MS], se cayó. */
     const val LATIDO_MS = 4_000L
