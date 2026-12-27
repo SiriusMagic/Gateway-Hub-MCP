@@ -11,7 +11,7 @@ Stone, Notas o Reloj, si se lo permites. No tiene cuentas, anuncios ni estadíst
 (arm64-v8a)**. Se instala encima de 1.1.2: mismo paquete `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256
 `63c0404f…f09df986cd`).
 
-[Arka Servidor 1.0.0](servidor/Arka-Servidor-1.0.0.apk) (6 MB) es otra app, para un teléfono viejo que ejecuta el modelo para Arka:
+[Arka Servidor 1.1.0-a1](servidor/Arka-Servidor-1.1.0-a1.apk), de prueba, (6 MB) es otra app, para un teléfono viejo que ejecuta el modelo para Arka:
 [`servidor/README.md`](servidor/README.md).
 
 Antes de actualizar:
@@ -60,7 +60,7 @@ Más en [`arka2/PRIVACIDAD.md`](arka2/PRIVACIDAD.md) y [`arka2/PERMISOS.md`](ark
 
 ## Carpetas
 
-- **`servidor/`**: Arka Servidor, otra app, de prueba y sin publicar: un teléfono viejo presta su modelo a Arka por la Wi-Fi.
+- **`servidor/`**: Arka Servidor, otra app, de prueba: un teléfono viejo presta su modelo a Arka por la Wi-Fi.
   [`servidor/README.md`](servidor/README.md).
 - **`arka2/`**: Arka 2, la app. Cómo compilarla y probarla: [`arka2/README.md`](arka2/README.md).
 - **`worker/`**: un Worker de Cloudflare **de ejemplo y opcional**. Arka no lo usa ni lo necesita, y no se publica solo.

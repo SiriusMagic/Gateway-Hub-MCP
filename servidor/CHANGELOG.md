@@ -1,6 +1,6 @@
 # Arka Servidor: cambios
 
-## 1.1.0-a1 (versionCode 4), de prueba, sin publicar
+## 1.1.0-a1 (versionCode 4), de prueba
 
 - **Un modelo entre dos teléfonos:** uno presta memoria y procesador al otro, por la Wi-Fi de casa. No va más rápido; sirve para que
   quepa un modelo mayor.
