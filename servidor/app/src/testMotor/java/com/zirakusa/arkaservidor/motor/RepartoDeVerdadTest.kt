@@ -81,7 +81,7 @@ class RepartoDeVerdadTest {
 
     private inner class Entre2 : AutoCloseable {
         val tubo = TuboDelMotor(); val socio: Socio; var motor: Motor? = null; val ecos = AtomicInteger()
-        init { Casa.hasta("el ayudante queda libre", 20_000) { !escucha.ocupada }; socio = Socio(ayudante, enchufes, tubo, 200, 30_000, { JSONObject() }, { _, _ -> ecos.incrementAndGet() }) {} }
+        init { Casa.hasta("el ayudante queda libre", 20_000) { !escucha.ocupada }; suyo = null; socio = Socio(ayudante, enchufes, tubo, 200, 30_000, { JSONObject() }, { _, _ -> ecos.incrementAndGet() }) {} }
         fun abre(): Entre2 { val presta = try { socio.espera() } catch (e: FalloDelServidor) { throw FalloDelMotor(if (e.motivo == "SE_CORTO" || e.motivo == "CUT") "AYUDANTE" else e.motivo) }; motor = Motor.abrirRepartido(ruta, 2048, 2, tubo, presta, 8L shl 30); return this }
         override fun close() { socio.corta(); motor?.soltar(); tubo.suelta() }
     }
@@ -147,7 +147,7 @@ class RepartoDeVerdadTest {
             var abierto = false
             try {
                 e.abre(); abierto = true
-                while (true) { val r = e.motor!!.di("Cuenta del 1 al 300 separado por comas.", 60); assertEquals(r, bien.getOrPut(0) { r }, r) }
+                while (true) { assertTrue("vez $i: el corte de la manera $como no llegó", cuando == 0L || System.nanoTime() - cuando < 20_000_000_000); val r = e.motor!!.di("Cuenta del 1 al 300 separado por comas.", 60); assertEquals(r, bien.getOrPut(0) { r }, r) }
             } catch (x: FalloDelMotor) {
                 assertEquals("vez $i, manera $como", "AYUDANTE", x.message); assertTrue(cortado.get())
                 peor = maxOf(peor, System.nanoTime() - cuando)
