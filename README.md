@@ -7,7 +7,7 @@ Stone, Notas o Reloj, si se lo permites. No tiene cuentas, anuncios ni estadíst
 
 ## Descarga
 
-[Arka 2.3.3](arka2/android/Arka-2.3.3.apk) (versionCode 110, 91 MB). Android 8 o posterior, **solo teléfonos de 64 bits
+[Arka 2.3.4](arka2/android/Arka-2.3.4.apk) (versionCode 111, 91 MB). Android 8 o posterior, **solo teléfonos de 64 bits
 (arm64-v8a)**. Se instala encima de 1.1.2: mismo paquete `com.zirakusa.gatewayhub` y misma firma (certificado SHA-256
 `63c0404f…f09df986cd`).
 

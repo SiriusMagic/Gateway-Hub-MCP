@@ -37,15 +37,18 @@ object Catalog {
         FamilyApp("grabadora", "Grabadora", listOf("com.zirakusa.grabadora"), listOf("grabadora", "grabaciones", "notas de voz")),
         FamilyApp("walkie", "Walkie-Talkie", listOf("com.zirakusa.walkie"), listOf("walkie talkie", "walkie", "intercomunicador")),
         FamilyApp("bench", "Stone Bench", listOf("com.zirakusa.stone.bench"), listOf("stone bench", "bench")),
-        FamilyApp("gigas", "Gigas", listOf("com.zirakusa.gigas"), listOf("gigas", "mis gigas")),
-        FamilyApp("ventas", "Gigas Vendedor", listOf("com.zirakusa.gigas.vendedor"), listOf("gigas vendedor", "vendedor de gigas")),
+        // Since 0.7.0 Gigas is one app, the seller's; the customer's is no longer published but still works when installed.
+        FamilyApp("gigas", "Gigas", listOf("com.zirakusa.gigas"), listOf("gigas de cliente")),
+        FamilyApp("ventas", "Gigas", listOf("com.zirakusa.gigas.vendedor"), listOf("gigas vendedor", "vendedor de gigas")),
         FamilyApp("inicio", "Inicio", listOf("com.zirakusa.launcher"), listOf("inicio", "launcher")),
     )
 
     /** Screens of an app that a phrase opens. Only the screen: choosing, paying and charging stay with the person's finger (Gigas 0.6.0). */
     private val screens = listOf(
-        FamilyApp("gigas_recarga", "Gigas", listOf("com.zirakusa.gigas"), listOf("recarga de gigas", "una recarga", "recarga de internet"), activity = GIGAS_SHORTCUT),
-        FamilyApp("ventas_escaner", "Gigas Vendedor", listOf("com.zirakusa.gigas.vendedor"), listOf("escaner de gigas", "escaner de ventas", "escaner para cobrar"), activity = GIGAS_SHORTCUT),
+        FamilyApp("gigas_abrir", "Gigas", listOf("com.zirakusa.gigas.vendedor", "com.zirakusa.gigas"), listOf("gigas", "mis gigas")),
+        // The customer's app asks for a recharge; the seller's opens its scanner, to recharge the code it reads.
+        FamilyApp("gigas_recarga", "Gigas", listOf("com.zirakusa.gigas", "com.zirakusa.gigas.vendedor"), listOf("recarga de gigas", "una recarga", "recarga de internet"), activity = GIGAS_SHORTCUT),
+        FamilyApp("ventas_escaner", "Gigas", listOf("com.zirakusa.gigas.vendedor"), listOf("escaner de gigas", "escaner de ventas", "escaner para cobrar"), activity = GIGAS_SHORTCUT),
     )
     private val named = apps + screens
 

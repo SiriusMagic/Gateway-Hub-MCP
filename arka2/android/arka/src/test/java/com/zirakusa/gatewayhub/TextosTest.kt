@@ -93,7 +93,8 @@ class TextosTest {
             "compass_turn" to """{"phase":"paused","degrees":370,"turns":1,"side":"right","affected_by_metal":true}""", "player_state" to """{"playing":true,"title":"Alone","artist":"Marshmello"}""",
             "bench_status" to """{"battery":{"level_pct":76,"charging":true,"temp_c":46,"cycles":412,"wear_pct":90,"health":"failure"}}""", "bench_checks" to """{"passed":2,"failed":1,"not_done":3,"checks":[{"key":"speaker","result":"failed"}]}""",
             "gigas_balance" to """{"state":"active","left_bytes":1250000000,"left_seconds":60,"expires":"2027-01-03","demo":true}""", "ventas_code" to """{"state":"expired"}""",
-            "ventas_today" to """{"whose":"seller","sales":2,"cents":150}""",
+            "ventas_today" to """{"whose":"seller","sales":2,"cents":150}""", "ventas_debts" to """{"whose":"business","cents":150,"debtors":[{"name":"Ana","cents":150}]}""",
+            "ventas_report" to """{"period":"week","sales":2,"cents":150,"busiest_hour":18,"sellers":[{"name":"Ana","cents":150}]}""", "ventas_online" to """{"now":3,"week_ago":1,"today":9}""",
             "sms_send_request" to """{"proposed":true}""", "calendar_event_create" to """{"pending":true}""")
         Idioma.en(true)
         for ((herramienta, json) in casos + listOf("library_formats" to """{"formats":[{"format":"mp3","count":2},{"format":"unknown","count":1}],"convertedOriginalsNotListed":1}""",

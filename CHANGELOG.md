@@ -1,3 +1,9 @@
+## 2.3.4 (versionCode 111)
+
+- **Gigas es una sola app:** «abre Gigas» abre la del negocio. Quien tenga la antigua del cliente la sigue usando igual.
+- **«Cuánto me deben los vendedores»:** lo responde Gigas con el cupo fiado de cada uno. Solo lee.
+- **«Cuánto vendí este mes»** (o esta semana, o el mes pasado) y **«cuánta gente hay conectada a mi wifi»:** los responde Gigas 0.8.0, solo al dueño. No dicen códigos ni nombres de clientes.
+
 ## 2.3.3 (versionCode 110)
 
 - **Pregunta por tus gigas:** «cuántas gigas me quedan» lo responde Gigas; «cuánto vendí hoy» o «cuánto le queda al código K7MX-Q2PA», Gigas Vendedor. Las dos en su versión 0.6.0 o posterior y con la conexión con Arka encendida. Solo leen.

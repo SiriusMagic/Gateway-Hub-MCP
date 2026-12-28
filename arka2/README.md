@@ -1,7 +1,7 @@
 # Arka 2
 
-La aplicación de Arka: versión 2.3.3 (versionCode 110), en
-`android/Arka-2.3.3.apk`. Sustituye a la 1.1.2, que queda en el historial de git
+La aplicación de Arka: versión 2.3.4 (versionCode 111), en
+`android/Arka-2.3.4.apk`. Sustituye a la 1.1.2, que queda en el historial de git
 (`android/` del commit `9fe217e`).
 
 Parte de PocketPal 1.25.1 (MIT, commit `ae0e943`). Su aviso está en
