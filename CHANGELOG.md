@@ -1,3 +1,7 @@
+## 2.3.5 (versionCode 112)
+
+- **Escuchar juntos (Stone 2.2.0):** «escuchar juntos» o «haz un jam» abre la función en Stone para que varios teléfonos oigan lo mismo; «únete al jam» busca a quien pone la música. También «quién está escuchando conmigo», «que todos puedan poner canciones», «este teléfono es el altavoz izquierdo» y «sal del jam». Dejar entrar a alguien se hace siempre en la pantalla, comparando el código. Stone tiene que estar abierto para empezar.
+
 ## 2.3.4 (versionCode 111)
 
 - **Gigas es una sola app:** «abre Gigas» abre la del negocio. Quien tenga la antigua del cliente la sigue usando igual.

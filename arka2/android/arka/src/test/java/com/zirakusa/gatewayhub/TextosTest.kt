@@ -97,7 +97,7 @@ class TextosTest {
             "ventas_report" to """{"period":"week","sales":2,"cents":150,"busiest_hour":18,"sellers":[{"name":"Ana","cents":150}]}""", "ventas_online" to """{"now":3,"week_ago":1,"today":9}""",
             "sms_send_request" to """{"proposed":true}""", "calendar_event_create" to """{"pending":true}""")
         Idioma.en(true)
-        for ((herramienta, json) in casos + listOf("library_formats" to """{"formats":[{"format":"mp3","count":2},{"format":"unknown","count":1}],"convertedOriginalsNotListed":1}""",
+        for ((herramienta, json) in casos + listOf("together_status" to """{"phones":["A22","Tecno"],"song":null}""", "library_formats" to """{"formats":[{"format":"mp3","count":2},{"format":"unknown","count":1}],"convertedOriginalsNotListed":1}""",
             "stone_troubleshoot" to """{"key":"NOT_PLAYABLE","cause":"x"}""")) {
             val dicho = Speech.say(herramienta, JSONObject(json), hoy)
             assertFalse("$herramienta: $dicho", pareceEspanol(dicho))

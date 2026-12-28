@@ -47,6 +47,7 @@ object Speech {
         "player_set_favorite" -> t("Añadida a tus favoritos.", "Added to your favorites.")
         "library_lyrics" -> r.optString("lyrics").trim().takeIf { it.isNotBlank() }?.let { t("«${r.optString("title")}»:\n", "“${r.optString("title")}”:\n") + it.lines().take(8).joinToString("\n") }
             ?: t("Esta canción no tiene letra guardada. Di «busca la letra».", "This song has no saved lyrics. Say “busca la letra”.")
+        "together_status" -> together(r)
         "library_formats" -> formats(r, args.optString("_format"))
         "stone_troubleshoot" -> t("Si Stone dice que no puede con ella, este teléfono no trae el decodificador de ese formato, o el archivo está dañado. Convertirla en Stone no ayuda, porque usa los mismos decodificadores: hay que convertirla fuera del teléfono.",
             "If Stone says it can’t play it, this phone doesn’t have the decoder for that format, or the file is damaged. Converting it in Stone doesn’t help, because it uses the same decoders: it has to be converted outside the phone.")
@@ -97,6 +98,15 @@ object Speech {
 
     /** Any answer: the first list in it, read as «Tienes N …: a, b, c», or else its main fields. */
     /** Stone's formats with how many files each; only the [asked] one when it was named. */
+    /** «Escuchar juntos»: con quién, qué suena y quién lo puso. */
+    private fun together(r: JSONObject): String {
+        val phones = r.optJSONArray("phones").let { a -> (0 until (a?.length() ?: 0)).map { a!!.optString(it) } }
+        if (phones.isEmpty()) return t("Ahora no estás escuchando junto a nadie.", "You are not listening with anyone now.")
+        val song = r.optString("song").takeIf { it.isNotBlank() && it != "null" }
+        return t("Están: ", "Listening: ") + phones.joinToString(", ") + "." +
+            (song?.let { t(" Suena «$it».", " Playing “$it”.") } ?: t(" No suena nada.", " Nothing is playing."))
+    }
+
     private fun formats(r: JSONObject, asked: String): String {
         val all = r.optJSONArray("formats").objects().map { it.optString("format").uppercase(java.util.Locale.ROOT) to it.optInt("count") }
         val hidden = r.optInt("convertedOriginalsNotListed")

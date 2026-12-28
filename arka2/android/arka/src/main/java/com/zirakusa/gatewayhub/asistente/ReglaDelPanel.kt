@@ -77,6 +77,6 @@ internal object ReglaDelPanel {
         "player_seek", "player_set_favorite", "player_set_repeat", "player_set_shuffle", "player_set_shuffle_off", "player_set_speed",
         "player_sleep_timer", "player_sleep_timer_extend", "player_sleep_timer_off", "player_unfavorite", "playlist_add_songs",
         "playlist_create", "playlist_play", "qr_create", "settings_set_audio_mode", "settings_set_transitions", "settings_set_volume_leveling", "tasks_complete",
-        "tasks_create", "video_play", "video_set_brightness", "video_set_orientation", "video_set_scale", "video_shuffle",
+        "tasks_create", "together_sound", "video_play", "video_set_brightness", "video_set_orientation", "video_set_scale", "video_shuffle",
     )
 }

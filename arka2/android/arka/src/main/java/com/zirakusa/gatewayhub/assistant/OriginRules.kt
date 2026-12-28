@@ -83,7 +83,7 @@ internal object SkillEffects {
         "gallery_recent", "gallery_search", "gallery_stats", "gigas_balance", "ventas_code", "ventas_today", "ventas_debts", "ventas_report", "ventas_online", "launcher_apps", "launcher_cards", "launcher_dock", "launcher_today",
         "level_area", "level_build_calc", "level_distance", "level_emt_bend", "level_emt_route", "level_emt_routes", "level_materials",
         "level_measurements", "level_plan", "level_project", "level_projects", "level_reading", "level_room", "library_browse", "library_favorites",
-        "library_formats", "library_hidden_list", "library_stats", "stone_troubleshoot", "network_channel_health", "network_latency", "network_motion",
+        "library_formats", "library_hidden_list", "library_stats", "stone_troubleshoot", "together_status", "network_channel_health", "network_latency", "network_motion",
         "network_signal", "network_speed_history", "network_status", "network_wifi_nearby", "notes_folders", "notes_get", "notes_list",
         "notes_search", "phone_calls", "phone_missed", "player_queue", "player_state", "playlist_list", "playlist_songs", "qr_history",
         "rec_get", "rec_list", "rec_transcript", "sms_messages", "sms_search", "sms_threads", "sms_unread", "tasks_list",
@@ -102,7 +102,8 @@ internal object SkillEffects {
         "player_set_shuffle", "player_set_shuffle_off", "player_set_speed", "player_sleep_timer", "player_sleep_timer_extend",
         "player_sleep_timer_off", "player_unfavorite", "playlist_add_songs", "playlist_create", "playlist_delete", "playlist_play",
         "playlist_remove_songs", "playlist_rename", "qr_create", "rec_rename", "rec_transcribe", "settings_set_audio_mode",
-        "settings_set_transitions", "settings_set_volume_leveling", "tasks_complete", "tasks_create", "tasks_delete", "video_play", "video_set_brightness",
+        "settings_set_transitions", "settings_set_volume_leveling", "tasks_complete", "tasks_create", "tasks_delete", "together_everyone_adds",
+        "together_leave", "together_sound", "together_start", "video_play", "video_set_brightness",
         "video_set_orientation", "video_set_scale", "video_shuffle", "walkie_call", "walkie_calls_from", "walkie_channel",
         "walkie_contact", "walkie_forget", "walkie_hangup", "walkie_link", "walkie_send", "weather_place_remove",
     )

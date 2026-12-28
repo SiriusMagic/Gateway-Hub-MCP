@@ -153,6 +153,32 @@ object StoneSkills {
                 else -> null
             }
         },
+        // «Escuchar juntos» (Stone 2.2.0). Dejar entrar a alguien no se pide por voz: se compara el código en la pantalla.
+        Skill("together_status", "stone", "Quién escucha conmigo",
+            read = whole("(?:quien(?:es)? (?:esta|estan) (?:escuchando|oyendo) conmigo|cuantos (?:telefonos )?(?:estamos|estan) (?:escuchando|oyendo) juntos)")),
+        Skill("together_start", "stone", "Escuchar juntos", done = "Abrí «Escuchar juntos» en Stone. Sigue en la pantalla.") { s, _ ->
+            when {
+                r("(?:unete|unirme|quiero unirme|conectate|me uno) (?:al jam|a (?:escuchar juntos|la musica de otro telefono|lo que (?:suena|pone) (?:en )?(?:el )?otro telefono))").matches(s.t) ->
+                    Args().put("mode", "join")
+                r("(?:(?:quiero|vamos a|abre|activa|pon) )?(?:escuchar|oir) (?:musica )?juntos|escuchemos (?:musica )?juntos|(?:haz|crea|empieza|inicia|abre) un jam|(?:comparte|pon) (?:mi|la) musica (?:con|en) (?:los )?(?:otros|demas) telefonos").matches(s.t) ->
+                    Args().put("mode", "host")
+                else -> null
+            }
+        },
+        Skill("together_leave", "stone", "Salir de escuchar juntos", done = "Saliste de «Escuchar juntos».",
+            read = whole("(?:sal(?:ir|te)?|salgo|termina|cierra|deja) (?:de |del )?(?:escuchar juntos|jam|el jam)")),
+        Skill("together_everyone_adds", "stone", "Canciones de todos", done = "Que todos añadan canciones: {_how}.") { s, _ ->
+            when {
+                r("que (?:nadie mas|solo yo) (?:pueda )?(?:pon(?:ga|er)|anad(?:a|ir)|agreg(?:ue|ar)) canciones").matches(s.t) -> Args().put("enabled", false).put("_how", "desactivado")
+                r("que todos (?:puedan )?(?:pon(?:gan|er)|anad(?:an|ir)|agreg(?:uen|ar)) canciones").matches(s.t) -> Args().put("enabled", true).put("_how", "activado")
+                else -> null
+            }
+        },
+        Skill("together_sound", "stone", "Lado del estéreo", done = "Este teléfono suena como {_how}.") { s, _ ->
+            r("(?:este telefono|que este telefono) (?:es|sea|suena como|suene como) (?:el )?(?:altavoz|lado|parlante) (izquierdo|derecho)").find(s.t)?.takeIf { it.value == s.t }
+                ?.let { Args().put("side", if (it.groupValues[1] == "izquierdo") "left" else "right").put("_how", "lado ${it.groupValues[1]}") }
+                ?: if (r("(?:que )?este telefono (?:suene|suena) completo").matches(s.t)) Args().put("side", "both").put("_how", "completo") else null
+        },
         Skill("video_set_orientation", "video", "Girar pantalla", done = "Pantalla {_how}.") { s, _ ->
             r("(?:pon|gira) (?:la pantalla|el video)(?: en)? (horizontal|vertical|automatica|automatico)").find(s.t)?.let { m ->
                 val o = when (m.groupValues[1]) { "horizontal" -> "landscape"; "vertical" -> "portrait"; else -> "auto" }
