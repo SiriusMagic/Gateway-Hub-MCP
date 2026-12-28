@@ -144,6 +144,15 @@ object StoneSkills {
                 else -> null
             }
         },
+        Skill("settings_set_volume_leveling", "stone", "Igualar volumen", done = "Igualar el volumen: {_how}.") { s, _ ->
+            when {
+                r("(?:deja de|no) iguala(?:r|es)? el volumen(?: de (?:la musica|(?:mis |las )?canciones))?|(?:quita|desactiva|apaga) (?:el )?(?:igualar el volumen|volumen igualado)").matches(s.t) ->
+                    Args().put("enabled", false).put("_how", "desactivado")
+                r("(?:iguala|activa igualar|pon igualar) el volumen(?: de (?:la musica|(?:todas )?(?:mis |las )?canciones))?|que (?:todas las canciones|toda la musica) suenen? igual(?: de fuerte)?").matches(s.t) ->
+                    Args().put("enabled", true).put("_how", "activado")
+                else -> null
+            }
+        },
         Skill("video_set_orientation", "video", "Girar pantalla", done = "Pantalla {_how}.") { s, _ ->
             r("(?:pon|gira) (?:la pantalla|el video)(?: en)? (horizontal|vertical|automatica|automatico)").find(s.t)?.let { m ->
                 val o = when (m.groupValues[1]) { "horizontal" -> "landscape"; "vertical" -> "portrait"; else -> "auto" }

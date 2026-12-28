@@ -40,7 +40,9 @@ class AllToolsTest {
             "agrega esta canción a la lista gym" to "playlist_add_songs", "quita esta canción de la lista gym" to "playlist_remove_songs",
             "qué canciones tiene la lista gym" to "playlist_songs", "renombra la lista gym a correr" to "playlist_rename", "borra la lista gym" to "playlist_delete",
             "cambia el artista de esta canción a Soda Stereo" to "metadata_update", "deshaz el último cambio" to "metadata_undo", "activa el ecualizador" to "equalizer_set_enabled",
-            "modo cine" to "settings_set_audio_mode", "activa el fundido entre canciones" to "settings_set_transitions", "pon la pantalla horizontal" to "video_set_orientation",
+            "modo cine" to "settings_set_audio_mode", "activa el fundido entre canciones" to "settings_set_transitions",
+            "iguala el volumen de mis canciones" to "settings_set_volume_leveling", "que todas las canciones suenen igual de fuerte" to "settings_set_volume_leveling",
+            "deja de igualar el volumen" to "settings_set_volume_leveling", "pon la pantalla horizontal" to "video_set_orientation",
             "pantalla completa" to "video_set_scale", "brillo al 40 por ciento" to "video_set_brightness", "cambia el tema a negro" to "appearance_set_theme",
             "cambia el color a rosa" to "appearance_set_accent", "oculta esta canción" to "library_hide", "esconde la grabación" to "library_hide",
             "qué archivos ocultos tengo" to "library_hidden_list", "qué grabaciones están ocultas" to "library_hidden_list",
@@ -49,6 +51,7 @@ class AllToolsTest {
             "Trae mis listas de Stone Lite" to "backup_import_lite", "Deshaz el último cambio de etiquetas" to "metadata_undo",
             "¿Por qué no suena esta canción?" to "stone_troubleshoot", "cuántas canciones tengo" to "library_stats",
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
+        assertTrue(args("iguala el volumen de la música").getBoolean("enabled")); assertFalse(args("deja de igualar el volumen de mis canciones").getBoolean("enabled"))
         assertEquals(120, args("ve al minuto 2").getInt("positionSeconds")); assertEquals(1.25, args("más rápido").getDouble("speed"), 0.0)
         assertEquals("artist", args("ordena mis canciones por artista").getString("by")); assertEquals("hifi", args("modo cine").getString("mode"))
         assertEquals("Soda Stereo".lowercase(), args("cambia el artista de esta canción a Soda Stereo").getString("artist").lowercase())

@@ -101,7 +101,7 @@ internal object SkillEffects {
         "player_set_shuffle", "player_set_shuffle_off", "player_set_speed", "player_sleep_timer", "player_sleep_timer_extend",
         "player_sleep_timer_off", "player_unfavorite", "playlist_add_songs", "playlist_create", "playlist_delete", "playlist_play",
         "playlist_remove_songs", "playlist_rename", "qr_create", "rec_rename", "rec_transcribe", "settings_set_audio_mode",
-        "settings_set_transitions", "tasks_complete", "tasks_create", "tasks_delete", "video_play", "video_set_brightness",
+        "settings_set_transitions", "settings_set_volume_leveling", "tasks_complete", "tasks_create", "tasks_delete", "video_play", "video_set_brightness",
         "video_set_orientation", "video_set_scale", "video_shuffle", "walkie_call", "walkie_calls_from", "walkie_channel",
         "walkie_contact", "walkie_forget", "walkie_hangup", "walkie_link", "walkie_send", "weather_place_remove",
     )

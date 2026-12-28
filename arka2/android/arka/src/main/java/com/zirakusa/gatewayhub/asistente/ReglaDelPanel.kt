@@ -76,7 +76,7 @@ internal object ReglaDelPanel {
         "library_rescan", "library_show_hidden", "library_sort", "notes_pin", "notes_update", "player_play_song", "player_queue_next",
         "player_seek", "player_set_favorite", "player_set_repeat", "player_set_shuffle", "player_set_shuffle_off", "player_set_speed",
         "player_sleep_timer", "player_sleep_timer_extend", "player_sleep_timer_off", "player_unfavorite", "playlist_add_songs",
-        "playlist_create", "playlist_play", "qr_create", "settings_set_audio_mode", "settings_set_transitions", "tasks_complete",
+        "playlist_create", "playlist_play", "qr_create", "settings_set_audio_mode", "settings_set_transitions", "settings_set_volume_leveling", "tasks_complete",
         "tasks_create", "video_play", "video_set_brightness", "video_set_orientation", "video_set_scale", "video_shuffle",
     )
 }

@@ -4,6 +4,10 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.1 (versionCode 108)
+
+- **«Iguala el volumen de mis canciones»** (y «deja de igualar el volumen»): lo hace Stone 2.1.0 o posterior.
+
 ## 2.3.0 (versionCode 107)
 
 Lo mismo que 2.3.0-a2, publicada con el visto bueno del propietario. Una prueba nueva hace

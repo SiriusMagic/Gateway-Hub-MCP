@@ -1,3 +1,7 @@
+## 2.3.1 (versionCode 108)
+
+- **«Iguala el volumen de mis canciones»** (y «deja de igualar el volumen»): lo hace Stone 2.1.0 o posterior.
+
 ## 2.3.0 (versionCode 107)
 
 - **Teléfono servidor:** un teléfono viejo ejecuta el modelo y Arka lo usa. Hace falta la app Arka Servidor 1.0.0 en el otro.

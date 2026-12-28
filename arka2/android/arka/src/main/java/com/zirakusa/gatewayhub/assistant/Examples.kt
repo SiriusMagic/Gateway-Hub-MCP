@@ -167,6 +167,7 @@ object Examples {
         "rec_transcript" to "qué dice la grabación reunión",
         "settings_set_audio_mode" to "modo cine",
         "settings_set_transitions" to "activa el fundido entre canciones",
+        "settings_set_volume_leveling" to "iguala el volumen de mis canciones",
         "sms_messages" to "lee los mensajes de Ana",
         "sms_search" to "busca mensajes de banco",
         "sms_threads" to "mis conversaciones",
