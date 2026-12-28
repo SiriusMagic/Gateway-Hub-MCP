@@ -128,7 +128,7 @@ internal object SkillWords {
         "contacts_search" to "Number of…", "equalizer_set_enabled" to "Equalizer on/off", "equalizer_set_preset" to "Equalizer", "files_create_folder" to "New folder (files)",
         "files_list" to "What is in…", "files_recent" to "Recent files", "files_rename" to "Rename file", "files_search" to "Find file",
         "files_storage" to "Free space", "files_trash" to "Delete file", "folders_create" to "New folder", "gallery_albums" to "Albums",
-        "gallery_by_date" to "Photos of a day", "gallery_recent" to "Latest photos", "gallery_search" to "Search photos", "gallery_stats" to "How many photos",
+        "gallery_by_date" to "Photos of a day", "gallery_recent" to "Latest photos", "gallery_search" to "Search photos", "gallery_stats" to "How many photos", "gigas_balance" to "Internet left", "ventas_code" to "A customer’s code", "ventas_today" to "Today’s sales",
         "launcher_apps" to "My apps", "launcher_card_set" to "Show or hide card", "launcher_cards" to "Today’s cards", "launcher_dock_add" to "Add to dock",
         "launcher_dock_remove" to "Remove from dock", "launcher_dock" to "My dock", "launcher_today" to "Today’s summary", "level_ar_tape" to "AR tape measure",
         "level_area" to "Area", "level_build_calc" to "Building calculator", "level_emt_bend" to "Bend EMT conduit", "level_emt_route" to "EMT run", "level_emt_routes" to "EMT runs",

@@ -5,6 +5,8 @@ data class FamilyApp(val id: String, val name: String, val packages: List<String
     /** A screen inside another app's package (Contactos lives in Teléfono): opened by its class, not the package's icon. */
     val activity: String? = null)
 
+private const val GIGAS_SHORTCUT = "com.zirakusa.gigas.Atajo"
+
 /** The family, and which app does each action. Pure. */
 object Catalog {
     // «Lucía Prueba» was folded into Arka (0.1.0): one app, so Stone is always the regular one (or its Kotlin preview).
@@ -35,8 +37,17 @@ object Catalog {
         FamilyApp("grabadora", "Grabadora", listOf("com.zirakusa.grabadora"), listOf("grabadora", "grabaciones", "notas de voz")),
         FamilyApp("walkie", "Walkie-Talkie", listOf("com.zirakusa.walkie"), listOf("walkie talkie", "walkie", "intercomunicador")),
         FamilyApp("bench", "Stone Bench", listOf("com.zirakusa.stone.bench"), listOf("stone bench", "bench")),
+        FamilyApp("gigas", "Gigas", listOf("com.zirakusa.gigas"), listOf("gigas", "mis gigas")),
+        FamilyApp("ventas", "Gigas Vendedor", listOf("com.zirakusa.gigas.vendedor"), listOf("gigas vendedor", "vendedor de gigas")),
         FamilyApp("inicio", "Inicio", listOf("com.zirakusa.launcher"), listOf("inicio", "launcher")),
     )
+
+    /** Screens of an app that a phrase opens. Only the screen: choosing, paying and charging stay with the person's finger (Gigas 0.6.0). */
+    private val screens = listOf(
+        FamilyApp("gigas_recarga", "Gigas", listOf("com.zirakusa.gigas"), listOf("recarga de gigas", "una recarga", "recarga de internet"), activity = GIGAS_SHORTCUT),
+        FamilyApp("ventas_escaner", "Gigas Vendedor", listOf("com.zirakusa.gigas.vendedor"), listOf("escaner de gigas", "escaner de ventas", "escaner para cobrar"), activity = GIGAS_SHORTCUT),
+    )
+    private val named = apps + screens
 
     /** The app that does an action (null: the assistant itself answers). */
     fun appFor(a: Action): FamilyApp? = when (a) {
@@ -53,11 +64,11 @@ object Catalog {
         else -> null
     }
 
-    fun byId(id: String) = apps.first { it.id == id }
+    fun byId(id: String) = named.first { it.id == id }
     /** The app whose own icon a package is (Teléfono, not the Contactos screen inside it). */
     fun byPackage(pkg: String) = apps.firstOrNull { pkg in it.packages && it.activity == null } ?: apps.firstOrNull { pkg in it.packages }
 
     /** The app named in a phrase: the longest alias that appears as whole words («stone video» before «stone»). */
-    fun find(text: String): FamilyApp? = apps.flatMap { a -> a.aliases.map { it to a } }.sortedByDescending { it.first.length }
+    fun find(text: String): FamilyApp? = named.flatMap { a -> a.aliases.map { it to a } }.sortedByDescending { it.first.length }
         .firstOrNull { (alias, _) -> Regex("(^| )${Regex.escape(alias)}( |$)").containsMatchIn(text) }?.second
 }

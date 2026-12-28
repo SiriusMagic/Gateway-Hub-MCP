@@ -184,7 +184,8 @@ object Parser {
         if (has(t, "que tengo", "tengo hoy", "mi agenda", "mis eventos", "tengo hoy", "eventos de hoy", "citas")) return Command(Action.AGENDA, origin = Origin.PERSON)
         if (has(t, "buenos dias", "buenas tardes", "buenas noches", "resumen", "que hay hoy", "mi dia", "como va mi dia")) return Command(Action.TODAY, origin = Origin.PERSON)
 
-        // Opening things.
+        // Opening things. Gigas: only the screen, before the QR reader takes «escanea el QR».
+        gigasScreen(t)?.let { return Command(Action.OPEN, mapOf("app" to it), origin = Origin.PERSON) }
         if (has(t, "foto", "selfie", "fotografia") && has(t, "toma", "tomar", "haz", "hazme", "saca", "sacar")) return Command(Action.PHOTO, origin = Origin.PERSON)
         if (has(t, "escanea", "escanear", "lee") && has(t, "qr", "codigo", "codigo de barras")) return Command(Action.SCAN, origin = Origin.PERSON)
         if (has(t, "prueba de velocidad", "velocidad de internet", "test de velocidad") || t.contains("que tan rapido")) return Command(Action.SPEED, origin = Origin.PERSON)
@@ -199,6 +200,11 @@ object Parser {
     }
 
 
+    private val recharge = Regex("^(?:quiero |necesito )?(?:recarga|recargar|recargame|compra|comprar|comprame)(?: mis?| mas| unas?| el)? (?:gigas|megas|internet|saldo de (?:gigas|internet))$")
+    private val charge = Regex("^(?:escanea|escanear|lee) (?:el qr|el codigo|un qr) (?:de |del |para )(?:gigas|cobrar|una recarga|la recarga)$|^(?:quiero )?cobrar una recarga$|^cobra una recarga$")
+
+    /** The Gigas screen that a whole, normalized phrase asks for: recharging or charging is then done by hand. */
+    internal fun gigasScreen(t: String): String? = if (recharge.matches(t)) "gigas_recarga" else if (charge.matches(t)) "ventas_escaner" else null
     private val close = Regex("^(?:cierra|cierrame|cerrar|cierre|sal de|salir de|salte de|sacame de|mata|matar|fuerza el cierre de|forzar el cierre de|forzar cierre de)" +
         "(?: la app| la aplicacion)?(?: de| del| el| la| a)? (.+)$")
     private val screenOff = Regex("^(?:apaga|apagar|apagame|bloquea|bloquear|bloqueame)(?: (?:la|el|mi))? (?:pantalla|telefono|celular|movil)$")

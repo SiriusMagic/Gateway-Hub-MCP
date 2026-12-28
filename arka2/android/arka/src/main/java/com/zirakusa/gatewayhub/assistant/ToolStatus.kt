@@ -62,6 +62,15 @@ internal object ToolStatus {
             else -> ChannelErrors.text(app.name, code)
         }
         "bench" -> if (code == "NO_READING") t("el teléfono no respondió a tiempo; prueba otra vez.", "the phone didn’t answer in time; try again.") else ChannelErrors.text(app.name, code)
+        "gigas", "ventas" -> when (code) {
+            "NO_CODE" -> t("todavía no hay ningún código guardado. Ábrela y escribe el de tu ticket.", "there is no code saved yet. Open it and write the one on your ticket.")
+            "NO_SESSION" -> t("entra primero como vendedor o como dueño, y prueba otra vez.", "enter first as seller or owner, then try again.")
+            "NO_SERVER" -> t("no llego al servidor. Conéctate a la red donde está.", "I can’t reach the server. Connect to its network.")
+            "NOT_FOUND" -> t("ese código no existe.", "that code doesn’t exist.")
+            "BAD_ARGUMENT" -> t("ese código no está completo: son 8 letras o números.", "that code isn’t complete: it has 8 letters or numbers.")
+            "SERVER_ERROR" -> t("el servidor tuvo un problema; prueba otra vez.", "the server had a problem; try again.")
+            else -> ChannelErrors.text(app.name, code)
+        }
         "stone" -> when (code) {
             "STONE_CLOSED" -> t("ábrela y prueba otra vez.", "open it and try again.")
             "USER_DENIED" -> t("no se aprobó en su pantalla, así que no se hizo nada.", "it wasn’t approved on its screen, so nothing was done.")

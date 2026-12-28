@@ -5,6 +5,7 @@ import com.zirakusa.gatewayhub.assistant.ArkaOrders
 import com.zirakusa.gatewayhub.assistant.Catalog
 import com.zirakusa.gatewayhub.assistant.Command
 import com.zirakusa.gatewayhub.assistant.MediaKey
+import com.zirakusa.gatewayhub.assistant.Parser
 import com.zirakusa.gatewayhub.assistant.Words
 
 /**
@@ -21,7 +22,7 @@ internal object FiltroDelChat {
         "como (?:se|puedo|pongo|hago|hacer|funciona|funcionan|crear|poner|uso|usar) (?!llama esta|llama la cancion|llama lo que)|" +
         "por que|que significa|que quiere decir|que diferencia|ponte|ponle (?:titulo|nombre|comas|tildes|punto)|imagina|inventa|actua|compara)\\b")
     /** Palabras de trabajar con un texto o con código. */
-    private val deTexto = Regex("\\b(?:textos?|parrafos?|frases?|oracion(?:es)?|poemas?|versos?|ensayos?|ejemplos?|codigo(?! qr)|python|javascript|java|html|sinonimos?|" +
+    private val deTexto = Regex("\\b(?:textos?|parrafos?|frases?|oracion(?:es)?|poemas?|versos?|ensayos?|ejemplos?|(?<!(?:queda al|queda en el|saldo del) )codigo(?! qr| (?=[a-z -]*[2-9])[a-z0-9]{4}[ -]?[a-z0-9]{4}$)|python|javascript|java|html|sinonimos?|" +
         "antonimos?|redaccion|ortografia|gramatica|mayusculas|minusculas|comas|tildes|metaforas?|adjetivos?|titulares|dialogo|guion|escena|" +
         "(?:en|al|del) (?:ingles|frances|aleman|italiano|portugues|espanol|chino|japones))\\b")
     /** Nombrar la música quita la duda. */
@@ -89,6 +90,7 @@ internal object FiltroDelChat {
         if (c["follow"] != null || c.action == Action.UNDO) return true
         // «Abre código», «haz una página en html»: aquí esas palabras no son de un texto. Solo abren Código.
         if (c["page"] == "CODE" || c["page"] == "CODE_NEW" || c["page"] == "REVIEW" || c["page"].orEmpty().startsWith("PHONE_SERVER")) return true
+        if (Parser.gigasScreen(t) != null) return true
         // «Analiza la aplicación de la ley» no habla de ninguna app: eso es para el modelo.
         if (c["page"] == "REVIEW_APP") return ArkaOrders.reviewed(dicho).let { r -> r.any(tieneApp) || ArkaOrders.asksWhatAppCan(dicho) && r.any { it.split(' ').size <= 3 } }
         // «¿Por qué no suena esta canción?» es una frase fija para Stone; los demás «por qué» son del modelo.

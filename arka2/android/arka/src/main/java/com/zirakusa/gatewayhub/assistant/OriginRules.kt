@@ -80,7 +80,7 @@ internal object SkillEffects {
         "calendar_day", "calendar_events", "calendar_holidays", "camera_recent", "camera_settings", "clock_alarms", "clock_next_alarm",
         "clock_world_time", "compass_heading", "compass_level", "compass_location", "compass_points", "compass_turn", "contacts_birthdays", "contacts_favorites",
         "contacts_search", "files_list", "files_recent", "files_search", "files_storage", "gallery_albums", "gallery_by_date",
-        "gallery_recent", "gallery_search", "gallery_stats", "launcher_apps", "launcher_cards", "launcher_dock", "launcher_today",
+        "gallery_recent", "gallery_search", "gallery_stats", "gigas_balance", "ventas_code", "ventas_today", "launcher_apps", "launcher_cards", "launcher_dock", "launcher_today",
         "level_area", "level_build_calc", "level_distance", "level_emt_bend", "level_emt_route", "level_emt_routes", "level_materials",
         "level_measurements", "level_plan", "level_project", "level_projects", "level_reading", "level_room", "library_browse", "library_favorites",
         "library_formats", "library_hidden_list", "library_stats", "stone_troubleshoot", "network_channel_health", "network_latency", "network_motion",

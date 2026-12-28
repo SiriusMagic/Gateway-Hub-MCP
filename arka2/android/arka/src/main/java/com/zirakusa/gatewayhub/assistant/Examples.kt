@@ -45,6 +45,9 @@ object Examples {
         "bench_checks" to "qué pruebas del teléfono fallaron",
         "bench_device" to "qué procesador tiene mi teléfono",
         "bench_status" to "cómo está mi batería",
+        "gigas_balance" to "cuántas gigas me quedan",
+        "ventas_code" to "cuánto le queda al código K7MX-Q2PA",
+        "ventas_today" to "cuánto vendí hoy",
         "camera_flash" to "pon el flash de la cámara en automático",
         "camera_recent" to "mis últimas fotos de la cámara",
         "camera_settings" to "cómo está configurada la cámara",
@@ -227,7 +230,7 @@ object Examples {
     private fun appOf(tool: String): String? = when (tool.substringBefore('_')) {
         "library", "player", "playlist", "metadata", "equalizer", "settings", "appearance" -> "stone"
         "bench" -> "bench"; "calc" -> "calculadora"; "calendar" -> "calendario"; "camera" -> "camara"; "clock" -> "reloj"; "compass" -> "brujula"
-        "contacts" -> "contactos"; "files", "folders" -> "filem"; "gallery" -> "luma"; "launcher" -> "inicio"; "level" -> "nivel"
+        "contacts" -> "contactos"; "files", "folders" -> "filem"; "gallery" -> "luma"; "gigas" -> "gigas"; "ventas" -> "ventas"; "launcher" -> "inicio"; "level" -> "nivel"
         "network" -> "redes"; "notes", "tasks" -> "notas"; "phone" -> "telefono"; "qr" -> "qr"; "rec" -> "grabadora"
         "sms" -> "sms"; "video" -> "video"; "walkie" -> "walkie"; "weather" -> "clima"
         else -> null

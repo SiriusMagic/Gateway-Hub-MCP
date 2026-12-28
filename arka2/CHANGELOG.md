@@ -4,6 +4,11 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.3 (versionCode 110)
+
+- **Pregunta por tus gigas:** «cuántas gigas me quedan» lo responde Gigas; «cuánto vendí hoy» o «cuánto le queda al código K7MX-Q2PA», Gigas Vendedor. Las dos en su versión 0.6.0 o posterior y con la conexión con Arka encendida. Solo leen.
+- **Recargar y cobrar, siempre con tu dedo:** «recarga mis gigas» y «escanea el QR para cobrar» solo abren esa pantalla. Arka no cobra ni recarga.
+
 ## 2.3.2 (versionCode 109)
 
 - **Pregúntale por tu teléfono:** «cómo está mi batería», «qué procesador tiene mi teléfono», «cuánta RAM tengo libre» o «qué pruebas del teléfono fallaron». Lo responde Stone Bench 0.2.0 o posterior, con la conexión con Arka encendida en sus Ajustes. Solo lee.
