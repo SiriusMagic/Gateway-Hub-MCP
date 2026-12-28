@@ -4,6 +4,10 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.2 (versionCode 109)
+
+- **Pregúntale por tu teléfono:** «cómo está mi batería», «qué procesador tiene mi teléfono», «cuánta RAM tengo libre» o «qué pruebas del teléfono fallaron». Lo responde Stone Bench 0.2.0 o posterior, con la conexión con Arka encendida en sus Ajustes. Solo lee.
+
 ## 2.3.1 (versionCode 108)
 
 - **«Iguala el volumen de mis canciones»** (y «deja de igualar el volumen»): lo hace Stone 2.1.0 o posterior.

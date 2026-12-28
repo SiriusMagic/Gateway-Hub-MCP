@@ -114,7 +114,7 @@ internal object SkillWords {
         "lucia.flashlight_off" to "Flashlight off", "lucia.call_answer" to "Answer the call", "lucia.call_hang_up" to "Hang up", "lucia.photo_take" to "Take a photo",
         "lucia.qr_scan" to "Read a QR code", "lucia.speed_test" to "Measure the internet speed", "lucia.math_add" to "Add two plus two", "lucia.math_subtract" to "Subtract 3 from 10",
         "lucia.screen_off" to "Turn off the screen", "lucia.screenshot" to "Take a screenshot", "lucia.brightness_down" to "Brightness down", "lucia.security_check" to "Check security",
-        "appearance_set_accent" to "Stone color", "appearance_set_theme" to "Stone theme", "calc_cable_history" to "Wire measurements", "calc_cable_meters" to "Meters of wire by weight",
+        "appearance_set_accent" to "Stone color", "appearance_set_theme" to "Stone theme", "bench_checks" to "Phone tests", "bench_device" to "Phone details", "bench_status" to "Phone status", "calc_cable_history" to "Wire measurements", "calc_cable_meters" to "Meters of wire by weight",
         "calc_cable_profile_save" to "Save wire", "calc_cable_profiles" to "Saved wires", "calc_convert_currency" to "Currency exchange", "calc_convert_units" to "Convert units",
         "calc_currencies" to "Currencies", "calc_evaluate" to "Calculate", "calc_history_clear" to "Clear history", "calc_history" to "History",
         "calc_led_resistor" to "LED resistor", "calc_percent" to "Percentage", "calc_power" to "Power", "calc_sqrt" to "Square root",

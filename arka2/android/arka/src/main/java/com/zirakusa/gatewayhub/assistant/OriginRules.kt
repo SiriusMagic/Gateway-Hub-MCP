@@ -74,6 +74,7 @@ internal object OriginRules {
  */
 internal object SkillEffects {
     val READS = setOf(
+        "bench_checks", "bench_device", "bench_status",
         "calc_cable_history", "calc_cable_meters", "calc_cable_profiles", "calc_convert_currency", "calc_convert_units", "calc_currencies",
         "calc_evaluate", "calc_history", "calc_led_resistor", "calc_percent", "calc_power", "calc_sqrt", "calc_units", "calc_voltage_drop",
         "calendar_day", "calendar_events", "calendar_holidays", "camera_recent", "camera_settings", "clock_alarms", "clock_next_alarm",

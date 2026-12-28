@@ -42,6 +42,9 @@ object Examples {
         "calendar_event_move" to "pospón la reunión con Ana para el viernes a las 4",
         "calendar_events" to "qué tengo esta semana",
         "calendar_holidays" to "próximos feriados",
+        "bench_checks" to "qué pruebas del teléfono fallaron",
+        "bench_device" to "qué procesador tiene mi teléfono",
+        "bench_status" to "cómo está mi batería",
         "camera_flash" to "pon el flash de la cámara en automático",
         "camera_recent" to "mis últimas fotos de la cámara",
         "camera_settings" to "cómo está configurada la cámara",
@@ -223,7 +226,7 @@ object Examples {
     /** A tool without its own skill entry: its app from the tool's prefix (as each app names its tools). */
     private fun appOf(tool: String): String? = when (tool.substringBefore('_')) {
         "library", "player", "playlist", "metadata", "equalizer", "settings", "appearance" -> "stone"
-        "calc" -> "calculadora"; "calendar" -> "calendario"; "camera" -> "camara"; "clock" -> "reloj"; "compass" -> "brujula"
+        "bench" -> "bench"; "calc" -> "calculadora"; "calendar" -> "calendario"; "camera" -> "camara"; "clock" -> "reloj"; "compass" -> "brujula"
         "contacts" -> "contactos"; "files", "folders" -> "filem"; "gallery" -> "luma"; "launcher" -> "inicio"; "level" -> "nivel"
         "network" -> "redes"; "notes", "tasks" -> "notas"; "phone" -> "telefono"; "qr" -> "qr"; "rec" -> "grabadora"
         "sms" -> "sms"; "video" -> "video"; "walkie" -> "walkie"; "weather" -> "clima"

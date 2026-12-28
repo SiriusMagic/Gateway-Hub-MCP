@@ -61,6 +61,7 @@ internal object ToolStatus {
             "NOT_FOUND" -> t("no encuentro ese punto guardado.", "I can’t find that saved point.")
             else -> ChannelErrors.text(app.name, code)
         }
+        "bench" -> if (code == "NO_READING") t("el teléfono no respondió a tiempo; prueba otra vez.", "the phone didn’t answer in time; try again.") else ChannelErrors.text(app.name, code)
         "stone" -> when (code) {
             "STONE_CLOSED" -> t("ábrela y prueba otra vez.", "open it and try again.")
             "USER_DENIED" -> t("no se aprobó en su pantalla, así que no se hizo nada.", "it wasn’t approved on its screen, so nothing was done.")

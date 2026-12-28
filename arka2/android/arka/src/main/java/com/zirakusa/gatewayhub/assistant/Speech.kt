@@ -92,7 +92,7 @@ object Speech {
         "tasks_create" -> t("Tarea añadida: ${r.optString("text")}.", "Task added: ${r.optString("text")}.")
         "tasks_complete" -> t("Hecho: ${r.optString("text")}.", "Done: ${r.optString("text")}.")
         "calendar_event_create" -> r.optJSONObject("event")?.let { t("Evento creado: ${it.optString("title")}, ${when_(it, today)}.", "Event created: ${it.optString("title")}, ${when_(it, today)}.") } ?: t("Evento creado.", "Event created.")
-        else -> BuildSpeech.say(tool, r, args) ?: list(r, today)
+        else -> BuildSpeech.say(tool, r, args) ?: BenchSpeech.say(tool, r, args) ?: list(r, today)
     }
 
     /** Any answer: the first list in it, read as «Tienes N …: a, b, c», or else its main fields. */

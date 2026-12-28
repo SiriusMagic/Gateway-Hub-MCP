@@ -59,6 +59,7 @@
         <package android:name="com.zirakusa.grabadora" />
         <package android:name="com.zirakusa.walkie" />
         <package android:name="com.zirakusa.launcher" />
+        <package android:name="com.zirakusa.stone.bench" />
     </queries>
     <application>
         <!-- La alarma (inexacta, sin permiso de alarma exacta), volver a ponerla al encender y el trabajo que pregunta. -->

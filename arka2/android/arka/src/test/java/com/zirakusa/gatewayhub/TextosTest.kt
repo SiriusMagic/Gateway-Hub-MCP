@@ -91,6 +91,7 @@ class TextosTest {
             "level_materials" to """{"total":2,"pending":1,"items":[{"name":"Pipe","done":true},{"name":"Wire"}]}""", "level_projects" to """{"projects":[]}""",
             "compass_level" to """{"aligned":false,"missing":["raise_edge","turn"],"raise_edge":"left","raise_degrees":3,"turn_degrees":12,"turn_side":"left"}""",
             "compass_turn" to """{"phase":"paused","degrees":370,"turns":1,"side":"right","affected_by_metal":true}""", "player_state" to """{"playing":true,"title":"Alone","artist":"Marshmello"}""",
+            "bench_status" to """{"battery":{"level_pct":76,"charging":true,"temp_c":46,"cycles":412,"wear_pct":90,"health":"failure"}}""", "bench_checks" to """{"passed":2,"failed":1,"not_done":3,"checks":[{"key":"speaker","result":"failed"}]}""",
             "sms_send_request" to """{"proposed":true}""", "calendar_event_create" to """{"pending":true}""")
         Idioma.en(true)
         for ((herramienta, json) in casos + listOf("library_formats" to """{"formats":[{"format":"mp3","count":2},{"format":"unknown","count":1}],"convertedOriginalsNotListed":1}""",
