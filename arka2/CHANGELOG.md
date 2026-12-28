@@ -4,6 +4,10 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.6 (versionCode 113)
+
+- **Laboratorio (Herramientas 1.3.0):** «qué sacudidas guardó el teléfono», «está encendido el sismógrafo», «un motor que vibra a 3,5 milímetros por segundo está bien», «a qué distancia cayó el rayo si el trueno tardó 4 segundos», «cuánto tarda en caer una piedra desde 10 metros» y el periodo de un péndulo. Solo lee y calcula: el micrófono, la cámara y el sismógrafo se encienden siempre a mano, en la pantalla de Herramientas.
+
 ## 2.3.5 (versionCode 112)
 
 - **Escuchar juntos (Stone 2.2.0):** «escuchar juntos» o «haz un jam» abre la función en Stone para que varios teléfonos oigan lo mismo; «únete al jam» busca a quien pone la música. También «quién está escuchando conmigo», «que todos puedan poner canciones», «este teléfono es el altavoz izquierdo» y «sal del jam». Dejar entrar a alguien se hace siempre en la pantalla, comparando el código. Stone tiene que estar abierto para empezar.

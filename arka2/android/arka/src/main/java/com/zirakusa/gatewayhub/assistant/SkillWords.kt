@@ -136,6 +136,7 @@ internal object SkillWords {
         "launcher_apps" to "My apps", "launcher_card_set" to "Show or hide card", "launcher_cards" to "Today’s cards", "launcher_dock_add" to "Add to dock",
         "launcher_dock_remove" to "Remove from dock", "launcher_dock" to "My dock", "launcher_today" to "Today’s summary", "level_ar_tape" to "AR tape measure",
         "level_area" to "Area", "level_build_calc" to "Building calculator", "level_emt_bend" to "Bend EMT conduit", "level_emt_route" to "EMT run", "level_emt_routes" to "EMT runs",
+        "level_lab_events" to "Saved shakes", "level_lab_status" to "Lab status", "level_machine_check" to "Motor vibration", "level_physics" to "Physics",
         "level_materials" to "Materials", "level_project" to "Project", "level_projects" to "Projects", "level_room" to "Room", "level_calibration" to "Calibration", "level_distance" to "Tape measure", "level_measurements" to "Measurements",
         "level_plan" to "Floor plan", "level_reading" to "Is it level?", "library_browse" to "Artists, albums…", "library_favorites" to "My favorites",
         "library_formats" to "Formats of my music", "stone_troubleshoot" to "Why it doesn’t play", "backup_import_lite" to "Bring from Stone Lite",

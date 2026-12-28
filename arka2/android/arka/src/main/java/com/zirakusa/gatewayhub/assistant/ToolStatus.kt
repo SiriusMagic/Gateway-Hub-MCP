@@ -53,6 +53,7 @@ internal object ToolStatus {
             "BAD_ARGUMENT" -> t("con esas medidas no se puede; revísalas.", "those measurements don’t work; check them.")
             "IMPOSSIBLE" -> t("con esos números no sale; revísalos.", "those numbers don’t work out; check them.")
             "NOT_FOUND" -> t("eso ya no está guardado.", "that is no longer saved.")
+            "NOTHING_SAVED" -> t("todavía no hay ninguna medida guardada.", "there is no saved measurement yet.")
             else -> ChannelErrors.text(app.name, code)
         }
         "brujula" -> when (code) {

@@ -42,6 +42,8 @@ object Parser {
     private fun basic(raw: String, today: java.time.LocalDate): Command {
         // «Dobla un tubo de media: 12 3/8 abajo…», «una losa de 4 por 2,5…»: before the rules that drop decimals and signs.
         BuildSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
+        // «Un motor que vibra a 3,5 milímetros por segundo»: the same, for the Laboratorio.
+        LabSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
         behind.find(raw)?.let { m ->
             val c = basic(raw.removeRange(m.range), today)
             return if (c.action == Action.UNKNOWN) c else c.copy(slots = c.slots + ("background" to "1"))

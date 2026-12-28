@@ -88,6 +88,8 @@ class TextosTest {
             "files_storage" to """{"freeBytes":1500000000,"totalBytes":64000000000}""", "gallery_stats" to """{"photos":1,"videos":2}""", "level_room" to """{"text":"12 m² · 14 m","closing_wall_m":2.5,"walls_m2":30,"volume_m3":28.8}""",
             "level_emt_bend" to """{"possible":true,"size":"3/4","measured_from":"start","cut_length_in":40.5,"marks":[{"mark_in":10,"angle_degrees":30},{"mark_in":20,"angle_degrees":30,"rotate_degrees":180}],"bender":{"take_up_in":6},"warnings":[{"code":"OVER_90","leg":1,"value":95}]}""",
             "level_build_calc" to """{"calculator":"slab","results":{"bags":{"text":"12"},"volume":{"text":"0.4 m³"}},"typical_assumed":["waste"],"assumed":{"waste":"10","thickness":"10 cm"},"note":"x"}""",
+            "level_lab_events" to """{"total":2,"events":[{"at":"2026-12-28T15:00:00Z","peak_mg":37.9,"seconds":22.7}]}""", "level_lab_status" to """{"seismograph_watching":true,"kept_since_start":1}""",
+            "level_machine_check" to """{"velocity_mm_s":3.49,"zone":"C","look_at_hz":{"unbalance_1x":29,"misalignment_2x":58}}""", "level_physics" to """{"calculation":"fall","seconds":1.428,"speed_km_h":50.4}""",
             "level_materials" to """{"total":2,"pending":1,"items":[{"name":"Pipe","done":true},{"name":"Wire"}]}""", "level_projects" to """{"projects":[]}""",
             "compass_level" to """{"aligned":false,"missing":["raise_edge","turn"],"raise_edge":"left","raise_degrees":3,"turn_degrees":12,"turn_side":"left"}""",
             "compass_turn" to """{"phase":"paused","degrees":370,"turns":1,"side":"right","affected_by_metal":true}""", "player_state" to """{"playing":true,"title":"Alone","artist":"Marshmello"}""",
