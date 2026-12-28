@@ -126,7 +126,7 @@ internal object SkillWords {
         "calendar_event_delete" to "Delete event", "calendar_event_move" to "Postpone", "calendar_events" to "This week", "calendar_holidays" to "Holidays",
         "camera_flash" to "Flash", "camera_recent" to "Latest photos (Cámara)", "camera_settings_set" to "Change camera settings", "camera_settings" to "Camera settings",
         "camera_timer" to "Camera timer", "clock_alarm_delete" to "Delete alarm", "clock_alarm_enable" to "Turn alarm on/off", "clock_alarms" to "My alarms",
-        "clock_next_alarm" to "Next alarm", "clock_world_time" to "Time in…", "compass_heading" to "Heading", "compass_location" to "Where I am", "compass_level" to "Level the phone", "compass_turn" to "Turn",
+        "clock_next_alarm" to "Next alarm", "clock_world_time" to "Time in…", "compass_heading" to "Heading", "compass_location" to "Where I am", "compass_level" to "Level the phone", "compass_turn" to "Turn", "compass_rocks" to "Rock measurements", "compass_rock" to "One rock measurement",
         "compass_points" to "My points", "compass_route_between" to "Distance between points", "compass_route_to" to "Distance to a point", "compass_route" to "Route of my points",
         "contacts_birthdays" to "Birthdays", "contacts_create" to "New contact", "contacts_favorites" to "Favorites", "contacts_favorite" to "Favorite contact",
         "contacts_search" to "Number of…", "equalizer_set_enabled" to "Equalizer on/off", "equalizer_set_preset" to "Equalizer", "files_create_folder" to "New folder (files)",

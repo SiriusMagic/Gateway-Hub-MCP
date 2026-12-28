@@ -64,6 +64,8 @@ object Examples {
         "compass_heading" to "hacia dónde estoy mirando",
         "compass_level" to "qué me falta para alinear el teléfono",
         "compass_turn" to "cuánto he girado",
+        "compass_rocks" to "qué rocas medí",
+        "compass_rock" to "cuál fue la última roca que medí",
         "compass_location" to "dónde estoy",
         "compass_points" to "qué lugares tengo guardados en la brújula",
         "compass_route" to "la ruta de mis lugares",

@@ -44,6 +44,8 @@ object Parser {
         BuildSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
         // «Un motor que vibra a 3,5 milímetros por segundo»: the same, for the Laboratorio.
         LabSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
+        // «¿Cuánto buza la medida 4 en un corte a 113,5 grados?»: and for Geología.
+        RockSkills.find(raw, today)?.let { (skill, args) -> return tool(skill, args) }
         behind.find(raw)?.let { m ->
             val c = basic(raw.removeRange(m.range), today)
             return if (c.action == Action.UNKNOWN) c else c.copy(slots = c.slots + ("background" to "1"))

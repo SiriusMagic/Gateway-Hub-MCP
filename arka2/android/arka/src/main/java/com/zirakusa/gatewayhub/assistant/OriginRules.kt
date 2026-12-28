@@ -78,7 +78,7 @@ internal object SkillEffects {
         "calc_cable_history", "calc_cable_meters", "calc_cable_profiles", "calc_convert_currency", "calc_convert_units", "calc_currencies",
         "calc_evaluate", "calc_history", "calc_led_resistor", "calc_percent", "calc_power", "calc_sqrt", "calc_units", "calc_voltage_drop",
         "calendar_day", "calendar_events", "calendar_holidays", "camera_recent", "camera_settings", "clock_alarms", "clock_next_alarm",
-        "clock_world_time", "compass_heading", "compass_level", "compass_location", "compass_points", "compass_turn", "contacts_birthdays", "contacts_favorites",
+        "clock_world_time", "compass_heading", "compass_level", "compass_location", "compass_points", "compass_rock", "compass_rocks", "compass_turn", "contacts_birthdays", "contacts_favorites",
         "contacts_search", "files_list", "files_recent", "files_search", "files_storage", "gallery_albums", "gallery_by_date",
         "gallery_recent", "gallery_search", "gallery_stats", "gigas_balance", "ventas_code", "ventas_today", "ventas_debts", "ventas_report", "ventas_online", "launcher_apps", "launcher_cards", "launcher_dock", "launcher_today",
         "level_area", "level_build_calc", "level_distance", "level_emt_bend", "level_emt_route", "level_emt_routes", "level_lab_events", "level_lab_status", "level_machine_check", "level_materials",

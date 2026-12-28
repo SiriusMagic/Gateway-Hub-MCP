@@ -59,7 +59,8 @@ internal object ToolStatus {
         "brujula" -> when (code) {
             "NO_SENSOR" -> t("este teléfono no tiene el sensor que hace falta.", "this phone doesn’t have the sensor it needs.")
             "NO_READING" -> t("el sensor no respondió; prueba otra vez en un momento.", "the sensor didn’t answer; try again in a moment.")
-            "NOT_FOUND" -> t("no encuentro ese punto guardado.", "I can’t find that saved point.")
+            "NOT_FOUND" -> t("no encuentro eso guardado en Brújula.", "I can’t find that saved in Brújula.")
+            "NO_PLANE" -> t("esa medida no tiene rumbo, así que no se puede calcular.", "that measurement has no strike, so it can’t be worked out.")
             else -> ChannelErrors.text(app.name, code)
         }
         "bench" -> if (code == "NO_READING") t("el teléfono no respondió a tiempo; prueba otra vez.", "the phone didn’t answer in time; try again.") else ChannelErrors.text(app.name, code)
