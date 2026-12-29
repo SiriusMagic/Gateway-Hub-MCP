@@ -87,7 +87,7 @@ internal object SkillEffects {
         "network_signal", "network_speed_history", "network_status", "network_wifi_nearby", "notes_folders", "notes_get", "notes_list",
         "notes_search", "phone_calls", "phone_missed", "player_queue", "player_state", "playlist_list", "playlist_songs", "qr_history",
         "rec_get", "rec_list", "rec_transcript", "sms_messages", "sms_search", "sms_threads", "sms_unread", "tasks_list",
-        "video_library_stats", "video_search", "video_state", "walkie_history", "walkie_messages", "walkie_status",
+        "video_library_stats", "video_search", "video_state", "video_together_status", "walkie_history", "walkie_messages", "walkie_status",
         "weather_forecast", "weather_now", "weather_places", "weather_search",
     )
     val WRITES = setOf(
@@ -104,7 +104,7 @@ internal object SkillEffects {
         "playlist_remove_songs", "playlist_rename", "qr_create", "rec_rename", "rec_transcribe", "settings_set_audio_mode",
         "settings_set_transitions", "settings_set_volume_leveling", "tasks_complete", "tasks_create", "tasks_delete", "together_everyone_adds",
         "together_leave", "together_sound", "together_start", "video_play", "video_set_brightness",
-        "video_set_orientation", "video_set_scale", "video_shuffle", "walkie_call", "walkie_calls_from", "walkie_channel",
+        "video_set_orientation", "video_set_scale", "video_shuffle", "video_together_leave", "video_together_start", "walkie_call", "walkie_calls_from", "walkie_channel",
         "walkie_contact", "walkie_forget", "walkie_hangup", "walkie_link", "walkie_send", "weather_place_remove",
     )
 }

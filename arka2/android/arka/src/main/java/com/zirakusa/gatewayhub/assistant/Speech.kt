@@ -47,7 +47,7 @@ object Speech {
         "player_set_favorite" -> t("Añadida a tus favoritos.", "Added to your favorites.")
         "library_lyrics" -> r.optString("lyrics").trim().takeIf { it.isNotBlank() }?.let { t("«${r.optString("title")}»:\n", "“${r.optString("title")}”:\n") + it.lines().take(8).joinToString("\n") }
             ?: t("Esta canción no tiene letra guardada. Di «busca la letra».", "This song has no saved lyrics. Say “busca la letra”.")
-        "together_status" -> together(r)
+        "together_status", "video_together_status" -> together(r)
         "library_formats" -> formats(r, args.optString("_format"))
         "stone_troubleshoot" -> t("Si Stone dice que no puede con ella, este teléfono no trae el decodificador de ese formato, o el archivo está dañado. Convertirla en Stone no ayuda, porque usa los mismos decodificadores: hay que convertirla fuera del teléfono.",
             "If Stone says it can’t play it, this phone doesn’t have the decoder for that format, or the file is damaged. Converting it in Stone doesn’t help, because it uses the same decoders: it has to be converted outside the phone.")

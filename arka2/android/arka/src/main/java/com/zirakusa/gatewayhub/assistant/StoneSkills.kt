@@ -211,6 +211,18 @@ object StoneSkills {
             read = whole("cuantos videos (?:tengo|hay) en stone video", "(?:mis videos|estadisticas) de stone video")),
         Skill("video_shuffle", "video", "Videos al azar", call = "player_set_shuffle", done = "Videos en modo aleatorio.",
             read = fixed({ Args().put("enabled", true) }, "(?:pon|activa) (?:los )?videos (?:en )?(?:aleatorio|al azar)", "mezcla los videos")),
+        // «Escuchar juntos» de Stone Video (1.2.0): el sonido del video en varios teléfonos. Hay que nombrar el video: sin él, es la música.
+        Skill("video_together_status", "video", "Quién oye mi video", call = "together_status",
+            read = whole("(?:quien(?:es)? (?:esta|estan) (?:oyendo|escuchando) (?:el|mi) video(?: conmigo)?|cuantos (?:telefonos )?(?:oyen|escuchan) (?:el|mi) video)")),
+        Skill("video_together_start", "video", "Oír el video juntos", call = "together_start", done = "Abrí «Escuchar juntos» en Stone Video. Sigue en la pantalla.") { s, _ ->
+            when {
+                r("(?:unete|unirme|quiero unirme|conectate|me uno) (?:al (?:sonido del )?video de otro telefono|a escuchar juntos en stone video)").matches(s.t) -> Args().put("mode", "join")
+                r("(?:(?:quiero|vamos a|abre|activa|pon) )?(?:escuchar|oir) (?:juntos (?:el video|en stone video)|(?:el|este) video juntos)|(?:comparte|pon) el (?:sonido|audio) del video (?:con|en) (?:los )?(?:otros|demas) telefonos").matches(s.t) -> Args().put("mode", "host")
+                else -> null
+            }
+        },
+        Skill("video_together_leave", "video", "Salir de oír el video juntos", call = "together_leave", done = "Saliste de «Escuchar juntos» en Stone Video.",
+            read = whole("(?:sal(?:ir|te)?|salgo|termina|cierra|deja) (?:de )?escuchar juntos (?:en stone video|el video)|deja de compartir el (?:sonido|audio) del video")),
         Skill("appearance_set_theme", "stone", "Tema de Stone", done = "Tema {_how} en Stone.") { s, _ ->
             r("(?:pon|cambia) (?:el )?(?:tema|fondo) (?:de stone )?(?:a |en )?(${keyOf(themes)})").find(s.t)?.let { Args().put("theme", themes.getValue(it.groupValues[1])).put("_how", it.groupValues[1]) }
         },

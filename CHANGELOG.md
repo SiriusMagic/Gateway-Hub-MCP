@@ -1,3 +1,7 @@
+## 2.3.9 (versionCode 116)
+
+- **El video, juntos (Stone Video 1.2.0):** «comparte el sonido del video con los demás teléfonos», «únete al video de otro teléfono», «quién está oyendo mi video» y «sal de escuchar juntos en Stone Video». Sin decir «video», sigue siendo la música de Stone. Quién entra lo decides tú en la pantalla.
+
 ## 2.3.8 (versionCode 115)
 
 - **Entrenar con la voz (Stone Focus 0.2.0):** «cómo va mi entrenamiento», «pausa el entrenamiento», «sigue con el entrenamiento», «serie hecha», «cuánto entrené esta semana», «mi récord en sentadilla» y «qué rutinas tengo». Empezar, terminar y borrar lo haces tú en Stone Focus.
