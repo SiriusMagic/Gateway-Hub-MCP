@@ -64,6 +64,7 @@ internal object ToolStatus {
             else -> ChannelErrors.text(app.name, code)
         }
         "bench" -> if (code == "NO_READING") t("el teléfono no respondió a tiempo; prueba otra vez.", "the phone didn’t answer in time; try again.") else ChannelErrors.text(app.name, code)
+        "focus" -> if (code == "NOT_TRAINING") t("no hay ningún entrenamiento en marcha. Empiézalo tú en la app.", "there is no workout going on. Start it yourself in the app.") else ChannelErrors.text(app.name, code)
         "gigas", "ventas" -> when (code) {
             "NO_CODE" -> t("todavía no hay ningún código guardado. Ábrela y escribe el de tu ticket.", "there is no code saved yet. Open it and write the one on your ticket.")
             "NO_SESSION" -> t("entra primero como vendedor o como dueño, y prueba otra vez.", "enter first as seller or owner, then try again.")

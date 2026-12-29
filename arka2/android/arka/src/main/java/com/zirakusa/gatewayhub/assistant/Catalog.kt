@@ -37,6 +37,7 @@ object Catalog {
         FamilyApp("grabadora", "Grabadora", listOf("com.zirakusa.grabadora"), listOf("grabadora", "grabaciones", "notas de voz")),
         FamilyApp("walkie", "Walkie-Talkie", listOf("com.zirakusa.walkie"), listOf("walkie talkie", "walkie", "intercomunicador")),
         FamilyApp("bench", "Stone Bench", listOf("com.zirakusa.stone.bench"), listOf("stone bench", "bench")),
+        FamilyApp("focus", "Stone Focus", listOf("com.zirakusa.focus"), listOf("stone focus", "focus")),
         // Since 0.7.0 Gigas is one app, the seller's; the customer's is no longer published but still works when installed.
         FamilyApp("gigas", "Gigas", listOf("com.zirakusa.gigas"), listOf("gigas de cliente")),
         FamilyApp("ventas", "Gigas", listOf("com.zirakusa.gigas.vendedor"), listOf("gigas vendedor", "vendedor de gigas")),

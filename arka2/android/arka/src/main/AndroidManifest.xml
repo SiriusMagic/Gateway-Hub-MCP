@@ -60,6 +60,7 @@
         <package android:name="com.zirakusa.walkie" />
         <package android:name="com.zirakusa.launcher" />
         <package android:name="com.zirakusa.stone.bench" />
+        <package android:name="com.zirakusa.focus" />
         <package android:name="com.zirakusa.gigas" />
         <package android:name="com.zirakusa.gigas.vendedor" />
     </queries>

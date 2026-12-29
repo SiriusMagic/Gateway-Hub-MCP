@@ -45,6 +45,10 @@ object Examples {
         "bench_checks" to "qué pruebas del teléfono fallaron",
         "bench_device" to "qué procesador tiene mi teléfono",
         "bench_status" to "cómo está mi batería",
+        "focus_control" to "pausa el entrenamiento",
+        "focus_now" to "cómo va mi entrenamiento",
+        "focus_progress" to "cuánto entrené esta semana",
+        "focus_routines" to "qué rutinas tengo",
         "gigas_balance" to "cuántas gigas me quedan",
         "ventas_code" to "cuánto le queda al código K7MX-Q2PA",
         "ventas_today" to "cuánto vendí hoy",
@@ -243,7 +247,7 @@ object Examples {
     /** A tool without its own skill entry: its app from the tool's prefix (as each app names its tools). */
     private fun appOf(tool: String): String? = when (tool.substringBefore('_')) {
         "library", "player", "playlist", "metadata", "equalizer", "settings", "appearance" -> "stone"
-        "bench" -> "bench"; "calc" -> "calculadora"; "calendar" -> "calendario"; "camera" -> "camara"; "clock" -> "reloj"; "compass" -> "brujula"
+        "bench" -> "bench"; "focus" -> "focus"; "calc" -> "calculadora"; "calendar" -> "calendario"; "camera" -> "camara"; "clock" -> "reloj"; "compass" -> "brujula"
         "contacts" -> "contactos"; "files", "folders" -> "filem"; "gallery" -> "luma"; "gigas" -> "gigas"; "ventas" -> "ventas"; "launcher" -> "inicio"; "level" -> "nivel"
         "network" -> "redes"; "notes", "tasks" -> "notas"; "phone" -> "telefono"; "qr" -> "qr"; "rec" -> "grabadora"
         "sms" -> "sms"; "video" -> "video"; "walkie" -> "walkie"; "weather" -> "clima"

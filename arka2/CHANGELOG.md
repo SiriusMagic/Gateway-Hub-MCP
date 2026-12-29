@@ -4,6 +4,10 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.8 (versionCode 115)
+
+- **Entrenar con la voz (Stone Focus 0.2.0):** «cómo va mi entrenamiento», «pausa el entrenamiento», «sigue con el entrenamiento», «serie hecha», «cuánto entrené esta semana», «mi récord en sentadilla» y «qué rutinas tengo». Empezar, terminar y borrar lo haces tú en Stone Focus.
+
 ## 2.3.7 (versionCode 114)
 
 - **Geología (Brújula 1.2.0):** «qué rocas medí», «qué fallas medí», «cuál fue la última roca que medí», «cuánto buza la medida 4 en un corte a 90 grados» y «dónde se cruzan las medidas 1 y 2». Solo lee: medir, corregir y borrar lo haces tú en Brújula. No dice dónde las tomaste ni lee las fotos.
