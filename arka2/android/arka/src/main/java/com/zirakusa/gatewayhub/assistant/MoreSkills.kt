@@ -17,7 +17,7 @@ object MoreSkills {
     private val RECORDING = Lookup("rec_list", "recordings", "name", "recording", "id", "id", with = { mapOf("query" to (it["recording"] ?: "")) }, first = true)
     private const val NUM = "(\\d+(?:[.,]\\d+)?)"
     /** Filem's folders by their everyday name. */
-    private val FOLDERS = mapOf("descargas" to "Download", "documentos" to "Documents", "musica" to "Music", "fotos" to "DCIM", "camara" to "DCIM/Camera",
+    internal val FOLDERS = mapOf("descargas" to "Download", "documentos" to "Documents", "musica" to "Music", "fotos" to "DCIM", "camara" to "DCIM/Camera",
         "imagenes" to "Pictures", "videos" to "Movies", "almacenamiento" to "", "telefono" to "")
     private fun num(text: String) = text.replace(',', '.').toDouble()
     /** LED colours as said, to Calculadora's presets. */

@@ -223,7 +223,11 @@ object Skills {
         Skill("sms_threads", "sms", "Conversaciones", read = whole("(?:mis )?(?:conversaciones|chats de sms)", "(?:quien|quienes) me (?:escribio|escribieron)", "ultimos mensajes")),
         Skill("contacts_favorites", "telefono", "Favoritos", read = whole("(?:mis )?contactos favoritos", "(?:quienes son )?mis favoritos")),
         Skill("gallery_search", "luma", "Buscar fotos", read = one("(?:busca|encuentra|muestrame) (?:las |mis )?(?:fotos|imagenes|videos)(?: de| con| donde (?:sale|salga|hay))? (.+)", "query")),
-        Skill("files_search", "filem", "Buscar archivo", read = one("(?:busca|encuentra) (?:el |un |mi )?(?:archivo|documento|pdf)(?: llamado| que se llama| de)? (.+)", "query")),
+        Skill("files_search", "filem", "Buscar archivo", read = { s, _ ->
+            r("(?:busca|encuentra) (?:el |un |mi )?(?:archivo|documento|pdf)(?: llamado| que se llama| de)? (.+?)(?: en (?:la carpeta (?:de )?|mis |las |el |mi )?(${MoreSkills.FOLDERS.keys.joinToString("|")}))?").find(s.t)?.let { m ->
+                Args().put("query", s.group(m, 1)).apply { MoreSkills.FOLDERS[m.groupValues[2]]?.takeIf { it.isNotEmpty() }?.let { put("under", it) } }
+            }
+        }),
         Skill("camera_settings_set", "camara", "Ajustes de cámara") { s, _ ->
             r("(activa|pon|enciende|quita|desactiva|apaga) (?:la )?(marca de agua|cuadricula)(?: de la camara| en la camara)?").find(s.t)?.let { m ->
                 val on = m.groupValues[1] in setOf("activa", "pon", "enciende")

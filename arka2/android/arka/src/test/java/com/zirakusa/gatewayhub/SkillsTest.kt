@@ -45,6 +45,20 @@ class SkillsTest {
         ).forEach { (said, want) -> assertEquals(said, want, tool(said)) }
     }
 
+    /** Filem searches inside a folder when it is named at the end; «factura en blanco» is still a name. */
+    @Test fun filesAreSearchedInsideAFolder() {
+        fun asked(said: String): Pair<String, String> {
+            assertEquals(said, "files_search", tool(said))
+            return args(said).let { it.getString("query") to it.optString("under") }
+        }
+        assertEquals("factura" to "Download", asked("busca el archivo factura en descargas"))
+        assertEquals("contrato de luz" to "Documents", asked("busca el documento contrato de luz en la carpeta documentos"))
+        assertEquals("ruta" to "Download", asked("encuentra el pdf ruta en la carpeta de descargas"))
+        assertEquals("factura" to "", asked("busca el archivo factura en mi teléfono"))
+        assertEquals("factura" to "", asked("busca el archivo factura"))
+        assertEquals("factura en blanco" to "", asked("busca el archivo factura en blanco"))
+    }
+
     @Test fun musicCalendarSmsAndMore() {
         mapOf(
             "pon aleatorio" to "player_set_shuffle", "modo aleatorio" to "player_set_shuffle", "quita el aleatorio" to "player_set_shuffle_off",

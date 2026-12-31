@@ -4,6 +4,10 @@ Qué trae cada versión para quien la usa: `CHANGELOG.md` de la raíz. Aquí, el
 detalle de cada versión interna. Lo que dice cada una sobre pruebas en un
 teléfono es lo que se sabía entonces.
 
+## 2.3.10 (versionCode 117)
+
+- **Buscar en una carpeta (Filem 1.2.1):** «busca el archivo factura en descargas», «busca el documento contrato en la carpeta documentos». Sirve con descargas, documentos, música, fotos, cámara, imágenes y videos; sin carpeta, busca en todo el teléfono.
+
 ## 2.3.9 (versionCode 116)
 
 - **El video, juntos (Stone Video 1.2.0):** «comparte el sonido del video con los demás teléfonos», «únete al video de otro teléfono», «quién está oyendo mi video» y «sal de escuchar juntos en Stone Video». Sin decir «video», sigue siendo la música de Stone. Quién entra lo decides tú en la pantalla.
